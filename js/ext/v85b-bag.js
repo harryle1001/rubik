@@ -287,7 +287,11 @@ function v85bCss(){
     '@keyframes v85bPop{0%{transform:scale(.94);opacity:0}100%{transform:scale(1);opacity:1}}' +
     '@keyframes v85bTipPop{0%{transform:translateY(4px) scale(.96);opacity:.9}100%{transform:none;opacity:1}}' +
     '@keyframes v85bPulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}' +
-    '#v85bBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);display:flex;gap:6px;z-index:54;padding:6px;border-radius:16px;background:rgba(40,28,16,.78);border:2px solid rgba(107,74,42,.85);box-shadow:0 4px 16px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}' +
+    '#v85bBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);display:flex;gap:6px;z-index:56;padding:6px;border-radius:16px;background:rgba(40,28,16,.78);border:2px solid rgba(107,74,42,.85);box-shadow:0 4px 16px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}' +
+    // Tránh nút "n bạn online" (#v76gChip) đè lên thanh công cụ 5 ô
+    'body:has(#v85bBar:not([style*="display: none"])) #v76gChip{left:auto;right:16px;bottom:16px;transform:none}' +
+    '@media (orientation:portrait) and (max-width:540px){body.v32phone:has(#v85bBar:not([style*="display: none"])) #v76gChip{right:auto;bottom:auto;top:calc(max(6px,env(safe-area-inset-top,0px)) + 54px);left:68px;transform:none}}' +
+    '@media (orientation:landscape) and (max-height:500px){body.v32phone:has(#v85bBar:not([style*="display: none"])) #v76gChip{right:auto;bottom:auto;top:max(6px,env(safe-area-inset-top,0px));left:calc(50% - 20px);transform:translateX(-50%)}}' +
     '#v85bBar button{position:relative;width:48px;height:48px;min-width:44px;min-height:44px;border-radius:10px;border:2px solid #6b4a2a;background:#fff3d6;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:none;transition:transform 162ms ease,border-color 162ms ease,box-shadow 162ms ease,background-color 162ms ease}' +
     '#v85bBar button:active{transform:scale(.93)}' +
     '#v85bBar button.on{border-color:#ffd23f;background:#fffbe8;box-shadow:0 0 0 2px #ffd23f;transform:translateY(-2px)}' +
