@@ -118,7 +118,7 @@ function v81cSprite(a, swim){
   const po = v81pOutfit(a); if(po){ const ps = v81pSprite(a, po, swim); if(ps) return ps; }
   const look = v81cLook(a), di = V81C.DIRS.indexOf(v81cFacing(a)), pose = swim ? 0 : v81cPose(a), ex = v81cExpr(a);
   const c = v81cCell(look, di, pose, ex, !!a.glasses, !!swim); if(!c) return null;
-  V81C.last = a; V81C.lastOff = swim ? -6 : V81C_MAP.POSES[pose][2]; V81C.lastDir = V81C.DIRS[di];
+  V81C.last = a; V81C.lastP = false; V81C.lastOff = swim ? -6 : V81C_MAP.POSES[pose][2]; V81C.lastDir = V81C.DIRS[di];
   return {c, W:V81C_MAP.CW, H:V81C_MAP.CH};
 }
 // ---------- nối vào v66c (thay hàm, không sửa file cũ) ----------
@@ -159,9 +159,10 @@ const v81cEX0 = v66cExtras;
 v66cExtras = function(a, by){
   if(V81C.last !== a) return v81cEX0.apply(this, arguments);
   V81C.last = null; V81C.cur = a;
+  const off = V81C.lastOff + (V81C.lastP ? 6 : 0);
   const cp = a.cap, own = cp && !(a.id === 'nam' && typeof festival !== 'undefined' && festival && festival.kind === 'noel');
   if(own) a.cap = null;
-  try { v81cEX0.call(this, a, V81C.lastOff); if(own) v81cCap(cp, a.brim, V81C.lastOff); } finally { a.cap = cp; V81C.cur = null; }
+  try { v81cEX0.call(this, a, off); if(own) v81cCap(cp, a.brim, off); } finally { a.cap = cp; V81C.cur = null; }
 };
 // trang phục tủ đồ nhìn từ lưng: chỉ màu/khối, không vẽ chi tiết mặt trước (cà vạt, khoá, túi…)
 const V81C_BACK = {knight:'#b0bec5', astro:'#eceff1', royal:'#6a1b9a', suit:'#1d1d2b', jacket:'#1565c0', chef:'#fafafa', cardigan:'#6d4c2e', chess:'#222222', rubik:'#3d7bff'};
@@ -292,16 +293,17 @@ function v81pSprite(a, o, swim){
   let name = `${o}.${d}.${pose >= 2 && pose <= 5 ? pose - 1 : 0}`;
   if(pose === 6) name = M[`${o}.d.jump`] != null && d === 'd' ? `${o}.d.jump` : `${o}.${d}.0`;
   else if(pose < 2 && d === 'd' && M[`${o}.d.e${ex}`] != null) name = `${o}.d.e${ex}`;
-  const breathe = pose === 1 ? 1 : 0, key = name + '|' + breathe + (swim ? '|s' : '');
+  const breathe = pose === 1 ? 1 : 0, gl = !!a.glasses, key = name + '|' + breathe + (swim ? '|s' : '') + (gl ? '|g' : '');
   let c = V81P.cells.get(key);
   if(!c){ const idx = M[name], K = V81C.K, CW = V81P_MAP.CW, CH = V81P_MAP.CH; if(idx == null) return null;
     c = document.createElement('canvas'); c.width = CW*K; c.height = CH*K; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     const sx = (idx % V81P_MAP.COLS)*CW, sy = Math.floor(idx/V81P_MAP.COLS)*CH;
-    if(swim) g.drawImage(V81P.img, sx, sy, CW, 26, 0, 6*K, CW*K, 26*K);   // bơi: nửa trên, hạ xuống như v81c
+    if(swim) g.drawImage(V81P.img, sx, sy, CW, 30, 0, 6*K, CW*K, 30*K);   // bơi: giữ đầu + vai chạm mặt nước
     else if(breathe){ g.drawImage(V81P.img, sx, sy + 24, CW, CH - 24, 0, 24*K, CW*K, (CH - 24)*K); g.drawImage(V81P.img, sx, sy, CW, 24, 0, K, CW*K, 24*K); }   // thở: nửa trên hạ 1px
     else g.drawImage(V81P.img, sx, sy, CW, CH, 0, 0, CW*K, CH*K);
+    if(gl && d !== 'u'){ const iq = V81C_MAP.cells[`Q.${d}`]; if(iq != null) g.drawImage(V81C.img, (iq % V81C_MAP.COLS)*CW, Math.floor(iq/V81C_MAP.COLS)*CH, CW, CH, 0, ((swim ? 6 : breathe) + 7)*K, CW*K, CH*K); }
     V81P.cells.set(key, c); }
-  V81C.last = a; V81C.lastOff = swim ? -6 : breathe; V81C.lastDir = d;
+  V81C.last = a; V81C.lastP = true; V81C.lastOff = swim ? 6 : breathe; V81C.lastDir = d;
   return {c, W:V81P_MAP.CW, H:V81P_MAP.CH};
 }
 (function v81pBoot(){
