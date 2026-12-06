@@ -52,7 +52,7 @@
       const cauCang = v46N(hz, typeof PIER_END !== 'undefined' ? PIER_END[0] : 1320, (typeof PIER_END !== 'undefined' ? PIER_END[1] : 955) - 18);
       add('v85c-cau-cang', cauCang[0], cauCang[1], {nhan:'Ngắm biển', bien:1, ic:'⚓', r:48, loi:'Gió biển từ mũi cầu cảng thổi vào mát rượi!'});
 
-      const thuyenNeo = v46N(hz, 1445, 882);
+      const thuyenNeo = v46N(hz, 1235, 875);
       add('v85c-thuyen-neo', thuyenNeo[0], thuyenNeo[1], {nhan:'Ngắm biển', bien:1, ic:'⛵', r:52, loi:'Ngồi bên mũi thuyền neo bồng bềnh, ngắm chân trời xa.'});
 
       const lx = typeof LIGHTHOUSE !== 'undefined' ? LIGHTHOUSE[0] : 2470;
