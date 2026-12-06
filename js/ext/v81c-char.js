@@ -307,7 +307,7 @@ function v81pSprite(a, o, swim){
   return {c, W:V81P_MAP.CW, H:V81P_MAP.CH};
 }
 (function v81pBoot(){
-  if(typeof location !== 'undefined' && /[?&]nov81p/.test(location.search)) return;
+  if(typeof location !== 'undefined' && /[?&]nov81p\\b/.test(location.search)) return;
   if(!V81P_MAP || !V81P_MAP.cells) return;
   const im = new Image(); im.onload = () => { V81P.img = im; V81P.on = true; }; im.src = 'assets/art-v81c/player.png';
 })();
