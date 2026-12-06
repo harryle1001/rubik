@@ -225,6 +225,10 @@ drawStyle = function(a, by){
     if(hat === 'beanie'){ L.hat = ''; v81cBeanie(L.hatC || '#3d7bff', by); }
     L.outfit = '';
     if(dir === 'u' && Array.isArray(acc) && acc.includes('sunglass')){ if(!L._v81acc || L._v81acc.src !== acc) L._v81acc = Object.assign(acc.filter(k => k !== 'sunglass'), {src:acc}); L.acc = L._v81acc; }
+    if(V81C.lastP && Array.isArray(L.acc) && L.acc.includes('sunglass')){
+      const a0 = L.acc; L.acc = V81C.NOACC; try { v81cDS0.call(this, a, by); } finally { L.acc = a0; }
+      L.hat = ''; return v81cDS0.call(this, a, by + 2);
+    }
     return v81cDS0.call(this, a, by);
   } finally { rect = r0; tri = t0; circ = c0; L.hs = hs; L.acc = acc; L.outfit = o; L.hat = hat; }
 };
@@ -301,13 +305,13 @@ function v81pSprite(a, o, swim){
     if(swim) g.drawImage(V81P.img, sx, sy, CW, 30, 0, 6*K, CW*K, 30*K);   // bơi: giữ đầu + vai chạm mặt nước
     else if(breathe){ g.drawImage(V81P.img, sx, sy + 24, CW, CH - 24, 0, 24*K, CW*K, (CH - 24)*K); g.drawImage(V81P.img, sx, sy, CW, 24, 0, K, CW*K, 24*K); }   // thở: nửa trên hạ 1px
     else g.drawImage(V81P.img, sx, sy, CW, CH, 0, 0, CW*K, CH*K);
-    if(gl && d !== 'u'){ const iq = V81C_MAP.cells[`Q.${d}`]; if(iq != null) g.drawImage(V81C.img, (iq % V81C_MAP.COLS)*CW, Math.floor(iq/V81C_MAP.COLS)*CH, CW, CH, 0, ((swim ? 6 : breathe) + 7)*K, CW*K, CH*K); }
+    if(gl && d !== 'u'){ const iq = V81C_MAP.cells[`Q.${d}`]; if(iq != null) g.drawImage(V81C.img, (iq % V81C_MAP.COLS)*CW, Math.floor(iq/V81C_MAP.COLS)*CH, CW, CH, 0, ((swim ? 6 : breathe) + 9)*K, CW*K, CH*K); }
     V81P.cells.set(key, c); }
   V81C.last = a; V81C.lastP = true; V81C.lastOff = swim ? 6 : breathe; V81C.lastDir = d;
   return {c, W:V81P_MAP.CW, H:V81P_MAP.CH};
 }
 (function v81pBoot(){
-  if(typeof location !== 'undefined' && /[?&]nov81p\\b/.test(location.search)) return;
+  if(typeof location !== 'undefined' && /[?&]nov81p\b/.test(location.search)) return;
   if(!V81P_MAP || !V81P_MAP.cells) return;
   const im = new Image(); im.onload = () => { V81P.img = im; V81P.on = true; }; im.src = 'assets/art-v81c/player.png';
 })();
