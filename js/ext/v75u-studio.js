@@ -103,7 +103,7 @@ function v75uFit(k, el, d){
     set('align-content', 'flex-start'); set('align-items', row ? 'center' : 'stretch'); set('overflow', 'auto'); }
   else if(t === 'col'){ const row = fw > fh, B = [...el.children].filter(c => c.getClientRects().length), n = Math.max(1, B.length), gap = 4;
     let cross = row ? fh : fw, main = row ? fw : fh; const lbl = row ? (cross >= 64 && main >= n*64) : (cross >= 76 && main >= n*62);
-    const bs = Math.round(Math.max(40, Math.min(56, cross, (main - (n - 1)*gap)/n))); cross = Math.max(cross, lbl ? cross : bs + 4); main = Math.max(main, n*(lbl ? (row ? 64 : 62) : bs) + (n - 1)*gap);
+    const bs = Math.round(Math.max(44, Math.min(56, cross, (main - (n - 1)*gap)/n))); cross = Math.max(cross, lbl ? cross : bs + 4); main = Math.max(main, n*(lbl ? (row ? 64 : 62) : bs) + (n - 1)*gap);
     main = Math.min(main, row ? W - 2*g : H - 2*g); el.classList.toggle('v75uRow', row); el.classList.toggle('v75uNL', !lbl); set('--v75uBs', bs + 'px');
     set('flex-direction', row ? 'row' : 'column'); set('flex-wrap', 'nowrap'); set('gap', gap + 'px'); set('align-items', 'center'); set('justify-content', 'flex-start');
     set('width', (row ? main : cross) + 'px'); set('height', (row ? cross : main) + 'px'); set('overflow', 'auto'); }
@@ -548,8 +548,9 @@ function v75uExportLayout(){
 // ---------- 8. khởi động ----------
 function v75uFabPos(){
   const b = document.getElementById('v75uFab'), st = document.getElementById('stage'); if(!b || !st) return; let y = 0, x = 0; const sr = st.getBoundingClientRect();
-  ['#v32MisBtn', '#v32LogBtn', '#v70sIc'].forEach(q => { const e = document.querySelector(q); if(!e || !e.getClientRects().length) return; const r = e.getBoundingClientRect(); if(r.left > sr.left + sr.width/2 && r.bottom > y){ y = r.bottom; x = sr.right - r.right; } });
-  if(y){ // chỗ mặc định: dưới cột nút phải; đè khối khác (vd. cột nút tròn đã dời sang phải) → thử sang trái từng 54px
+  ['#v32MisBtn', '#v32LogBtn', '#v70sIc', '#v41Col'].forEach(q => { const e = document.querySelector(q); if(!e || !e.getClientRects().length) return; const r = e.getBoundingClientRect();
+    if(r.left > sr.left + sr.width/2 && (q !== '#v41Col' || (sr.height > 500 && r.bottom + 8 + 46 <= sr.bottom - 86)) && r.bottom > y){ y = r.bottom; x = sr.right - r.right; } });
+  if(y){ // chỗ mặc định: dưới cột nút phải; đè khối khác → thử sang trái từng 54px
     const others = v75uBoxes().filter(o => o.k !== 'studio'), W = 46; let bx = sr.right - x - W, by = y + 8;
     for(let i = 0; i < 6 && others.some(o => v75uHit({x:bx, y:by, w:W, h:W}, o, 2)); i++) bx -= 54;
     const v = Math.round(by - sr.top) + 'px', h = Math.round(sr.right - bx - W) + 'px'; if(b.style.top !== v) b.style.top = v; if(b.style.right !== h) b.style.right = h; }

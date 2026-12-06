@@ -111,10 +111,10 @@ function v78sPlay(id){
   const x = v78sLevel(id); if(!x) return; const s = v78sSt();
   if(typeof PROF === 'undefined' || !PROF){ v78sToast('⭐ Đăng nhập để bắt đầu cốt truyện nhé!'); return; }
   if(!v78sLvOpen(id)){ v78sToast('🔒 Hoàn thành màn trước để mở màn này nhé!'); return; }
-  if(V70S.busy){ v78sToast('⏳ Đợi xong đoạn hội thoại đã nhé!'); return; }
+  if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden) || v78sUiBlocked(true)){ v78sToast('⏳ Đợi xong đoạn hội thoại đã nhé!'); return; }
   v78sMapClose(); s.last = id; if(!s.on || !s.intro){ s.on = 1; s.intro = 1; } v78sSave(); v78sClearGuide();
   v78sMusic(x.C.id);
-  if(!s.seen.includes('o' + x.C.id)){ v78sChapterCard(x.C, false, () => v78sScene(x.C.open, () => { if(!s.seen.includes('o' + x.C.id)) s.seen.push('o' + x.C.id); v78sSave(); v78sPlay(id); })); return; }
+  if(!s.seen.includes('o' + x.C.id)){ v78sChapterCard(x.C, false, () => v78sRunWhenFree(() => v78sScene(x.C.open, () => { if(!s.seen.includes('o' + x.C.id)) s.seen.push('o' + x.C.id); v78sSave(); v78sPlay(id); }))); return; }
   v78sScene(V78S.skip ? [] : (x.L.pre || []), () => v78sTrans(x.L.boss ? 'boss' : 'level', () => v78sRunLevel(x)));
 }
 function v78sRunLevel(x){
@@ -147,7 +147,7 @@ function v78sChapterDone(C){
     v78sMusic(null); try { cheerSfx(); } catch(e){}
     v78sToast(`${C.ic} Mặt ${C.face} đã về! Vùng ${C.name} có lại màu · ${v78sChStars(C)}/12 ⭐`);
     const i = V78S_CH.indexOf(C), N = V78S_CH[i + 1];
-    setTimeout(() => { if(N) v78sChapterCard(N, true, () => { v78sUiSync(); v78sGuide(true); }); else v78sChapterCard({fin:1, ic:'🌈', name:'Khối Rubik Ánh Sáng rực rỡ!', col:'#ffd23f'}, false, () => v78sUiSync()); }, 700);
+    setTimeout(() => v78sRunWhenFree(() => { if(N) v78sChapterCard(N, true, () => { v78sUiSync(); v78sGuide(true); }); else v78sChapterCard({fin:1, ic:'🌈', name:'Khối Rubik Ánh Sáng rực rỡ!', col:'#ffd23f'}, false, () => v78sUiSync()); }), 700);
   });
 }
 
@@ -155,14 +155,28 @@ function v78sChapterDone(C){
 function v78sPrologue(){
   const s = v78sSt(); s.intro = 1; v78sSave();
   const steps = V78S_PRO.map(st => st.ask ? Object.assign({key:'join'}, st) : st);
-  v78sChapterCard({pro:1, ic:'🧊', name:'Sáu Mặt Màu', col:'#ffd23f'}, false, () => v78sScene(steps, () => {
+  v78sChapterCard({pro:1, ic:'🧊', name:'Sáu Mặt Màu', col:'#ffd23f'}, false, () => v78sRunWhenFree(() => v78sScene(steps, () => {
     const yes = V78S.pick.join !== 1 && !V78S.skip; s.on = yes || V78S.skip ? 1 : 0; v78sSave(); v78sUiSync();
     if(s.on){ v78sToast('⭐ Nhiệm vụ chính: ' + v78sLabel(v78sNext()) + ' · ' + v78sNext().L.n); setTimeout(() => v78sGuide(false), 600); }
-  }));
+  })));
 }
 
+function v78sUiBlocked(allowStoryMap){
+  if(typeof openModal !== 'undefined' && openModal) return true;
+  if(!allowStoryMap && V78S.ui.map && !V78S.ui.map.hidden) return true;
+  if(typeof V32 !== 'undefined' && (V32.mapOpen || V32.menuOpen)) return true;
+  try {
+    if(document.querySelector('.modal:not([hidden]), #v32Map:not([hidden]), #v32Menu:not([hidden]), #v78lOv:not([hidden]), #v78fTitle, #v75uPanel:not([hidden]), #v75uLay:not([hidden]), #v40Coach:not([hidden]), #v70ePanel:not([hidden]), #v67lPanel:not([hidden]), #v66tPanel:not([hidden]), #v48mEd:not([hidden]), #v51aPan:not([hidden]), #v51tPan:not([hidden]), #v52wdev:not([hidden]), #v52wsPan:not([hidden])')) return true;
+  } catch(e){}
+  return false;
+}
+function v78sRunWhenFree(fn){
+  if(typeof fn !== 'function') return;
+  if(!v78sUiBlocked(false) && !V70S.busy && !(V78S.ui.card && !V78S.ui.card.hidden)){ fn(); return; }
+  (V78S.afterFree = V78S.afterFree || []).push(fn);
+}
 function v78sFree(){
-  if(!v70sFree() || (V78S.ui.map && !V78S.ui.map.hidden) || (V78S.ui.card && !V78S.ui.card.hidden)) return false;
+  if(!v70sFree() || (V78S.ui.map && !V78S.ui.map.hidden) || (V78S.ui.card && !V78S.ui.card.hidden) || v78sUiBlocked(false)) return false;
   try { if(typeof V70E !== 'undefined' && V70E.panel && !V70E.panel.hidden) return false; } catch(e){}
   return true;
 }
@@ -170,8 +184,10 @@ function v78sFree(){
 function v78sTick(){
   if(typeof PROF === 'undefined' || !PROF){ v78sAct(null); return; }
   if(V78S.lastName !== PROF.name){ V78S.lastName = PROF.name; V78S.t0 = performance.now(); V78S.gems = null; v78sUiSync(); }
+  if(V78S.ui.card && !V78S.ui.card.hidden && v78sUiBlocked(false) && typeof V78S.cardDismiss === 'function') V78S.cardDismiss();
   const s = v78sSt(), me = v70sMe(); if(!me){ v78sAct(null); return; }
   const free = v78sFree();
+  if(free && V78S.afterFree && V78S.afterFree.length){ const fn = V78S.afterFree.shift(); try { fn(); } catch(e){ console.warn('v78s defer', e); } return; }
   if(!s.intro){ if(free && performance.now() - V78S.t0 > 6000) v78sPrologue(); return; }
   if(!free){ v78sAct(null); return; }
   const acts = [], x = s.on ? v78sNext() : null;
