@@ -12,7 +12,7 @@
 // Thử trên localhost: __dbg("v83fDi('rubik')") đưa nhân vật tới khu · __dbg("v83fNap()") nướng lại nền sau khi sửa dữ liệu
 // · __dbg("v83fTen('rubik')") liệt kê tên vật + cỡ · __dbg("v83fTrong(dx, dy, w, h)") đất đó có trống không · thêm ?nov83f vào địa chỉ để tắt cả lớp (so trước/sau).
 const V83F_PHI = 1.61803;
-const V83F = {dir:'assets/art-v83/', at:null, img:{}, dat:{}, khu:{}, list:null, on:true, cur:'', seen:{}, cardT:0};
+const V83F = {dir:'assets/art-v83/', at:null, img:{}, dat:{}, khu:{}, list:null, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}};
 function v83fDat(id, items){ (V83F.dat[id] = V83F.dat[id] || []).push(...items); V83F.list = null; }
 function v83fKhu(id, name, dx, dy, w, h){ V83F.khu[id] = {name, dx, dy, w, h}; V83F.list = null; }
 // khu cũ (có trong V46.Z): vật nằm trong toạ độ CŨ của khu, vẽ mỗi khung cùng lượt với người (xếp theo y → người đi sau vật bị che đúng).
@@ -47,8 +47,18 @@ function v83fPaint(g, x0, y0, w, h, lod){
   g.imageSmoothingEnabled = ys;
 }
 // vật trong khu cũ: thêm vào danh sách vẽ theo y của lượt vẽ khu (extSprites; VB + ctx đang ở toạ độ cũ)
+// TẤM NỀN KHU (v84): assets/art-v84/nen/<khu>.png — cả khu vẽ lại trong Flow đúng góc nhìn game, phủ kín hình chữ nhật thật của khu (z.o),
+// vẽ đè lên nền + đồ cũ, dưới mọi vật và người. Khai trong atlas.json: "_nen": {"<khu>": 1} (hoặc [lề trái, trên, phải, dưới] px nếu tấm rộng hơn khu).
+function v83fNen(sp){
+  const N = V83F.nen; if(!N) return;
+  for(const id in N){ const z = v83fZone(id); if(!z) continue; const m = Array.isArray(N[id]) ? N[id] : [0, 0, 0, 0], o = z.o, x = o.x - m[0], y = o.y - m[1], w = o.w + m[0] + m[2], h = o.h + m[1] + m[3];
+    if(x > VB.x1 || x + w < VB.x0 || y > VB.y1 || y + h < VB.y0) continue;
+    let im = V83F.nimg[id]; if(im === undefined){ V83F.nimg[id] = null; const i2 = new Image(); i2.onload = () => { V83F.nimg[id] = i2; }; i2.src = 'assets/art-v84/nen/' + id + '.png'; continue; } if(!im) continue;
+    sp.push({y:-2e9, f:() => { const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, x, y, w, h); ctx.imageSmoothingEnabled = ys; }}); }
+}
 function v83fSprites(sp){
-  if(!V83F.on || !v83fBuild()) return; const Z = V83F.zo, ys = ctx.imageSmoothingEnabled;
+  if(!V83F.on) return; try { v83fNen(sp); } catch(e){}
+  if(!v83fBuild()) return; const Z = V83F.zo, ys = ctx.imageSmoothingEnabled;
   for(const t of Z){ if(t.x + t.w/2 < VB.x0 || t.x - t.w/2 > VB.x1 || t.y < VB.y0 || t.y - t.h > VB.y1) continue;
     sp.push({y:t.nen ? -1e9 + t.y : t.y, f:() => { ctx.imageSmoothingEnabled = false; v83fDraw(ctx, t, 0); ctx.imageSmoothingEnabled = ys; }}); }
 }
@@ -96,7 +106,7 @@ function v83fInit(){
   const p0 = v46Paint; v46Paint = function(g, x0, y0, w, h, lod){ p0(g, x0, y0, w, h, lod); try { v83fPaint(g, x0, y0, w, h, lod); } catch(e){ console.warn('v83f paint', e); } };
   if(typeof extSprites === 'function'){ const e0 = extSprites; extSprites = function(sp){ const r = e0.apply(this, arguments); try { v83fSprites(sp); } catch(e){} return r; }; }
   fetch(V83F.dir + 'atlas.json').then(r => r.json()).then(A => {
-    V83F.canh = A._canh || {}; delete A._canh; V83F.at = A;
+    V83F.canh = A._canh || {}; delete A._canh; V83F.nen = A._nen || null; delete A._nen; V83F.at = A;
     // chỉ nạp ảnh của khu có dùng; nạp xong hết mới nướng lại nền 1 lần
     const need = new Set(); for(const id in V83F.dat) for(const it of V83F.dat[id]) need.add((it[3] && it[3].tu) || id);
     let left = need.size; if(!left) return; const done = () => { if(--left === 0) v83fNap(); };
