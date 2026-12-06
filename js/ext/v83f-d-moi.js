@@ -2,7 +2,7 @@
 // Cách ghi: xem đầu file js/ext/v83f-flow.js và docs/art-v83/DAT-VAT.md. Mỗi khu 1 lệnh v83fDat.
 
 // --- playground (Sân chơi ngoài trời · atlas v85-choi · 24 đồ chơi/thiết bị) ---
-v83fKhu('playground', 'Sân chơi ngoài trời', 240, 1120, 680, 440, {
+v83fKhu('playground', 'Sân chơi ngoài trời', 560, 1180, 660, 420, {
   ic: '🛝',
   desc: 'Cầu tuột, xích đu, leo núi, bạt nhún và 24 trò vận động ngoài trời',
   cat: 'park'
