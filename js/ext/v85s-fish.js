@@ -367,6 +367,7 @@ function v85sStop(fromEnd){
   const cur = V85S2.cur;
   if(!cur) return;
   V85S2.cur = null;
+  if(!V85S2.hearts.length) V85S2.last = 0;
   if(V85S2.hud) V85S2.hud.classList.remove('on');
   if(V85S2.card) V85S2.card.classList.remove('on');
   if(!fromEnd && typeof V85E === 'object' && V85E.cur){
@@ -378,30 +379,34 @@ function v85sStop(fromEnd){
 // ---------- Vòng lặp câu cá trên bản đồ ----------
 function v85sLoop(){
   if(V85S2.raf) return;
-  V85S2.last = performance.now();
+  if(!V85S2.last) V85S2.last = performance.now();
   V85S2.raf = requestAnimationFrame(v85sStep);
 }
-function v85sStep(now){
+function v85sStep(){
   V85S2.raf = 0;
-  const dt = Math.min(0.05, (now - V85S2.last) / 1000);
+  const now = performance.now();
+  const dtRaw = Math.max(0.001, (now - (V85S2.last || now)) / 1000);
+  const dt = Math.min(1.5, dtRaw);
+  const dtBite = Math.min(0.2, dtRaw);
+  const dtAnim = Math.min(0.1, dtRaw);
   V85S2.last = now;
 
   // cập nhật tim bay lên
   if(V85S2.hearts.length){
-    V85S2.hearts.forEach(h => { h.t += dt; h.y -= 26 * dt; h.x += Math.sin(h.t * 4 + h.ph) * 8 * dt; });
+    V85S2.hearts.forEach(h => { h.t += dtAnim; h.y -= 26 * dtAnim; h.x += Math.sin(h.t * 4 + h.ph) * 8 * dtAnim; });
     V85S2.hearts = V85S2.hearts.filter(h => h.t < 1.618);
   }
 
   const c = V85S2.cur;
-  if(!c && !V85S2.hearts.length) return;
+  if(!c && !V85S2.hearts.length){ V85S2.last = 0; return; }
 
   if(c){
     if(typeof v79kWorld === 'function' && !v79kWorld() && c.st !== 'card'){
       // nếu mở modal (trừ sổ tay cá) thì giữ yên hoặc thoát nếu rời thế giới
       if(typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible){ v85sStop(false); return; }
     }
-    c.t += dt;
-    c.fx.forEach(p => p.t += dt);
+    c.t += dtAnim;
+    c.fx.forEach(p => p.t += dtAnim);
     c.fx = c.fx.filter(p => p.t < 1.4);
 
     if(c.st === 'cast'){
@@ -414,7 +419,7 @@ function v85sStep(now){
       }
     } else if(c.st === 'wait'){
       c.waitT -= dt;
-      c.fishShadow.ang += dt * 0.9;
+      c.fishShadow.ang += dtAnim * 0.9;
       if(c.waitT < 1.2){
         c.fishShadow.show = Math.min(1, c.fishShadow.show + dt * 1.4);
         c.fishShadow.dist = Math.max(10, c.fishShadow.dist - dt * 22);
@@ -443,8 +448,8 @@ function v85sStep(now){
         }
       }
     } else if(c.st === 'bite'){
-      c.bt -= dt;
-      if(Math.random() < dt * 4) c.fx.push({x: c.wx, y: c.wy, t: 0});
+      c.bt -= dtBite;
+      if(Math.random() < dtAnim * 4) c.fx.push({x: c.wx, y: c.wy, t: 0});
       if(c.bt <= 0){
         // Không bao giờ mất cá bực bội: cá bơi đi, phao ở lại thử tiếp ngay!
         c.fishShadow.show = 0;
@@ -676,7 +681,7 @@ function v85sCss(){
   st.id = 'v85sCss';
   st.textContent = `
 #v85sHud{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translate(-50%,10px);opacity:0;pointer-events:none;z-index:56;
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:min(610px,94vw);padding:8px 12px;border-radius:16px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:min(780px,94vw);padding:8px 12px;border-radius:16px;
   background:rgba(255,248,230,.95);border:3px solid #6b4a2a;box-shadow:0 4px 0 rgba(40,28,16,.28);font:700 14px/1.4 Nunito,sans-serif;color:#3a2410;transition:opacity 262ms,transform 262ms}
 #v85sHud.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #v85sHud .info{display:flex;flex-direction:column;gap:2px}
@@ -684,9 +689,9 @@ function v85sCss(){
 #v85sHud .info small{font-size:14px;color:#6b4a2a}
 #v85sHud button{min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:2px solid #6b4a2a;background:#fff;font:800 14px Nunito,sans-serif;color:#3a2410;cursor:pointer}
 #v85sHud button.act{background:#ffd23f;box-shadow:0 2px 0 #c99210}
-#v85sHud button.bite{background:#ff9800;color:#fff;border-color:#8a3a00;animation:v85sPulse .42s ease-in-out infinite alternate}
+#v85sHud button.bite{background:#ffb703;color:#3a2410;border-color:#8a3a00;box-shadow:0 2px 0 #8a3a00;animation:v85sPulse .42s ease-in-out infinite alternate}
 @keyframes v85sPulse{from{transform:scale(1)}to{transform:scale(1.05)}}
-@media (orientation:portrait) and (max-width:480px){#v85sHud{bottom:calc(env(safe-area-inset-bottom,0px) + 244px)}}
+@media (orientation:portrait) and (max-width:480px){#v85sHud{bottom:calc(env(safe-area-inset-bottom,0px) + 190px);width:min(368px,94vw);padding:7px 9px;gap:6px}#v85sHud .info{width:100%;text-align:center}#v85sHud button{flex:1 1 44%;padding:0 8px}}
 @media (orientation:landscape) and (max-height:480px){#v85sHud{bottom:calc(env(safe-area-inset-bottom,0px) + 64px);padding:6px 10px}}
 
 #v85sCard{position:fixed;inset:0;z-index:72;display:none;place-items:center;background:rgba(20,14,8,.52);padding:12px}
@@ -894,7 +899,7 @@ function v85sAddSpots(){
   };
 
   // 1. Ao (pond - Hồ câu thư giãn)
-  reg({id:'v85s-ao-cau', khu:'pond', u:0.5, v:0.65, dx:0, dy:-68, noi:'ao', nhan:'Câu cá cầu gỗ ao'});
+  reg({id:'v85s-ao-cau', khu:'pond', u:0.43, v:0.65, dx:14, dy:-68, noi:'ao', nhan:'Câu cá cầu gỗ ao'});
   reg({id:'v85s-ao-tay', khu:'pond', u:0.09, v:0.48, dx:76, dy:0, noi:'ao', nhan:'Câu cá bờ ao'});
 
   // 2. Hồ (lake - Hồ cá Koi)
