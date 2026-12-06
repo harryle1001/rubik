@@ -26,14 +26,16 @@ function gridOf(img, axis){
     const g = Math.abs(lum(d, a) - lum(d, b)); if(g > 28) hist[n] += g;
   }
   let best = { P: 0, s: 0, o: 0 }; const cand = [];
-  for(let P = 2.5; P <= 12; P += .01){
+  for(let P = 4.5; P <= 8; P += .01){
     let re = 0, im = 0, tot = 0;
     for(let n = 0; n < N; n++){ const v = hist[n]; if(!v) continue; const a = 2*Math.PI*n/P; re += v*Math.cos(a); im += v*Math.sin(a); tot += v; }
     const s = Math.hypot(re, im)/(tot || 1); cand.push({ P, s, o: ((Math.atan2(im, re)/(2*Math.PI))*P + P) % P });
     if(s > best.s) best = cand[cand.length - 1];
   }
   // ước số của P thật cũng đồng pha → lấy P LỚN nhất còn đạt 85% điểm cao nhất
-  const ok = cand.filter(c => c.s >= best.s*.85); return ok[ok.length - 1];
+  // ảnh Flow 1376px ≈ 240 điểm ảnh ngang → ô ≈ 5,73px; điểm đồng pha thấp (ảnh không sắc lưới) thì dùng cỡ đó
+  if(best.s < .5) return { P: N === img.W ? img.W/240 : img.W/240, s: best.s, o: 0 };
+  return best;
 }
 
 function snap(img, P, ox, oy){
