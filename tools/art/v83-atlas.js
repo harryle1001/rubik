@@ -58,7 +58,7 @@ function zone(dir, code){
 
 fs.mkdirSync(OUT, { recursive: true });
 const atlasFile = path.join(OUT, 'atlas.json'), atlas = fs.existsSync(atlasFile) ? JSON.parse(fs.readFileSync(atlasFile, 'utf8')) : {};
-for(const job of fs.readdirSync(SRC).filter(d => /v83-[a-f]-/.test(d))){
+for(const job of fs.readdirSync(SRC).filter(d => /v83/.test(d))){
   for(const code of fs.readdirSync(path.join(SRC, job))){
     const dir = path.join(SRC, job, code); if(!fs.existsSync(path.join(dir, 'vat.json')) || (ONLY.length && !ONLY.includes(code))) continue;
     try { const z = zone(dir, code); if(z){ atlas[code] = z; console.log(`${code}: ${Object.keys(z.spr).length} vật, ${z.w}×${z.h}`); } } catch(e){ console.log(`${code}: LỖI ${e.message}`); }
@@ -66,7 +66,7 @@ for(const job of fs.readdirSync(SRC).filter(d => /v83-[a-f]-/.test(d))){
 }
 // thẻ cảnh: <khu>/canh.png → assets/art-v83/canh/<khu>.jpg (rộng 610 = 377·φ), ghi danh sách vào atlas._canh
 const CANH = path.join(OUT, 'canh'); fs.mkdirSync(CANH, { recursive: true }); atlas._canh = atlas._canh || {};
-for(const job of fs.readdirSync(SRC).filter(d => /v83-[a-f]-/.test(d))){
+for(const job of fs.readdirSync(SRC).filter(d => /v83/.test(d))){
   for(const code of fs.readdirSync(path.join(SRC, job))){
     const src = path.join(SRC, job, code, 'canh.png'); if(!fs.existsSync(src) || (ONLY.length && !ONLY.includes(code))) continue;
     try { require('child_process').execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-vf', 'scale=610:-2:flags=lanczos', '-q:v', '4', path.join(CANH, code + '.jpg')]); atlas._canh[code] = 1; } catch(e){ console.log(code + ': LỖI thẻ cảnh ' + e.message); }
