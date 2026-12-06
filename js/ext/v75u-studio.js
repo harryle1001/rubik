@@ -556,6 +556,7 @@ function v75uFabPos(){
   else if(b.style.top){ b.style.top = ''; b.style.right = ''; }
 }
 function v75uOnResize(){
+  V75U._lk = '';
   const k = v75uKindNow(); if(k !== V75U.kind){ V75U.kind = k; for(const key in V75U.B){ const el = v75uEl(key); if(el){ v75uFitOff(el); el.style.removeProperty('translate'); el.style.removeProperty('scale'); el.style.removeProperty('transform-origin'); } } }
   v75uAll(); if(V75U.arr){ v75uSelect(null); v75uFrames(); } v75uPanelFill();
 }
@@ -570,7 +571,8 @@ function v75uInit(){
     if(e.code !== 'KeyU' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target;
     if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     if(typeof openModal !== 'undefined' && openModal) return; e.preventDefault(); if(V75U.arr) v75uArr(false, true); else if(V75U.panel.hidden) v75uOpen(); else v75uClose(); }, true);
-  setInterval(() => { try { v75uFabPos(); v75uProf(); v75uZoom(); if(!V75U.arr) v75uCheck(); } catch(e){ console.warn('v75u', e); } }, 1000);
+  let chkN = 0;
+  setInterval(() => { try { v75uProf(); v75uZoom(); if(V75U.arr){ v75uFabPos(); v75uCheck(); } else if(++chkN % 4 === 0){ const lk = innerWidth + '|' + innerHeight + '|' + document.body.className + '|' + (V75U.S ? V75U.S.t : 0); if(V75U._lk !== lk){ V75U._lk = lk; v75uFabPos(); v75uCheck(); } } } catch(e){ console.warn('v75u', e); } }, 1000);
   v75uFabPos(); v75uAll();
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v75u = {V75U, v75uOpen, v75uArr, v75uAll, v75uKindNow, v75uApplyLayout, v75uExportLayout, v75uPairs, v75uResolve};
 }
