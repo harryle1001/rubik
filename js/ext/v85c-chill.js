@@ -138,7 +138,7 @@ function v85cEnsureUI(){
     const st = document.createElement('style'); st.id = 'v85cCss';
     st.textContent =
       'body.v85c-on #v85bBar,body.v85c-on #v85ePill,body.v85c-on #v83fCard{opacity:0;pointer-events:none;transition:opacity 424ms}' +
-      'html body.v85c-on #mentor.mentor{display:none!important}' +
+      'html body.v85c-on #mentor.mentor,body.v85c-on .floater,body.v85c-on #toast,body.v85c-on .lvlup,body.v85c-on #v70eAch{display:none!important}' +
       '#v85cSky{position:fixed;inset:0;width:100vw;height:100vh;z-index:58;opacity:0;pointer-events:none;transition:opacity 424ms ease,transform 686ms cubic-bezier(.22,1,.36,1);image-rendering:pixelated;touch-action:none;transform:translateY(26px)}' +
       '#v85cSky.open{opacity:1;transform:translateY(0);pointer-events:auto}' +
       '#v85cCam{position:fixed;top:max(16px,calc(env(safe-area-inset-top,0px) + 12px));right:max(16px,calc(env(safe-area-inset-right,0px) + 12px));' +
@@ -498,6 +498,7 @@ function v85cInit(){
   if(typeof render === 'function') render = skipHidden(render);
   if(typeof renderFeeds === 'function') renderFeeds = skipHidden(renderFeeds);
   if(typeof renderMini === 'function') renderMini = skipHidden(renderMini);
+  if(typeof drawConfetti === 'function') drawConfetti = skipHidden(drawConfetti);
 }
 if(typeof v79kWorld === 'function'){
   const v85cW0 = v79kWorld;
