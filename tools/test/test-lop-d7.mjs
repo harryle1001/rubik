@@ -211,16 +211,18 @@ async function enterTestGame(page, nick) {
   await sleep(600);
   await page.evaluate(n => window.__dbg(`PROF = newProfile(${JSON.stringify(n)}, Object.assign({}, PRESETS[0].look, {preset: PRESETS[0].n})); enterGame();`), nick);
   await sleep(1200);
-  // đóng popup chào mừng nếu có
-  for (let i = 0; i < 4; i++) {
+  // đóng mọi popup chào mừng (v78f, v70e điểm danh…)
+  for (let i = 0; i < 6; i++) {
     const clicked = await page.evaluate(() => {
-      const b = [...document.querySelectorAll('button')].find(x => x.offsetParent && /^\W*(Bỏ qua|Để sau)/.test(x.textContent.trim()));
+      const vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+      const b = [...document.querySelectorAll('button')].find(x => vis(x) && (/^\W*(Bỏ qua|Để sau)/.test(x.textContent.trim()) || x.getAttribute('aria-label') === 'Đóng' || x.classList.contains('mclose') || x.classList.contains('v70eX')));
       if (b) { b.click(); return true; }
       return false;
     });
     if (!clicked) break;
-    await sleep(400);
+    await sleep(350);
   }
+  await page.evaluate(() => { const p = document.getElementById('v70ePanel'); if (p) p.hidden = true; });
 }
 
 function auditLayout(minTap, minFont) {
@@ -279,7 +281,7 @@ function auditLayout(minTap, minFont) {
       await sleep(500);
       const hasFreeChatBefore = await pOld.locator('#lbText').count();
       await pOld.screenshot({ path: path.join(OUT_DIR, 'truoc-lobby-chat.png') });
-      await pOld.evaluate(() => hideModal());
+      await pOld.evaluate(() => window.__dbg('hideModal()'));
       await sleep(300);
       await pOld.screenshot({ path: path.join(OUT_DIR, 'truoc-pc-1280x720.png') });
       assert('Ban cu (tong-v86) co o chat tu do #lbText', hasFreeChatBefore === 1);
@@ -305,6 +307,7 @@ function auditLayout(minTap, minFont) {
     await Promise.all([enterTestGame(pGv, 'CoGiao'), enterTestGame(pHs, 'SocNho')]);
 
     // GV tạo lớp
+    await pGv.evaluate(() => { const p = document.getElementById('v70ePanel'); if (p) p.hidden = true; if (window.__dbg) try { window.__dbg('V70E.ckAsk = v70eDay()'); } catch(e){} });
     await pGv.locator('#hLop').click();
     await sleep(300);
     await pGv.locator('#v87cTabGv').click();
@@ -316,6 +319,7 @@ function auditLayout(minTap, minFont) {
     assert('GV tao ma lop 6 ky tu', /^[A-Z2-9]{6}$/.test(classCode), classCode);
 
     // HS thử nhập PII (email, SĐT) -> phải bị chặn
+    await pHs.evaluate(() => { const p = document.getElementById('v70ePanel'); if (p) p.hidden = true; if (window.__dbg) try { window.__dbg('V70E.ckAsk = v70eDay()'); } catch(e){} });
     await pHs.locator('#hLop').click();
     await sleep(300);
     await pHs.locator('#v87cCodeIn').fill(classCode);
@@ -357,11 +361,7 @@ function auditLayout(minTap, minFont) {
     const hasFreeChatAfter = await pHs.locator('#lbText').count();
     assert('Da go bo input chat tu do #lbText', hasFreeChatAfter === 0);
     const gfNoteTag = await pHs.evaluate(() => {
-      openMarket('gift');
-      const el = document.getElementById('gfNote');
-      const tag = el ? el.tagName : '';
-      hideModal();
-      return tag;
+      return window.__dbg("openMarket('gift'); const el = document.getElementById('gfNote'); const tag = el ? el.tagName : ''; hideModal(); tag;");
     });
     assert('Cho tang qua #gfNote la SELECT chon san (khong input tu do)', gfNoteTag === 'SELECT', gfNoteTag);
     const hqSafeOk = await pHs.evaluate(() => {
@@ -377,8 +377,8 @@ function auditLayout(minTap, minFont) {
     assert('HQ_SAFE (fb-bridge) chan chat tu do, email, SDT, zalo', hqSafeOk);
 
     // Test gửi câu chọn sẵn từ HS -> GV nhận được
-    await pHs.locator('#mLop [data-close]').click();
-    await pGv.locator('#mLop [data-close]').click();
+    await pHs.evaluate(() => window.__dbg('hideModal()'));
+    await pGv.evaluate(() => window.__dbg('hideModal()'));
     await sleep(300);
     await pGv.evaluate(() => window.__dbg('V45O.oldLobby()'));
     await pHs.evaluate(() => window.__dbg('V45O.oldLobby()'));
@@ -450,7 +450,7 @@ function auditLayout(minTap, minFont) {
       });
       await page.goto('http://localhost:8771/?bundle', { waitUntil: 'load', timeout: 60000 });
       await enterTestGame(page, 'KhungTest');
-      const stageAudit = await page.evaluate(({ mt, mf }) => ({ ...auditLayout(mt, mf) }), { mt: vp.touch ? 44 : 24, mf: 14 });
+      const stageAudit = await page.evaluate(({ fnSrc, mt, mf }) => eval('(' + fnSrc + ')')(mt, mf), { fnSrc: auditLayout.toString(), mt: vp.touch ? 44 : 24, mf: 14 });
       // Mở modal Lớp học trên khung hình này để kiểm tra tràn / nút nhỏ / chữ nhỏ
       await page.evaluate(() => window.__dbg('v87cOpen("hs")'));
       await sleep(400);
@@ -464,9 +464,9 @@ function auditLayout(minTap, minFont) {
         return { overflowX: document.documentElement.scrollWidth - vw, smallTap, smallText, off };
       }, { mt: vp.touch ? 44 : 24, mf: 14 });
       await page.screenshot({ path: path.join(OUT_DIR, vp.name + '.png') });
-      results.viewports.push({ name: vp.name, w: vp.w, h: vp.h, errs, modalAudit });
+      results.viewports.push({ name: vp.name, w: vp.w, h: vp.h, errs, stageAudit, modalAudit });
       assert(`${vp.name}: 0 loi console`, errs.length === 0, errs.join('; '));
-      assert(`${vp.name}: 0 tran ngang & 0 nut nho trong #mLop`, modalAudit.overflowX <= 0 && modalAudit.smallTap.length === 0 && modalAudit.smallText.length === 0, JSON.stringify(modalAudit));
+      assert(`${vp.name}: 0 tran ngang & 0 nut nho trong #mLop`, modalAudit.overflowX <= 0 && modalAudit.smallTap.length === 0 && modalAudit.smallText.length === 0 && stageAudit.overflowX <= 0, JSON.stringify({ stageOverflow: stageAudit.overflowX, modalAudit }));
       await ctx.close();
     }
   } finally {
