@@ -31,7 +31,7 @@ function v83fBuild(){
     for(const it of V83F.dat[id]){ const o = it[3] || {}, src = o.tu || id, A = V83F.at[src], q = A && A.spr[it[0]];
       if(!q){ if(!V83F['w_' + src + it[0]]){ V83F['w_' + src + it[0]] = 1; console.warn('v83f: không có vật "' + it[0] + '" trong khu ' + src); } continue; }
       const s = o.s || 1, w = q[2]*s, h = q[3]*s, x = Math.round(r.x0 + (r.x1 - r.x0)*it[1]), y = Math.round(r.y0 + (r.y1 - r.y0)*it[2]);
-      (old ? zo : out).push({src, q, x, y, w, h, lat:!!o.lat, bong:o.bong !== 0, nen:!!o.nen}); } }
+      (old ? zo : out).push({src, q, x, y, w, h, lat:!!o.lat, bong:o.bong !== 0, nen:!!o.nen, k:it[0], khu:id, old}); } }
   out.sort((a, b) => a.y - b.y); V83F.zo = zo; return V83F.list = out;
 }
 function v83fDraw(g, t, lod){
