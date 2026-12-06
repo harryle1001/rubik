@@ -312,7 +312,7 @@ function v85bCss(){
       'body.touchdev #v85bBar{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 68px)}' +
     '}' +
     // Modal túi đồ
-    '#v85bTui{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(20,14,8,.58);opacity:0;transition:opacity 262ms ease}' +
+    '#v85bTui{position:fixed;inset:0;z-index:105;display:none;place-items:center;background:rgba(20,14,8,.58);opacity:0;transition:opacity 262ms ease}' +
     '#v85bTui.on{display:grid;opacity:1}' +
     '#v85bTui .k{width:min(620px,94vw);max-height:88dvh;overflow:auto;border-radius:16px;background:#fff8e6;border:3px solid #6b4a2a;padding:16px;font:700 16px/1.618 Nunito,sans-serif;color:#3a2410;box-shadow:0 16px 42px rgba(0,0,0,.45);animation:v85bPop 262ms cubic-bezier(.2,.8,.2,1)}' +
     '#v85bTui .h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:24px;font-weight:800}' +
@@ -338,8 +338,8 @@ function v85bCss(){
     '#v85bTui .dock-o kbd{position:absolute;left:4px;top:2px;font:800 14px/1 Nunito,sans-serif;color:#7a5832;pointer-events:none}' +
     '#v85bTui .dock-o small{position:absolute;right:3px;bottom:2px;font:800 14px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#4a2f14;background:rgba(255,248,230,.92);padding:0 3px;border-radius:6px;pointer-events:none}' +
     // Bóng kéo thả & thẻ mô tả chạm giữ
-    '.v85b-ghost{position:fixed;z-index:95;pointer-events:none;width:54px;height:54px;border-radius:12px;background:#fff8e6;border:2px solid #ffd23f;box-shadow:0 8px 20px rgba(0,0,0,.35);display:grid;place-items:center;transform:translate(-50%,-50%) scale(1.08);opacity:.94}' +
-    '#v85bTip{position:fixed;z-index:96;max-width:min(280px,86vw);padding:10px 12px;border-radius:14px;background:#fffaf0;border:2px solid #6b4a2a;box-shadow:0 10px 26px rgba(0,0,0,.38);font:600 14px/1.5 Nunito,sans-serif;color:#3a2410;animation:v85bPop 162ms ease}' +
+    '.v85b-ghost{position:fixed;z-index:110;pointer-events:none;width:54px;height:54px;border-radius:12px;background:#fff8e6;border:2px solid #ffd23f;box-shadow:0 8px 20px rgba(0,0,0,.35);display:grid;place-items:center;transform:translate(-50%,-50%) scale(1.08);opacity:.94}' +
+    '#v85bTip{position:fixed;z-index:112;max-width:min(280px,86vw);padding:10px 12px;border-radius:14px;background:#fffaf0;border:2px solid #6b4a2a;box-shadow:0 10px 26px rgba(0,0,0,.38);font:600 14px/1.5 Nunito,sans-serif;color:#3a2410;animation:v85bPop 162ms ease}' +
     '#v85bTip b{font-size:16px;display:block;margin-bottom:2px}#v85bTip .meta{font-size:14px;color:#7a5832;margin-bottom:4px}' +
     '@media (prefers-reduced-motion:reduce){#v85bBar button,#v85bTui,#v85bTui .k,#v85bTui .o,#v85bTui .ct,#v85bTui .dock-o,#v85bTip{animation:none!important;transition:none!important}}';
   document.head.appendChild(st);
