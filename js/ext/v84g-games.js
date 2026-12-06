@@ -158,7 +158,7 @@ const V84G_CSS = `
 .v84gTime{min-width:60px;justify-content:center}
 .v84gTime.low b{color:#ff6b6b}
 #v84gBar{position:absolute;top:0;left:0;width:100%;height:4px;background:linear-gradient(90deg,#2fbf71,#ffd23f,#ff6f61);transform-origin:0 50%;will-change:transform;z-index:3}
-@media (max-width:520px){#v84gTop{padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 6px;gap:6px}.v84gGrp{gap:6px}.v84gBtn{padding:0 10px;font-size:15px}#v84gClose span{display:none}.v84gPill{padding:4px 9px;gap:6px;font-size:13px}.v84gPill b{font-size:16px}.v84gTime{min-width:50px}}
+@media (max-width:520px){#v84gTop{padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 6px;gap:6px}.v84gGrp{gap:6px}.v84gBtn{padding:0 10px;font-size:15px}#v84gClose span{display:none}.v84gPill{padding:4px 9px;gap:6px;font-size:14px}.v84gPill b{font-size:16px}.v84gTime{min-width:50px}}
 #v84gCard{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:16px;background:rgba(10,16,30,.56);backdrop-filter:blur(4px);animation:v84gIn 262ms ease}
 #v84gCard[hidden]{display:none}
 .v84gPan{width:min(92vw,420px);background:#fff8e6;color:#3a2410;border:4px solid #6b4a2a;border-radius:26px;padding:26px;box-shadow:0 16px 42px rgba(0,0,0,.45);text-align:center}
@@ -173,7 +173,7 @@ const V84G_CSS = `
 .v84gRow .v84gBtn{flex:1;min-width:120px}
 .v84gBtn.sec{background:#e7d5b0;border-color:#9e784b;color:#3a2410}
 .v84gNew{display:inline-block;padding:4px 12px;border-radius:12px;background:#ff6f3c;color:#fff;font:800 14px/1.3 Nunito,sans-serif;margin-bottom:10px}
-@keyframes v84gIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes v84gIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media (orientation:landscape) and (max-height:460px){
   #v84gTop{padding:6px 12px}
   .v84gBtn,.v84gPill{min-height:44px;padding:4px 12px;font-size:14px}
@@ -404,7 +404,7 @@ const V84G_MODES = {
   // G7 · Đua xe đạp 3 làn
   g7:{
     init(){
-      V84G.state = {lane:1, lx:1, obs:[], spawnT:.3, scroll:0, slow:0, distAcc:0};
+      V84G.state = {lane:1, downLane:1, lx:1, obs:[], spawnT:.3, scroll:0, slow:0, distAcc:0};
     },
     laneGeo(cw){
       const roadW = Math.min(cw*.82, 420), x0 = (cw - roadW)/2, lw = roadW/3;
@@ -415,13 +415,14 @@ const V84G_MODES = {
       if(nl !== S.lane){ S.lane = nl; v84gSfx('miss'); }
     },
     down(x){
+      V84G.state.downLane = V84G.state.lane;
       const g = this.laneGeo(V84G.cw);
       if(x < g.x0 + g.lw) this.setLane(0);
       else if(x > g.x0 + g.lw*2) this.setLane(2);
       else this.setLane(1);
     },
     up(x, y, dx, dy, moved){
-      if(moved && Math.abs(dx) > 26){ this.setLane(V84G.state.lane + (dx > 0 ? 1 : -1)); }
+      if(moved && Math.abs(dx) > 26){ this.setLane(V84G.state.downLane + (dx > 0 ? 1 : -1)); }
     },
     key(dx){ if(dx) this.setLane(V84G.state.lane + (dx > 0 ? 1 : -1)); },
     spawnObj(){
@@ -678,10 +679,10 @@ function v84gSigns(){
   V84G._pg = hasPg;
   const out = [];
   if(typeof R !== 'object') return out;
-  if(R.flowerfield) out.push({id:'g5', name:'Bắt bướm', x:Math.round(R.flowerfield.x + R.flowerfield.w*(1 - 1/V84G_PHI)), y:R.flowerfield.y + R.flowerfield.h - 70, spr:'buom1', col:'#ffb347'});
+  if(R.flowerfield) out.push({id:'g5', name:'Bắt bướm', x:R.flowerfield.x + 680, y:R.flowerfield.y + R.flowerfield.h - 58, spr:'buom1', col:'#ffb347'});
   if(R.picnic) out.push({id:'g6', name:'Thả diều', x:Math.round(R.picnic.x + R.picnic.w*.82), y:R.picnic.y + R.picnic.h - 32, spr:'dieu1', col:'#ff6f61'});
-  if(R.skate) out.push({id:'g7', name:'Đua xe đạp', x:R.skate.x + 16, y:R.skate.y + R.skate.h + 12, spr:'xe1', col:'#3d7bff'});
-  // Trốn tìm: ưu tiên khu mới 'playground' (nếu đã khai ở v83f-d-moi), dự phòng đặt ở Khu chơi Rubik (rubikyard)
+  if(R.skate) out.push({id:'g7', name:'Đua xe đạp', x:R.skate.x + 36, y:R.skate.y + R.skate.h + 14, spr:'xe1', col:'#3d7bff'});
+  // Trốn tìm: ưu tiên khu mới 'playground' (nếu đã khai ở v83f-d-moi), dự phòng đặt ở góc mở Khu chơi Rubik (rubikyard)
   let g8Added = false;
   if(hasPg && typeof v46ToOld === 'function'){
     try {
@@ -695,7 +696,7 @@ function v84gSigns(){
     } catch(e){}
   }
   if(!g8Added && R.rubikyard){
-    out.push({id:'g8', name:'Trốn tìm', x:Math.round(R.rubikyard.x + R.rubikyard.w/V84G_PHI), y:R.rubikyard.y + R.rubikyard.h - 22, spr:'ban2', col:'#2fbf71'});
+    out.push({id:'g8', name:'Trốn tìm', x:R.rubikyard.x + R.rubikyard.w - 42, y:R.rubikyard.y + R.rubikyard.h - 16, spr:'ban2', col:'#2fbf71'});
   }
   return (V84G.signs = out);
 }
