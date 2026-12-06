@@ -136,6 +136,7 @@ function v85cEnsureUI(){
     const st = document.createElement('style'); st.id = 'v85cCss';
     st.textContent =
       'body.v85c-on #v85bBar,body.v85c-on #v85ePill,body.v85c-on #v83fCard{opacity:0;pointer-events:none;transition:opacity 424ms}' +
+      'html body.v85c-on #mentor.mentor{display:none!important}' +
       '#v85cSky{position:fixed;inset:0;width:100vw;height:100vh;z-index:58;opacity:0;transition:opacity 424ms ease,transform 686ms cubic-bezier(.22,1,.36,1);image-rendering:pixelated;touch-action:none;transform:translateY(26px)}' +
       '#v85cSky.open{opacity:1;transform:translateY(0)}' +
       '#v85cCam{position:fixed;top:max(16px,calc(env(safe-area-inset-top,0px) + 12px));right:max(16px,calc(env(safe-area-inset-right,0px) + 12px));' +
@@ -215,7 +216,7 @@ function v85cCheckMoments(m){
 function v85cThoat(){ if(typeof V85E === 'object' && V85E.cur) v85eLeave(); v85cDong(); }
 function v85cDong(){
   if(!V85C.mo) return;
-  V85C.mo = false; V85C.tay = false; V85C.cho = 0;
+  V85C.mo = false; V85C.tay = false; V85C.cho = 0; V85C.cho0 = 0;
   if(V85C.poemEl) V85C.poemEl.classList.remove('on');
   if(V85C.noteEl) V85C.noteEl.classList.remove('on');
   const cv = V85C.cv;
@@ -231,9 +232,9 @@ function v85cDong(){
 function v85cVong(){
   if(!V85C.mo){ V85C.raf = 0; return; }
   V85C.raf = requestAnimationFrame(now => {
-    const dt = Math.min(.05, Math.max(0, (now - V85C.last)/1000));
+    const rawDt = Math.max(0, (now - V85C.last)/1000), dt = Math.min(.05, rawDt);
     V85C.last = now; V85C.t += dt;
-    try { v85cVe(dt); } catch(e){ console.warn('v85c', e); }
+    try { v85cVe(dt, rawDt); } catch(e){ console.warn('v85c', e); }
     v85cVong();
   });
 }
@@ -254,14 +255,15 @@ function v85cSyncWeather(W, H){
     v85cSortMay();
   }
 }
-function v85cVe(dt){
+function v85cVe(dt, rawDt){
   const g = V85C.g, W = V85C.cv.width, H = V85C.cv.height, m = v85cMau(), hz = V85C.bien ? H*.618 : H, T = V85C.t;
+  const wallDt = rawDt != null ? Math.min(.5, rawDt) : dt;
   g.imageSmoothingEnabled = false;
   v85cSyncWeather(W, H);
   v85cCheckMoments(m);
-  v85cPoemTick(dt);
+  v85cPoemTick(wallDt);
   // máy quay lướt lên trời mượt (686 ms)
-  if(V85C.pan < 1) V85C.pan = v85cRM() ? 1 : Math.min(1, V85C.pan + dt/.686);
+  if(V85C.pan < 1) V85C.pan = v85cRM() ? 1 : Math.min(1, V85C.pan + wallDt/.686);
   const pan = 1 - Math.pow(1 - V85C.pan, 3), panY = (1 - pan)*hz*.48;
 
   // nền trời (cache gradient khi màu không đổi)
@@ -435,18 +437,34 @@ function v85cChup(){
 }
 
 // ---------- nối với điểm E kiểu 'ngam' ----------
+function v85cKey(e){
+  if(!V85C.mo) return;
+  if(e.code === 'Escape' || e.code === 'KeyE' || /^(Arrow|Key[WASD]$)/.test(e.code)){
+    e.preventDefault(); e.stopImmediatePropagation(); v85cThoat();
+  }
+}
+window.addEventListener('keydown', v85cKey, true);
+
 function v85cInit(){
   if(/[?&]nov85c/.test(location.search)){ V85C.on = false; return; }
   // tạm khai 1 điểm E kiểu 'ngam' tại Sân Rubik để kiểm thử khi chưa có dữ liệu A13
   if(typeof v85Act === 'function' && typeof V85E === 'object' && !V85E.list.some(a => a.kieu === 'ngam')){
     v85Act({id:'v85c-thu-ngam', khu:'rubikyard', u:.5, v:.86, kieu:'ngam', nhan:'Nằm ngắm trời', loi:'Gió thổi mát rượi, nằm ngắm mây trôi nào…'});
   }
+  if(typeof v85eLeave === 'function'){
+    const v85cL0 = v85eLeave;
+    v85eLeave = function(){ const r = v85cL0.apply(this, arguments); if(V85C.mo && !V85C.tay) v85cDong(); return r; };
+  }
   setInterval(() => {
     const c = typeof V85E === 'object' && V85E.cur;
     if(c && c.q && c.q.k === 'ngam'){
-      if(!V85C.mo){ V85C.cho += .162; if(V85C.cho >= 1.6){ v85cMo({bien:!!c.q.a.bien}); V85C.tay = false; } }
+      if(!V85C.mo){
+        if(!V85C.cho0) V85C.cho0 = Date.now();
+        V85C.cho = (Date.now() - V85C.cho0)/1000;
+        if(V85C.cho >= 1.6){ v85cMo({bien:!!c.q.a.bien}); V85C.tay = false; }
+      }
     } else {
-      V85C.cho = 0;
+      V85C.cho = 0; V85C.cho0 = 0;
       if(V85C.mo && !V85C.tay) v85cDong();
     }
   }, 162);
@@ -459,12 +477,17 @@ function v85cInit(){
     }
   }, 686);
   window.addEventListener('resize', () => { if(V85C.mo) v85cSize(); });
-  window.addEventListener('keydown', e => {
-    if(!V85C.mo) return;
-    if(e.code === 'Escape' || e.code === 'KeyE' || /^(Arrow|Key[WASD]$)/.test(e.code)){
-      e.preventDefault(); e.stopImmediatePropagation(); v85cThoat();
+}
+if(typeof v79kWorld === 'function'){
+  const v85cW0 = v79kWorld;
+  v79kWorld = function(){
+    if(V85C.mo && V85C.cv){
+      const pe = V85C.cv.style.pointerEvents;
+      V85C.cv.style.pointerEvents = 'none';
+      try { return v85cW0.apply(this, arguments); } finally { V85C.cv.style.pointerEvents = pe; }
     }
-  }, true);
+    return v85cW0.apply(this, arguments);
+  };
 }
 if(typeof v83fInit === 'function'){
   const v85cPrev = v83fInit;
