@@ -61,10 +61,13 @@ function clearBg(s, tol){
   for(let x = 0; x < s.w; x++){ push(x, 0); push(x, s.h - 1); } for(let y = 0; y < s.h; y++){ push(0, y); push(s.w - 1, y); }
   while(st.length){ const i = st.pop(), x = i % s.w, y = (i - x)/s.w; push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1); }
   // bóng elip dưới vật: nền sẫm hơn một chút, cùng tông → cũng coi là trống (lấp tiếp từ vùng trống)
-  const shade = p => { const r = p[0]/bg[0], g = p[1]/bg[1], b = p[2]/bg[2], m = (r + g + b)/3; return m > .62 && m < .97 && Math.abs(r - m) < .06 && Math.abs(g - m) < .06 && Math.abs(b - m) < .08; };
+  // bóng Flow: nền kem bị làm tối, ngả ô-liu (kênh xanh dương tụt nhiều hơn) — đỏ và lục vẫn tụt gần bằng nhau (gỗ/cát thì đỏ giữ cao hơn lục)
+  const shade = p => { const r = p[0]/bg[0], g = p[1]/bg[1], b = p[2]/bg[2]; return r > .45 && r < .98 && Math.abs(r - g) < .075 && b > g - .3 && b < g + .05; };
   const q = []; for(let i = 0; i < out.length; i++) if(out[i]) q.push(i);
   const push2 = (x, y) => { if(x < 0 || y < 0 || x >= s.w || y >= s.h) return; const i = y*s.w + x; if(out[i] || !shade(s.px[i])) return; out[i] = 1; q.push(i); };
   while(q.length){ const i = q.pop(), x = i % s.w, y = (i - x)/s.w; push2(x + 1, y); push2(x - 1, y); push2(x, y + 1); push2(x, y - 1); }
+  // nền kem bị vật bao kín (trong khung xích đu, giữa thang): gần đúng màu nền → cũng trống
+  for(let i = 0; i < out.length; i++) if(!out[i] && Math.hypot(s.px[i][0] - bg[0], s.px[i][1] - bg[1], s.px[i][2] - bg[2]) < 20) out[i] = 1;
   for(let i = 0; i < out.length; i++) if(out[i]) s.px[i] = null;
   s.bg = bg; return s;
 }
