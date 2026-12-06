@@ -143,6 +143,7 @@ function v84wPaintBase(g, x0, y0, w, h, lod){
 function v84wRebake(){
   try {
     if(typeof V46T === 'object'){ V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; }
+    if(typeof V61F === 'object'){ V61F.lastOv = null; V61F.ovJob = null; V61F.job = null; }
     if(typeof V60T_M === 'object'){ V60T_M.T.clear(); V60T_M.ngDirty = true; }
   } catch(e){}
 }
