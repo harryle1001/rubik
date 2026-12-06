@@ -125,31 +125,34 @@ v83fDat('basket', [
   ['coi-2', .68, .90, {s:.618}]
 ]);
 
-// --- 6. ski (Sân trượt tuyết, 500x500 — giữ bảng cũ, cập nhật tên vật {tu:...} sang bộ Pro) ---
+// --- 6. ski (Sân trượt tuyết, 500x500 — bảng vật mới Nano Banana 2.1) ---
+// Vật bỏ qua: cap-treo (dây cáp cắt cụt giữa khoảng không).
+// Tránh đường trượt (u 0.22..0.76), dây kéo (u 0.15), NPC + lều tuyết (u 0.50..0.60, v 0.88..0.94), Nhà gỗ (u 0.78, v 0.88), biển tên (u 0.40, v 0.98).
 v83fDat('ski', [
-  ['van-ski', .06, .18, {s:1.272}],
-  ['van-ski', .06, .45, {s:1.272}],
-  ['van-ski', .06, .74, {s:1.272}],
-  ['van-ski', .94, .20, {s:1.272}],
-  ['van-ski', .94, .52, {s:1.272}],
-  ['bang-diem', .46, .06, {tu:'basket', s:0.618}],
-  ['bien-trong', .34, .08, {tu:'bpad', s:0.618}],
-  ['bien-trong', .60, .08, {tu:'bpad', s:0.618, lat:1}],
-  ['co-goc', .28, .12, {tu:'field'}],
-  ['co-goc', .66, .12, {tu:'field', lat:1}],
-  ['cong-xuat-phat', .82, .24],
-  ['dong-tuyet', .86, .27],
-  ['cong-xuat-phat', .58, .88],
-  ['dong-tuyet', .54, .91],
-  ['lua-trai', .30, .14],
-  ['lua-trai', .64, .14, {lat:1}],
-  ['lua-trai', .63, .92],
-  ['ghe-go', .34, .88],
-  ['ghe-bang', .44, .88, {tu:'patin', s:0.618}],
-  ['tui-the-thao', .48, .93, {tu:'basket', s:0.618}],
-  ['binh-nuoc', .52, .93, {tu:'field', s:0.618}],
-  ['hang-rao-ngan', .38, .09, {tu:'bpad', s:0.618}],
-  ['hang-rao-ngan', .54, .09, {tu:'bpad', s:0.618}],
-  ['hang-rao-dai', .24, .96, {tu:'bpad', s:0.618}],
-  ['hang-rao-ngan', .40, .96, {tu:'bpad', s:0.618}]
+  ['cong-xuat-phat', .48, .12],
+  ['van-ski', .34, .10],
+  ['gay-ski', .37, .10],
+  ['mu-len-do', .31, .13],
+  ['xe-truot', .62, .11],
+  ['xe-truot-2', .67, .12],
+  ['nha-go-tuyet', .88, .26],
+  ['van-ski', .78, .28],
+  ['goc-cay', .79, .33],
+  ['lua-trai', .84, .34],
+  ['cay-thong-tuyet', .94, .16, {s:1.272}],
+  ['cay-thong-tuyet', .95, .45, {s:1.272}],
+  ['doc-tuyet', .88, .58, {s:.618}],
+  ['co-do', .82, .68],
+  ['co-xanh', .88, .72],
+  ['nguoi-tuyet', .90, .86, {s:.618}],
+  ['lua-trai', .70, .94],
+  ['cay-thong-tuyet', .06, .18, {s:1.272}],
+  ['dong-tuyet', .09, .24],
+  ['nguoi-tuyet-nho', .07, .38],
+  ['co-do', .09, .50],
+  ['co-xanh', .09, .62],
+  ['ban-go', .07, .82],
+  ['coc-nong', .06, .80],
+  ['xe-truot', .08, .88],
+  ['nguoi-tuyet-nho', .28, .92]
 ]);
