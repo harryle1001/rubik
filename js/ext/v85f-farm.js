@@ -108,7 +108,7 @@ function v85fPaint(g, x0, y0, w, h, lod){
       if(chin){ g.font = '14px sans-serif'; g.textAlign = 'center'; [[-14, -62], [10, -70], [16, -50], [-6, -46]].forEach(([a, b]) => g.fillText(q.ic || '🍎', x + a, y + b)); g.textAlign = 'left'; } } }
   g.imageSmoothingEnabled = ys;
 }
-function v85fQuaChin(gc, st, t){ const q = V85F_QUA[st.c] || {}; if((t - st.t) < (q.lon || 3)*V85F_NGAY) return false; if(q.mua && !q.mua.includes(v85fMua())) return false; return t - (st.h || 0) >= (q.lai || 1)*V85F_NGAY; }
+function v85fQuaChin(gc, st, t){ if(!st || !st.c) return false; const q = V85F_QUA[st.c] || {}; if((t - st.t) < (q.lon || 3)*V85F_NGAY) return false; if(q.mua && !q.mua.includes(v85fMua())) return false; return t - (st.h || 0) >= (q.lai || 1)*V85F_NGAY; }
 function v85fOvDirty(){ clearTimeout(V85F.ovT); V85F.ovT = setTimeout(() => { try { V46T.ov = null; } catch(e){} }, 686); }
 function v85fBan(x, y, px, py){   // xoá đúng ô nền (lod 0 + 1) + ô góc nhìn thứ 3 chứa vùng quanh (x, y) → tự vẽ lại
   px = px || 42; py = py || 110;
@@ -382,10 +382,19 @@ function v85fInit(){
     const di0 = v60tDrawItem; v60tDrawItem = function(g, o, C, se, dt, dark){ if(o.t === 99){ try { v85fVeConTps(g, o, C); } catch(e){} return; } return di0.apply(this, arguments); };
   }
   if(typeof v85ActNguon === 'function') v85ActNguon(v85fHanh);
+  if(typeof v85eE === 'function'){ const ve0 = v85eE; v85eE = function(){ if(typeof V85E === 'object' && V85E.cur && V85E.cur.lam){ V85E.cur = null; try { v85eScan(); } catch(e){} } return ve0.apply(this, arguments); }; }
   if(typeof v85bMo === 'function'){ const bm0 = v85bMo; v85bMo = function(){ const r = bm0.apply(this, arguments); try { v85fInjectBagBtn(); } catch(e){} return r; }; }
   if(typeof v85bTui === 'function'){ const bt0 = v85bTui; v85bTui = function(){ const r = bt0.apply(this, arguments); try { v85fInjectBagBtn(); } catch(e){} return r; }; }
   window.addEventListener('keydown', e => { if(e.code === 'Escape'){ const d = document.getElementById('v85fSoDlg'); if(d && d.classList.contains('on')){ e.preventDefault(); e.stopImmediatePropagation(); d.classList.remove('on'); } } }, true);
   let last = performance.now(); setInterval(() => { const n = performance.now(); try { v85fConBuoc(Math.min(.5, (n - last)/1000)); } catch(e){} last = n; }, 100);
   let tickAcc = 0; setInterval(() => { tickAcc += 424; if(V85F.tua > 1 || tickAcc >= 1618){ tickAcc = 0; try { v85fTick(); } catch(e){} } }, 424);
+  // [TEST_TEMP] ruong/goc/chuong thu tam de kiem thu — se xoa truoc khi nop
+  if(!V85F.ruong.length){
+    v85fRuong({id:'test-ruong', dx:-840, dy:-600, w:182, h:130});
+    v85fGoc({id:'test-goc-1', dx:-700, dy:-620, loai:'chuoi'});
+    v85fGoc({id:'test-goc-2', dx:-700, dy:-520, loai:'tao'});
+    v85fChuong({id:'test-ga', dx:-840, dy:-430, w:130, h:90, loai:'ga', n:3});
+    v85fChuong({id:'test-vit', dx:-690, dy:-430, w:110, h:90, loai:'vit', n:2});
+  }
 }
 if(typeof v83fInit === 'function'){ const v85fPrev = v83fInit; v83fInit = function(){ const r = v85fPrev.apply(this, arguments); try { v85fInit(); } catch(e){ console.warn('v85f', e); } return r; }; }
