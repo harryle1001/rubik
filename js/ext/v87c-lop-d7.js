@@ -6,7 +6,7 @@ const V87C_PHI = 1.61803;
 const V87C_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const V87C_LS = 'truong-v87c-lop-v1';
 const V87C_NICKS = ['Sóc Nhỏ', 'Thỏ Trắng', 'Cú Mèo', 'Gấu Bông', 'Rùa Xanh', 'Cá Heo', 'Chim Sẻ', 'Mèo Mướp', 'Cáo Đỏ', 'Gấu Trúc', 'Ong Vàng', 'Sao Biển'];
-const V87C = { on:false, tab:'hs', db:null, user:null, uid:null, classes:[], selCode:'', d7Rows:[], busy:false, msg:'', msgErr:false, joined:null, days:{}, syncT:null };
+const V87C = { on:false, tab:'hs', db:null, user:null, uid:null, classes:[], selCode:'', d7Rows:[], busy:false, msg:'', msgErr:false, joined:null, days:{}, syncT:null, inCode:'', inNick:'', inClassTen:'' };
 
 function v87cEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c])); }
 function v87cDay(offset){
@@ -107,9 +107,11 @@ function v87cSetMsg(text, err){ V87C.msg = text || ''; V87C.msgErr = !!err; }
 
 // ---------- luồng HỌC SINH ----------
 async function v87cJoinClass(codeRaw, nickRaw){
-  const code = String(codeRaw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  V87C.inCode = String(codeRaw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  V87C.inNick = String(nickRaw || '');
+  const code = V87C.inCode;
   if(code.length !== 6){ v87cSetMsg('Mã lớp phải gồm đúng 6 ký tự (chữ in hoa và số).', true); v87cRender(); return false; }
-  const nick = String(nickRaw || '').trim();
+  const nick = V87C.inNick.trim();
   const err = typeof v76oValidateNick === 'function' ? v76oValidateNick(nick) : (window.HQ_SAFE ? window.HQ_SAFE.validateNick(nick) : null);
   if(err){ v87cSetMsg(err, true); v87cRender(); return false; }
 
@@ -173,6 +175,7 @@ async function v87cLeaveClass(){
 
 // ---------- luồng GIÁO VIÊN ----------
 async function v87cCreateClass(tenRaw){
+  V87C.inClassTen = String(tenRaw || '');
   const err = v87cValidateClassName(tenRaw);
   if(err){ v87cSetMsg(err, true); v87cRender(); return null; }
   const db = await v87cDb();
@@ -335,11 +338,11 @@ function v87cRender(){
     </div>`;
 
     if(!V87C.joined){
-      const defNick = (typeof PROF !== 'undefined' && PROF && PROF.name) ? (typeof v76oSafeNick === 'function' ? v76oSafeNick(PROF.name, '') : '') : '';
+      const defNick = V87C.inNick || ((typeof PROF !== 'undefined' && PROF && PROF.name) ? (typeof v76oSafeNick === 'function' ? v76oSafeNick(PROF.name, '') : '') : '');
       body.innerHTML = `<div class="v87cCard">
         <h3>Vào lớp bằng mã + biệt danh</h3>
         <div class="v87cGrid">
-          <label class="v87cFld">Mã lớp (6 ký tự)<input id="v87cCodeIn" maxlength="6" placeholder="Ví dụ: R7K4M2" style="text-transform:uppercase"></label>
+          <label class="v87cFld">Mã lớp (6 ký tự)<input id="v87cCodeIn" maxlength="6" placeholder="Ví dụ: R7K4M2" style="text-transform:uppercase" value="${v87cEsc(V87C.inCode)}"></label>
           <label class="v87cFld">Biệt danh (không họ tên, email, SĐT)<input id="v87cNickIn" maxlength="16" placeholder="Ví dụ: Sóc Nhỏ" value="${v87cEsc(defNick)}"></label>
         </div>
         <div class="v87cRow">
@@ -347,9 +350,12 @@ function v87cRender(){
           <button type="button" class="v87cBtn" id="v87cRandNick">🎲 Gợi ý biệt danh</button>
         </div>
       </div>` + myD7;
+      document.getElementById('v87cCodeIn').oninput = e => { V87C.inCode = e.target.value; };
+      document.getElementById('v87cNickIn').oninput = e => { V87C.inNick = e.target.value; };
       document.getElementById('v87cRandNick').onclick = () => {
         const pick = V87C_NICKS[Math.floor(Math.random()*V87C_NICKS.length)] + (10 + Math.floor(Math.random()*89));
-        document.getElementById('v87cNickIn').value = pick.slice(0, 16);
+        V87C.inNick = pick.slice(0, 16);
+        document.getElementById('v87cNickIn').value = V87C.inNick;
       };
       document.getElementById('v87cJoinBtn').onclick = () => v87cJoinClass(document.getElementById('v87cCodeIn').value, document.getElementById('v87cNickIn').value);
       return;
@@ -375,7 +381,7 @@ function v87cRender(){
   const createBox = `<div class="v87cCard">
     <h3>➕ Tạo mã lớp mới</h3>
     <div class="v87cGrid">
-      <label class="v87cFld">Tên lớp (ngắn gọn, không tên trường/email)<input id="v87cClassTen" maxlength="24" placeholder="Ví dụ: Lớp 4A hoặc CLB Rubik"></label>
+      <label class="v87cFld">Tên lớp (ngắn gọn, không tên trường/email)<input id="v87cClassTen" maxlength="24" placeholder="Ví dụ: Lớp 4A hoặc CLB Rubik" value="${v87cEsc(V87C.inClassTen)}"></label>
       <button type="button" class="v87cBtn pri" id="v87cCreateBtn"${V87C.busy ? ' disabled' : ''}>Tạo mã lớp</button>
     </div>
   </div>`;
@@ -425,6 +431,7 @@ function v87cRender(){
   }
 
   body.innerHTML = createBox + classBox;
+  document.getElementById('v87cClassTen').oninput = e => { V87C.inClassTen = e.target.value; };
   document.getElementById('v87cCreateBtn').onclick = () => v87cCreateClass(document.getElementById('v87cClassTen').value);
   if(cur){
     document.getElementById('v87cSelClass').onchange = e => { V87C.selCode = e.target.value; v87cSaveLocal(); v87cLoadD7(V87C.selCode); };
