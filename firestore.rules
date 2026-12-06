@@ -1,23 +1,109 @@
 rules_version = '2';
 // Luật bảo mật cho HA QUAN RUBIK SCHOOL 2D (dán vào Firebase Console → Firestore Database → Rules)
+// Tuân thủ Luật 91/2025 (bảo vệ dữ liệu cá nhân trẻ em): 0 PII, 0 chat tự do.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
     function me(id) { return signed() && request.auth.uid == id; }
     function admin() { return signed() && request.auth.token.email == 'harryle1010@gmail.com' && request.auth.token.email_verified == true; }
+    function isClassTeacher(code) {
+      return signed()
+        && exists(/databases/$(database)/documents/classes/$(code))
+        && get(/databases/$(database)/documents/classes/$(code)).data.gvUid == request.auth.uid;
+    }
+    function noPiiKeys(d) {
+      return !('email' in d) && !('hoTen' in d) && !('fullName' in d)
+        && !('phone' in d) && !('sdt' in d) && !('address' in d)
+        && !('birthDate' in d) && !('ngaySinh' in d);
+    }
 
     // Tài khoản và tiến độ: chỉ chính chủ đọc, ghi
     match /data/users/{uid}/{doc} { allow read, write: if me(uid); }
 
-    // Bảng xếp hạng, cửa hàng, nhà, hộp thư, điểm thi: ai đăng nhập cũng xem, chỉ chính chủ sửa
-    match /board/{uid} { allow read: if signed(); allow write: if me(uid); }
-    match /shops/{uid} { allow read: if signed(); allow write: if me(uid); }
-    match /homes/{uid} { allow read: if signed(); allow write: if me(uid); }
-    match /mail/{uid}  { allow read: if signed(); allow write: if me(uid); }
-    match /lb/{uid}    { allow read: if signed(); allow write: if me(uid); }
+    // Bảng xếp hạng, cửa hàng, nhà, hộp thư, điểm thi: ai đăng nhập cũng xem, chỉ chính chủ sửa (chặn PII)
+    match /board/{uid} {
+      allow read: if signed();
+      allow write: if me(uid) && noPiiKeys(request.resource.data)
+        && (!('u' in request.resource.data) || (request.resource.data.u is string && request.resource.data.u.size() <= 20));
+    }
+    match /shops/{uid} {
+      allow read: if signed();
+      allow write: if me(uid) && noPiiKeys(request.resource.data);
+    }
+    match /homes/{uid} {
+      allow read: if signed();
+      allow write: if me(uid) && noPiiKeys(request.resource.data);
+    }
+    match /mail/{uid} {
+      allow read: if signed();
+      allow write: if me(uid) && noPiiKeys(request.resource.data)
+        && request.resource.data.keys().hasOnly(['o', 'm', 'at']);
+    }
+    match /lb/{uid} {
+      allow read: if signed();
+      allow write: if me(uid) && noPiiKeys(request.resource.data);
+    }
+    match /v70e/{uid} {
+      allow read: if signed();
+      allow write: if me(uid) && noPiiKeys(request.resource.data);
+    }
 
     // Tiến độ học: chỉ chính chủ
     match /learn/{uid} { allow read, write: if me(uid); }
+
+    // Lớp học: GV tạo mã lớp; chỉ GV của lớp mới liệt kê được danh sách lớp mình
+    match /classes/{code} {
+      allow get: if signed();
+      allow list: if signed() && resource.data.gvUid == request.auth.uid;
+      allow create: if signed()
+        && code.matches('^[A-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(['code', 'gvUid', 'ten', 'createdAt', 'active'])
+        && request.resource.data.code == code
+        && request.resource.data.gvUid == request.auth.uid
+        && request.resource.data.ten is string
+        && request.resource.data.ten.size() >= 1
+        && request.resource.data.ten.size() <= 24
+        && request.resource.data.active is bool
+        && request.resource.data.createdAt is number;
+      allow update: if signed()
+        && resource.data.gvUid == request.auth.uid
+        && request.resource.data.gvUid == resource.data.gvUid
+        && request.resource.data.code == resource.data.code
+        && request.resource.data.keys().hasOnly(['code', 'gvUid', 'ten', 'createdAt', 'active'])
+        && request.resource.data.ten is string
+        && request.resource.data.ten.size() >= 1
+        && request.resource.data.ten.size() <= 24
+        && request.resource.data.active is bool;
+      allow delete: if signed() && resource.data.gvUid == request.auth.uid;
+
+      // Bảng tiến bộ 7 ngày (D7) ẩn danh: mỗi em chỉ đọc/ghi dữ liệu của chính mình; giáo viên chỉ đọc lớp mình
+      match /d7/{uid} {
+        allow read: if me(uid) || isClassTeacher(code);
+        allow create, update: if me(uid)
+          && exists(/databases/$(database)/documents/classes/$(code))
+          && get(/databases/$(database)/documents/classes/$(code)).data.active == true
+          && noPiiKeys(request.resource.data)
+          && request.resource.data.keys().hasOnly(['uid', 'code', 'nick', 'alias', 'days', 'd7Total', 'd7Days', 'streak', 'lvl', 'updatedAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.code == code
+          && request.resource.data.nick is string
+          && request.resource.data.nick.size() >= 2
+          && request.resource.data.nick.size() <= 16
+          && request.resource.data.alias is string
+          && request.resource.data.alias.size() >= 3
+          && request.resource.data.alias.size() <= 12
+          && request.resource.data.days is map
+          && request.resource.data.days.size() <= 7
+          && request.resource.data.d7Total is number
+          && request.resource.data.d7Days is number
+          && request.resource.data.d7Days >= 0
+          && request.resource.data.d7Days <= 7
+          && request.resource.data.streak is number
+          && request.resource.data.lvl is number
+          && request.resource.data.updatedAt is number;
+        allow delete: if me(uid) || isClassTeacher(code);
+      }
+    }
 
     // Quà chủ game gửi: chỉ chủ game tạo, người nhận đọc và xóa
     match /grants/{uid}/g/{id} {
@@ -26,21 +112,46 @@ service cloud.firestore {
     }
 
     // Phòng cờ vua online theo mã phòng
-    match /chess/{code} { allow read, write: if signed(); }
+    match /chess/{code} {
+      allow read: if signed();
+      allow write: if signed() && noPiiKeys(request.resource.data);
+    }
 
-    // Ai đang online
+    // Ai đang online (chặn PII và trường chữ tự do)
     match /rt_presence/{peer} {
       allow read: if signed();
       allow create, update: if signed() && request.resource.data.uid == request.auth.uid
-        && (resource == null || resource.data.uid == request.auth.uid);
+        && (resource == null || resource.data.uid == request.auth.uid)
+        && request.resource.data.p is map
+        && noPiiKeys(request.resource.data.p)
+        && !('chat' in request.resource.data.p)
+        && !('msg' in request.resource.data.p)
+        && !('note' in request.resource.data.p);
       allow delete: if signed() && (resource.data.uid == request.auth.uid
         || resource.data.at < request.time.toMillis() - 86400000);
     }
 
-    // Tin nhắn, lời mời, nước đi online
+    // Sự kiện online (chặn chữ tự do — chat chỉ chấp nhận mã câu chọn sẵn 0..15)
     match /rt_events/{id} {
       allow read: if signed();
-      allow create: if signed() && request.resource.data.uid == request.auth.uid;
+      allow create: if signed()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['topic', 'data', 'peer', 'uid', 'at'])
+        && request.resource.data.topic in ['invite', 'reply', 'move', 'trade', 'v76g', 'chat']
+        && request.resource.data.data is map
+        && noPiiKeys(request.resource.data.data)
+        && !('text' in request.resource.data.data)
+        && !('msg' in request.resource.data.data)
+        && !('note' in request.resource.data.data)
+        && (!('t' in request.resource.data.data) || !(request.resource.data.data.t is string))
+        && (request.resource.data.topic != 'chat' || (
+          request.resource.data.data.keys().hasOnly(['c', 'n'])
+          && request.resource.data.data.c is int
+          && request.resource.data.data.c >= 0
+          && request.resource.data.data.c < 16
+          && request.resource.data.data.n is string
+          && request.resource.data.data.n.size() <= 16
+        ));
       allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
   }
