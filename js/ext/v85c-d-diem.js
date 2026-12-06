@@ -91,11 +91,37 @@
     } catch(e){}
   }
 
+  // Bảo đảm khi bầu trời ngắm cảnh (#v85cSky) phủ toàn màn hình, v79kWorld() không tưởng nhầm là modal rồi tự thoát v85eStep
+  if(typeof v79kWorld === 'function'){
+    const w0 = v79kWorld;
+    v79kWorld = function(){
+      if(typeof V85C === 'object' && V85C.mo && V85C.cv){
+        const cv = V85C.cv, pe = cv.style.pointerEvents;
+        cv.style.pointerEvents = 'none';
+        try { return w0.apply(this, arguments); } finally { cv.style.pointerEvents = pe; }
+      }
+      return w0.apply(this, arguments);
+    };
+  }
+
+  // Trên điện thoại (body.v32phone ẩn #mBtnE), cho phép chạm trực tiếp #v85ePill.on (≥ 44px) để bắt đầu ngắm cảnh
+  function v85cTapPill(){
+    if(document.getElementById('v85cMobCss')) return;
+    const st = document.createElement('style'); st.id = 'v85cMobCss';
+    st.textContent = '#v85ePill.on{pointer-events:auto;cursor:pointer;min-height:44px;min-width:44px;touch-action:manipulation}' +
+      '@media (pointer:coarse){#v85ePill.on{padding:8px 20px}}';
+    document.head.appendChild(st);
+    document.addEventListener('click', e => {
+      const p = e.target && e.target.closest && e.target.closest('#v85ePill.on');
+      if(p && typeof v85eE === 'function' && v85eE()){ e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+
   if(typeof v83fInit === 'function'){
     const prev = v83fInit;
     v83fInit = function(){
       const r = prev.apply(this, arguments);
-      try { v85cThemDiemDao(); } catch(e){ console.warn('v85c-d-diem', e); }
+      try { v85cThemDiemDao(); v85cTapPill(); } catch(e){ console.warn('v85c-d-diem', e); }
       return r;
     };
   }
