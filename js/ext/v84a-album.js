@@ -290,8 +290,8 @@ function v84aInjectCss(){
       .v84aTitleWrap h2{font-size:18px}
       .v84aBody{padding:10px 16px 16px;gap:10px}
       .v84aProg{padding:10px;gap:10px}
-      .v84aMiles{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
-      .v84aMile{white-space:nowrap;flex:0 0 auto}
+      .v84aMiles{flex-wrap:wrap;gap:6px}
+      .v84aMile{padding:4px 8px;white-space:nowrap}
       .v84aTabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
       .v84aTab{white-space:nowrap;flex:0 0 auto}
       .v84aGrid{grid-template-columns:repeat(4,1fr);gap:10px}
