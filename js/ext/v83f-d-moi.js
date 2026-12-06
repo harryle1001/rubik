@@ -1,8 +1,8 @@
 // v83f · dữ liệu đặt vật Flow — nhóm Khu mới: playground, market, busstop, culture (dùng v83fKhu để khai khu trước)
 // Cách ghi: xem đầu file js/ext/v83f-flow.js và docs/art-v83/DAT-VAT.md. Mỗi khu 1 lệnh v83fDat.
 
-// --- market (Chợ quê) · đất trống phía Đông sát đường ---
-v83fKhu('market', 'Chợ quê', 2600, -280, 420, 260, {ic:'🧺', desc:'Chợ quê · sạp rau, trái cây, hàng rong', cat:'shop'});
+// --- market (Chợ quê) · đất trống phía Đông sát đường (tránh Nông trại Đảo ở 2270,-300) ---
+v83fKhu('market', 'Chợ quê', 2580, 280, 420, 260, {ic:'🧺', desc:'Chợ quê · sạp rau, trái cây, hàng rong', cat:'shop'});
 v83fDat('market', [
   ['sap-rau', .13, .48, {s:1.272}], ['bien-go', .33, .48],
   ['den-long', .36, .22, {bong:0}], ['nha-cho', .50, .44, {s:1.272}], ['den-long', .64, .22, {bong:0}],
@@ -45,8 +45,8 @@ v83fDat('culture', [
   ['chau-mai', .08, .88], ['cong-tam-quan', .48, .94], ['den-ong-sao', .68, .90], ['chau-dao', .90, .88]
 ]);
 
-// --- playground (Sân chơi ngoài trời · atlas v85-choi · 24 đồ chơi/thiết bị) ---
-v83fKhu('playground', 'Sân chơi ngoài trời', 560, 1180, 660, 420, {
+// --- playground (Sân chơi ngoài trời · atlas v85-choi · 24 đồ chơi/thiết bị, né đường phía Đông-Nam) ---
+v83fKhu('playground', 'Sân chơi ngoài trời', 560, 1280, 660, 420, {
   ic: '🛝',
   desc: 'Cầu tuột, xích đu, leo núi, bạt nhún và 24 trò vận động ngoài trời',
   cat: 'park'
