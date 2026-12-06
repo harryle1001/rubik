@@ -1,8 +1,8 @@
 // v83f · dữ liệu đặt vật Flow — 6 khu mở rộng: thu-vien, be-boi, vuon-thu, cho-dem, san-bay-giay, nha-cay (v83fKhu + v83fDat)
 // Cách ghi: xem đầu file js/ext/v83f-flow.js và docs/art-v83/DAT-VAT.md. Mỗi khu 1 lệnh v83fKhu + v83fDat.
 
-// --- thu-vien (Thư viện) · đất trống Nam-Trung tâm sát đường ---
-v83fKhu('thu-vien', 'Thư viện', 200, 1520, 420, 260);
+// --- thu-vien (Thư viện) · đất trống phía Nam sát đường Quảng trường ---
+v83fKhu('thu-vien', 'Thư viện', 40, 2640, 420, 260);
 v83fDat('thu-vien', [
   ['cay-thu-vien', .06, .34, {s:1.272}], ['ke-sach-cao', .22, .38, {s:1.272}],
   ['ke-sach-doi', .46, .36, {s:1.272}], ['ke-sach-cao', .7, .38, {s:1.272, lat:1}],
@@ -61,7 +61,7 @@ v83fDat('cho-dem', [
 ]);
 
 // --- san-bay-giay (Sân bay giấy) · đất trống phía Đông sát đường (bỏ ghe-xep-vai vì nền sáng bị xoá) ---
-v83fKhu('san-bay-giay', 'Sân bay giấy', 2120, 240, 420, 260);
+v83fKhu('san-bay-giay', 'Sân bay giấy', 2280, 880, 420, 260);
 v83fDat('san-bay-giay', [
   ['cay-san-bay', .08, .38, {s:1.272}], ['be-phong-go', .382, .44, {s:1.272}],
   ['cot-gio-co', .618, .42, {s:1.272}], ['bien-go-san-bay', .76, .44],
