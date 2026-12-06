@@ -83,7 +83,7 @@ function v85eLeave(){
   v85eEnd();
 }
 function v85eEnd(){
-  const c = V85E.cur; if(!c) return; V85E.cur = null; try { V79K.z = 0; } catch(e){}
+  const c = V85E.cur; if(!c) return; V85E.cur = null; try { V79K.z = 0; } catch(e){} if(c.lam) return;   // động tác ngắn (cúi làm) không dời chỗ
   const q = c.q, b = q.b, p = c.q.k === 'cau-tuot' && q.ray2 ? q.ray2[q.ray2.length - 1] : q.ray[0];
   v85ePlace([p[0], (b ? b.fy : p[1]) + 26, 0]); PLAYER.moving = false; try { followCam = true; } catch(e){}
 }
