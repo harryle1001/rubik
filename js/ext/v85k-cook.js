@@ -448,10 +448,10 @@ function v85kCss(){
     #v85kM{position:fixed;inset:0;z-index:72;display:none;place-items:center;padding:10px;background:rgba(20,14,8,.58)}
     #v85kM.on{display:grid}
     #v85kM .box{width:min(760px,96vw);max-height:90vh;display:flex;flex-direction:column;border-radius:16px;background:#fff8e6;border:3px solid #6b4a2a;box-shadow:0 10px 32px rgba(20,14,8,.45);font:700 16px/1.5 Nunito,'Be Vietnam Pro',sans-serif;color:#3a2410;overflow:hidden}
-    #v85kM .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#f5e5c0;border-bottom:2px solid #d9b983}
-    #v85kM .hd h2{margin:0;color:#3a2410;text-transform:none;letter-spacing:0;font:800 20px/1.3 Nunito,'Be Vietnam Pro',sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    #v85kM .hd .stat{display:flex;align-items:center;gap:10px;font:800 15px Nunito,sans-serif;flex-wrap:wrap}
-    #v85kM .pill{padding:4px 10px;border-radius:16px;background:#fff;border:1.5px solid #c9a26a}
+    #v85kM .hd{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;padding:10px 16px;background:#f5e5c0;border-bottom:2px solid #d9b983;flex-wrap:wrap}
+    #v85kM .hd h2{margin:0;color:#3a2410;text-transform:none;letter-spacing:0;font:800 20px/1.3 Nunito,'Be Vietnam Pro',sans-serif;display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+    #v85kM .hd .stat{display:flex;align-items:center;gap:6px;font:800 14px Nunito,sans-serif;flex-wrap:nowrap}
+    #v85kM .pill{padding:4px 10px;border-radius:16px;background:#fff;border:1.5px solid #c9a26a;white-space:nowrap}
     #v85kM .x{min-width:44px;min-height:44px;border-radius:10px;border:2px solid #8b5e34;background:#fff;font:800 18px Nunito,sans-serif;color:#3a2410;cursor:pointer}
     #v85kM .tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 6px;background:#fff3d6;border-bottom:1.5px solid #e7cf9e}
     #v85kM .tabs button,#v85kM .subtabs button{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid #c9a26a;background:#fff;font:800 15px Nunito,sans-serif;color:#3a2410;cursor:pointer;transition:background 162ms}
@@ -478,17 +478,21 @@ function v85kCss(){
     #v85kM .btn.sec{background:#ffd23f;color:#3a2410;border-color:#8b5e34}
     #v85kM .btn.dis{background:#d9d0be;color:#7a6a58;border-color:#bfb39b;cursor:not-allowed}
     #v85kM .sellbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;border-radius:10px;background:#fff3d6;border:1.5px solid #e2c99a}
-    @media (max-width:480px){
+    @media (max-width:540px){
       #v85kM .grid{grid-template-columns:1fr}
       #v85kM .hd{padding:8px 10px}
-      #v85kM .hd h2{font-size:17px}
+      #v85kM .hd h2{font-size:17px;flex:1 1 calc(100% - 54px)}
+      #v85kM .hd .stat{width:100%;justify-content:flex-start}
+      #v85kM .hd .x{order:-1}
+      #v85kM .hd h2{order:-2}
       #v85kM .bd{padding:10px}
     }
     @media (max-height:440px){
       #v85kM .box{max-height:95vh}
       #v85kM .hd{padding:6px 12px}
-      #v85kM .tabs{padding:6px 12px 4px}
-      #v85kM .bd{padding:8px 12px 12px}
+      #v85kM .tabs{padding:4px 12px}
+      #v85kM .note{margin-bottom:6px}
+      #v85kM .bd{padding:6px 12px 10px}
     }
   `;
   document.head.appendChild(st);
@@ -503,7 +507,7 @@ function v85kEnsureModal(){
   m.setAttribute('role', 'dialog');
   m.setAttribute('aria-modal', 'true');
   m.setAttribute('aria-label', 'Bếp và Chợ nông sản');
-  m.innerHTML = '<div class="box"><div class="hd"><h2 id="v85kT"></h2><div class="stat"><span id="v85kStat"></span><button type="button" class="x" data-x="1" aria-label="Đóng">✕</button></div></div><div class="tabs" id="v85kTabs"></div><div class="bd" id="v85kBd"></div></div>';
+  m.innerHTML = '<div class="box"><div class="hd"><h2 id="v85kT"></h2><div class="stat"><span id="v85kStat" style="display:contents"></span></div><button type="button" class="x" data-x="1" aria-label="Đóng">✕</button></div><div class="tabs" id="v85kTabs"></div><div class="bd" id="v85kBd"></div></div>';
   document.body.appendChild(m);
   m.addEventListener('click', e => {
     if(e.target === m){ v85kDong(); return; }
@@ -546,7 +550,7 @@ function v85kEnsureModal(){
     }
   });
   window.addEventListener('keydown', e => {
-    if(V85K.el && V85K.el.classList.contains('on') && e.code === 'Escape'){
+    if(V85K.el && V85K.el.classList.contains('on') && (e.code === 'Escape' || e.key === 'Escape')){
       e.preventDefault(); e.stopImmediatePropagation(); v85kDong();
     }
   }, true);
@@ -832,6 +836,13 @@ function v85kHookUi(){
 // ---------- 10. Khởi động ----------
 function v85kInit(){
   if(/[?&]nov85k/.test(location.search)){ V85K.on = false; return; }
+  if(typeof v79kWorld === 'function'){
+    const wv0 = v79kWorld;
+    v79kWorld = function(){
+      if(V85K.el && V85K.el.classList.contains('on')) return false;
+      return wv0.apply(this, arguments);
+    };
+  }
   v85kRegisterCatalog();
   v85kHookCook();
   v85kRegisterActs();
