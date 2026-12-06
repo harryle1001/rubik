@@ -58,7 +58,7 @@ function v74lInit(){
   // nào mở"; hẹn giờ cũ thấy đã mở thì thôi) và nhường 1 khung để hộp đăng nhập vẽ ra trước. Nền tối 72% của hộp thoại che thế giới phía sau.
   if(typeof openLogin === 'function' && typeof frame === 'function'){ const f0 = frame;
     frame = function(t){ frame = f0; if(typeof openModal !== 'undefined' && openModal && openModal.id === 'mLogin' && !V74L.lf){ V74L.lf = 1; requestAnimationFrame(t2 => f0(t2)); return; } return f0.apply(this, arguments); };
-    queueMicrotask(() => { try { if(!openModal) openLogin(); } catch(e){} }); }
+    queueMicrotask(() => { try { if(!openModal && (typeof PROF === 'undefined' || !PROF) && !/[?&]khach=1\b/.test(location.search)) openLogin(); } catch(e){} }); }
   // service worker: có bản mới khi còn ở màn chờ → tải lại
   // (tin nhắn có thể tới trước khi trang kịp nghe → kiểm tra thêm: trang chính mới nhất trong cache trỏ bản gói khác bản đang chạy)
   const B = window.V61L_BUILD, again = () => { try { const t = +sessionStorage.getItem('v74lReload') || 0; if(Date.now() - t < 30000) return false; sessionStorage.setItem('v74lReload', Date.now()); } catch(e){} return true; };

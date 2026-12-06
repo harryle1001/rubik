@@ -118,13 +118,13 @@ function v59gEnsureCss(){
 #v59gAct{background:#ffd23f;color:#1b1400;border:2px solid #ffe98a;box-shadow:0 3px 0 #9c7a00}
 #v59gAct[hidden]{display:none!important}
 #v59gSkip{background:rgba(255,255,255,.12);color:#fff8ec;border:1px solid rgba(255,255,255,.32)}
-body.v32phone #v59gGuide{bottom:auto;top:max(74px,calc(env(safe-area-inset-top,0px) + 70px));width:min(374px,calc(100vw - 16px));padding:10px 12px}
+body.v32phone #v59gGuide{bottom:134px;top:auto;width:min(374px,calc(100vw - 16px));padding:10px 12px}
 @media (max-width:480px){
   #v59gGuide{flex-direction:column;align-items:stretch;gap:8px}
   #v59gGuide .v59g-btns{justify-content:flex-end}
 }
 @media (max-height:450px){
-  html body #v59gGuide,body.v32phone #v59gGuide{top:max(6px,env(safe-area-inset-top,0px));bottom:auto;width:min(460px,calc(100vw - 240px));padding:6px 12px;gap:8px;flex-direction:row;align-items:center}
+  html body #v59gGuide,body.v32phone #v59gGuide{top:max(56px,calc(env(safe-area-inset-top,0px) + 52px));bottom:auto;left:50%;transform:translateX(-50%);width:min(460px,calc(100vw - 260px));padding:6px 12px;gap:8px;flex-direction:row;align-items:center}
   html body #v59gGuide .v59g-msg{font-size:14px}
   html body #v59gGuide .v59g-btns{flex-direction:row}
 }
@@ -278,7 +278,7 @@ function v59gGuideTick(){
   }
   if(V59G.step === 1){
     const p = v59gPlayerPos();
-    if(p && V59G.startPos && Math.hypot(p[0] - V59G.startPos[0], p[1] - V59G.startPos[1]) >= 42){
+    if(p && V59G.startPos && Math.hypot(p[0] - V59G.startPos[0], p[1] - V59G.startPos[1]) >= 26){
       v59gAdvance(2);
       return;
     }
@@ -358,6 +358,14 @@ function v59gInit(){
     }
     window.addEventListener('keydown', e => {
       if(!V59G.active) return;
+      if(V59G.step === 2){
+        if((e.code === 'KeyB' || e.code === 'KeyI' || e.code === 'KeyM') && !V59G.step2Opened){
+          V59G.step2Opened = true;
+          v59gRenderUi();
+        } else if(e.code === 'Escape' && V59G.step2Opened){
+          setTimeout(() => { if(V59G.active && V59G.step === 2 && !v59gAnyModalOpen()) v59gAdvance(3); }, 62);
+        }
+      }
       if(V59G.step === 3 && (e.code === 'KeyE' || e.code === 'Space') && !v59gAnyModalOpen()) fin3();
     }, true);
     document.addEventListener('click', e => {
@@ -365,6 +373,13 @@ function v59gInit(){
       const b = e.target && e.target.closest && e.target.closest('#hEnter, #v85ePill');
       if(b) fin3();
     }, true);
+    if(typeof v70eOpen === 'function'){
+      const vo0 = v70eOpen;
+      v70eOpen = function(){
+        if(V59G.active) return;
+        return vo0.apply(this, arguments);
+      };
+    }
   }
 
   window.__v59g = {V59G, v59gGuideStart, v59gGuideFinish, v59gGuideState, v59gIsDone};

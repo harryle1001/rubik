@@ -75,7 +75,8 @@ const V85M = {
   surf: 'grass',
   timer: 0,
   muted: false,
-  lastSfxAt: 0
+  lastSfxAt: 0,
+  lastByKind: {}
 };
 
 function v85mLoadPrefs(){
@@ -466,8 +467,9 @@ function v85mSfx(kind, volOv){
   if(!V85M.on || !V85M.sfxOn || document.hidden) return false;
   const sv = v85mSfxVol(); if(sv <= 0) return false;
   if(kind === 'step') return v85mPlayStep(V85M.surf);
-  const now = performance.now();
-  if(now - V85M.lastSfxAt < 62) return false;
+  const k = String(kind || 'press'), now = performance.now();
+  if(now - (V85M.lastByKind[k] || 0) < 62) return false;
+  V85M.lastByKind[k] = now;
   V85M.lastSfxAt = now;
   try { if(typeof ensureAC === 'function') ensureAC(); } catch(e){}
   const m = V85M_SFX_MAP[kind];
