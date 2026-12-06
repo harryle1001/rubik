@@ -32,7 +32,7 @@ function v70sCss(){ return `
 #v70sPill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}#v70sPill small{display:block;font-size:13px;color:#ffd23f;font-weight:900}
 body.v32phone #v70sPill{left:max(62px,calc(env(safe-area-inset-left) + 54px));top:calc(var(--v44mt, calc(var(--v32t,60px) + 112px)) + 1px);max-width:min(300px,calc(100% - 140px))}
 body.v32phone .v70sIc{top:calc(var(--v32t,60px) + 192px);right:max(14px,env(safe-area-inset-right))}
-@media (max-width:500px) and (orientation:portrait){body.v32phone .v70sIc{left:max(8px,env(safe-area-inset-left));right:auto;top:calc(var(--v44mt,calc(var(--v32t,6px) + 52px)) + 56px)}}
+@media (max-width:500px) and (orientation:portrait){body.v32phone .v70sIc{right:max(8px,env(safe-area-inset-right));left:auto;top:calc(var(--v32t,6px) + 254px)}}
 #v70sBook{position:fixed;inset:0;z-index:119;display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));background:rgba(8,12,30,.72);font-family:Nunito,sans-serif;color:#2b1a10}
 #v70sBook .v70sPg{width:min(620px,100%);max-height:100%;overflow:auto;background:#f6ecd2;border:4px solid #2b1a10;border-radius:10px;box-shadow:0 0 0 4px #ffd23f,0 0 0 8px #2b1a10,0 20px 50px rgba(0,0,0,.6);padding:13px 16px 16px;overscroll-behavior:contain}
 #v70sBook h2{margin:0;font:900 22px Nunito,sans-serif;display:flex;align-items:center;gap:8px}
