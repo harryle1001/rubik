@@ -513,9 +513,11 @@ function v85kEnsureModal(){
     if(b.dataset.mode){
       V85K.tab = b.dataset.mode;
       if(V85K.tab === 'buy' || V85K.tab === 'sell') V85K.choTab = V85K.tab;
+      V85K.resetScroll = true;
       v85kRender();
     } else if(b.dataset.cat){
       V85K.choCat = b.dataset.cat;
+      V85K.resetScroll = true;
       v85kRender();
     } else if(b.dataset.buy){
       v85kBuyItem(b.dataset.buy, +b.dataset.q || 1, +b.dataset.p || 1);
@@ -557,6 +559,7 @@ function v85kMoCho(tab){
   V85K.choTab = tab === 'sell' ? 'sell' : 'buy';
   V85K.tab = V85K.choTab;
   V85K.where = 'market';
+  V85K.resetScroll = true;
   v85kEnsureModal().classList.add('on');
   v85kRender();
 }
@@ -566,6 +569,7 @@ function v85kMoBep(where){
   v85kRegisterCatalog();
   V85K.where = where || 'home';
   V85K.tab = 'cook';
+  V85K.resetScroll = true;
   v85kEnsureModal().classList.add('on');
   v85kRender();
 }
@@ -603,7 +607,8 @@ function v85kRender(){
   else if(V85K.tab === 'sell') v85kRenderSell(bd);
   else if(V85K.tab === 'dishes') v85kRenderDishes(bd);
   else v85kRenderCook(bd);
-  bd.scrollTop = prevScroll;
+  bd.scrollTop = V85K.resetScroll ? 0 : prevScroll;
+  V85K.resetScroll = false;
 }
 
 function v85kRenderBuy(bd){
@@ -659,7 +664,8 @@ function v85kRenderCook(bd){
   bd.innerHTML = '<p class="note">👩‍🍳 Chọn món Việt để nấu qua 5 bước (Chọn → Rửa → Thái → Nấu → Bày). Nguyên liệu lấy từ Túi đồ, nấu xong món vào ngăn Nấu ăn (ăn được hoặc bán ở chợ)!</p>';
   const grid = document.createElement('div');
   grid.className = 'grid';
-  V85K_REC.forEach(r => {
+  const sorted = V85K_REC.slice().sort((a, b) => (v85kMissing(a).length ? 1 : 0) - (v85kMissing(b).length ? 1 : 0));
+  sorted.forEach(r => {
     const miss = v85kMissing(r), ready = !miss.length;
     const used = {};
     const ingsHtml = r.ing.map(k => {
