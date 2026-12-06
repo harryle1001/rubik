@@ -36,7 +36,7 @@ function v86lLe(le){
   {id:'hoa-dang', mua:'ha', ngay:21, ten:'Đêm hoa đăng', ic:'🏮', khu:'lotus', u:.38, v:.94, tu:1110, den:1380, qua:{tien:42}, loi:'Thả một chiếc đèn hoa đăng, ước một điều thật nhỏ.'},
   {id:'trung-thu', mua:'thu', ngay:15, ten:'Tết Trung thu', ic:'🥮', khu:'culture', u:.50, v:.72, fest:'lan', tu:1080, den:1380, qua:{tien:68, do:{'banh-trung-thu':2}}, loi:'Rước đèn ông sao, phá cỗ trông trăng!'},
   {id:'cho-phien', mua:'thu', ngay:24, ten:'Hội chợ nông sản', ic:'🧺', khu:'market', u:.50, v:.618, fest:'picnic', qua:{tien:68}, loi:'Mang nông sản đẹp nhất tới khoe với cả làng.'},
-  {id:'co-dong', mua:'dong', ngay:8, ten:'Giải cờ vua mùa đông', ic:'♟️', khu:'chess', u:.50, v:.52, tu:480, den:960, qua:{tien:68}, loi:'Một ván cờ ấm áp giữa mùa đông.'},
+  {id:'co-dong', mua:'dong', ngay:8, ten:'Giải cờ vua mùa đông', ic:'♟️', khu:'chess', u:.22, v:1.25, tu:480, den:960, qua:{tien:68}, loi:'Một ván cờ ấm áp giữa mùa đông.'},
   {id:'giang-sinh', mua:'dong', ngay:25, ten:'Giáng sinh ở trường', ic:'🎄', khu:'hall', u:.50, v:.55, fest:'noel', qua:{tien:68, do:{'qua-giang-sinh':1}}, loi:'Ông già Noel ghé trường phát quà!'},
   {id:'tat-nien', mua:'dong', ngay:28, ten:'Tất niên bên lửa trại', ic:'🔥', khu:'picnic', u:.50, v:.618, tu:1080, den:1380, qua:{tien:42}, loi:'Cùng nhau nhìn lại một năm thật vui.'}
 ].forEach(v86lLe);
@@ -656,8 +656,13 @@ function v86lHoatDongTatNien(le){
     bSit.textContent = '🔥 Sưởi ấm & nướng kẹo';
     bSit.onclick = () => {
       const q = v86lNhanQua(le, false);
-      try { if(typeof v86dDoiSuc === 'function') v86dDoiSuc(13, 'tat-nien'); } catch(e){}
-      tk.innerHTML = `🔥 Ngồi bên lửa trại thật ấm áp (⚡ +13 sức)!` + (q.moi ? `<br><b>🎁 Quà tất niên:</b> ${q.text}` : '');
+      const kSuc = 'tat-nien-suc-' + h.nam;
+      let hoiSuc = false;
+      if(!s || !s.kyniem[kSuc]){
+        if(s){ s.kyniem[kSuc] = 1; try { saveProfile(); } catch(e){} }
+        try { if(typeof v86dDoiSuc === 'function'){ v86dDoiSuc(13, 'tat-nien'); hoiSuc = true; } } catch(e){}
+      }
+      tk.innerHTML = `🔥 Ngồi bên lửa trại thật ấm áp${hoiSuc ? ' (⚡ +13 sức)' : ''}!` + (q.moi ? `<br><b>🎁 Quà tất niên:</b> ${q.text}` : '');
     };
     bd.appendChild(bSit);
   });
@@ -683,7 +688,7 @@ function v86lDiemE(){
   if(typeof v85Act !== 'function') return;
   V86L_LE.forEach(le => v85Act({
     id:'v86l:' + le.id,
-    khu:le.khu, u:le.u, v:le.v, kieu:'lam', ic:le.ic, nhan:'Tham gia ' + le.ten,
+    khu:le.khu, u:le.u, v:le.v, r:68, kieu:'lam', ic:le.ic, nhan:'Tham gia ' + le.ten,
     dk:() => { const h = v86lLeHom(); return !!h && h.id === le.id && v86lTrongGio(le); },
     chay:() => le.chay ? le.chay(le) : v86lThamGia(le)
   }));
@@ -823,11 +828,11 @@ function v86lCss(){
   st.id = 'v86lCss';
   st.textContent = `
 #v86lChip{position:fixed;top:22px;right:268px;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid #6b4a2a;background:#fff8e6;color:#3b2a1a;font:700 14px/1 system-ui;z-index:40;cursor:pointer;box-shadow:0 2px 6px #0004;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-@media (max-width:1240px){#v86lChip{top:72px;right:196px}}
-body.v32phone #v86lChip{top:calc(env(safe-area-inset-top,0px) + 114px);left:8px;right:auto}
-body.v32phone.v32land #v86lChip{top:calc(env(safe-area-inset-top,0px) + 8px);left:288px;right:auto}
-@media (orientation:landscape) and (max-height:500px){body.v32phone #v86lChip{top:calc(env(safe-area-inset-top,0px) + 8px);left:288px;right:auto}}
-#v86lLich,#v86lModal{position:fixed;inset:0;z-index:100;background:#0007;display:flex;align-items:center;justify-content:center;padding:10px}
+@media (max-width:1240px){#v86lChip{top:72px;right:268px}}
+body.v32phone #v86lChip{top:calc(env(safe-area-inset-top,0px) + 174px);left:8px;right:auto}
+body.v32phone.v32land #v86lChip{top:calc(env(safe-area-inset-top,0px) + 58px);left:64px;right:auto}
+@media (orientation:landscape) and (max-height:500px){body.v32phone #v86lChip{top:calc(env(safe-area-inset-top,0px) + 58px);left:64px;right:auto}}
+#v86lLich,#v86lModal{position:fixed;inset:0;z-index:200;background:#0007;display:flex;align-items:center;justify-content:center;padding:10px}
 #v86lLich .the,#v86lModal .the{background:#fff8e6;color:#3b2a1a;border:3px solid #6b4a2a;border-radius:16px;padding:16px;width:min(94vw,424px);max-height:88vh;overflow:auto;font:14px/1.618 system-ui;box-shadow:0 10px 42px #0008}
 #v86lLich h3,#v86lModal h3{margin:0 0 8px;font-size:20px;line-height:1.272}
 #v86lLich .g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
