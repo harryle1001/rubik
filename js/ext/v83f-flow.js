@@ -8,13 +8,14 @@
 //     hình chữ nhật thật của khu (z.nr: u trái→phải, v trên→dưới; được phép hơi ra ngoài, vd -0.05 / 1.05)
 //     tuỳ chọn: s cỡ (mặc định 1) · lat:1 lật ngang · bong:0 bỏ bóng · nen:1 vật nằm sát đất (thảm, vạch sân — luôn dưới chân người)
 //               · tu:'khu-khac' lấy vật của khu khác
-//   v83fKhu('playground', 'Sân chơi', dx, dy, w, h)  → khu MỚI chưa có trong V46.Z: tâm (dx, dy) tính từ tâm đảo, rộng w cao h
+//   v83fKhu('playground', 'Sân chơi', dx, dy, w, h, {ic:'🛝', desc:'Cầu trượt, xích đu', cat:'park'})  → khu MỚI chưa có trong V46.Z:
+//     tâm (dx, dy) tính từ tâm đảo, rộng w cao h; tự hiện trên bản đồ + danh sách đi tới (mapPlaces) với ic/desc/cat (mặc định 📍 · world)
 // Thử trên localhost: __dbg("v83fDi('rubik')") đưa nhân vật tới khu · __dbg("v83fNap()") nướng lại nền sau khi sửa dữ liệu
 // · __dbg("v83fTen('rubik')") liệt kê tên vật + cỡ · __dbg("v83fTrong(dx, dy, w, h)") đất đó có trống không · thêm ?nov83f vào địa chỉ để tắt cả lớp (so trước/sau).
 const V83F_PHI = 1.61803;
 const V83F = {dir:'assets/art-v83/', at:null, img:{}, dat:{}, khu:{}, list:null, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}};
 function v83fDat(id, items){ (V83F.dat[id] = V83F.dat[id] || []).push(...items); V83F.list = null; }
-function v83fKhu(id, name, dx, dy, w, h){ V83F.khu[id] = {name, dx, dy, w, h}; V83F.list = null; }
+function v83fKhu(id, name, dx, dy, w, h, o){ V83F.khu[id] = Object.assign({name, dx, dy, w, h}, o || {}); V83F.list = null; if(MAP && MAP.places) MAP.places.v83f = 0; }
 // khu cũ (có trong V46.Z): vật nằm trong toạ độ CŨ của khu, vẽ mỗi khung cùng lượt với người (xếp theo y → người đi sau vật bị che đúng).
 // khu mới (v83fKhu, đất trống trên đảo): vật nướng vào nền đảo (v46Paint).
 function v83fZone(id){ const z = typeof V46 === 'object' && V46.ZI[id]; return z && !z.flip ? z : null; }
@@ -111,6 +112,11 @@ function v83fInit(){
   if(typeof v46Paint !== 'function' || typeof V46 !== 'object' || /[?&]nov83f/.test(location.search)){ V83F.on = false; return; }
   const p0 = v46Paint; v46Paint = function(g, x0, y0, w, h, lod){ p0(g, x0, y0, w, h, lod); try { v83fPaint(g, x0, y0, w, h, lod); } catch(e){ console.warn('v83f paint', e); } };
   if(typeof extSprites === 'function'){ const e0 = extSprites; extSprites = function(sp){ const r = e0.apply(this, arguments); try { v83fSprites(sp); } catch(e){} return r; }; }
+  // khu mới lên bản đồ / lộ trình: toạ độ đảo mã hoá kiểu "đất mở" (x + V46E) như các lớp v52w/v53c
+  if(typeof mapPlaces === 'function'){ const mp0 = mapPlaces; mapPlaces = function(){ const P = mp0(); if(!V46.on || !Array.isArray(P) || P.v83f) return P;
+    for(const id in V83F.khu){ if(v83fZone(id) || P.some(p => p.k === 'v83f-' + id)) continue; const k = V83F.khu[id], r = v83fRect(id); if(!r) continue;
+      P.push({k:'v83f-' + id, name:k.name, x:(r.x0 + r.x1)/2 + V46E, y:(r.y0 + r.y1)/2, ic:k.ic || '📍', desc:k.desc || k.name, cat:k.cat || 'world'}); }
+    P.v83f = 1; return P; }; }
   fetch(V83F.dir + 'atlas.json').then(r => r.json()).then(A => {
     V83F.canh = A._canh || {}; delete A._canh; V83F.nen = A._nen || null; delete A._nen; V83F.nenMua = A._nenMua || null; delete A._nenMua; V83F.nenDem = A._nenDem || null; delete A._nenDem; V83F.at = A;
     // chỉ nạp ảnh của khu có dùng; nạp xong hết mới nướng lại nền 1 lần
