@@ -41,9 +41,9 @@ const V85F_VAT = {
 function v85fCay(id, o){ V85F_CAY[id] = Object.assign(V85F_CAY[id] || {}, o); v85fDo(); }
 function v85fQua(id, o){ V85F_QUA[id] = Object.assign(V85F_QUA[id] || {}, o); v85fDo(); }
 function v85fVat(id, o){ V85F_VAT[id] = Object.assign(V85F_VAT[id] || {}, o); v85fDo(); }
-function v85fRuong(r){ V85F.ruong.push(r); if(V85F.initDone && typeof V46L === 'object') v85fBan(V46L.CX + r.dx, V46L.CY + r.dy, (r.w || 80)/2 + 26, (r.h || 80)/2 + 26); }
-function v85fGoc(g){ V85F.goc.push(g); if(V85F.initDone && typeof V46L === 'object') v85fBan(V46L.CX + g.dx, V46L.CY + g.dy, 68, 178); }
-function v85fChuong(c){ V85F.chuong.push(c); V85F.con = null; if(V85F.initDone && typeof V46L === 'object') v85fBan(V46L.CX + c.dx, V46L.CY + c.dy, (c.w || 80)/2 + 26, (c.h || 80)/2 + 26); }
+function v85fRuong(r){ V85F.ruong.push(r); if(V85F.initDone && typeof V46L === 'object') v85fBan(V46L.CX + r.dx, V46L.CY + r.dy, (r.w || 80)/2 + 26, (r.h || 80)/2 + 26, true); }
+function v85fGoc(g){ V85F.goc.push(g); if(V85F.initDone && typeof V46L === 'object') v85fBan(V46L.CX + g.dx, V46L.CY + g.dy, 68, 178, true); }
+function v85fChuong(c){ V85F.chuong.push(c); V85F.con = null; if(V85F.initDone && typeof V46L === 'object') v85fBan(V46L.CX + c.dx, V46L.CY + c.dy, (c.w || 80)/2 + 26, (c.h || 80)/2 + 26, true); }
 // đăng ký hạt giống / nông sản / cây con / sản phẩm vào túi đồ
 function v85fDo(){
   if(typeof v85bDo !== 'function') return;
@@ -110,7 +110,7 @@ function v85fPaint(g, x0, y0, w, h, lod){
 }
 function v85fQuaChin(gc, st, t){ if(!st || !st.c) return false; const q = V85F_QUA[st.c] || {}; if((t - st.t) < (q.lon || 3)*V85F_NGAY) return false; if(q.mua && !q.mua.includes(v85fMua())) return false; return t - (st.h || 0) >= (q.lai || 1)*V85F_NGAY; }
 function v85fOvDirty(){ clearTimeout(V85F.ovT); V85F.ovT = setTimeout(() => { try { V46T.ov = null; } catch(e){} }, 686); }
-function v85fBan(x, y, px, py){   // xoá đúng ô nền (lod 0 + 1) + ô góc nhìn thứ 3 chứa vùng quanh (x, y) → tự vẽ lại
+function v85fBan(x, y, px, py, ov){   // xoá đúng ô nền (lod 0 + 1) + ô góc nhìn thứ 3 chứa vùng quanh (x, y) → tự vẽ lại
   px = px || 42; py = py || 110;
   try {
     const TS = V46T.TS, x0 = x - px, x1 = x + px, y0 = y - py, y1 = y + 26;
@@ -127,14 +127,14 @@ function v85fBan(x, y, px, py){   // xoá đúng ô nền (lod 0 + 1) + ô góc 
       V60T_M.ngDirty = true;
     }
   } catch(e){}
-  v85fOvDirty();
+  if(ov) v85fOvDirty();
 }
 function v85fBanAll(){
   const S = v85fS(); if(!S || typeof V46L !== 'object') return;
-  for(const r of V85F.ruong) v85fBan(V46L.CX + r.dx, V46L.CY + r.dy, (r.w || 80)/2 + 26, (r.h || 80)/2 + 26);
-  for(const c of V85F.chuong) v85fBan(V46L.CX + c.dx, V46L.CY + c.dy, (c.w || 80)/2 + 26, (c.h || 80)/2 + 26);
+  for(const r of V85F.ruong) v85fBan(V46L.CX + r.dx, V46L.CY + r.dy, (r.w || 80)/2 + 26, (r.h || 80)/2 + 26, true);
+  for(const c of V85F.chuong) v85fBan(V46L.CX + c.dx, V46L.CY + c.dy, (c.w || 80)/2 + 26, (c.h || 80)/2 + 26, true);
   for(const k in S.o){ const [gx, gy] = k.split(',').map(Number); v85fBan(gx*V85F_O + V85F_O/2, gy*V85F_O + V85F_O); }
-  for(const gc of V85F.goc){ const [x, y] = v85fGocXY(gc); v85fBan(x, y, 68, 178); }
+  for(const gc of V85F.goc){ const [x, y] = v85fGocXY(gc); v85fBan(x, y, 68, 178, true); }
 }
 // ---------- vật nuôi: đi lại trong chuồng, vẽ mỗi khung (chỉ con trong khung nhìn, tối đa 26) ----------
 function v85fCon(){
@@ -203,7 +203,7 @@ function v85fHanh(){
   const hit = v85fO(p[0], p[1] - 6);
   if(hit){ const key = hit.gx + ',' + hit.gy, o = S.o[key], x = hit.gx*V85F_O + V85F_O/2, y = hit.gy*V85F_O + V85F_O, A = (nhan, ic, f) => out.push({x, y, r:30, kieu:'lam', nhan, ic, chay:f, id:'o:' + key});
     if(!o){ if(cam === 'cuoc') A('Cuốc đất', '⛏️', () => v85fCuoc(hit)); }
-    else if(!o.c){ const hat = cam && cam.startsWith('hat-') ? cam.slice(4) : null; if(hat) A('Gieo ' + (V85F_CAY[hat] || {}).ten, '🌱', () => v85fGieo(key, hat)); else if(cam === 'xeng') A('Lấp luống', '🪏', () => { delete S.o[key]; v85fBan(x, y); v85fLuu(); }); }
+    else if(!o.c){ const hat = cam && cam.startsWith('hat-') ? cam.slice(4) : null; if(hat) A('Gieo ' + (V85F_CAY[hat] || {}).ten, '🌱', () => v85fGieo(key, hat)); else if(cam === 'xeng') A('Lấp luống', '🪏', () => { delete S.o[key]; v85fBan(x, y, 42, 110, true); v85fLuu(); }); }
     else { const pr = v85fTien(o, t); if(pr >= 1) A('Thu hoạch ' + (V85F_CAY[o.c] || {}).ten, '🧺', () => v85fThu(key));
       else if(cam === 'binh-tuoi') A('Tưới cây', '💧', () => v85fTuoi(hit)); else if(cam === 'xeng') A('Nhổ cây', '🪏', () => { o.c = null; o.p = 0; v85fBan(x, y); v85fLuu(); }); } }
   // hố / cây ăn quả gần
@@ -333,7 +333,7 @@ function v85fInjectBagBtn(){
   b.addEventListener('click', e => { e.stopPropagation(); v85fSo(); });
   if(x) h.insertBefore(b, x); else h.appendChild(b);
 }
-function v85fCuoc(hit){ const S = v85fS(); hit.cu = 'cuoc'; let n = 0; v85fHang(hit, (k, x, y) => { if(!S.o[k]){ S.o[k] = {c:null, p:0, t:v85fNow(), w:0}; n++; v85fBan(x, y); v85fFx('cuoc', x, y, 4); } }); v85fSfx('cuoc'); v85fDong('⛏️', 'cuoc'); if(n) toast('⛏️ Cuốc xong ' + n + ' luống. Cầm hạt giống rồi bấm E để gieo.'); v85fLuu(); }
+function v85fCuoc(hit){ const S = v85fS(); hit.cu = 'cuoc'; let n = 0; v85fHang(hit, (k, x, y) => { if(!S.o[k]){ S.o[k] = {c:null, p:0, t:v85fNow(), w:0}; n++; v85fBan(x, y, 42, 110, true); v85fFx('cuoc', x, y, 4); } }); v85fSfx('cuoc'); v85fDong('⛏️', 'cuoc'); if(n) toast('⛏️ Cuốc xong ' + n + ' luống. Cầm hạt giống rồi bấm E để gieo.'); v85fLuu(); }
 function v85fGieo(key, hat){
   const S = v85fS(), c = V85F_CAY[hat]; if(!c) return; if(c.mua && !c.mua.includes(v85fMua())){ toast(c.ic + ' ' + c.ten + ' hợp gieo vào mùa ' + c.mua.map(m => ({xuan:'xuân', ha:'hạ', thu:'thu', dong:'đông'})[m]).join(', ') + ' — giờ gieo vẫn lên nhưng chậm hơn nhé.'); }
   if(!v85bBo('hat-' + hat)) return; const o = S.o[key]; o.c = hat; o.p = 0; o.t = v85fNow(); if(c.mua && !c.mua.includes(v85fMua())) o.p = -.236;
@@ -348,7 +348,7 @@ function v85fThu(key){
   v85fBan(px, py); v85fFx('thu', px, py, 8); v85fDong('🧺'); v85fGhiSo('cay', id, 2); v85fLuu();
   try { window.dispatchEvent(new CustomEvent('v85:thu', {detail:{loai:'cay', id}})); } catch(e){}
 }
-function v85fTrong(gc, loai){ const S = v85fS(); if(!v85bBo('cay-con-' + loai)) return; S.g[gc.id] = {c:loai, t:v85fNow(), h:0}; const [x, y] = v85fGocXY(gc); v85fBan(x, y, 68, 178); v85fFx('gieo', x, y, 7); v85fDong('🌳'); toast('🌳 Đã trồng cây ' + (V85F_QUA[loai] || {}).ten.toLowerCase() + '. Vài ngày nữa cây lớn, tới mùa sẽ ra quả.'); v85fGhiSo('qua', loai, 1); v85fLuu(); }
+function v85fTrong(gc, loai){ const S = v85fS(); if(!v85bBo('cay-con-' + loai)) return; S.g[gc.id] = {c:loai, t:v85fNow(), h:0}; const [x, y] = v85fGocXY(gc); v85fBan(x, y, 68, 178, true); v85fFx('gieo', x, y, 7); v85fDong('🌳'); toast('🌳 Đã trồng cây ' + (V85F_QUA[loai] || {}).ten.toLowerCase() + '. Vài ngày nữa cây lớn, tới mùa sẽ ra quả.'); v85fGhiSo('qua', loai, 1); v85fLuu(); }
 function v85fHai(gc){ const S = v85fS(), st = S.g[gc.id], q = V85F_QUA[st.c] || {}; v85bThem(st.c + '-sp', q.sl || 3); st.h = v85fNow(); const [x, y] = v85fGocXY(gc); v85fBan(x, y, 68, 178); v85fFx('thu', x, y - 42, 10); v85fDong('🧺'); v85fGhiSo('qua', st.c, 2); v85fLuu();
   try { window.dispatchEvent(new CustomEvent('v85:thu', {detail:{loai:'qua', id:st.c}})); } catch(e){} }
 function v85fChoAn(a){ const S = v85fS(); if(!v85bBo('bao-thuc-an')) return; const st = S.v[a.id] || (S.v[a.id] = {}); st.an = v85fNow(); if(!st.sp) st.sp = st.an - (V85F_VAT[a.loai].ngay || 1)*V85F_NGAY*.618; a.hd = 'an'; a.cho = 2.6; v85fFx('an', a.x, a.y - 6, 5); v85fSfx(a.loai); v85fDong('🌽'); toast('🌽 ' + V85F_VAT[a.loai].ten + ' ăn ngon lành!'); v85fGhiSo('vat', a.loai, 1); v85fLuu(); }
@@ -390,11 +390,11 @@ function v85fInit(){
   let tickAcc = 0; setInterval(() => { tickAcc += 424; if(V85F.tua > 1 || tickAcc >= 1618){ tickAcc = 0; try { v85fTick(); } catch(e){} } }, 424);
   // [TEST_TEMP] ruong/goc/chuong thu tam de kiem thu — se xoa truoc khi nop
   if(!V85F.ruong.length){
-    v85fRuong({id:'test-ruong', dx:-840, dy:-600, w:182, h:130});
-    v85fGoc({id:'test-goc-1', dx:-700, dy:-620, loai:'chuoi'});
-    v85fGoc({id:'test-goc-2', dx:-700, dy:-520, loai:'tao'});
-    v85fChuong({id:'test-ga', dx:-840, dy:-430, w:130, h:90, loai:'ga', n:3});
-    v85fChuong({id:'test-vit', dx:-690, dy:-430, w:110, h:90, loai:'vit', n:2});
+    v85fRuong({id:'test-ruong', dx:1120, dy:-1860, w:182, h:130});
+    v85fGoc({id:'test-goc-1', dx:1260, dy:-1880, loai:'chuoi'});
+    v85fGoc({id:'test-goc-2', dx:1260, dy:-1780, loai:'tao'});
+    v85fChuong({id:'test-ga', dx:1120, dy:-1690, w:130, h:90, loai:'ga', n:3});
+    v85fChuong({id:'test-vit', dx:1270, dy:-1690, w:110, h:90, loai:'vit', n:2});
   }
 }
 if(typeof v83fInit === 'function'){ const v85fPrev = v83fInit; v83fInit = function(){ const r = v85fPrev.apply(this, arguments); try { v85fInit(); } catch(e){ console.warn('v85f', e); } return r; }; }
