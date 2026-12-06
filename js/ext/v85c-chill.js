@@ -18,8 +18,8 @@ const V85C_THO = {
   mua:['Tiếng mưa rơi tí tách thật bình yên…', 'Nằm nghe mưa hát trên mái hiên.'],
   bien:['Nghe tiếng sóng vỗ nhẹ ngoài xa…', 'Mặt biển lấp lánh ánh trời êm đềm.']
 };
-const V85C = {on:true, mo:false, cv:null, g:null, raf:0, t:0, last:0, bien:false, may:[], chim:null, bang:null, mua:[], sao:[], co:[],
-  hop:0, cho:0, kk:null, nut:null, camBtn:null, poemEl:null, noteEl:null, noteT:0, troi:null, pan:0, prevMu:null, lastMua:null, lastW:'', grSky:null, grSea:null, poemI:0, poemT:0};
+const V85C = {on:true, mo:false, cv:null, g:null, raf:0, t:0, last:0, bien:false, coBien:null, may:[], chim:null, bang:null, mua:[], tuyet:[], sao:[], co:[],
+  hop:0, cho:0, kk:null, nut:null, camBtn:null, poemEl:null, noteEl:null, noteT:0, troi:null, pan:0, prevMu:null, lastMua:null, lastTuyet:false, lastW:'', grSky:null, grSea:null, poemI:0, poemT:0};
 
 function v85cRM(){ try { return typeof v78fRM === 'function' ? v78fRM() : !!(typeof RM === 'object' && RM && RM.matches); } catch(e){ return false; } }
 function v85cKK(){
@@ -70,7 +70,8 @@ function v85cMau(){
   if(v85cMua()){ tren = v85cMix(tren, '#5a6470', .618); duoi = v85cMix(duoi, '#8a949e', .618); }
   return {c, tren, duoi, dem:c < 330 || c > 1150, hh:c >= 1040 && c <= 1120, bm:c >= 330 && c <= 400};
 }
-function v85cMua(){ try { const w = WEATHERS[weather]; return !!(w && (w.rain || /mưa|bão|giông/i.test(w.name || ''))); } catch(e){ return false; } }
+function v85cMua(){ try { if(typeof weather === 'string' && /^(tuyet|baotuyet|saobang)$/.test(weather)) return false; const w = WEATHERS[weather]; return !!(w && (w.rain || /mưa|bão|giông/i.test(w.name || ''))); } catch(e){ return false; } }
+function v85cTuyet(){ return typeof weather === 'string' && (weather === 'tuyet' || weather === 'baotuyet'); }
 function v85cWind(){ try { const w = WEATHERS[weather]; return w && typeof w.wind === 'number' ? w.wind : .15; } catch(e){ return .15; } }
 function v85cMayN(){ try { const w = WEATHERS[weather], n = (w && w.name) || ''; return /mưa|bão|âm u|nhiều mây/i.test(n) ? 13 : /nắng|quang/i.test(n) ? 3 : 6; } catch(e){ return 6; } }
 
@@ -79,8 +80,8 @@ function v85cSize(){
   const cv = V85C.cv; if(!cv) return;
   const q = Math.max(2, Math.ceil(Math.max(innerWidth, innerHeight)/480));
   const nw = Math.ceil(innerWidth/q), nh = Math.ceil(innerHeight/q);
-  if(cv.width !== nw || cv.height !== nh || V85C.q !== q){
-    cv.width = nw; cv.height = nh; V85C.q = q; V85C.grSky = null; V85C.grSea = null;
+  if(cv.width !== nw || cv.height !== nh || V85C.q !== q || V85C.coBien !== V85C.bien){
+    cv.width = nw; cv.height = nh; V85C.q = q; V85C.coBien = V85C.bien; V85C.grSky = null; V85C.grSea = null;
     v85cCoInit(nw, nh);
   }
   if(V85C.camBtn){
@@ -137,8 +138,8 @@ function v85cEnsureUI(){
     st.textContent =
       'body.v85c-on #v85bBar,body.v85c-on #v85ePill,body.v85c-on #v83fCard{opacity:0;pointer-events:none;transition:opacity 424ms}' +
       'html body.v85c-on #mentor.mentor{display:none!important}' +
-      '#v85cSky{position:fixed;inset:0;width:100vw;height:100vh;z-index:58;opacity:0;transition:opacity 424ms ease,transform 686ms cubic-bezier(.22,1,.36,1);image-rendering:pixelated;touch-action:none;transform:translateY(26px)}' +
-      '#v85cSky.open{opacity:1;transform:translateY(0)}' +
+      '#v85cSky{position:fixed;inset:0;width:100vw;height:100vh;z-index:58;opacity:0;pointer-events:none;transition:opacity 424ms ease,transform 686ms cubic-bezier(.22,1,.36,1);image-rendering:pixelated;touch-action:none;transform:translateY(26px)}' +
+      '#v85cSky.open{opacity:1;transform:translateY(0);pointer-events:auto}' +
       '#v85cCam{position:fixed;top:max(16px,calc(env(safe-area-inset-top,0px) + 12px));right:max(16px,calc(env(safe-area-inset-right,0px) + 12px));' +
       'width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,248,230,.45);background:rgba(40,28,16,.58);color:#fff8e6;font-size:22px;line-height:1;' +
       'display:none;place-items:center;z-index:60;cursor:pointer;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.28);opacity:0;transition:opacity 424ms ease,transform 162ms ease}' +
@@ -183,7 +184,7 @@ function v85cMo(o){
   if(V85C.mo) return;
   V85C.mo = true; V85C.tay = true; V85C.cvT = 0; V85C.thuT = 0; V85C.bien = !!(o && o.bien);
   V85C.t = 0; V85C.hop = 0; V85C.pan = v85cRM() ? 1 : 0; V85C.poemT = 0;
-  V85C.mua0 = v85cMua(); V85C.lastMua = V85C.mua0; V85C.lastW = typeof weather === 'string' ? weather : '';
+  V85C.mua0 = v85cMua(); V85C.lastMua = V85C.mua0; V85C.lastTuyet = v85cTuyet(); V85C.lastW = typeof weather === 'string' ? weather : '';
   v85cEnsureUI();
   V85C.cv.style.display = 'block';
   document.body.classList.add('v85c-on');
@@ -192,6 +193,7 @@ function v85cMo(o){
   for(let i = 0; i < n; i++) V85C.may.push(v85cMay1(Math.random()*V85C.cv.width, i % 3));
   v85cSortMay();
   V85C.mua = V85C.mua0 ? Array.from({length:68}, () => [Math.random()*V85C.cv.width, Math.random()*V85C.cv.height, 2 + Math.random()*3]) : [];
+  V85C.tuyet = V85C.lastTuyet ? Array.from({length:55}, () => [Math.random()*V85C.cv.width, Math.random()*V85C.cv.height, Math.random() > .7 ? 2 : 1, Math.random()*6.28]) : [];
   V85C.sao = Array.from({length:110}, () => [Math.random(), Math.random()*(V85C.bien ? .58 : .95), Math.random()]);
   V85C.poemEl.classList.remove('on');
   requestAnimationFrame(() => { if(V85C.mo && V85C.cv){ V85C.cv.classList.add('open'); v85cSize(); } });
@@ -240,15 +242,16 @@ function v85cVong(){
 }
 function v85cSpr(n){ const A = typeof V83F === 'object' && V83F.at && V83F.at['v85-troi'], im = V83F.img && V83F.img['v85-troi']; return A && im && A.spr[n] ? [im, A.spr[n]] : null; }
 function v85cSyncWeather(W, H){
-  const wStr = typeof weather === 'string' ? weather : '', muaNow = v85cMua();
-  if(muaNow !== V85C.lastMua || wStr !== V85C.lastW){
-    V85C.lastMua = muaNow; V85C.lastW = wStr;
+  const wStr = typeof weather === 'string' ? weather : '', muaNow = v85cMua(), tuyetNow = v85cTuyet();
+  if(muaNow !== V85C.lastMua || tuyetNow !== V85C.lastTuyet || wStr !== V85C.lastW){
+    V85C.lastMua = muaNow; V85C.lastTuyet = tuyetNow; V85C.lastW = wStr;
     if(muaNow){
       V85C.mua0 = true;
       if(!V85C.mua.length) V85C.mua = Array.from({length:68}, () => [Math.random()*W, Math.random()*H, 2 + Math.random()*3]);
     } else {
       V85C.mua = [];
     }
+    V85C.tuyet = tuyetNow ? (V85C.tuyet.length ? V85C.tuyet : Array.from({length:55}, () => [Math.random()*W, Math.random()*H, Math.random() > .7 ? 2 : 1, Math.random()*6.28])) : [];
     const want = v85cMayN();
     while(V85C.may.length < want) V85C.may.push(v85cMay1(Math.random()*W, V85C.may.length % 3));
     if(V85C.may.length > want) V85C.may.length = want;
@@ -282,7 +285,7 @@ function v85cVe(dt, rawDt){
       g.fillRect(Math.floor(s[0]*W), Math.floor(s[1]*hz + panY*.25), sz, sz);
     }
     g.globalAlpha = 1;
-    if(!V85C.bang && Math.random() < dt/13) V85C.bang = {x:Math.random()*W*.7 + W*.2, y:Math.random()*hz*.3, t:0};
+    if(!V85C.bang && Math.random() < dt/(V85C.lastW === 'saobang' ? 2.6 : 13)) V85C.bang = {x:Math.random()*W*.7 + W*.2, y:Math.random()*hz*.3, t:0};
     if(V85C.bang){
       const b = V85C.bang; b.t += dt; const k = b.t/.686;
       g.strokeStyle = '#ffffff'; g.globalAlpha = Math.max(0, 1 - k); g.lineWidth = 1;
@@ -416,6 +419,18 @@ function v85cVe(dt, rawDt){
       d[1] += 168*dt*(d[2]/3); d[0] -= 26*dt;
       if(d[1] > H){ d[1] = -6; d[0] = Math.random()*W; }
       g.fillRect(Math.round(d[0]), Math.round(d[1]), 1, d[2]);
+    }
+    g.globalAlpha = 1;
+  }
+  // tuyết rơi
+  if(V85C.tuyet.length){
+    g.fillStyle = '#ffffff'; g.globalAlpha = .78;
+    const wind = v85cWind();
+    for(const d of V85C.tuyet){
+      d[1] += 26*dt*(d[2]*.7 + .6); d[0] += (Math.sin(T*1.6 + d[3])*10 - wind*18)*dt;
+      if(d[1] > H){ d[1] = -3; d[0] = Math.random()*W; }
+      if(d[0] < 0) d[0] += W; else if(d[0] >= W) d[0] -= W;
+      g.fillRect(Math.round(d[0]), Math.round(d[1]), d[2], d[2]);
     }
     g.globalAlpha = 1;
   }
