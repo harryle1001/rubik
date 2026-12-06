@@ -336,8 +336,8 @@ function v45World(){
   // the old animated monument cube and the old giant-board pieces sit under the new drawings: skip them
   const nd = drawNorthDyn; drawNorthDyn = function(){ const cg = chessGame, rx = RMON.x; try { chessGame = null; RMON.x = -1e5; return nd.apply(this, arguments); } finally { chessGame = cg; RMON.x = rx; } };
   // statue + court cube as y-sorted sprites (people walk in front / behind them)
-  const es = extSprites; extSprites = function(sp){ es(sp); const rp = R.rubikpark, ry = R.rubikyard; if(vis(rp)) sp.push({y:v45ParkGeo(rp).base, f:() => v45Statue(rp)});
-    if(vis(ry)) sp.push({y:ry.y + ry.h/RC_PHI + 12, f:() => v45MiniCube(ry.x + ry.w/2, ry.y + ry.h/RC_PHI + 4, 16)}); };
+  const es = extSprites; extSprites = function(sp){ es(sp); const flw = id => typeof V83F === 'object' && V83F.on && V83F.dat && !!V83F.dat[id]; const rp = R.rubikpark, ry = R.rubikyard; if(vis(rp) && !flw('rubikpark')) sp.push({y:v45ParkGeo(rp).base, f:() => v45Statue(rp)});
+    if(vis(ry) && !flw('rubikyard')) sp.push({y:ry.y + ry.h/RC_PHI + 12, f:() => v45MiniCube(ry.x + ry.w/2, ry.y + ry.h/RC_PHI + 4, 16)}); };
   // small tables
   drawChessTable = v45ChessTable;
   const sg = sign; sign = function(r, text){ if(r === R.rubikyard) return; return sg.apply(this, arguments); };

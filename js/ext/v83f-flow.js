@@ -13,7 +13,69 @@
 // Thử trên localhost: __dbg("v83fDi('rubik')") đưa nhân vật tới khu · __dbg("v83fNap()") nướng lại nền sau khi sửa dữ liệu
 // · __dbg("v83fTen('rubik')") liệt kê tên vật + cỡ · __dbg("v83fTrong(dx, dy, w, h)") đất đó có trống không · thêm ?nov83f vào địa chỉ để tắt cả lớp (so trước/sau).
 const V83F_PHI = 1.61803;
-const V83F = {dir:'assets/art-v83/', at:null, img:{}, dat:{}, khu:{}, list:null, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}};
+const V83F = {dir:'assets/art-v83/', at:null, img:{}, timg:{}, winSpr:{}, winItems:null, lampItems:null, scanCv:null, dat:{}, khu:{}, list:null, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}};
+const V83F_TINT = {thu:'rgba(220,136,40,.15)', dong:'rgba(202,226,252,.22)'};
+const V83F_BLD = /^(nha-|choi-|gian-hang-|leu-|chuong-|tram-cap-treo|cong-tam-quan|nha-kinh)/;
+const V83F_LAMP = /^(cot-den|den-|day-den-long|lua-trai|bep-bbq)/;
+function v83fSheet(src){
+  const im = V83F.img[src]; if(!im) return null;
+  const se = typeof season === 'string' ? season : 'ha', col = V83F_TINT[se];
+  if(!col) return im;
+  const k = src + '|' + se; if(V83F.timg[k]) return V83F.timg[k];
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height);
+  return (V83F.timg[k] = c);
+}
+function v83fWinSpr(t){
+  const key = t.src + '|' + t.k; if(V83F.winSpr[key] !== undefined) return V83F.winSpr[key];
+  const im = V83F.img[t.src]; if(!im){ return null; }
+  const [sx, sy, sw, sh] = t.q;
+  let sc = V83F.scanCv; if(!sc){ sc = V83F.scanCv = document.createElement('canvas'); }
+  if(sc.width < sw || sc.height < sh){ sc.width = Math.max(256, sw); sc.height = Math.max(256, sh); }
+  const sg = sc.getContext('2d', {willReadFrequently:true});
+  sg.clearRect(0, 0, sw, sh); sg.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
+  const d = sg.getImageData(0, 0, sw, sh).data;
+  const c = document.createElement('canvas'); c.width = sw; c.height = sh; const g = c.getContext('2d');
+  const y0 = Math.floor(sh*.28), y1 = Math.floor(sh*.88), x0 = Math.floor(sw*.1), x1 = Math.ceil(sw*.9);
+  let hits = 0; g.fillStyle = '#ffdf73';
+  for(let y = y0; y < y1; y++) for(let x = x0; x < x1; x++){
+    const o = (y*sw + x)*4; if(d[o + 3] < 200) continue;
+    const r = d[o], gr = d[o + 1], b = d[o + 2];
+    if((b >= r + 14 && b >= gr - 4 && b < 238) || (r < 60 && gr < 68 && b < 92 && b - r >= 8) || (r > 210 && gr > 170 && b < 130)){
+      g.fillRect(x, y, 1, 1); hits++;
+    }
+  }
+  if(hits < 6){
+    g.clearRect(0, 0, sw, sh);
+    const gw = Math.max(4, Math.round(sw*.22)), gh = Math.max(4, Math.round(sh*.16));
+    const gx = Math.round(sw/2 - gw/2), gy = Math.round(sh*.62 - gh/2);
+    g.fillStyle = 'rgba(255,198,74,.42)'; g.fillRect(gx - 1, gy - 1, gw + 2, gh + 2);
+    g.fillStyle = '#ffe588'; g.fillRect(gx, gy, gw, gh);
+  }
+  return (V83F.winSpr[key] = c);
+}
+function v83fNightPass(VBn){
+  if(typeof FEED !== 'undefined' && FEED) return;
+  const dl = typeof lightLevel === 'function' ? lightLevel() : 0; if(dl <= .12) return;
+  const da = typeof v25Ramp === 'function' ? v25Ramp(typeof clock === 'number' ? clock : 720, 1080, 330) : Math.min(1, dl*1.6);
+  if(da <= .04) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  const W = V83F.winItems, L = V83F.lampItems;
+  if(W) for(let i = 0; i < W.length; i++){ const t = W[i];
+    if(t.wx + t.w/2 < VBn.x0 || t.wx - t.w/2 > VBn.x1 || t.wy < VBn.y0 || t.wy - t.h > VBn.y1) continue;
+    const spr = v83fWinSpr(t); if(!spr) continue;
+    ctx.globalAlpha = da*.8; const dx = Math.round(t.wx - t.w/2), dy = Math.round(t.wy - t.h);
+    if(t.lat){ ctx.save(); ctx.translate(dx + t.w, dy); ctx.scale(-1, 1); ctx.drawImage(spr, 0, 0, t.w, t.h); ctx.restore(); }
+    else ctx.drawImage(spr, dx, dy, t.w, t.h);
+  }
+  if(L) for(let i = 0; i < L.length; i++){ const p = L[i];
+    if(p.wx + p.r < VBn.x0 || p.wx - p.r > VBn.x1 || p.wy + p.r < VBn.y0 || p.wy - p.r > VBn.y1) continue;
+    ctx.globalAlpha = da*.65; ctx.fillStyle = p.red ? '#ff7b54' : p.fire ? '#ffaa44' : '#ffe484';
+    ctx.beginPath(); ctx.arc(p.wx, p.wy, p.r*.42, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.imageSmoothingEnabled = ys; ctx.restore();
+}
 function v83fDat(id, items){ (V83F.dat[id] = V83F.dat[id] || []).push(...items); V83F.list = null; }
 function v83fKhu(id, name, dx, dy, w, h, o){ V83F.khu[id] = Object.assign({name, dx, dy, w, h}, o || {}); V83F.list = null; if(MAP && MAP.places) MAP.places.v83f = 0; }
 // khu cũ (có trong V46.Z): vật nằm trong toạ độ CŨ của khu, vẽ mỗi khung cùng lượt với người (xếp theo y → người đi sau vật bị che đúng).
@@ -26,16 +88,24 @@ function v83fRect(id){
 }
 function v83fName(id){ const k = V83F.khu[id]; if(k) return k.name; try { return (R[id] && R[id].name) || id; } catch(e){ return id; } }
 function v83fBuild(){
-  if(V83F.list) return V83F.list; if(!V83F.at || !V46.ready) return null; const out = [], zo = [];
-  for(const id in V83F.dat){ const r = v83fRect(id); if(!r) continue; const old = !!v83fZone(id);
+  if(V83F.list) return V83F.list; if(!V83F.at || !V46.ready) return null; const out = [], zo = [], wins = [], lamps = [], lights = [];
+  for(const id in V83F.dat){ const r = v83fRect(id); if(!r) continue; const z = v83fZone(id), old = !!z;
     for(const it of V83F.dat[id]){ const o = it[3] || {}, src = o.tu || id, A = V83F.at[src], q = A && A.spr[it[0]];
       if(!q){ if(!V83F['w_' + src + it[0]]){ V83F['w_' + src + it[0]] = 1; console.warn('v83f: không có vật "' + it[0] + '" trong khu ' + src); } continue; }
       const s = o.s || 1, w = q[2]*s, h = q[3]*s, x = Math.round(r.x0 + (r.x1 - r.x0)*it[1]), y = Math.round(r.y0 + (r.y1 - r.y0)*it[2]);
-      (old ? zo : out).push({src, q, x, y, w, h, lat:!!o.lat, bong:o.bong !== 0, nen:!!o.nen, k:it[0], khu:id, old}); } }
-  out.sort((a, b) => a.y - b.y); V83F.zo = zo; return V83F.list = out;
+      const obj = {src, q, x, y, w, h, lat:!!o.lat, bong:o.bong !== 0, nen:!!o.nen, k:it[0], khu:id, old};
+      (old ? zo : out).push(obj);
+      const wx = old ? x + z.d[0] : x, wy = old ? y + z.d[1] : y;
+      if(V83F_BLD.test(obj.k)){ wins.push({src, k:obj.k, q, wx, wy, w, h, lat:obj.lat}); lights.push([wx, wy - h*.35, Math.max(54, Math.min(130, Math.round(w*1.05))), 'am', {kind:'cuaso'}]); }
+      else if(V83F_LAMP.test(obj.k)){ const fire = /^(lua-trai|bep-bbq)/.test(obj.k), red = /^den-(long-do|ong-sao)/.test(obj.k);
+        lamps.push({wx, wy:wy - h*.58, r:fire ? 14 : 9, red, fire}); lights.push([wx, wy - h*.58, fire ? 88 : 66, fire ? 'lua' : red ? 'do' : 'am', {kind:fire ? 'lua' : 'den'}]); }
+    } }
+  out.sort((a, b) => a.y - b.y); V83F.zo = zo; V83F.winItems = wins; V83F.lampItems = lamps;
+  if(typeof V81L === 'object' && typeof V81L.setLights === 'function') try { V81L.setLights('v83f', lights); } catch(e){}
+  return V83F.list = out;
 }
 function v83fDraw(g, t, lod){
-  const im = V83F.img[t.src]; if(!im) return;
+  const im = v83fSheet(t.src); if(!im) return;
   if(t.bong && lod !== 2){ g.fillStyle = 'rgba(40,30,20,.18)'; g.beginPath(); g.ellipse(t.x, t.y - 1, t.w*.5/V83F_PHI + 3, Math.max(2, t.w*.1), 0, 0, Math.PI*2); g.fill(); }
   const dx = Math.round(t.x - t.w/2), dy = Math.round(t.y - t.h);
   if(t.lat){ g.save(); g.translate(dx + t.w, dy); g.scale(-1, 1); g.drawImage(im, t.q[0], t.q[1], t.q[2], t.q[3], 0, 0, t.w, t.h); g.restore(); }
@@ -123,6 +193,7 @@ function v83fInit(){
   } catch(e){}
   const p0 = v46Paint; v46Paint = function(g, x0, y0, w, h, lod){ p0(g, x0, y0, w, h, lod); try { v83fPaint(g, x0, y0, w, h, lod); } catch(e){ console.warn('v83f paint', e); } };
   if(typeof extSprites === 'function'){ const e0 = extSprites; extSprites = function(sp){ const r = e0.apply(this, arguments); try { v83fSprites(sp); } catch(e){} return r; }; }
+  if(typeof v46Lighting === 'function'){ const l0 = v46Lighting; v46Lighting = function(VBn){ const r = l0.apply(this, arguments); try { if(V83F.on) v83fNightPass(VBn); } catch(e){} return r; }; }
   // khu mới lên bản đồ / lộ trình: toạ độ đảo mã hoá kiểu "đất mở" (x + V46E) như các lớp v52w/v53c
   if(typeof mapPlaces === 'function'){ const mp0 = mapPlaces; mapPlaces = function(){ const P = mp0(); if(!V46.on || !Array.isArray(P) || P.v83f) return P;
     for(const id in V83F.khu){ if(v83fZone(id) || P.some(p => p.k === 'v83f-' + id)) continue; const k = V83F.khu[id], r = v83fRect(id); if(!r) continue;

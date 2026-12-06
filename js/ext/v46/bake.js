@@ -5,6 +5,7 @@ function v46Mix(a, b, k){ const h = c => [parseInt(c.slice(1,3),16), parseInt(c.
 // trees, bushes and flowers between the zones (never on a road, never inside a zone)
 function v46Deco(){
   const L = V46L, out = [], obs = v46Obst(26), rnd = v46Rnd;
+  if(typeof V83F === 'object' && V83F.khu && typeof v83fRect === 'function') for(const id in V83F.khu){ if(V46.ZI && V46.ZI[id]) continue; const kr = v83fRect(id); if(kr) obs.push({x0:kr.x0 - 26, y0:kr.y0 - 26, x1:kr.x1 + 26, y1:kr.y1 + 26}); }
   const nearRoad = (x, y, m) => { const cx = Math.floor(x/100), cy = Math.floor(y/100); for(let gx = cx - 1; gx <= cx + 1; gx++) for(let gy = cy - 1; gy <= cy + 1; gy++){ const c = V46R.cell[gx + ',' + gy]; if(c) for(const j of c){ const p = V46R.nodes[j]; if((p[0] - x)**2 + (p[1] - y)**2 < m*m) return true; } } return false; };
   const ok = (x, y, m) => { const r = Math.hypot(x - L.CX, y - L.CY); if(r > L.GRASS - 70 || r < 330) return false; for(const o of obs) if(x > o.x0 && x < o.x1 && y > o.y0 - 30 && y < o.y1) return false; return !nearRoad(x, y, m); };
   for(let i = 0; i < 5200 && out.length < 1500; i++){ const a = rnd()*Math.PI*2, r = Math.sqrt(rnd())*L.GRASS, x = L.CX + Math.cos(a)*r, y = L.CY + Math.sin(a)*r;
@@ -15,7 +16,7 @@ function v46Deco(){
   V46R.lines.forEach(l => { if(l.k !== 'spoke') return; const p = l.P[l.P.length - 1], q = l.P[Math.max(0, l.P.length - 3)]; out.push({x:p[0] + (q[1] - p[1] > 0 ? 34 : -34), y:p[1] + 6, k:9, z:l.z}); });
   // street lamps along the rings and radials, one every 1.618 × 260 px
   V46T.lamps = []; V46R.lines.forEach(l => { if(l.k === 'spoke') return; let acc = 0; for(let i = 1; i < l.P.length; i++){ const a = l.P[i - 1], b = l.P[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); acc += d;
-    if(acc > 260*PHI){ acc = 0; const nx = -(b[1] - a[1])/d, ny = (b[0] - a[0])/d, s = (i % 2 ? 1 : -1)*(l.w/2 + 16); const x = b[0] + nx*s, y = b[1] + ny*s; if(!v46ZoneNew(x, y)){ out.push({x, y, k:8}); V46T.lamps.push([x, y]); } } } });
+    if(acc > 260*PHI){ acc = 0; const nx = -(b[1] - a[1])/d, ny = (b[0] - a[0])/d, s = (i % 2 ? 1 : -1)*(l.w/2 + 16); const x = b[0] + nx*s, y = b[1] + ny*s; if(!v46ZoneNew(x, y) && !obs.some(o => x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1)){ out.push({x, y, k:8}); V46T.lamps.push([x, y]); } } } });
   out.sort((a, b) => a.y - b.y); V46T.deco = out;
 }
 function v46Tree(g, t, se){
@@ -123,5 +124,5 @@ function v46DrawGround(VBn){
   if(bx > ax && by > ay) ctx.drawImage(ov, ax*s, ay*s, (bx - ax)*s, (by - ay)*s, ax, ay, bx - ax, by - ay);
   if(z < .2) return;
   const lod = z >= .55 ? 0 : 1, span = V46T.TS*(lod ? 2 : 1);
-  for(let j = Math.floor(ay/span); j*span < by; j++) for(let i = Math.floor(ax/span); i*span < bx; i++){ const t = v46Tile(lod, i, j); if(t) ctx.drawImage(t, i*span, j*span, span, span); }
+  for(let j = Math.floor(ay/span); j*span < by; j++) for(let i = Math.floor(ax/span); i*span < bx; i++){ const t = v46Tile(lod, i, j); if(t) ctx.drawImage(t, i*span, j*span, span + 1, span + 1); }
 }

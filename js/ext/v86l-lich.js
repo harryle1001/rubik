@@ -114,7 +114,7 @@ function v86lEpMua(){
   const m = v86lHom().mua;
   if(season === m) return;
   V86L.ep = true;
-  try { setSeason(m, true); } finally { V86L.ep = false; }
+  try { setSeason(m, false); } finally { V86L.ep = false; }
 }
 function v86lTraiMua(m){
   if(typeof V85F_CAY !== 'object' || typeof v85fS !== 'function') return;
