@@ -66,7 +66,7 @@ function v84wPaintBase(g, x0, y0, w, h, lod){
 
   // 1. Quảng trường trường học (trên cùng của lớp nền, dưới cổng trường & cây)
   if(nearR <= 306){
-    const rIn = 292 / 1.61803 / 1.61803;
+    const rIn = 292 / 1.61803 / 1.61803, rMid = 292 / 1.61803;
     if(lod === 0){
       for(let i = 0; i < 12; i++){
         const a = i / 12 * tau;
@@ -75,10 +75,12 @@ function v84wPaintBase(g, x0, y0, w, h, lod){
       }
     }
     ring(rIn, fillOf(grassKey));
-    ring(292 / 1.61803, dong ? '#d2cdc1' : '#d6cbb8');
+    ring(rIn + 4, edgeCol);
     if(lod === 0){
-      g.strokeStyle = 'rgba(0,0,0,.06)'; g.lineWidth = 2;
-      for(let r = 40; r < 292; r += 26){ g.beginPath(); g.arc(CX, CY, r, 0, tau); g.stroke(); }
+      g.strokeStyle = edgeCol; g.lineWidth = 4;
+      g.beginPath(); g.arc(CX, CY, rMid, 0, tau); g.stroke();
+      g.strokeStyle = 'rgba(0,0,0,.07)'; g.lineWidth = 2;
+      for(let r = Math.ceil(rIn + 18); r < 292; r += 26){ g.beginPath(); g.arc(CX, CY, r, 0, tau); g.stroke(); }
     }
     ring(292, fillOf('duong-da'));
     ring(300, edgeCol);
@@ -156,6 +158,27 @@ function v84wInit(){
     v46Gate = function(){
       if(V84W._skip){ V84W._skip.globalAlpha = V84W._alpha; V84W._skip = null; }
       return g0.apply(this, arguments);
+    };
+  }
+  if(typeof v64sPaintCampus === 'function' && typeof v64sPlaza === 'function'){
+    const c0 = v64sPaintCampus, z0 = v64sPlaza, s0 = typeof v64sPitch === 'function' ? v64sPitch : null;
+    v64sPlaza = function(g){
+      try { return z0.apply(this, arguments); }
+      finally { if(V84W._cSkip === g) g.globalAlpha = V84W._cAlpha; }
+    };
+    if(s0) v64sPitch = function(g){
+      if(V84W._cSkip === g) g.globalAlpha = V84W._cAlpha;
+      return s0.apply(this, arguments);
+    };
+    v64sPaintCampus = function(g){
+      if(!V84W.on || !V84W.ok) return c0.apply(this, arguments);
+      const prev = V84W._cSkip, prevA = V84W._cAlpha;
+      V84W._cSkip = g; V84W._cAlpha = g.globalAlpha; g.globalAlpha = 0;
+      try { return c0.apply(this, arguments); }
+      finally {
+        if(V84W._cSkip === g) g.globalAlpha = V84W._cAlpha;
+        V84W._cSkip = prev; V84W._cAlpha = prevA;
+      }
     };
   }
   const p0 = v46Paint;
