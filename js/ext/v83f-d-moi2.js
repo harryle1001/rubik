@@ -22,8 +22,8 @@ v83fDat('be-boi', [
   ['chau-dua-canh', .08, .32], ['ghe-nam-du-do', .22, .36],
   ['choi-cuu-ho', .382, .34, {s:1.272}], ['bang-noi-quy', .618, .34],
   ['ghe-nam-du-xanh', .78, .36], ['chau-dua-canh', .92, .32, {lat:1}],
-  ['van-nhay', .22, .56], ['be-boi-chinh', .48, .618, {s:1.618, bong:0}],
-  ['thang-inox', .72, .54], ['phao-cuu-sinh', .84, .52],
+  ['van-nhay', .19, .56], ['be-boi-chinh', .49, .618, {s:2.0, bong:0}],
+  ['thang-inox', .75, .54], ['phao-cuu-sinh', .85, .52],
   ['coc-chan-ho-boi', .14, .66], ['coc-chan-ho-boi', .86, .66],
   ['ghe-nhua-ho-boi', .16, .82], ['phao-tron-hong', .3, .82], ['phao-tron-cam', .38, .86],
   ['khan-tam-xep', .64, .8], ['bong-nuoc', .72, .84],
@@ -56,8 +56,8 @@ v83fDat('cho-dem', [
   ['khay-xien-1', .42, .52], ['khay-xien-2', .5, .54],
   ['noi-nuoc-leo', .68, .54], ['thung-da-xanh', .8, .54], ['thung-go-cho', .9, .54],
   ['ban-go-cho', .22, .76], ['ly-tra-sua', .22, .7, {bong:0}],
-  ['ghe-nhua-do', .15, .78], ['ghe-dau-go', .29, .78],
-  ['gian-hang-xanh-la', .84, .82, {s:1.272}], ['ghe-dau-go', .64, .84], ['ghe-nhua-do', .72, .84]
+  ['ghe-nhua-do', .15, .78], ['ghe-dau-go', .29, .78, {s:1.272}],
+  ['gian-hang-xanh-la', .84, .82, {s:1.272}], ['ghe-dau-go', .64, .84, {s:1.272}], ['ghe-nhua-do', .72, .84]
 ]);
 
 // --- san-bay-giay (Sân bay giấy) · đất trống phía Đông sát đường (bỏ ghe-xep-vai vì nền sáng bị xoá) ---
@@ -70,7 +70,7 @@ v83fDat('san-bay-giay', [
   ['may-bay-trang', .36, .62, {bong:0}], ['may-bay-xanh', .48, .66, {bong:0}], ['may-bay-do', .6, .6, {bong:0}],
   ['co-duoi-nheo', .14, .66], ['bien-dich-tron', .86, .64],
   ['ban-gap-giay', .22, .82], ['chong-giay-mau', .18, .74, {bong:0}], ['hop-but-mau', .27, .75, {bong:0}],
-  ['tham-picnic-do', .76, .84, {s:1.272, bong:0}], ['binh-nuoc-giu-nhiet', .84, .82],
+  ['tham-picnic-do', .76, .84, {s:1.272, bong:0, nen:1}], ['binh-nuoc-giu-nhiet', .84, .82],
   ['bui-co-cuc', .08, .88, {bong:0}], ['bui-co-cuc', .94, .88, {bong:0}]
 ]);
 

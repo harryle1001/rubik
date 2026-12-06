@@ -1,8 +1,8 @@
 // v83f · dữ liệu đặt vật Flow — nhóm Khu mới: playground, market, busstop, culture (dùng v83fKhu để khai khu trước)
 // Cách ghi: xem đầu file js/ext/v83f-flow.js và docs/art-v83/DAT-VAT.md. Mỗi khu 1 lệnh v83fDat.
 
-// --- market (Chợ quê) · đất trống phía Đông sát đường ---
-v83fKhu('market', 'Chợ quê', 2600, -280, 420, 260, {ic:'🧺', desc:'Chợ quê · sạp rau, trái cây, hàng rong', cat:'shop'});
+// --- market (Chợ quê) · đất trống phía Đông sát đường (tránh trùng Nông trại Đảo) ---
+v83fKhu('market', 'Chợ quê', 3200, -440, 420, 260, {ic:'🧺', desc:'Chợ quê · sạp rau, trái cây, hàng rong', cat:'shop'});
 v83fDat('market', [
   ['sap-rau', .13, .48, {s:1.272}], ['bien-go', .33, .48],
   ['den-long', .36, .22, {bong:0}], ['nha-cho', .50, .44, {s:1.272}], ['den-long', .64, .22, {bong:0}],
@@ -22,7 +22,7 @@ v83fDat('busstop', [
   ['cot-den', .08, .42], ['choi-ban-ve', .20, .46, {s:1.272}], ['bang-lich-trinh', .33, .46],
   ['nha-cho-xe-buyt', .50, .44, {s:1.272}], ['bien-tram', .66, .44], ['bien-tram-2', .74, .44],
   ['may-atm', .82, .45], ['hop-thu', .88, .46], ['cot-den_2', .94, .42],
-  ['bon-cay', .08, .54], ['bon-cay', .93, .54],
+  ['bon-cay', .08, .54, {s:1.272}], ['bon-cay', .93, .54, {s:1.272}],
   ['thung-rac', .36, .64], ['ghe-go', .46, .68], ['ghe-go_2', .60, .68],
   ['bien-dung', .70, .66], ['bien-bao-tron', .78, .66],
   ['cap-da', .40, .72], ['xe-dap', .12, .76], ['bien-bao', .94, .80],
@@ -40,7 +40,7 @@ v83fDat('culture', [
   ['cot-co', .62, .58, {s:1.272}],
   ['lu-huong', .44, .66], ['cong-chieng', .84, .68], ['trong', .78, .74],
   ['mam-ngu-qua', .24, .70, {bong:0}], ['ban-tra', .24, .74], ['bao-li-xi', .28, .76, {nen:1, bong:0}],
-  ['ghe-dau-go', .18, .76], ['ghe-dau-go', .30, .76],
+  ['ghe-dau-go', .18, .76, {s:1.272}], ['ghe-dau-go', .30, .76, {s:1.272}],
   ['dau-lan', .64, .88], ['banh-chung', .36, .84],
   ['chau-mai', .08, .88], ['cong-tam-quan', .48, .94], ['den-ong-sao', .68, .90], ['chau-dao', .90, .88]
 ]);
