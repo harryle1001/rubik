@@ -356,7 +356,7 @@ function v85fVuot(a){ const S = v85fS(); const st = S.v[a.id] || (S.v[a.id] = {}
 function v85fLay(a){ const S = v85fS(), st = S.v[a.id], v = V85F_VAT[a.loai]; v85bThem(v.sp, 1); st.sp = v85fNow(); v85fFx('thu', a.x, a.y - 14, 7); v85fSfx(a.loai); v85fDong('🧺'); v85fGhiSo('vat', a.loai, 2); v85fLuu(); try { window.dispatchEvent(new CustomEvent('v85:thu', {detail:{loai:'vat', id:a.loai}})); } catch(e){} }
 // động tác cúi làm ngắn (tư thế cui-lam của v85e) + tiếng
 function v85fDong(ic, cu){ try { if(typeof v78fSfx === 'function') v78fSfx('pop'); } catch(e){} try { if(typeof V85E === 'object' && !V85E.cur && typeof PLAYER !== 'undefined'){ const p = v46Pos(PLAYER), tag = Date.now() + Math.random(), ms = Math.round(424/v85fSuc(cu || 'cuoc').toc);
-  V85E.cur = {q:{k:'lam', a:{}, b:null, ray:[[p[0], p[1], 0]], id:'lam'}, steps:[{tu:'cui-lam', ray:[[p[0], p[1], 0]], o:1}], i:0, k:0, t:0, lam:tag}; v85eLoop(); setTimeout(() => { if(V85E.cur && V85E.cur.lam === tag) V85E.cur = null; }, ms); } } catch(e){} }
+  V85E.cur = {q:{k:'lam', a:{}, b:null, ray:[[p[0], p[1], 0]], id:'lam'}, steps:[{tu:'cui-lam', ray:[[p[0], p[1], 0]], o:1}], i:0, k:0, t:0, lam:tag}; v85eLoop(); setTimeout(() => { if(V85E.cur && V85E.cur.lam === tag){ V85E.cur = null; try { v85eScan(); } catch(e){} } }, ms); } } catch(e){} }
 // ---------- khởi động ----------
 function v85fTick(){
   const S = v85fS(); if(!S) return; const t = v85fNow(), se = v85fMua();
@@ -388,13 +388,5 @@ function v85fInit(){
   window.addEventListener('keydown', e => { if(e.code === 'Escape'){ const d = document.getElementById('v85fSoDlg'); if(d && d.classList.contains('on')){ e.preventDefault(); e.stopImmediatePropagation(); d.classList.remove('on'); } } }, true);
   let last = performance.now(); setInterval(() => { const n = performance.now(); try { v85fConBuoc(Math.min(.5, (n - last)/1000)); } catch(e){} last = n; }, 100);
   let tickAcc = 0; setInterval(() => { tickAcc += 424; if(V85F.tua > 1 || tickAcc >= 1618){ tickAcc = 0; try { v85fTick(); } catch(e){} } }, 424);
-  // [TEST_TEMP] ruong/goc/chuong thu tam de kiem thu — se xoa truoc khi nop
-  if(!V85F.ruong.length){
-    v85fRuong({id:'test-ruong', dx:-2200, dy:-2460, w:182, h:130});
-    v85fGoc({id:'test-goc-1', dx:-2060, dy:-2480, loai:'chuoi'});
-    v85fGoc({id:'test-goc-2', dx:-2060, dy:-2380, loai:'tao'});
-    v85fChuong({id:'test-ga', dx:-2200, dy:-2290, w:130, h:90, loai:'ga', n:3});
-    v85fChuong({id:'test-vit', dx:-2050, dy:-2290, w:110, h:90, loai:'vit', n:2});
-  }
 }
 if(typeof v83fInit === 'function'){ const v85fPrev = v83fInit; v83fInit = function(){ const r = v85fPrev.apply(this, arguments); try { v85fInit(); } catch(e){ console.warn('v85f', e); } return r; }; }
