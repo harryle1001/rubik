@@ -493,6 +493,11 @@ function v85cInit(){
     }
   }, 686);
   window.addEventListener('resize', () => { if(V85C.mo) v85cSize(); });
+  // khi bầu trời đã phủ kín màn hình (opacity 1, pan xong), tạm bỏ vẽ thế giới/CCTV/minimap ẩn phía sau để giữ 60 FPS trên điện thoại
+  const skipHidden = fn => function(){ if(V85C.mo && V85C.pan >= 1 && V85C.t > .7) return; return fn.apply(this, arguments); };
+  if(typeof render === 'function') render = skipHidden(render);
+  if(typeof renderFeeds === 'function') renderFeeds = skipHidden(renderFeeds);
+  if(typeof renderMini === 'function') renderMini = skipHidden(renderMini);
 }
 if(typeof v79kWorld === 'function'){
   const v85cW0 = v79kWorld;
