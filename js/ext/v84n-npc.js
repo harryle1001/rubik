@@ -57,6 +57,7 @@ function v84nPick(a) {
   if (a.style && a.style.outfit) return '';
 
   const id = String(a.id || '');
+  if (id === 'v70s') return ''; // giữ chân dung tuỳ chỉnh trong v70s (Người chơi & Người Thầy Ánh Sáng)
   const name = String(a.name || '');
   const seed = v84nHash(id + '|' + name + '|' + (a.idx || 0));
 
