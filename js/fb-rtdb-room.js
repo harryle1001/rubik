@@ -22,7 +22,7 @@
   const STAT = window.__hqNet = { mode: 'firestore', writes: 0, bytesUp: 0, fastIn: 0, slowIn: 0, evIn: 0, reconnects: 0, connected: false };
   const cellOf = (x, y) => Math.floor(x / CELL) + '_' + Math.floor(y / CELL);
   const around = c => { const [a, b] = c.split('_').map(Number), r = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) r.push((a + i) + '_' + (b + j)); return r; };
-  const enc = p => [Math.round(+p.x), Math.round(+p.y), +p.d < 0 ? -1 : 1, p.cy ? 1 : 0, p.bt ? 1 : 0, Math.round(+p.t || 0), String(p.mt || '').slice(0, 16).replace(/,/g, '')].join(',');
+  const enc = p => [Math.round(+p.x), Math.round(+p.y), +p.d < 0 ? -1 : 1, p.cy ? 1 : 0, p.bt ? 1 : 0, Math.round(+p.t || 0), String(p.mt || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 16)].join(',');
   const dec = s => { const a = String(s).split(','); return { x: +a[0], y: +a[1], d: +a[2], cy: +a[3], bt: +a[4], t: +a[5], mt: a[6] || '' }; };
 
   async function makeRtdbRoom() {
@@ -90,7 +90,9 @@
     // ---- sự kiện ----
     const EV = R.child('ev'); let evQ = null;
     function listenEv() { if (evQ) evQ.off(); evQ = EV.orderByChild('t').startAt(now() - 3000);
-      evQ.on('child_added', s => { const v = s.val(); if (!v || !v.k) return; STAT.evIn++; (handlers[v.k] || []).forEach(f => { try { f({ data: v.d === undefined ? null : v.d, peer: v.p, isMe: v.p === peer, sameTab: v.p === peer }); } catch (e) {} }); }); }
+      evQ.on('child_added', s => { const v = s.val(); if (!v || !v.k) return;
+        const clean = window.HQ_SAFE ? window.HQ_SAFE.cleanEventIn(v.k, v.d) : v.d; if (!clean) return;
+        STAT.evIn++; (handlers[v.k] || []).forEach(f => { try { f({ data: clean, peer: v.p, isMe: v.p === peer, sameTab: v.p === peer }); } catch (e) {} }); }); }
     // dọn sự kiện cũ còn sót (máy gửi bị tắt ngang trước khi kịp xoá)
     setTimeout(() => EV.orderByChild('t').endAt(now() - 60000).limitToFirst(25).once('value', s => s.forEach(c => { c.ref.remove().catch(() => {}); })).catch(() => {}), 8000);
 
@@ -124,7 +126,7 @@
     return {
       kind: 'rtdb', serverNow: now,
       presence: async patch => {
-        patch = JSON.parse(JSON.stringify(patch || {}));
+        patch = window.HQ_SAFE ? window.HQ_SAFE.cleanPresence(patch) : JSON.parse(JSON.stringify(patch || {}));
         const slow = {}, hasPos = patch.x != null && patch.y != null;
         for (const k in patch) if (!FAST.includes(k)) slow[k] = patch[k];
         if (hasPos && myFast && cellOf(patch.x, patch.y) === sentCell) { slow.x = mySlow.x; slow.y = mySlow.y; }   // vị trí thô giữ nguyên trong ô
@@ -135,8 +137,9 @@
       },
       onPeers: fn => { peerFns.push(fn); setTimeout(fire, 0); return () => { const i = peerFns.indexOf(fn); if (i >= 0) peerFns.splice(i, 1); }; },
       emit: async (topic, data) => {
+        const clean = window.HQ_SAFE ? window.HQ_SAFE.cleanEventOut(topic, data) : data;
         if (!connected) await new Promise(r => setTimeout(r, 1500));
-        const ref = EV.push(), v = { u: uid, p: peer, k: String(topic).slice(0, 23), d: data === undefined ? null : JSON.parse(JSON.stringify(data)), t: firebase.database.ServerValue.TIMESTAMP };
+        const ref = EV.push(), v = { u: uid, p: peer, k: String(topic).slice(0, 23), d: clean === undefined ? null : clean, t: firebase.database.ServerValue.TIMESTAMP };
         ref.onDisconnect().remove(); STAT.writes++; STAT.bytesUp += JSON.stringify(v).length + 30;
         await ref.set(v); setTimeout(() => { ref.remove().catch(() => {}); ref.onDisconnect().cancel(); }, EV_TTL);
       },

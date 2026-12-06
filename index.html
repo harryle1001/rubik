@@ -416,8 +416,8 @@ body.touchdev #quick > button, body.touchdev #quick > select { min-height: 44px;
   <div class="mbox">
     <div class="mhead"><h2 id="mLoginT">Tham gia Trường Rubik</h2><button class="mclose" data-close aria-label="Đóng">×</button></div>
     <div class="login">
-      <p class="now">Tạo tên đăng nhập và mật khẩu để lưu level, tiền thưởng và đồ của bạn. Không dùng mật khẩu thật của bạn ở nơi khác nhé.</p>
-      <label class="fld">Tên đăng nhập<input id="lgName" maxlength="20" autocomplete="username"></label>
+      <p class="now">Dùng biệt danh ẩn danh (không dùng họ tên thật, email hay SĐT) để lưu level, tiền thưởng và đồ của bạn.</p>
+      <label class="fld">Biệt danh<input id="lgName" maxlength="16" placeholder="Ví dụ: Sóc Nhỏ, Rubik07" autocomplete="username"></label>
       <label class="fld">Mật khẩu<input id="lgPass" type="password" maxlength="40" autocomplete="current-password"></label>
       <div class="row"><button id="lgGo" class="primary">Đăng nhập</button><button id="lgNew">Tạo tài khoản mới</button><button id="lgGuest">Chỉ xem, chưa chơi</button></div>
       <p class="now" id="lgMsg" aria-live="polite"></p>
@@ -535,8 +535,8 @@ body.touchdev #quick > button, body.touchdev #quick > select { min-height: 44px;
     <p class="now" id="lbMsg" aria-live="polite"></p>
     <div class="farmgrid"><div><h2>Tìm trận nhanh</h2><div class="seg" id="lbSeek"><button data-g="caro">Cờ caro</button><button data-g="c4">Cờ thả 4</button><button data-g="math">Đấu toán</button><button data-g="chess">Cờ vua</button></div>
       <div id="lbInv"></div><h2>Người đang online <span class="now" id="lbCount"></span></h2><div id="lbList"></div></div>
-    <div><h2>Trò chuyện</h2><div class="lbchat" id="lbChat"></div><div class="mrow"><input type="text" id="lbText" maxlength="140" placeholder="Nhắn cho mọi người…" aria-label="Tin nhắn"><button id="lbSend">Gửi</button></div>
-      <p class="legend">Người chơi cùng phải mở trang này trên claude.ai và có quyền Contributor trở lên mới gửi lời mời, nước đi và tin nhắn được.</p></div></div>
+    <div><h2>Câu nói nhanh</h2><div class="lbchat" id="lbChat"></div><div class="lbquick" id="lbQuick" aria-label="Câu nói nhanh chọn sẵn"></div>
+      <p class="legend">Chỉ dùng câu chọn sẵn an toàn cho trẻ em (không nhắn tin tự do).</p></div></div>
   </div>
 </div>
 <div class="modal" id="mC4" role="dialog" aria-modal="true" aria-labelledby="mC4T" hidden>

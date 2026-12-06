@@ -1,8 +1,121 @@
 // ================= FIREBASE BRIDGE =================
-// Khi game chạy ngoài claude.ai (Netlify, tên miền riêng), file này giả lập window.claude.use('db'|'user'|'room')
-// bằng Firebase (Auth + Firestore), để đăng nhập, lưu tiến độ, bảng xếp hạng, chợ, chat và đấu online vẫn chạy.
-// Trên claude.ai file này không làm gì.
+// Khi game chạy ngoài claude.ai (GitHub Pages, tên miền riêng), file này giả lập window.claude.use('db'|'user'|'room')
+// bằng Firebase (Auth + Firestore), để đăng nhập, lưu tiến độ, bảng xếp hạng, chợ, câu chọn sẵn và đấu online vẫn chạy.
+// Tuân thủ Luật 91/2025 (bảo vệ dữ liệu cá nhân trẻ em): 0 PII, 0 chat tự do — chỉ câu chọn sẵn.
+// Trên claude.ai file này vẫn gắn window.HQ_SAFE rồi không đè window.claude.
 (() => {
+  const CHAT_PRESETS = Object.freeze([
+    'Chào cả lớp! 👋', 'Cùng chơi nhé! 🎮', 'Chúc bạn học giỏi! 🌟', 'Hay quá! 👏',
+    'Cố lên nào! 💪', 'Cảm ơn bạn nhé! 🙏', 'Đợi mình một chút ⏳', 'Sẵn sàng rồi! ✅',
+    'Giải Rubik thôi! 🧩', 'Đấu cờ nào! ♟️', 'Tới lượt bạn đó! 👉', 'Ván này vui quá! 🎉',
+    'Tạm biệt nhé! 👋', 'Chúc mừng bạn! 🏆', 'Cùng cố gắng nhé! ✨', 'Chơi vui vẻ! 😊'
+  ]);
+  const GIFT_PRESETS = Object.freeze([
+    'Chúc bạn học giỏi!', 'Tặng bạn món quà nhỏ!', 'Cùng cố gắng nhé!', 'Chúc mừng bạn!',
+    'Cảm ơn bạn nhiều!', 'Chơi vui vẻ nhé!', 'Bạn siêu lắm!', 'Ngày mới tốt lành!'
+  ]);
+  const BAD_RE = /(đ[ịi]t|đ[ụu]|lồn|l[oồ]n|cặc|c[aặ]c|buồi|đéo|đ[eé]o|vãi|chó đẻ|fuck|shit|bitch|dick|sex)/gi;
+  const CONTACT_RE = /\b(zalo|facebook|fb|tiktok|instagram|insta|telegram|tele|sdt|sđt|địa chỉ|số nhà|email)\b/gi;
+  const URL_RE = /(https?:\/\/\S+|www\.\S+|\S+\.(com|vn|net|org|edu|io|app)\b)/gi;
+  const PHONE_RE = /(?:\+?\d[\s.\-()]*){6,}/g;
+  const ALLOWED_TOPICS = new Set(['invite', 'reply', 'move', 'trade', 'v76g', 'chat']);
+  const ALLOWED_PRES_KEYS = new Set(['x', 'y', 't', 'rg', 'cy', 'bt', 'd', 'mt', 'lk', 'n', 'l', 'st', 'g', 'cls']);
+  const PII_KEYS = ['email', 'hoTen', 'fullName', 'phone', 'sdt', 'address', 'birthDate', 'ngaySinh'];
+  const TEXT_KEYS = ['text', 'msg', 'note', ...PII_KEYS];
+
+  function safeNick(raw, fallback = 'Bạn nhỏ') {
+    const s = String(raw == null ? '' : raw)
+      .replace(/[\u0000-\u001f<>&"'`]/g, '')
+      .replace(/\S*@\S*/g, '')
+      .replace(URL_RE, '')
+      .replace(PHONE_RE, '')
+      .replace(CONTACT_RE, '')
+      .replace(BAD_RE, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 16);
+    return s.length >= 2 ? s : fallback;
+  }
+
+  function validateNick(raw) {
+    const s = String(raw == null ? '' : raw).trim();
+    if (s.length < 2) return 'Biệt danh cần ít nhất 2 ký tự.';
+    if (s.length > 16) return 'Biệt danh tối đa 16 ký tự.';
+    if (/[<>{}&"'`]/.test(s)) return 'Biệt danh không chứa ký tự đặc biệt.';
+    if (/@/.test(s) || URL_RE.test(s)) { URL_RE.lastIndex = 0; return 'Không nhập email hay liên kết — chỉ dùng biệt danh!'; }
+    URL_RE.lastIndex = 0;
+    if (PHONE_RE.test(s)) { PHONE_RE.lastIndex = 0; return 'Không nhập số điện thoại hay dãy số dài — chỉ dùng biệt danh!'; }
+    PHONE_RE.lastIndex = 0;
+    if (CONTACT_RE.test(s)) { CONTACT_RE.lastIndex = 0; return 'Không nhập thông tin liên hệ cá nhân — chỉ dùng biệt danh!'; }
+    CONTACT_RE.lastIndex = 0;
+    if (BAD_RE.test(s)) { BAD_RE.lastIndex = 0; return 'Biệt danh chưa phù hợp với môi trường học đường.'; }
+    BAD_RE.lastIndex = 0;
+    return null;
+  }
+
+  function stripUnsafeKeys(obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    TEXT_KEYS.forEach(k => { if (k in obj) delete obj[k]; });
+    if (typeof obj.t === 'string') delete obj.t;
+    return obj;
+  }
+
+  function cleanEventOut(topic, data) {
+    if (!ALLOWED_TOPICS.has(topic)) throw new Error('blocked_topic');
+    const d = data && typeof data === 'object' ? JSON.parse(JSON.stringify(data)) : {};
+    if (topic === 'chat') {
+      if (typeof d.t === 'string' || typeof d.text === 'string' || typeof d.msg === 'string') {
+        if (!Number.isInteger(d.c)) throw new Error('free_text_blocked');
+      }
+      if (!Number.isInteger(d.c) || d.c < 0 || d.c >= CHAT_PRESETS.length) throw new Error('free_text_blocked');
+      return { c: d.c, n: safeNick(d.n, 'Bạn nhỏ') };
+    }
+    stripUnsafeKeys(d);
+    if ('n' in d) d.n = safeNick(d.n, 'Bạn nhỏ');
+    if ('name' in d) d.name = safeNick(d.name, 'Bạn nhỏ');
+    if ('hn' in d) d.hn = safeNick(d.hn, 'Bạn nhỏ');
+    return d;
+  }
+
+  function cleanEventIn(topic, data) {
+    if (!ALLOWED_TOPICS.has(topic) || !data || typeof data !== 'object') return null;
+    if (topic === 'chat') {
+      if (!Number.isInteger(data.c) || data.c < 0 || data.c >= CHAT_PRESETS.length) return null;
+      return { c: data.c, n: safeNick(data.n, 'Bạn nhỏ'), t: CHAT_PRESETS[data.c] };
+    }
+    const d = JSON.parse(JSON.stringify(data));
+    stripUnsafeKeys(d);
+    if ('n' in d) d.n = safeNick(d.n, 'Bạn nhỏ');
+    if ('name' in d) d.name = safeNick(d.name, 'Bạn nhỏ');
+    if ('hn' in d) d.hn = safeNick(d.hn, 'Bạn nhỏ');
+    return d;
+  }
+
+  function cleanPresence(patch) {
+    const src = patch && typeof patch === 'object' ? patch : {}, out = {};
+    for (const k in src) {
+      if (!ALLOWED_PRES_KEYS.has(k)) continue;
+      if (k === 'n') out.n = safeNick(src.n, 'Khách');
+      else if (k === 'cls') out.cls = String(src.cls || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      else if (k === 'st') out.st = /^(lobby|seek|busy)$/.test(String(src.st || '')) ? String(src.st) : '';
+      else if (k === 'g') out.g = String(src.g || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 12);
+      else if (k === 'rg') out.rg = String(src.rg || '').replace(/[\u0000-\u001f<>&]/g, '').slice(0, 24);
+      else if (k === 'mt') out.mt = String(src.mt || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 16);
+      else out[k] = src[k];
+    }
+    return out;
+  }
+
+  window.HQ_SAFE = {
+    CHAT: CHAT_PRESETS, GIFT_NOTES: GIFT_PRESETS,
+    safeNick, validateNick, cleanEventOut, cleanEventIn, cleanPresence,
+    stripPii(obj) {
+      if (!obj || typeof obj !== 'object') return obj;
+      PII_KEYS.forEach(k => { if (k in obj) delete obj[k]; });
+      return obj;
+    }
+  };
+
   const host = location.hostname;
   if (window.claude || /claude\.ai$|claudeusercontent\.com$|claude\.site$/.test(host)) return;
 
@@ -23,8 +136,9 @@
     await Promise.all([loadScript(SDK + 'firebase-auth-compat.js'), loadScript(SDK + 'firebase-firestore-compat.js')]);
     firebase.initializeApp(CONFIG);
     auth = firebase.auth(); fs = firebase.firestore();
+    if (window.HQ_FS_EMU) { const [h, pt] = String(window.HQ_FS_EMU).split(':'); fs.useEmulator(h, +pt); }
     // long polling: chạy được cả qua mạng trường học, proxy, phần mềm diệt virus chặn kết nối dạng stream
-    fs.settings({ experimentalForceLongPolling: true });
+    else fs.settings({ experimentalForceLongPolling: true });
     await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
     await new Promise(r => { const off = auth.onAuthStateChanged(() => { off(); r(); }); });
     if (!auth.currentUser) await auth.signInAnonymously().catch(e => console.warn('Chưa bật đăng nhập ẩn danh:', e && e.code));
@@ -63,8 +177,8 @@
     return {
       id: r.id,
       get: () => r.get().then(wrapSnap),
-      set: (d, o) => r.set(d, o || {}),
-      update: d => r.update(d),
+      set: (d, o) => r.set(window.HQ_SAFE.stripPii(d && typeof d === 'object' ? Object.assign({}, d) : d), o || {}),
+      update: d => r.update(window.HQ_SAFE.stripPii(d && typeof d === 'object' ? Object.assign({}, d) : d)),
       delete: () => r.delete(),
       onSnapshot: (fn, err) => r.onSnapshot({ includeMetadataChanges: false }, s => fn(wrapSnap(s)), err),
       acquire: async () => ({ acquired: true, release: async () => {} })
@@ -129,16 +243,18 @@
       if (evFirst) { evFirst = false; return; }
       s.docChanges().forEach(ch => {
         if (ch.type !== 'added') return; const v = ch.doc.data(); if (!v) return;
-        (handlers[v.topic] || []).forEach(f => { try { f({ data: v.data, peer: v.peer, isMe: v.peer === peer }); } catch (e) {} });
+        const clean = window.HQ_SAFE.cleanEventIn(v.topic, v.data); if (!clean) return;
+        (handlers[v.topic] || []).forEach(f => { try { f({ data: clean, peer: v.peer, isMe: v.peer === peer }); } catch (e) {} });
       });
     }, () => {});
     return {
       emit: async (topic, data) => {
-        const ref = await fs.collection('rt_events').add({ topic, data: data === undefined ? null : JSON.parse(JSON.stringify(data)), peer, uid: uid(), at: Date.now() + (srvOff || 0) });
+        const clean = window.HQ_SAFE.cleanEventOut(topic, data);
+        const ref = await fs.collection('rt_events').add({ topic, data: clean, peer, uid: uid(), at: Date.now() + (srvOff || 0) });
         setTimeout(() => ref.delete().catch(() => {}), 90000);
       },
       on: (topic, fn) => { (handlers[topic] = handlers[topic] || []).push(fn); return () => { handlers[topic] = handlers[topic].filter(f => f !== fn); }; },
-      presence: async patch => { myPres = JSON.parse(JSON.stringify(patch || {})); await beat(); },
+      presence: async patch => { myPres = window.HQ_SAFE.cleanPresence(patch); await beat(); },
       onPeers: fn => { peerFns.push(fn); setTimeout(emitPeers, 0); return () => {}; },
       join: () => makeRoom(), leave: async () => { try { await pRef().delete(); } catch (e) {} }
     };
