@@ -142,7 +142,7 @@ v83fDat('ski', [
   ['lua-trai', .84, .34],
   ['cay-thong-tuyet', .94, .16, {s:1.272}],
   ['cay-thong-tuyet', .95, .45, {s:1.272}],
-  ['doc-tuyet', .88, .58, {s:1}],
+  ['doc-tuyet', .88, .58, {s:1.272}],
   ['co-do', .82, .68],
   ['co-xanh', .88, .72],
   ['nguoi-tuyet', .90, .86, {s:1}],
