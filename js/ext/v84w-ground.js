@@ -136,6 +136,7 @@ function v84wPaintBase(g, x0, y0, w, h, lod){
   g.imageSmoothingEnabled = ys;
   g.globalCompositeOperation = comp;
   g.globalAlpha = ga;
+  if(g.canvas) g.canvas._v84w = 1;
   V84W.bakeMs += performance.now() - t0;
   V84W.bakeN++;
 }
