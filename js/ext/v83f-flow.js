@@ -110,6 +110,17 @@ function v83fTick(){
 }
 function v83fInit(){
   if(typeof v46Paint !== 'function' || typeof V46 !== 'object' || /[?&]nov83f/.test(location.search)){ V83F.on = false; return; }
+  // dọn cây/hoa cũ (V46T.deco, V78WD) lọt vào lòng khu mới V83F.khu
+  try {
+    if(typeof V46T === 'object' && Array.isArray(V46T.deco)){
+      const rects = [];
+      for(const id in V83F.khu){ if(!v83fZone(id)){ const r = v83fRect(id); if(r) rects.push(r); } }
+      if(rects.length){
+        V46T.deco = V46T.deco.filter(t => t.k > 4 || !rects.some(r => t.x > r.x0 - 20 && t.x < r.x1 + 20 && t.y > r.y0 - 20 && t.y < r.y1 + 20));
+        if(typeof V78WD === 'object') V78WD.list = null;
+      }
+    }
+  } catch(e){}
   const p0 = v46Paint; v46Paint = function(g, x0, y0, w, h, lod){ p0(g, x0, y0, w, h, lod); try { v83fPaint(g, x0, y0, w, h, lod); } catch(e){ console.warn('v83f paint', e); } };
   if(typeof extSprites === 'function'){ const e0 = extSprites; extSprites = function(sp){ const r = e0.apply(this, arguments); try { v83fSprites(sp); } catch(e){} return r; }; }
   // khu mới lên bản đồ / lộ trình: toạ độ đảo mã hoá kiểu "đất mở" (x + V46E) như các lớp v52w/v53c

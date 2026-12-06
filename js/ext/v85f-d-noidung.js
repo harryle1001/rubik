@@ -17,42 +17,46 @@
   // Bố cục theo đường 0.382 / 0.618 (u, v trong khung 820×840):
   // - Trục dọc chính u ≈ 0.56 (lối đi rộng ~68 px chia khu ruộng phía Tây và vườn cây ăn quả phía Đông)
   // - Trục ngang chính v ≈ 0.54 (lối đi rộng ~68 px chia khu trồng trọt phía Bắc và khu chuồng phía Nam)
+  const NONG_TRAI_PROPS = [
+    // Cổng chào phía Bắc (nối khu farm cũ) & lối Tây (sát đường)
+    ['cong-go', .32, .02, {tu:'v85-cay', s:1.1}],
+    ['cong-go', .03, .26, {tu:'v85-cay', s:1.0}],
+    ['bien-ten', .07, .06, {tu:'v85-cay'}],
+    ['bien-ten', .55, .07, {tu:'v85-cay'}],
+    ['bien-ten', .55, .56, {tu:'v85-vatnuoi'}],
+    // Quanh khu ruộng (u: 0.04..0.52, v: 0.04..0.50): bù nhìn, xe cút kít, bình tưới, giỏ thu hoạch
+    ['bu-nhin', .27, .26, {tu:'v85-cay'}],
+    ['xe-cut-kit', .52, .38, {tu:'v85-cay'}],
+    ['binh-tuoi', .06, .42, {tu:'v85-cay'}],
+    ['ro-thu-hoach', .51, .18, {tu:'v85-cay'}],
+    ['hang-rao-go', .03, .12, {tu:'v85-cay'}],
+    ['hang-rao-go', .03, .42, {tu:'v85-cay'}],
+    // Quanh vườn cây ăn quả phía Đông-Bắc (u: 0.60..0.98, v: 0.04..0.50)
+    ['xe-cut-kit', .94, .46, {tu:'v85-cay', lat:1}],
+    ['ro-thu-hoach', .62, .45, {tu:'v85-cay'}],
+    // Rào, máng ăn, đống rơm, thùng ong cho 5 khu chuồng phía Nam (v: 0.58..0.97)
+    ['hang-rao-go', .05, .60, {tu:'v85-vatnuoi'}],
+    ['hang-rao-go', .29, .60, {tu:'v85-vatnuoi'}],
+    ['mang-an', .18, .72, {tu:'v85-vatnuoi'}],
+    ['chuong-ga', .08, .66, {tu:'v85-vatnuoi'}],
+    ['hang-rao-go', .43, .60, {tu:'v85-vatnuoi'}],
+    ['hang-rao-go', .67, .60, {tu:'v85-vatnuoi'}],
+    ['mang-an', .55, .72, {tu:'v85-vatnuoi'}],
+    ['dong-rom', .66, .72, {tu:'v85-vatnuoi'}],
+    ['dong-rom', .19, .92, {tu:'v85-vatnuoi'}],
+    ['mang-an', .58, .92, {tu:'v85-vatnuoi'}],
+    ['thung-ong', .86, .66, {tu:'v85-vatnuoi'}],
+    ['thung-ong', .91, .73, {tu:'v85-vatnuoi'}],
+    ['thung-ong', .86, .80, {tu:'v85-vatnuoi'}]
+  ];
   if(typeof v83fDat === 'function'){
-    v83fDat('nong-trai-dao', [
-      // Cổng chào phía Bắc (nối khu farm cũ) & lối Tây (sát đường)
-      ['cong-go', .32, .02, {tu:'v85-cay', s:1.1}],
-      ['cong-go', .03, .26, {tu:'v85-cay', s:1.0}],
-      ['bien-ten', .07, .06, {tu:'v85-cay'}],
-      ['bien-ten', .55, .07, {tu:'v85-cay'}],
-      ['bien-ten', .55, .56, {tu:'v85-vatnuoi'}],
-
-      // Quanh khu ruộng (u: 0.04..0.52, v: 0.04..0.50): bù nhìn, xe cút kít, bình tưới, giỏ thu hoạch
-      ['bu-nhin', .27, .26, {tu:'v85-cay'}],
-      ['xe-cut-kit', .52, .38, {tu:'v85-cay'}],
-      ['binh-tuoi', .06, .42, {tu:'v85-cay'}],
-      ['ro-thu-hoach', .51, .18, {tu:'v85-cay'}],
-      ['hang-rao-go', .03, .12, {tu:'v85-cay'}],
-      ['hang-rao-go', .03, .42, {tu:'v85-cay'}],
-
-      // Quanh vườn cây ăn quả phía Đông-Bắc (u: 0.60..0.98, v: 0.04..0.50)
-      ['xe-cut-kit', .94, .46, {tu:'v85-cay', lat:1}],
-      ['ro-thu-hoach', .62, .45, {tu:'v85-cay'}],
-
-      // Rào, máng ăn, đống rơm, thùng ong cho 5 khu chuồng phía Nam (v: 0.58..0.97)
-      ['hang-rao-go', .05, .60, {tu:'v85-vatnuoi'}],
-      ['hang-rao-go', .29, .60, {tu:'v85-vatnuoi'}],
-      ['mang-an', .18, .72, {tu:'v85-vatnuoi'}],
-      ['chuong-ga', .08, .66, {tu:'v85-vatnuoi'}],
-      ['hang-rao-go', .43, .60, {tu:'v85-vatnuoi'}],
-      ['hang-rao-go', .67, .60, {tu:'v85-vatnuoi'}],
-      ['mang-an', .55, .72, {tu:'v85-vatnuoi'}],
-      ['dong-rom', .66, .72, {tu:'v85-vatnuoi'}],
-      ['dong-rom', .19, .92, {tu:'v85-vatnuoi'}],
-      ['mang-an', .58, .92, {tu:'v85-vatnuoi'}],
-      ['thung-ong', .86, .66, {tu:'v85-vatnuoi'}],
-      ['thung-ong', .91, .73, {tu:'v85-vatnuoi'}],
-      ['thung-ong', .86, .80, {tu:'v85-vatnuoi'}]
-    ]);
+    const nap = () => {
+      if(typeof V83F !== 'object' || !V83F.at) return false;
+      const items = NONG_TRAI_PROPS.filter(it => { const tu = it[3] && it[3].tu; return !tu || (V83F.at[tu] && V83F.at[tu].spr && V83F.at[tu].spr[it[0]]); });
+      if(items.length){ v83fDat('nong-trai-dao', items); if(typeof v83fNap === 'function') v83fNap(); }
+      return true;
+    };
+    if(!nap()){ const iv = setInterval(() => { if(nap()) clearInterval(iv); }, 500); }
   }
 
   // ---------- 2. Khai báo 5 ruộng, 13 hố cây ăn quả, 5 khu chuồng ----------
@@ -225,6 +229,14 @@
         g.lineTo(px, py + p.h);
         g.lineTo(px, py);
         g.stroke();
+      }
+      // bảng gỗ chỉ dẫn đầu nông trại khi chưa có sprite v85-cay
+      if(!coFlowCay && lod !== 2){
+        const sx = L.CX + 1885, sy = L.CY - 715;
+        g.fillStyle = '#5a3a1e'; g.fillRect(sx - 2, sy - 26, 4, 26);
+        g.fillStyle = '#a8784a'; g.fillRect(sx - 24, sy - 42, 48, 18);
+        g.strokeStyle = '#5a3a1e'; g.lineWidth = 1.5; g.strokeRect(sx - 24, sy - 42, 48, 18);
+        g.fillStyle = '#fff8e6'; g.font = '700 11px Nunito,sans-serif'; g.textAlign = 'center'; g.fillText('Nông trại', sx, sy - 29); g.textAlign = 'left';
       }
       // 3 thùng ong gỗ ở chuồng ong khi chưa có sprite
       if(lod !== 2){
