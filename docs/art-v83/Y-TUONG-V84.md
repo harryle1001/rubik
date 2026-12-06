@@ -38,5 +38,19 @@ Bắt bướm (G5), Thả diều (G6), Đua xe đạp (G7), Trốn tìm (G8) —
 - Màn tải game + màn tiêu đề dùng ảnh (hiện ngay) rồi chuyển sang video khi tải xong; điện thoại yếu / tiết kiệm dữ liệu chỉ dùng ảnh. Video ≤ 2,6 MB, h264 (mã hoá bằng `h264_nvenc`), tắt tiếng, tự lặp.
 - Tên game + nút "Vào chơi" đặt trên đường 0,618 chiều cao; không che nhân vật trong ảnh.
 
-## Sau v84 (chưa giao)
-Gạch nền thế giới (cỏ 4 mùa, đường, cát, nước) theo nét Flow; NPC vẽ lại theo nét Flow; phiên bản đêm/mùa của tấm nền khu.
+## 6. Nền thế giới nét Flow  (ảnh Flow + code: `js/ext/v84w-ground.js`)
+Cỏ, đường, cát, nước của đảo hiện là màu phẳng + ô vuông → thay bằng gạch nền vẽ trong Flow, lặp liền mạch.
+- Ảnh: `assets/art-v84/ground/` — cỏ 4 mùa (`co-xuan|ha|thu|dong.png`), đường đất, đường lát đá, cát, nước nông, nước sâu; mỗi gạch 68×68 hoặc 110×110 điểm ảnh, ghép 3×3 không thấy mép; cùng bảng màu với bảng vật v83.
+- Code: bọc `v46Paint` (xem `js/ext/v46/bake.js`) — sau lượt vẽ gốc, phủ gạch lên vòng cỏ / vành cát / biển bằng `createPattern` + cắt theo hình tròn đảo; đường: vẽ lại theo `V46R.lines` bằng nét có hoa văn. Nền được nướng sẵn nên không tốn mỗi khung; đổi mùa → nền tự nướng lại.
+- Không làm mất vạch đường, bóng, vật trang trí cũ vẽ sau; lod 2 (toàn cảnh) dùng màu trung bình của gạch. Tắt bằng `?nov84w`.
+
+## 7. Nhân vật phụ nét Flow  (ảnh Flow + code: `js/ext/v84n-npc.js`)
+Nhân vật chính đã theo nét Flow (v81p/v81c); thầy cô, bạn học, người bán hàng vẫn nét cũ.
+- Đọc `js/ext/v81c-char.js` + `tools/art/v81p-gen.js` (cách sheet Flow của nhân vật chính được cắt và vẽ: ô 24×40, 4 hướng, bước đi) và làm ĐÚNG khuôn đó.
+- Ảnh: mỗi loại 1 sheet 4 hướng × (đứng + 2 bước đi) theo mẫu `docs/art-v83/_ref/S1-sheet-4-huong.png`: học sinh nam/nữ 6 kiểu, thầy, cô, bảo vệ, cô bán hàng, bác nông dân, ngư dân, huấn luyện viên, nghệ sĩ → `assets/art-v84/npc/`.
+- Code: bọc hàm vẽ người (`drawPerson`, `drawNpc`) — nhân vật có sheet thì vẽ sheet (giữ tên, biểu tượng, hành vi, va chạm); chưa có sheet giữ nét cũ. Tắt bằng `?nov84n`.
+
+## 8. Tấm nền khu theo mùa + ban đêm  (ảnh Flow + khai báo)
+Làm SAU khi mục 1 có tấm nền thường của khu đó (lấy tấm thường làm ảnh gốc để Flow sửa — giữ nguyên bố cục từng điểm ảnh lớn).
+- Mùa: `assets/art-v84/nen/<khu>-xuan|thu|dong.png` (hạ = bản thường) → khai `"_nenMua": {"<khu>": ["xuan","thu","dong"]}` trong atlas.json. Chỉ khu ngoài trời.
+- Đêm: `<khu>-dem.png` = cùng tấm nền nhưng cửa sổ sáng đèn, đèn lồng, đèn sân bật, phần còn lại giữ nguyên → khai `"_nenDem": {"<khu>": 1}`; lõi vẽ chồng theo độ tối `lightLevel()`.
