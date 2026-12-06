@@ -285,6 +285,7 @@ function v85bCss(){
   st.textContent =
     ':root{--phi:1.61803}' +
     '@keyframes v85bPop{0%{transform:scale(.94);opacity:0}100%{transform:scale(1);opacity:1}}' +
+    '@keyframes v85bTipPop{0%{transform:translateY(4px) scale(.96);opacity:.9}100%{transform:none;opacity:1}}' +
     '@keyframes v85bPulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}' +
     '#v85bBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);display:flex;gap:6px;z-index:54;padding:6px;border-radius:16px;background:rgba(40,28,16,.78);border:2px solid rgba(107,74,42,.85);box-shadow:0 4px 16px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}' +
     '#v85bBar button{position:relative;width:48px;height:48px;min-width:44px;min-height:44px;border-radius:10px;border:2px solid #6b4a2a;background:#fff3d6;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:none;transition:transform 162ms ease,border-color 162ms ease,box-shadow 162ms ease,background-color 162ms ease}' +
@@ -294,13 +295,15 @@ function v85bCss(){
     '#v85bBar button.v85b-pulse{animation:v85bPulse 262ms ease}' +
     '#v85bBar button small{position:absolute;right:2px;bottom:1px;padding:0 3px;border-radius:6px;background:rgba(255,248,230,.92);font:800 14px/1.1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#4a2f14;pointer-events:none}' +
     '#v85bBar button kbd{position:absolute;left:3px;top:1px;font:800 14px/1 Nunito,sans-serif;color:#7a5832;pointer-events:none}' +
-    'body.touchdev #v85bBar button kbd,@media (pointer:coarse){#v85bBar button kbd{display:none}}' +
+    'body.touchdev #v85bBar button kbd{display:none}' +
+    '@media (pointer:coarse){#v85bBar button kbd{display:none}}' +
     '#v85bBar button[data-tui]{font-size:22px}' +
-    // Điện thoại dọc (390x844): lưới 3x2 nằm gọn giữa cần điều khiển (.mjoy 14..118) và cụm nút phải (.mbtns 318..376)
+    // Điện thoại dọc (390x844): v32phone ẩn joystick cố định -> 1 hàng gọn đáy trái, né nút ↑ phải và pill Bottom 96px; không có v32phone -> lưới 3x2 giữa .mjoy và .mbtns
     '@media (orientation:portrait) and (max-width:540px){' +
-      '#v85bBar{display:grid;grid-template-columns:repeat(3,44px);gap:4px;padding:5px;border-radius:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}' +
-      '#v85bBar button{width:44px;height:44px}' +
-      'body.touchdev #v85bBar{left:calc(50% + 22px)}' +
+      'body.v32phone #v85bBar{left:10px;transform:none;gap:4px;padding:4px;border-radius:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}' +
+      'body.v32phone #v85bBar button{width:44px;height:44px}' +
+      'body.touchdev:not(.v32phone) #v85bBar{display:grid;grid-template-columns:repeat(3,44px);gap:4px;padding:5px;border-radius:14px;left:calc(50% + 22px);bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}' +
+      'body.touchdev:not(.v32phone) #v85bBar button{width:44px;height:44px}' +
     '}' +
     // Điện thoại ngang (844x390): 1 hàng nằm giữa .mjoy (14..118) và .mbtns (608..830)
     '@media (orientation:landscape) and (max-height:500px){' +
@@ -314,7 +317,8 @@ function v85bCss(){
     // Modal túi đồ
     '#v85bTui{position:fixed;inset:0;z-index:105;display:none;place-items:center;background:rgba(20,14,8,.58);opacity:0;transition:opacity 262ms ease}' +
     '#v85bTui.on{display:grid;opacity:1}' +
-    '#v85bTui .k{width:min(620px,94vw);max-height:88dvh;overflow:auto;border-radius:16px;background:#fff8e6;border:3px solid #6b4a2a;padding:16px;font:700 16px/1.618 Nunito,sans-serif;color:#3a2410;box-shadow:0 16px 42px rgba(0,0,0,.45);animation:v85bPop 262ms cubic-bezier(.2,.8,.2,1)}' +
+    '#v85bTui .k{width:min(620px,94vw);max-height:88dvh;overflow:auto;border-radius:16px;background:#fff8e6;border:3px solid #6b4a2a;padding:16px;font:700 16px/1.618 Nunito,sans-serif;color:#3a2410;box-shadow:0 16px 42px rgba(0,0,0,.45)}' +
+    '#v85bTui.v85b-anim .k{animation:v85bPop 262ms cubic-bezier(.2,.8,.2,1)}' +
     '#v85bTui .h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:24px;font-weight:800}' +
     '#v85bTui .h-act{display:flex;align-items:center;gap:6px}' +
     '#v85bTui .tab{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}' +
@@ -339,7 +343,7 @@ function v85bCss(){
     '#v85bTui .dock-o small{position:absolute;right:3px;bottom:2px;font:800 14px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#4a2f14;background:rgba(255,248,230,.92);padding:0 3px;border-radius:6px;pointer-events:none}' +
     // Bóng kéo thả & thẻ mô tả chạm giữ
     '.v85b-ghost{position:fixed;z-index:110;pointer-events:none;width:54px;height:54px;border-radius:12px;background:#fff8e6;border:2px solid #ffd23f;box-shadow:0 8px 20px rgba(0,0,0,.35);display:grid;place-items:center;transform:translate(-50%,-50%) scale(1.08);opacity:.94}' +
-    '#v85bTip{position:fixed;z-index:112;max-width:min(280px,86vw);padding:10px 12px;border-radius:14px;background:#fffaf0;border:2px solid #6b4a2a;box-shadow:0 10px 26px rgba(0,0,0,.38);font:600 14px/1.5 Nunito,sans-serif;color:#3a2410;animation:v85bPop 162ms ease}' +
+    '#v85bTip{position:fixed;z-index:112;max-width:min(280px,86vw);padding:10px 12px;border-radius:14px;background:#fffaf0;border:2px solid #6b4a2a;box-shadow:0 10px 26px rgba(0,0,0,.38);font:600 14px/1.5 Nunito,sans-serif;color:#3a2410;animation:v85bTipPop 162ms ease}' +
     '#v85bTip b{font-size:16px;display:block;margin-bottom:2px}#v85bTip .meta{font-size:14px;color:#7a5832;margin-bottom:4px}' +
     '@media (prefers-reduced-motion:reduce){#v85bBar button,#v85bTui,#v85bTui .k,#v85bTui .o,#v85bTui .ct,#v85bTui .dock-o,#v85bTip{animation:none!important;transition:none!important}}';
   document.head.appendChild(st);
@@ -569,8 +573,10 @@ function v85bMo(ngan){
     });
   }
   t.style.display = 'grid';
+  t.classList.add('v85b-anim');
   void t.offsetWidth;
   t.classList.add('on');
+  setTimeout(() => { if(V85B.tui) V85B.tui.classList.remove('v85b-anim'); }, 270);
   v85bTui();
 }
 function v85bDong(){
