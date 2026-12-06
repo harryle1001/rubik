@@ -98,6 +98,7 @@ function v84nPick(a) {
     return v84nChoose(fem ? 'hs-nu' : 'hs-nam', seed);
   }
   if (/^Chị\b/.test(name)) return v84nChoose('ban-hang', seed) || v84nChoose('co', seed);
+  if (/Bảo\s*vệ/i.test(name)) return v84nChoose('bao-ve', seed);
   if (/^Họa sĩ\b/.test(name)) return v84nChoose('nghe-si', seed);
   if (/^HLV\b/.test(name)) return v84nChoose('hlv', seed);
   if (/Bác Năm/.test(name)) return v84nChoose('nong-dan', seed);
