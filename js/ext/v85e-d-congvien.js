@@ -17,7 +17,7 @@
 
   // --- 2. rubikpark (Tượng đài Rubik — tránh Bạn Minh u=0.50, v=1.02) ---
   [
-    { vat: 'dai-phun-nuoc', kieu: 'ngoi', ray: [[.50, .78]], nhan: 'Ngồi bên đài phun nước', loi: 'Tiếng nước róc rách mát rượi!' },
+    { vat: 'dai-phun-nuoc-2', kieu: 'ngoi', ray: [[.50, .78]], nhan: 'Ngồi bên đài phun nước', loi: 'Tiếng nước róc rách mát rượi!' },
     { vat: 'rubik-khong-lo-tren-be', kieu: 'leo', ray: [[.35, .95], [.50, .62]], tuDinh: 'ngoi', nhan: 'Leo bệ Tượng đài Rubik', loi: 'Chạm tay vào khối Rubik khổng lồ!' },
     { vat: 'cong-hoa', kieu: 'ngam', tu: 'dung', ray: [[.50, .88]], nhan: 'Ngắm cổng hoa công viên', loi: 'Cổng hoa hồng thơm ngát cả góc công viên!' },
     { vat: 'tuong-dong', kieu: 'ngam', tu: 'dung', ray: [[.50, .90]], nhan: 'Ngắm tượng đồng Rubik', loi: 'Bức tượng người bạn nhỏ nâng khối Rubik!' },
@@ -31,7 +31,7 @@
   // --- 3. pond (Hồ câu thư giãn — tránh Bác Ba u=0.50, v=0.76) ---
   [
     { vat: 'nha-san-cau-ca', kieu: 'leo', ray: [[.62, .88], [.52, .62]], tuDinh: 'ngoi', nhan: 'Lên nhà sàn hóng mát', loi: 'Ngồi trên sàn gỗ nhìn ra mặt hồ lăn tăn!' },
-    { vat: 'cau-go-cong', kieu: 'leo', ray: [[.18, .82], [.50, .42]], tuDinh: 'ngam', nhan: 'Đứng cầu gỗ ngắm hồ', loi: 'Đứng giữa cầu gỗ ngắm cá Koi bơi lội!' },
+    { u: .50, v: .68, r: 44, kieu: 'ngam', tu: 'ngoi', nhan: 'Đứng cầu gỗ ngắm hồ', loi: 'Đứng giữa cầu gỗ ngắm cá Koi bơi lội!' },
     { vat: 'cay-lieu', kieu: 'ngoi', ray: [[.46, .90]], nhan: 'Ngồi dưới gốc liễu', loi: 'Gió thổi nhành liễu đung đưa mát rượi…' },
     { u: .14, v: .54, kieu: 'lam', ic: '🎣', nhan: 'Câu cá bờ Tây', chay: cauHo },
     { u: .50, v: .14, kieu: 'lam', ic: '🎣', nhan: 'Câu cá bờ Bắc', chay: cauHo },
