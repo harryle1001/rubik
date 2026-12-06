@@ -112,6 +112,7 @@ function v83nBuild(){
   // chỗ đã có vật của lớp cũ (cây, bụi, đèn, biển chỉ đường, cây ăn quả, đá, gốc cây, lều trại — không chặn bởi cỏ/sỏi li ti)
   try { (V46T.deco || []).forEach(t => { if(t.k < 3 || t.k >= 8) add(t.x, t.y, t.k < 3 ? 24 : t.k === 9 ? 40 : 18); }); } catch(e){}
   try { if(typeof v78wdBuild === 'function' && !V78WD.list) v78wdBuild(); } catch(e){}
+  try { if(Array.isArray(V46T.lamps)) V46T.lamps.forEach(p => add(p[0], p[1], 20)); } catch(e){}
   try { if(typeof V78WD === 'object' && V78WD.list) V78WD.list.forEach(t => { if(t.k === 'fruit' || t.k === 'berry' || t.k === 'rocks' || t.k === 'stump' || t.k === 'camp') add(t.x, t.y, t.r || 14); }); } catch(e){}
   // công trình lớn + khu V46.Z + khu mới v83f + cổng trường (đưa vào lưới ô 512 px để tra nhanh)
   const obGrid = new Map(), box = (b, p) => {
@@ -138,6 +139,16 @@ function v83nBuild(){
     return false;
   };
   const road = (x, y, m) => typeof v78wdRoad === 'function' && v78wdRoad(x, y, m);
+  // cầu (V52W): không mọc cây đè lên cầu
+  const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, l = dx*dx + dy*dy, u = l ? Math.max(0, Math.min(1, ((px - ax)*dx + (py - ay)*dy)/l)) : 0; return Math.hypot(px - (ax + u*dx), py - (ay + u*dy)); };
+  const bridge = (x, y, r) => {
+    if(typeof V52W !== 'object' || !Array.isArray(V52W.bridges)) return false;
+    for(const b of V52W.bridges){
+      if(x < b.bx0 - 64 - r || x > b.bx1 + 64 + r || y < b.by0 - 64 - r || y > b.by1 + 80 + r) continue;
+      const P = b.P; for(let i = 1; i < P.length; i++) if(segD(x, y, P[i - 1][0], P[i - 1][1], P[i][0], P[i][1]) < 64 + r) return true;
+    }
+    return false;
+  };
   const maxR = L.ISLAND - 42;
 
   const tryPlace = (k, m, r, x, y, b, lat) => {
@@ -147,7 +158,7 @@ function v83nBuild(){
     if(dist + r > maxR || dist < 340) return false;
     if(b !== 'bien' && dist > L.GRASS - 26) return false;
     if(b === 'bien' && dist < L.GRASS + 16) return false;
-    if(!free(x, y, r) || road(x, y, Math.max(r, hw) + 34) || hit(x, y, hw, hh)) return false;
+    if(!free(x, y, r) || road(x, y, Math.max(r, hw) + 34) || hit(x, y, hw, hh) || bridge(x, y, r)) return false;
     const ak = V83N_ANIM[k];
     if(ak){
       const it = {k, ak, x, y, r, lat, b, ph:v83nHash(x, y, V83N.seed + 41)*Math.PI*2};
