@@ -2,7 +2,7 @@
 // Cách ghi: xem đầu file js/ext/v83f-flow.js và docs/art-v83/DAT-VAT.md. Mỗi khu 1 lệnh v83fKhu + v83fDat.
 
 // --- thu-vien (Thư viện) · đất trống phía Nam sát đường Quảng trường ---
-v83fKhu('thu-vien', 'Thư viện', 40, 2640, 420, 260);
+v83fKhu('thu-vien', 'Thư viện', 200, 2640, 420, 260);
 v83fDat('thu-vien', [
   ['cay-thu-vien', .06, .34, {s:1.272}], ['ke-sach-cao', .22, .38, {s:1.272}],
   ['ke-sach-doi', .46, .36, {s:1.272}], ['ke-sach-cao', .7, .38, {s:1.272, lat:1}],
