@@ -91,18 +91,18 @@ function v84nPick(a) {
   if (id === 'mic' || id === 'haquan') return '';
 
   // Chủ trì trò chơi (V36.hosts) & NPC phụ khác
-  if (/^(Cô|Sư cô)\b/.test(name)) return v84nChoose('co', seed);
-  if (/^(Thầy|Giáo sư)\b/.test(name)) return v84nChoose('thay', seed);
-  if (/^Bạn\b/.test(name)) {
-    const fem = /\b(Nhi|Vy|Lan|Mai|Uyên|Bích|Linh|Hoa|Ngọc|Tâm|Thư|Hương|Tuyết)\b/.test(name) || a.long || a.skirt;
+  if (/^(Cô|Sư cô)(?:\s|$)/.test(name)) return v84nChoose('co', seed);
+  if (/^(Thầy|Giáo sư)(?:\s|$)/.test(name)) return v84nChoose('thay', seed);
+  if (/^Bạn(?:\s|$)/.test(name)) {
+    const fem = /(?:^|\s)(Nhi|Vy|Lan|Mai|Uyên|Bích|Linh|Hoa|Ngọc|Tâm|Thư|Hương|Tuyết)(?:\s|$)/.test(name) || a.long || a.skirt;
     return v84nChoose(fem ? 'hs-nu' : 'hs-nam', seed);
   }
-  if (/^Chị\b/.test(name)) return v84nChoose('ban-hang', seed) || v84nChoose('co', seed);
+  if (/^Chị(?:\s|$)|Bán\s*hàng/i.test(name)) return v84nChoose('ban-hang', seed) || v84nChoose('co', seed);
   if (/Bảo\s*vệ/i.test(name)) return v84nChoose('bao-ve', seed);
-  if (/^Họa sĩ\b/.test(name)) return v84nChoose('nghe-si', seed);
-  if (/^HLV\b/.test(name)) return v84nChoose('hlv', seed);
-  if (/Bác Năm/.test(name)) return v84nChoose('nong-dan', seed);
-  if (/Chú Hải|Bác Ba/.test(name)) return v84nChoose('ngu-dan', seed);
+  if (/^(Họa\s*sĩ|Nghệ\s*sĩ)(?:\s|$)/i.test(name)) return v84nChoose('nghe-si', seed);
+  if (/^(HLV|Huấn\s*luyện)(?:\s|$)/i.test(name)) return v84nChoose('hlv', seed);
+  if (/Bác\s*Năm|Nông\s*dân/i.test(name)) return v84nChoose('nong-dan', seed);
+  if (/Chú\s*Hải|Bác\s*Ba|Ngư\s*dân/i.test(name)) return v84nChoose('ngu-dan', seed);
   if (a.host) return v84nChoose(a.long || a.skirt ? 'co' : 'thay', seed);
 
   return '';
