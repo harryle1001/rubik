@@ -103,3 +103,19 @@ v78w · Thế giới sống động (GPU) + chi tiết bãi cỏ
   Khu cắm trại (lều, lửa trại, khúc gỗ, dây cờ) vẽ bằng code, thiết kế gốc.
   js/ext/v78w-gpu.js: mọi hiệu ứng (nước gợn, phản chiếu, lấp lánh, mưa, tuyết, sương, cầu vồng, mây, đom đóm, bướm,
   lá rơi, cá nhảy, chim bay, ánh đèn, bloom, chỉnh màu) tính bằng shader WebGL2 tự viết, không dùng hình ngoài.
+
+v85m · Âm thanh môi trường, SFX thao tác chính & Nhạc nền chuyển mượt (js/ext/v85m-sound.js)
+  - assets/sfx/v85/*.mp3 (chim-sang, ve-sau, de-dem, gio, song-bien, mua, buoc-co, buoc-da, buoc-go):
+    OpenGameArt.org — License: Creative Commons CC0 1.0 Universal (public domain).
+    https://creativecommons.org/publicdomain/zero/1.0/
+  - assets/sfx/*.mp3 (thao tác chính): tái dùng bộ uisfx & Kenney (CC0 1.0, đã ghi ở đầu tệp).
+  - assets/music/v85/ (tải qua scripts/nhac/tim-nhac.mjs, đều cho phép thương mại):
+    • truong-sang.mp3: "Piano Reflections" — Ahjay Stelino (Mixkit Free License).
+      https://mixkit.co/free-stock-music/tag/nature/
+    • thien-nhien.mp3: "Beautiful Dream" — Diego Nava (Mixkit Free License).
+      https://mixkit.co/free-stock-music/tag/acoustic/
+    • dem-thien.mp3: "Slow Rain" — Alejandro Magaña (A. M.) (Mixkit Free License).
+      https://mixkit.co/free-stock-music/tag/rain/
+    • huyen-ao.mp3: "Floating Cities" — Kevin MacLeod (incompetech.com).
+      License: Creative Commons By Attribution 4.0 (CC BY 4.0).
+      https://creativecommons.org/licenses/by/4.0/

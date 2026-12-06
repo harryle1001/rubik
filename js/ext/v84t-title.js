@@ -177,6 +177,15 @@ function v84tUpgradeTitle(){
       const sub = document.createElement('div');
       sub.className = 'v84t-subrow';
       others.forEach(b => sub.appendChild(b));
+      if(typeof enterGuest === 'function' && (typeof PROF === 'undefined' || !PROF)){
+        const gb = document.createElement('button');
+        gb.type = 'button';
+        gb.className = 'v78ft-b';
+        gb.dataset.v = 'guest';
+        gb.textContent = 'Chơi khách';
+        gb.setAttribute('aria-label', 'Chơi ngay không cần tài khoản');
+        sub.appendChild(gb);
+      }
       menu.appendChild(sub);
     }
   }
@@ -215,6 +224,20 @@ function v84tCleanup(){
   V84T.ori = ''; V84T.imgReady = false; V84T.vidReady = false;
 }
 
+if(typeof v78fTitlePick === 'function'){
+  const prevPick = v78fTitlePick;
+  v78fTitlePick = function(v){
+    if(v === 'guest'){
+      try { if(typeof v78fSfx === 'function') v78fSfx('ok'); } catch(e){}
+      try { v84tCleanup(); } catch(e){}
+      try { if(typeof v78fTitleHide === 'function') v78fTitleHide(); } catch(e){}
+      try { if(typeof hideModal === 'function') hideModal(); } catch(e){}
+      try { if(typeof enterGuest === 'function') enterGuest(true); } catch(e){}
+      return;
+    }
+    return prevPick.apply(this, arguments);
+  };
+}
 if(typeof v78fTitleShow === 'function'){
   const prevShow = v78fTitleShow;
   v78fTitleShow = function(){

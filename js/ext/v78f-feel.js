@@ -388,7 +388,7 @@ function v78fInit(){
   if(V78F.on) return; V78F.on = true;
   const st = document.createElement('style'); st.id = 'v78fCss'; st.textContent = V78F_CSS; document.head.appendChild(st);
   v78fRmPatch(); v78fHooks(); setInterval(v78fMuTick, 500);
-  let skip = false; try { skip = /[?&]notitle\b/.test(location.search) || (typeof PROF !== 'undefined' && PROF && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible); } catch(e){}
+  let skip = false; try { skip = /[?&](notitle|khach=1)\b/.test(location.search) || (typeof PROF !== 'undefined' && PROF && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible); } catch(e){}
   if(!skip) v78fTitleShow();
   window.v78fTransition = v78fTransition; window.v78fMusic = v78fMusic; window.v78fSfx = v78fSfx; window.v78fShake = v78fShake; window.v78fVibrate = v78fVibrate; window.v78fFloat = v78fFloat;
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v78f = V78F;
