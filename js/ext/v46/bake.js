@@ -1,5 +1,6 @@
 // ================= v46 · 4/9 BAKE: nền tĩnh của đảo theo ô (tile) + ảnh toàn cảnh nhỏ =================
-const V46T = {L0:new Map(), L1:new Map(), ov:null, key:'', deco:[], TS:1024, OVS:2048/11200, budget:0};
+const V46_OVN = (typeof innerWidth === 'number' && Math.min(innerWidth, innerHeight) < 700) ? 1024 : 2048;
+const V46T = {L0:new Map(), L1:new Map(), ov:null, key:'', deco:[], TS:1024, OVN:V46_OVN, OVS:V46_OVN/11200, budget:0};
 const v46Rnd = (s => () => (s = (s*16807) % 2147483647) / 2147483647)(4601);
 function v46Mix(a, b, k){ const h = c => [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)], A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v)*k).toString(16).padStart(2, '0')).join(''); }
 // trees, bushes and flowers between the zones (never on a road, never inside a zone)
@@ -95,9 +96,17 @@ function v46PaintHarbor(g, z, se){
 }
 function v46TileKey(){ return season + '|' + (groundCache ? 1 : 0) + (northCache ? 1 : 0); }
 function v46CheckCaches(){
-  if(!groundCache || groundSeason !== season) buildGround(); if(!northCache || northSeason !== season) buildNorth();
-  const k = season, gc = groundCache;
-  if(V46T.key !== k || V46T.gc !== gc || V46T.nc !== northCache){ V46T.key = k; V46T.gc = gc; V46T.nc = northCache; V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; }
+  const baked = typeof V47W === 'object' && V47W.bakedSeason === season;
+  if(!baked){
+    if(!groundCache || groundSeason !== season) buildGround();
+    if(!northCache || northSeason !== season) buildNorth();
+  }
+  const k = season, gc = baked ? 1 : groundCache, nc = baked ? 1 : northCache;
+  if(V46T.key !== k || V46T.gc !== gc || V46T.nc !== nc){
+    V46T.key = k; V46T.gc = gc; V46T.nc = nc;
+    if(typeof v78pClearTiles === 'function') v78pClearTiles(); else { V46T.L0.clear(); V46T.L1.clear(); }
+    if(V46T.ov){ V46T.ov.width = V46T.ov.height = 1; V46T.ov = null; }
+  }
 }
 function v46Tile(lod, i, j){
   const M = lod ? V46T.L1 : V46T.L0, k = i + ',' + j; let c = M.get(k);
@@ -110,7 +119,7 @@ function v46Tile(lod, i, j){
   return c;
 }
 function v46Overview(){
-  if(V46T.ov) return V46T.ov; const c = document.createElement('canvas'), N = 2048; c.width = c.height = N; const g = c.getContext('2d'), s = V46T.OVS;
+  if(V46T.ov) return V46T.ov; const c = document.createElement('canvas'), N = V46T.OVN || 2048; c.width = c.height = N; V46T.OVS = N/V46L.W; const g = c.getContext('2d'), s = V46T.OVS;
   g.setTransform(s, 0, 0, s, 0, 0); const prev = ctx; ctx = g;
   try { v46Paint(g, 0, 0, V46L.W, V46L.H, 2); v46OverviewBuildings(g); } catch(e){ console.warn('v46 overview', e); }
   ctx = prev; V46T.ov = c; return c;
