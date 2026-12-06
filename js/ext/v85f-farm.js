@@ -10,7 +10,7 @@
 //              'v85-vatnuoi' — '<con>-dung|di|an|vui', sản phẩm. Chưa có ảnh → vẽ tạm bằng khối màu + biểu tượng.
 // Lưu: PROF.v85f = {o:{'gx,gy':{c, p, t, w}}, g:{id:{c, t, h}}, v:{id:{an, vui, sp}}}.  Thử: __dbg("v85fNhanh(60)") tua nhanh 60 lần · ?nov85f tắt.
 const V85F_PHI = 1.61803, V85F_O = 26, V85F_NGAY = 24*60*1000;
-const V85F = {ruong:[], goc:[], chuong:[], con:[], vis:[], vi:0, ripe:[], fx:[], on:true, tua:1, tt0:Date.now(), dirty:null, vk:{}, gk:{}, ovT:0, profRef:null, initDone:false, sfxT:0};
+const V85F = {ruong:[], goc:[], chuong:[], con:[], vis:[], vi:0, ripe:[], fx:[], on:true, tua:1, tt0:Date.now(), real0:Date.now(), dirty:null, vk:{}, gk:{}, ovT:0, profRef:null, initDone:false, sfxT:0};
 // cây trồng: ten, ic, ngay (số ngày tới chín), sl (số nông sản mỗi lần thu), hat ($ mua hạt), gia ($ bán nông sản), mua (mùa gieo được; trống = mọi mùa), lai (ngày ra lứa sau, 0 = thu xong hết)
 const V85F_CAY = {
   'ca-rot':{ten:'Cà rốt', ic:'🥕', ngay:1, sl:2, hat:3, gia:6}, 'cai-xanh':{ten:'Cải xanh', ic:'🥬', ngay:1, sl:2, hat:3, gia:5}, 'xa-lach':{ten:'Xà lách', ic:'🥗', ngay:1, sl:2, hat:3, gia:5},
@@ -54,8 +54,8 @@ function v85fDo(){
   for(const k in V85F_VAT){ const v = V85F_VAT[k]; if(v.sp) v85bDo({id:v.sp, ten:v.spTen || v.sp, ngan:'nuoi', ic:v.spIc || v.ic, spr:v.sp, gia:v.gia || 5}); }
 }
 // ---------- thời gian ----------
-function v85fNow(){ return V85F.tt0 + (Date.now() - V85F.tt0)*V85F.tua; }
-function v85fNhanh(k){ V85F.tt0 = v85fNow(); V85F.tua = k || 1; return 'tua ×' + V85F.tua; }
+function v85fNow(){ return V85F.tt0 + (Date.now() - V85F.real0)*V85F.tua; }
+function v85fNhanh(k){ const n = v85fNow(); V85F.real0 = Date.now(); V85F.tt0 = n; V85F.tua = k || 1; return 'tua ×' + V85F.tua; }
 function v85fMua(){ return typeof season === 'string' ? season : 'ha'; }
 function v85fS(){ if(typeof PROF === 'undefined' || !PROF) return null; return PROF.v85f || (PROF.v85f = {o:{}, g:{}, v:{}, so:{cay:{}, qua:{}, vat:{}}}); }
 // tiến độ 1 luống tới lúc t (0..1), tính cả quãng được tưới
@@ -390,11 +390,11 @@ function v85fInit(){
   let tickAcc = 0; setInterval(() => { tickAcc += 424; if(V85F.tua > 1 || tickAcc >= 1618){ tickAcc = 0; try { v85fTick(); } catch(e){} } }, 424);
   // [TEST_TEMP] ruong/goc/chuong thu tam de kiem thu — se xoa truoc khi nop
   if(!V85F.ruong.length){
-    v85fRuong({id:'test-ruong', dx:1120, dy:-1860, w:182, h:130});
-    v85fGoc({id:'test-goc-1', dx:1260, dy:-1880, loai:'chuoi'});
-    v85fGoc({id:'test-goc-2', dx:1260, dy:-1780, loai:'tao'});
-    v85fChuong({id:'test-ga', dx:1120, dy:-1690, w:130, h:90, loai:'ga', n:3});
-    v85fChuong({id:'test-vit', dx:1270, dy:-1690, w:110, h:90, loai:'vit', n:2});
+    v85fRuong({id:'test-ruong', dx:-2200, dy:-2460, w:182, h:130});
+    v85fGoc({id:'test-goc-1', dx:-2060, dy:-2480, loai:'chuoi'});
+    v85fGoc({id:'test-goc-2', dx:-2060, dy:-2380, loai:'tao'});
+    v85fChuong({id:'test-ga', dx:-2200, dy:-2290, w:130, h:90, loai:'ga', n:3});
+    v85fChuong({id:'test-vit', dx:-2050, dy:-2290, w:110, h:90, loai:'vit', n:2});
   }
 }
 if(typeof v83fInit === 'function'){ const v85fPrev = v83fInit; v83fInit = function(){ const r = v85fPrev.apply(this, arguments); try { v85fInit(); } catch(e){ console.warn('v85f', e); } return r; }; }
