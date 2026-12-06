@@ -675,7 +675,7 @@ function v85sCss(){
   const st = document.createElement('style');
   st.id = 'v85sCss';
   st.textContent = `
-#v85sHud{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;z-index:56;
+#v85sHud{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translate(-50%,10px);opacity:0;pointer-events:none;z-index:56;
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:min(610px,94vw);padding:8px 12px;border-radius:16px;
   background:rgba(255,248,230,.95);border:3px solid #6b4a2a;box-shadow:0 4px 0 rgba(40,28,16,.28);font:700 14px/1.4 Nunito,sans-serif;color:#3a2410;transition:opacity 262ms,transform 262ms}
 #v85sHud.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -686,7 +686,8 @@ function v85sCss(){
 #v85sHud button.act{background:#ffd23f;box-shadow:0 2px 0 #c99210}
 #v85sHud button.bite{background:#ff9800;color:#fff;border-color:#8a3a00;animation:v85sPulse .42s ease-in-out infinite alternate}
 @keyframes v85sPulse{from{transform:scale(1)}to{transform:scale(1.05)}}
-@media (orientation:landscape) and (max-height:480px){#v85sHud{top:8px;padding:6px 10px}}
+@media (orientation:portrait) and (max-width:480px){#v85sHud{bottom:calc(env(safe-area-inset-bottom,0px) + 244px)}}
+@media (orientation:landscape) and (max-height:480px){#v85sHud{bottom:calc(env(safe-area-inset-bottom,0px) + 64px);padding:6px 10px}}
 
 #v85sCard{position:fixed;inset:0;z-index:72;display:none;place-items:center;background:rgba(20,14,8,.52);padding:12px}
 #v85sCard.on{display:grid}
@@ -887,7 +888,7 @@ function v85sHandleE(){
 function v85sAddSpots(){
   if(typeof v85Act !== 'function') return;
   const reg = o => {
-    const p = Object.assign({kieu:'lam', ic:'🎣', r:68, chay:v85sCau}, o);
+    const p = Object.assign({kieu:'lam', ic:'🎣', r:68, can:'can-cau', canTen:'Cần câu', chay:v85sCau}, o);
     v85Act(p);
     V85S2.spots.push(p);
   };
