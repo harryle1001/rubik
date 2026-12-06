@@ -43,6 +43,7 @@ v83fDat('culture', [
   ['ghe-dau-go', .18, .76], ['ghe-dau-go', .30, .76],
   ['dau-lan', .64, .88], ['banh-chung', .36, .84],
   ['chau-mai', .08, .88], ['cong-tam-quan', .48, .94], ['den-ong-sao', .68, .90], ['chau-dao', .90, .88]
+]);
 
 // --- playground (Sân chơi ngoài trời · atlas v85-choi · 24 đồ chơi/thiết bị) ---
 v83fKhu('playground', 'Sân chơi ngoài trời', 560, 1180, 660, 420, {
