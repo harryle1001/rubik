@@ -61,7 +61,7 @@ function v85fS(){ if(typeof PROF === 'undefined' || !PROF) return null; return P
 // tiến độ 1 luống tới lúc t (0..1), tính cả quãng được tưới
 function v85fTien(o, t){
   const c = V85F_CAY[o.c]; if(!c) return 0; const T = c.ngay*V85F_NGAY, a = o.t, w0 = o.w || 0, w1 = w0 + V85F_NGAY/2;
-  const uot = Math.max(0, Math.min(t, w1) - Math.max(a, w0)), kho = Math.max(0, t - a - uot);
+  const uot = o.w ? Math.max(0, Math.min(t, w1) - Math.max(a, w0)) : 0, kho = Math.max(0, t - a - uot);
   return Math.min(1, (o.p || 0) + (uot*V85F_PHI + kho/V85F_PHI)/T);
 }
 function v85fGiai(p){ return p >= 1 ? 5 : p >= .7 ? 4 : p >= .45 ? 3 : p >= .2 ? 2 : 1; }
