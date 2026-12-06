@@ -38,7 +38,6 @@ function v78sCss(){ return `
 #v78sCard .g{margin-top:16px;font-size:16px;font-weight:800;opacity:.85}
 @media (max-height:480px){#v78sCard{align-items:start;padding:max(68px,calc(env(safe-area-inset-top) + 64px)) 26px 86px}#v78sCard .t{font-size:clamp(24px,6vw,34px);margin:6px 0 10px}#v78sCard .g{margin-top:10px}}
 body:has(#v78sCard:not([hidden]),#v70sCard:not([hidden]),#v70sDlg:not([hidden])) :is(#v70eGo,#v53cEnter,#v78rGo,#v66tGo,#v67lGoStage,#v78sAct){opacity:0!important;pointer-events:none!important}
-body:has(.modal:not([hidden]),#v78sMap:not([hidden]),#v32Map:not([hidden]),#v32Menu:not([hidden])) #v70sDlg{visibility:hidden!important;pointer-events:none!important}
 @keyframes v78sCardA{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}@keyframes v78sZ{0%{transform:scale(.85)}22%{transform:scale(1)}}
 #v78sAct{position:fixed;left:50%;transform:translateX(-50%);bottom:max(26px,calc(env(safe-area-inset-bottom) + 16px));z-index:60;display:grid;gap:10px;width:min(420px,calc(100% - 32px));font-family:Nunito,sans-serif}
 body.v32phone #v78sAct{bottom:calc(env(safe-area-inset-bottom) + 112px);width:min(320px,calc(100% - 120px))}

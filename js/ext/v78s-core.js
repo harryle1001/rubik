@@ -112,7 +112,7 @@ function v78sPlay(id){
   if(typeof PROF === 'undefined' || !PROF){ v78sToast('⭐ Đăng nhập để bắt đầu cốt truyện nhé!'); return; }
   if(!v78sLvOpen(id)){ v78sToast('🔒 Hoàn thành màn trước để mở màn này nhé!'); return; }
   if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden)){ v78sToast('⏳ Đợi xong đoạn hội thoại đã nhé!'); return; }
-  v78sMapClose(); try { if(typeof v70eClose === 'function') v70eClose(); } catch(e){} s.last = id; if(!s.on || !s.intro){ s.on = 1; s.intro = 1; } v78sSave(); v78sClearGuide();
+  v78sMapClose(); if(V78S.afterFree) V78S.afterFree.length = 0; try { if(typeof v70eClose === 'function') v70eClose(); } catch(e){} s.last = id; if(!s.on || !s.intro){ s.on = 1; s.intro = 1; } v78sSave(); v78sClearGuide();
   v78sMusic(x.C.id);
   if(!s.seen.includes('o' + x.C.id)){ v78sChapterCard(x.C, false, () => v78sRunWhenFree(() => v78sScene(x.C.open, () => { if(!s.seen.includes('o' + x.C.id)) s.seen.push('o' + x.C.id); v78sSave(); v78sPlay(id); }))); return; }
   v78sScene(V78S.skip ? [] : (x.L.pre || []), () => v78sTrans(x.L.boss ? 'boss' : 'level', () => v78sRunLevel(x)));
