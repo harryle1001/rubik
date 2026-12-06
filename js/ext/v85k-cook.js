@@ -138,17 +138,6 @@ function v85kHookCook(){
   if(V85K.lastHook) return;
   V85K.lastHook = true;
 
-  if(typeof v52lRec === 'function'){
-    const r0 = v52lRec;
-    v52lRec = id => v85kRecById(id) || r0(id);
-  }
-  if(typeof v52lHas === 'function'){
-    const h0 = v52lHas;
-    v52lHas = (k, n) => {
-      if(V85K.mode && V85K_ING[k]) return !!v85kFindIng(k);
-      return h0(k, n);
-    };
-  }
   if(typeof v52lMissing === 'function'){
     const m0 = v52lMissing;
     v52lMissing = r => (r && r.id && r.id.startsWith('vk-')) ? v85kMissing(r) : m0(r);
@@ -178,18 +167,28 @@ function v85kHookCook(){
   if(typeof v52lcOpen === 'function'){
     const o0 = v52lcOpen;
     v52lcOpen = function(id, where){
-      const isVk = typeof id === 'string' && id.startsWith('vk-');
-      if(isVk){
+      const rec = typeof id === 'string' && id.startsWith('vk-') ? v85kRecById(id) : null;
+      let pushed = false;
+      if(rec){
         v85kRegisterCatalog();
         V85K.mode = true;
         V85K.where = where || 'home';
         V85K.usedBag = [];
+        if(typeof V52L_REC !== 'undefined' && Array.isArray(V52L_REC) && !V52L_REC.includes(rec)){
+          V52L_REC.push(rec);
+          pushed = true;
+        }
       } else {
         V85K.mode = false;
       }
-      const ok = o0.apply(this, arguments);
-      if(!ok && isVk) V85K.mode = false;
-      if(ok && isVk && typeof V52LC === 'object' && V52LC.el){
+      let ok = false;
+      try {
+        ok = o0.apply(this, arguments);
+      } finally {
+        if(pushed) V52L_REC.pop();
+      }
+      if(!ok && rec) V85K.mode = false;
+      if(ok && rec && typeof V52LC === 'object' && V52LC.el){
         const ag = V52LC.el.querySelector('.again');
         if(ag) ag.textContent = '🔄 Nấu lại';
         v85kPatchEndButtons(V52LC.el);
@@ -296,6 +295,7 @@ function v85kPatchEndButtons(E){
   giveBtn.onclick = () => {
     if(!V85K.mode || !V52LC.r || !V52LC.r.id.startsWith('vk-')) return give0 && give0();
     const r = V52LC.r, w = V85K.where || 'home', S = v52lS();
+    if(typeof V52L_REC !== 'undefined' && Array.isArray(V52L_REC) && !V52L_REC.includes(r)) V52L_REC.push(r);
     if(typeof v85bBo === 'function' && v85bBo('mon-' + r.id, 1)){
       S.dish[r.id] = (S.dish[r.id] || 0) + 1;
     }
@@ -449,13 +449,13 @@ function v85kCss(){
     #v85kM.on{display:grid}
     #v85kM .box{width:min(760px,96vw);max-height:90vh;display:flex;flex-direction:column;border-radius:16px;background:#fff8e6;border:3px solid #6b4a2a;box-shadow:0 10px 32px rgba(20,14,8,.45);font:700 16px/1.5 Nunito,'Be Vietnam Pro',sans-serif;color:#3a2410;overflow:hidden}
     #v85kM .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#f5e5c0;border-bottom:2px solid #d9b983}
-    #v85kM .hd h2{margin:0;font:800 20px/1.3 Nunito,sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #v85kM .hd h2{margin:0;color:#3a2410;text-transform:none;letter-spacing:0;font:800 20px/1.3 Nunito,'Be Vietnam Pro',sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     #v85kM .hd .stat{display:flex;align-items:center;gap:10px;font:800 15px Nunito,sans-serif;flex-wrap:wrap}
     #v85kM .pill{padding:4px 10px;border-radius:16px;background:#fff;border:1.5px solid #c9a26a}
     #v85kM .x{min-width:44px;min-height:44px;border-radius:10px;border:2px solid #8b5e34;background:#fff;font:800 18px Nunito,sans-serif;color:#3a2410;cursor:pointer}
     #v85kM .tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 6px;background:#fff3d6;border-bottom:1.5px solid #e7cf9e}
     #v85kM .tabs button,#v85kM .subtabs button{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid #c9a26a;background:#fff;font:800 15px Nunito,sans-serif;color:#3a2410;cursor:pointer;transition:background 162ms}
-    #v85kM .tabs button.on{background:#ffd23f;border-color:#6b4a2a}
+    #v85kM .tabs button.on{background:#ffd23f;border-color:#6b4a2a;color:#3a2410}
     #v85kM .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
     #v85kM .subtabs button{min-height:44px;font-size:14px;padding:4px 12px}
     #v85kM .subtabs button.on{background:#2fbf71;color:#fff;border-color:#1e8449}
@@ -596,12 +596,14 @@ function v85kRender(){
   }
 
   const bd = m.querySelector('#v85kBd');
+  const prevScroll = bd.scrollTop;
   bd.innerHTML = '';
 
   if(V85K.tab === 'buy') v85kRenderBuy(bd);
   else if(V85K.tab === 'sell') v85kRenderSell(bd);
   else if(V85K.tab === 'dishes') v85kRenderDishes(bd);
   else v85kRenderCook(bd);
+  bd.scrollTop = prevScroll;
 }
 
 function v85kRenderBuy(bd){
