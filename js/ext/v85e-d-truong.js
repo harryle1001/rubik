@@ -105,12 +105,11 @@
   // ---------- 10. Cây Thần Kỳ (v66t — thang & xích đu đã có ở v79k, không khai lại; giữ ngoài vùng bắt v79kNear) ----------
   if(typeof v66tGeo === 'function'){
     const G = v66tGeo(), bx = G.bx, by = G.by, R8 = 346*.8;
-    // 3 ghế đá quanh quảng trường cây (cách ladder [bx+262, by+6] ≥ 109px và ngoài hộp swing [bx-318, by-153])
-    act({khu:'v66t', x:Math.round(bx + Math.cos(-.38)*R8), y:Math.round(by + Math.sin(-.38)*R8), r:34, kieu:'ngoi', ic:'🪑', nhan:'Ngồi ghế đá Cây Thần Kỳ', loi:'Ngồi dưới bóng Cây Thần Kỳ thật yên bình.'});
+    // 2 ghế đá phía trước + rễ cây hai bên (tránh ghế sau phải bị thang dây che và ghế sau trái trong vùng xích đu v79k)
     act({khu:'v66t', x:Math.round(bx + Math.cos(.52)*R8), y:Math.round(by + Math.sin(.52)*R8), r:34, kieu:'ngoi', ic:'🪑', nhan:'Ngồi ghế đá Cây Thần Kỳ', loi:'Lắng nghe tiếng lá xào xạc…'});
     act({khu:'v66t', x:Math.round(bx + Math.cos(Math.PI - .52)*R8), y:Math.round(by + Math.sin(Math.PI - .52)*R8), r:34, kieu:'ngoi', ic:'🪑', nhan:'Ngồi ghế đá Cây Thần Kỳ', loi:'Ngắm cầu dây trên tán cây cổ thụ.'});
-    // Rễ cây lớn (ngoài G.solid) & bãi đá ngắm tán cây & biển gỗ
     act({khu:'v66t', x:bx + 145, y:by + 64, r:34, kieu:'ngoi', ic:'🪵', nhan:'Ngồi nghỉ trên rễ cây', loi:'Rễ cây cổ thụ to như chiếc ghế gỗ tự nhiên!'});
+    act({khu:'v66t', x:bx - 150, y:by + 64, r:34, kieu:'ngoi', ic:'🪵', nhan:'Ngồi tựa rễ Cây Thần Kỳ', loi:'Ngồi dưới bóng Cây Thần Kỳ thật yên bình.'});
     act({khu:'v66t', x:bx - 120, y:by + 230, r:38, kieu:'ngam', ic:'🌳', nhan:'Nằm ngắm tán Cây Thần Kỳ', loi:'Ánh nắng xuyên qua tán lá lấp lánh…'});
     act({khu:'v66t', x:bx + 74, y:by + 372, r:36, kieu:'ngam', ic:'🪧', nhan:'Đọc biển Cây Thần Kỳ', loi:'Cây Thần Kỳ — ước một điều đẹp mỗi ngày!'});
   }
