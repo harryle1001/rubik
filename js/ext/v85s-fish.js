@@ -894,7 +894,7 @@ function v85sAddSpots(){
   };
 
   // 1. Ao (pond - Hồ câu thư giãn)
-  reg({id:'v85s-ao-cau', khu:'pond', u:0.5, v:0.73, dx:0, dy:-68, noi:'ao', nhan:'Câu cá cầu gỗ ao'});
+  reg({id:'v85s-ao-cau', khu:'pond', u:0.5, v:0.65, dx:0, dy:-68, noi:'ao', nhan:'Câu cá cầu gỗ ao'});
   reg({id:'v85s-ao-tay', khu:'pond', u:0.09, v:0.48, dx:76, dy:0, noi:'ao', nhan:'Câu cá bờ ao'});
 
   // 2. Hồ (lake - Hồ cá Koi)
