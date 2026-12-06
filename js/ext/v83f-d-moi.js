@@ -1,20 +1,6 @@
 // v83f · dữ liệu đặt vật Flow — nhóm Khu mới: playground, market, busstop, culture (dùng v83fKhu để khai khu trước)
 // Cách ghi: xem đầu file js/ext/v83f-flow.js và docs/art-v83/DAT-VAT.md. Mỗi khu 1 lệnh v83fDat.
 
-// --- playground (Sân chơi) · đất trống Tây-Nam gần đường phía Đông (bỏ thang-leo vì dính góc tường leo) ---
-v83fKhu('playground', 'Sân chơi', -440, 800, 420, 260, {ic:'🛝', desc:'Cầu trượt, xích đu, đu quay, bạt nhún', cat:'nature'});
-v83fDat('playground', [
-  ['bui-cay', .06, .22], ['cot-den', .05, .40], ['xich-du', .15, .28],
-  ['cay-tron', .30, .22, {s:1.272}], ['bien-go', .38, .28], ['be-bong', .54, .36],
-  ['cay-tron', .68, .22, {s:1.272, lat:1}], ['bui-cay', .80, .22, {lat:1}],
-  ['tuong-leo', .89, .38], ['cot-den', .96, .44],
-  ['cau-truot', .17, .58],
-  ['ghe-bang-da', .93, .64], ['bap-benh', .382, .66], ['du-quay', .56, .70], ['bat-nhun', .74, .74],
-  ['khom-hoa', .08, .78], ['bong-mau', .48, .82, {bong:0}], ['xeng', .80, .88], ['xeng-nho', .74, .92],
-  ['thung-rac', .14, .88], ['ho-cat', .87, .88], ['xo-xeng', .81, .93],
-  ['ghe-go', .22, .92], ['cum-da', .40, .95], ['ghe-bang-da', .60, .94], ['khom-hoa', .94, .94]
-]);
-
 // --- market (Chợ quê) · đất trống phía Đông sát đường ---
 v83fKhu('market', 'Chợ quê', 2600, -280, 420, 260, {ic:'🧺', desc:'Chợ quê · sạp rau, trái cây, hàng rong', cat:'shop'});
 v83fDat('market', [
@@ -57,4 +43,42 @@ v83fDat('culture', [
   ['ghe-dau-go', .18, .76], ['ghe-dau-go', .30, .76],
   ['dau-lan', .64, .88], ['banh-chung', .36, .84],
   ['chau-mai', .08, .88], ['cong-tam-quan', .48, .94], ['den-ong-sao', .68, .90], ['chau-dao', .90, .88]
+
+// --- playground (Sân chơi ngoài trời · atlas v85-choi · 24 đồ chơi/thiết bị) ---
+v83fKhu('playground', 'Sân chơi ngoài trời', 560, 1180, 660, 420, {
+  ic: '🛝',
+  desc: 'Cầu tuột, xích đu, leo núi, bạt nhún và 24 trò vận động ngoài trời',
+  cat: 'park'
+});
+v83fDat('playground', [
+  // Cụm 1 — Tây-Bắc: xích đu & cầu tuột
+  ['xich-du', .12, .24, {tu:'v85-choi', s:1.272}],
+  ['xich-du-lop', .27, .24, {tu:'v85-choi', s:1.272}],
+  ['cau-tuot', .14, .52, {tu:'v85-choi', s:1.272}],
+  ['cau-tuot-xoan', .28, .54, {tu:'v85-choi', s:1.272}],
+  // Cụm 2 — Hàng Bắc: ghế đá nghỉ mát + lối vào Tây có vòi nước uống
+  ['ghe-da', .44, .16, {tu:'v85-choi', s:1.272}],
+  ['ghe-da', .60, .16, {tu:'v85-choi', s:1.272}],
+  ['voi-nuoc-uong', .05, .66, {tu:'v85-choi', s:1.272}],
+  // Cụm 3 — Trung tâm φ (0.382 / 0.618): bập bênh, nhà leo, ngựa lò xo, đu quay, bạt nhún
+  ['bap-benh', .44, .36, {tu:'v85-choi', s:1.272}],
+  ['nha-leo', .58, .38, {tu:'v85-choi', s:1.272}],
+  ['ngua-lo-xo', .38, .64, {tu:'v85-choi', s:1.272}],
+  ['du-quay', .50, .62, {tu:'v85-choi', s:1.272}],
+  ['bat-nhun', .64, .62, {tu:'v85-choi', s:1.272}],
+  // Cụm 4 — Đông-Bắc: xà đơn, xà kép, cột leo, thang ngang, vách leo, lưới leo, thang dây
+  ['xa-don', .75, .22, {tu:'v85-choi', s:1.272}],
+  ['xa-kep', .89, .22, {tu:'v85-choi', s:1.272}],
+  ['cot-leo', .69, .44, {tu:'v85-choi', s:1.272}],
+  ['thang-ngang', .78, .44, {tu:'v85-choi', s:1.272}],
+  ['vach-leo', .92, .44, {tu:'v85-choi', s:1.272}],
+  ['luoi-leo', .79, .68, {tu:'v85-choi', s:1.272}],
+  ['thang-day', .92, .68, {tu:'v85-choi', s:1.272}],
+  // Cụm 5 — Hàng Nam: cây leo, cầu dây, dốc leo núi, đường ống chui, hố cát, bảng vẽ phấn
+  ['cay-leo', .12, .90, {tu:'v85-choi', s:1.272}],
+  ['cau-day', .30, .88, {tu:'v85-choi', s:1.272}],
+  ['doc-leo-nui', .47, .90, {tu:'v85-choi', s:1.272}],
+  ['duong-ong-chui', .63, .88, {tu:'v85-choi', s:1.272}],
+  ['ho-cat', .79, .92, {tu:'v85-choi', s:1.272}],
+  ['bang-ve-phan', .93, .92, {tu:'v85-choi', s:1.272}]
 ]);
