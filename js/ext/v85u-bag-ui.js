@@ -347,7 +347,8 @@
     const joy = vis('mJoy');
     const btns = ['mBtnE', 'mBtnJump', 'mBtnFly', 'mBtnMap'].map(vis).filter(Boolean);
     const pill = vis('v85ePill');
-    const blockers = [joy, ...btns, pill].filter(Boolean);
+    const enters = ['v50Enter', 'v51tEnter'].map(vis).filter(Boolean);
+    const blockers = [joy, ...btns, pill, ...enters].filter(Boolean);
     if(!blockers.length) return;
 
     const r = el.getBoundingClientRect();
@@ -540,8 +541,11 @@
 
   window.addEventListener('resize', () => requestAnimationFrame(v85uNeTranh));
   window.addEventListener('orientationchange', () => setTimeout(v85uNeTranh, 162));
+  let tuiRaf = 0;
   window.addEventListener('v85:tui', () => {
-    if(V85B.tui && V85B.tui.classList.contains('on')) v85bTui();
+    if(V85B.tui && V85B.tui.classList.contains('on') && !tuiRaf){
+      tuiRaf = requestAnimationFrame(() => { tuiRaf = 0; if(V85B.tui && V85B.tui.classList.contains('on')) v85bTui(); });
+    }
   });
   if(V85B.el && typeof v85bVe === 'function') v85bVe();
 })();
