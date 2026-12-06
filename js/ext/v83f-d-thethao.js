@@ -125,34 +125,33 @@ v83fDat('basket', [
   ['coi-2', .68, .90, {s:.618}]
 ]);
 
-// --- 6. ski (Sân trượt tuyết, 500x500 — bảng vật mới Nano Banana 2.1) ---
-// Vật bỏ qua: cap-treo (dây cáp cắt cụt giữa khoảng không).
+// --- 6. ski (Sân trượt tuyết, 500x500 — bộ Nano Banana Pro làm lại) ---
 // Tránh đường trượt (u 0.22..0.76), dây kéo (u 0.15), NPC + lều tuyết (u 0.50..0.60, v 0.88..0.94), Nhà gỗ (u 0.78, v 0.88), biển tên (u 0.40, v 0.98).
 v83fDat('ski', [
-  ['cong-xuat-phat', .48, .12],
+  ['cong-xuat-phat', .48, .12, {s:1.272}],
   ['van-ski', .34, .10],
   ['gay-ski', .37, .10],
   ['mu-len-do', .31, .13],
+  ['mu-len-xanh', .27, .13],
   ['xe-truot', .62, .11],
-  ['xe-truot-2', .67, .12],
+  ['xe-truot', .68, .12, {lat:1}],
   ['nha-go-tuyet', .88, .26],
+  ['cap-treo', .15, .14],
   ['van-ski', .78, .28],
   ['goc-cay', .79, .33],
   ['lua-trai', .84, .34],
   ['cay-thong-tuyet', .94, .16, {s:1.272}],
   ['cay-thong-tuyet', .95, .45, {s:1.272}],
-  ['doc-tuyet', .88, .58, {s:.618}],
+  ['doc-tuyet', .88, .58, {s:1}],
   ['co-do', .82, .68],
   ['co-xanh', .88, .72],
-  ['nguoi-tuyet', .90, .86, {s:.618}],
+  ['nguoi-tuyet', .90, .86, {s:1}],
   ['lua-trai', .70, .94],
   ['cay-thong-tuyet', .06, .18, {s:1.272}],
   ['dong-tuyet', .09, .24],
-  ['nguoi-tuyet-nho', .07, .38],
   ['co-do', .09, .50],
   ['co-xanh', .09, .62],
-  ['ban-go', .07, .82],
   ['coc-nong', .06, .80],
   ['xe-truot', .08, .88],
-  ['nguoi-tuyet-nho', .28, .92]
+  ['dong-tuyet', .28, .92]
 ]);

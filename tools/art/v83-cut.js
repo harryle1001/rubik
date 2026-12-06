@@ -66,8 +66,15 @@ function clearBg(s, tol){
   const q = []; for(let i = 0; i < out.length; i++) if(out[i]) q.push(i);
   const push2 = (x, y) => { if(x < 0 || y < 0 || x >= s.w || y >= s.h) return; const i = y*s.w + x; if(out[i] || !shade(s.px[i])) return; out[i] = 1; q.push(i); };
   while(q.length){ const i = q.pop(), x = i % s.w, y = (i - x)/s.w; push2(x + 1, y); push2(x - 1, y); push2(x, y + 1); push2(x, y - 1); }
-  // nền kem bị vật bao kín (trong khung xích đu, giữa thang): gần đúng màu nền → cũng trống
-  for(let i = 0; i < out.length; i++) if(!out[i] && Math.hypot(s.px[i][0] - bg[0], s.px[i][1] - bg[1], s.px[i][2] - bg[2]) < 20) out[i] = 1;
+  // nền kem bị vật bao kín (trong khung xích đu, giữa thang): gần đúng màu nền thành cụm ≥ 4 ô → cũng trống (tránh đục lỗ highlight trên tượng trắng)
+  const vis = new Uint8Array(out.length), holeCand = i => !out[i] && Math.hypot(s.px[i][0] - bg[0], s.px[i][1] - bg[1], s.px[i][2] - bg[2]) < 14;
+  for(let i0 = 0; i0 < out.length; i0++){
+    if(vis[i0] || !holeCand(i0)) continue;
+    const comp = [i0], qs = [i0]; vis[i0] = 1;
+    while(qs.length){ const i = qs.pop(), x = i % s.w, y = (i - x)/s.w;
+      for(const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const X = x + dx, Y = y + dy; if(X < 0 || Y < 0 || X >= s.w || Y >= s.h) continue; const j = Y*s.w + X; if(!vis[j] && holeCand(j)){ vis[j] = 1; qs.push(j); comp.push(j); } } }
+    if(comp.length >= 4) for(const i of comp) out[i] = 1;
+  }
   for(let i = 0; i < out.length; i++) if(out[i]) s.px[i] = null;
   s.bg = bg; return s;
 }

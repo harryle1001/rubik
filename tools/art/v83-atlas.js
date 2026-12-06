@@ -39,7 +39,7 @@ function zone(dir, code){
     const file = path.join(dir, sheet); if(!fs.existsSync(file)) continue;
     const img = readRGB(file), man = vat[sheet].find(v => v.ten === 'nguoi-mau' && Array.isArray(v.hop));
     const P = man ? Math.max(2.5, (man.hop[3] - man.hop[1])/CHAR_H) : img.W/240;
-    const s = clearBg(snap(img, P, 0, 0), 46), seen = {};
+    const s = clearBg(snap(img, P, 0, 0), 22), seen = {};
     for(const v of vat[sheet]){
       if(v.ten === 'nguoi-mau' || !Array.isArray(v.hop)) continue;
       const p = parts(s, Math.floor(v.hop[0]/P), Math.floor(v.hop[1]/P), Math.ceil(v.hop[2]/P), Math.ceil(v.hop[3]/P)); if(!p) continue;
