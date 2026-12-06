@@ -32,49 +32,47 @@ v83fDat('farm', [
   ['hang-rao', .87, .67],
   ['luong-bap-cai', .87, .74, {nen:1}],
 
-  // Cụm 5: Tiền sảnh hai bên cổng (tránh hồng hạc, gấu trúc, Bác Năm và lối đi giữa)
-  ['hang-rao', .25, .96],
-  ['dong-rom', .29, .97],
-  ['bao-thoc', .72, .96],
-  ['thung-sua', .76, .96]
+  // Cụm 5: Tiền sảnh hai bên cổng (ngoài rào chuồng chim cánh cụt & đà điểu, chừa lối đi giữa u=0.47..0.53)
+  ['hang-rao', .04, .98],
+  ['dong-rom', .95, .92],
+  ['bao-thoc', .61, 1.03],
+  ['thung-sua', .39, 1.03]
 ]);
 
-// 2. VƯỜN HOA ĐÀ LẠT (450×250) — chừa 8 luống hoa ở v=0.09..0.64 và biển tên giữa trên
+// 2. VƯỜN HOA ĐÀ LẠT (450×250) — chừa toàn bộ 12 ô hoa (3 hàng × 4 cột ở u=0.02..0.98, v=0.08..0.98) & biển tên giữa trên
 // (Bỏ qua cong-tre, bao-dat bị hở sáng khi tách nền)
 v83fDat('garden', [
-  // Cụm trên-trái: Nhà kính & góc dụng cụ
-  ['nha-kinh', .12, .06],
-  ['chau-nau', .03, .08],
-  ['xe-cut-kit', .24, .08],
-  ['chau-hoa-treo', .19, .06, {bong:0}],
+  // Cụm trên: sát viền trên & góc trên-trái/trên-phải ngoài 12 ô hoa (né đường đạp xe y=70)
+  ['chau-nau', .03, .04],
+  ['xe-cut-kit', .24, .04],
+  ['chau-hoa-treo', .18, .03, {bong:0}],
+  ['chau-cam', .76, .04],
+  ['chau-hoa-treo', .82, .03, {bong:0}],
+  ['den-vuon', 1.02, .12],
 
-  // Cụm trên-phải: Giàn tử đằng & đèn vườn
-  ['gian-tu-dang', .86, .07],
-  ['chau-cam', .76, .08],
-  ['den-vuon', .97, .10],
-  ['chau-hoa-treo', .80, .06, {bong:0}],
-
-  // Hai hàng thông ôm mép ngoài khu
+  // Hai bên rìa ngoài vườn: Nhà kính (bên phải thoáng), Giàn tử đằng, thông ôm viền
   ['cay-thong', -.04, .382],
-  ['cay-thong', 1.04, .382],
+  ['cay-thong', 1.04, .32],
+  ['nha-kinh', 1.15, .42],
+  ['gian-tu-dang', 1.15, .74],
+  ['bui-cay', 1.04, .69],
 
-  // Cụm dưới-trái: Xe hoa & ghế nghỉ bên lối dạo
-  ['xe-hoa', .13, .82],
-  ['chau-xam', .04, .85],
-  ['binh-tuoi', .21, .87],
-  ['ghe-go', .29, .86],
+  // Sân dạo dưới vườn (v=1.08..1.30): chừa trọn hàng 3 (Dã quỳ, Hoa lan, Mimosa, Cát tường)
+  ['xe-hoa', .12, 1.24],
+  ['chau-xam', .03, 1.20],
+  ['binh-tuoi', .21, 1.26],
+  ['ghe-go', .31, 1.16],
 
-  // Tâm điểm dưới-giữa: Đồng hồ hoa & lối đá lát (tỉ lệ vàng dọc 0.76..0.96)
-  ['dong-ho-hoa', .50, .78, {nen:1}],
-  ['bien-trong', .40, .89],
-  ['bo-hoa', .59, .89],
-  ['da-lat', .50, .96, {nen:1}],
+  // Tâm điểm sân trước vườn: Đồng hồ hoa & lối đá lát
+  ['dong-ho-hoa', .50, 1.12, {nen:1}],
+  ['bien-trong', .40, 1.25],
+  ['bo-hoa', .60, 1.25],
+  ['da-lat', .50, 1.32, {nen:1}],
 
-  // Cụm dưới-phải: Luống hoa & góc ươm cây
-  ['luong-hoa', .84, .81, {nen:1}],
-  ['ghe-go-2', .72, .87],
-  ['thung-trong-cay', .93, .89],
-  ['bui-cay', 1.01, .69]
+  // Cụm dưới-phải: Luống hoa mẫu & góc ươm cây ngoài hàng rào
+  ['luong-hoa', .86, 1.20, {nen:1}],
+  ['ghe-go-2', .70, 1.16],
+  ['thung-trong-cay', .96, 1.26]
 ]);
 
 // 3. KHU PICNIC (270×170) — tỉ lệ 0.618 vừa sân nhỏ, tránh 6 thảm gốc & NPC Chú Bình (u=0.56, v=0.90)
