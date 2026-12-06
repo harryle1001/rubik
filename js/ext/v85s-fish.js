@@ -691,8 +691,8 @@ function v85sCss(){
 #v85sHud button.act{background:#ffd23f;box-shadow:0 2px 0 #c99210}
 #v85sHud button.bite{background:#ffb703;color:#3a2410;border-color:#8a3a00;box-shadow:0 2px 0 #8a3a00;animation:v85sPulse .42s ease-in-out infinite alternate}
 @keyframes v85sPulse{from{transform:scale(1)}to{transform:scale(1.05)}}
-@media (orientation:portrait) and (max-width:480px){#v85sHud{bottom:calc(env(safe-area-inset-bottom,0px) + 190px);width:min(368px,94vw);padding:7px 9px;gap:6px}#v85sHud .info{width:100%;text-align:center}#v85sHud button{flex:1 1 44%;padding:0 8px}}
-@media (orientation:landscape) and (max-height:480px){#v85sHud{bottom:calc(env(safe-area-inset-bottom,0px) + 64px);padding:6px 10px}}
+@media (orientation:portrait) and (max-width:480px){#v85sHud{bottom:calc(env(safe-area-inset-bottom,0px) + 244px);width:min(368px,94vw);padding:7px 9px;gap:6px}#v85sHud .info{width:100%;text-align:center}#v85sHud button{flex:1 1 44%;padding:0 8px}}
+@media (orientation:landscape) and (max-height:480px){#v85sHud{bottom:calc(env(safe-area-inset-bottom,0px) + 74px);max-width:min(820px,96vw);padding:6px 10px;gap:6px}}
 
 #v85sCard{position:fixed;inset:0;z-index:72;display:none;place-items:center;background:rgba(20,14,8,.52);padding:12px}
 #v85sCard.on{display:grid}
@@ -899,7 +899,7 @@ function v85sAddSpots(){
   };
 
   // 1. Ao (pond - Hồ câu thư giãn)
-  reg({id:'v85s-ao-cau', khu:'pond', u:0.43, v:0.65, dx:14, dy:-68, noi:'ao', nhan:'Câu cá cầu gỗ ao'});
+  reg({id:'v85s-ao-cau', khu:'pond', u:0.5, v:0.66, dx:0, dy:-76, noi:'ao', nhan:'Câu cá cầu gỗ ao'});
   reg({id:'v85s-ao-tay', khu:'pond', u:0.09, v:0.48, dx:76, dy:0, noi:'ao', nhan:'Câu cá bờ ao'});
 
   // 2. Hồ (lake - Hồ cá Koi)
@@ -1013,12 +1013,23 @@ function v85sInit(){
     else if(V85S2.cur){ e.preventDefault(); e.stopImmediatePropagation(); v85sStop(false); }
   }, true);
 
-  // Thêm mục vào menu chính v39
-  if(typeof v39MainItems === 'function'){
+  // Thêm mục vào menu chính v32/v39 (v32Items là hàm được menu gọi trực tiếp)
+  if(typeof v32Items === 'function'){
+    const mi0 = v32Items;
+    v32Items = function(){
+      const L = mi0.apply(this, arguments);
+      if(!L.some(x => x && x.vi === 'Sổ tay cá đảo')){
+        L.push({ic:'scroll', en:'Island Fish Book', vi:'Sổ tay cá đảo', grp:'play', f:() => v85sSoMo('dex')});
+      }
+      return L;
+    };
+  } else if(typeof v39MainItems === 'function'){
     const mi0 = v39MainItems;
     v39MainItems = function(){
       const L = mi0.apply(this, arguments);
-      L.push({ic:'scroll', en:'Island Fish Book', vi:'Sổ tay cá đảo', grp:'play', f:() => v85sSoMo('dex')});
+      if(!L.some(x => x && x.vi === 'Sổ tay cá đảo')){
+        L.push({ic:'scroll', en:'Island Fish Book', vi:'Sổ tay cá đảo', grp:'play', f:() => v85sSoMo('dex')});
+      }
       return L;
     };
   }
