@@ -106,8 +106,9 @@ function v85cMay1(x, layer){
   const sc = l === 0 ? .618 : l === 1 ? 1 : 1.382;
   const yMax = V85C.bien ? .42 : .68;
   const yBand = l === 0 ? .04 + Math.random()*(yMax*.45) : l === 1 ? .10 + Math.random()*(yMax*.6) : .18 + Math.random()*(yMax*.72);
+  const thu = l >= 1 && Math.random() < .09;
   return {x, y:4 + cv.height*yBand, w:(28 + Math.random()*34)*sc, v:(1.8 + Math.random()*1.4)*(l === 0 ? .45 : l === 1 ? .85 : 1.35),
-    k:Math.floor(Math.random()*5) + 1, l, thu:l >= 1 && Math.random() < .09};
+    k:thu ? 5 : Math.floor(Math.random()*4) + 1, l, thu};
 }
 function v85cSortMay(){ V85C.may.sort((a, b) => a.l - b.l); }
 
@@ -327,12 +328,12 @@ function v85cVe(dt, rawDt){
     const py = panY*(mm.l === 0 ? .35 : mm.l === 1 ? .58 : .85);
     const layerA = mm.l === 0 ? .58 : mm.l === 1 ? .85 : .95;
     const x = Math.round(mm.x), y = Math.round(mm.y + py), w = Math.round(mm.w);
-    const s = v85cSpr('may-' + mm.k);
+    const s = v85cSpr('may-' + (mm.thu ? 5 : mm.k)) || v85cSpr('may-' + mm.k);
     if(s){
       const q = s[1], sc = mm.w/q[2], dw = Math.round(q[2]*sc), dh = Math.round(q[3]*sc);
       g.globalAlpha = (m.dem ? .45 : 1)*layerA;
       g.drawImage(s[0], q[0], q[1], q[2], q[3], x, y, dw, dh);
-      if(mm.thu){
+      if(mm.thu && !v85cSpr('may-5')){
         g.fillStyle = m.dem ? '#9aa6d2' : '#ffffff';
         g.fillRect(x + Math.round(dw*.25), y - 5, 3, 6);
         g.fillRect(x + Math.round(dw*.40), y - 6, 3, 7);
