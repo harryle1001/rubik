@@ -174,7 +174,7 @@
         #v85bBar{bottom:calc(env(safe-area-inset-bottom,0px) + 174px)}
       }
       @media (orientation:landscape) and (max-height:500px){
-        #v85bBar{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:4px 6px;gap:4px}
+        #v85bBar{bottom:calc(env(safe-area-inset-bottom,0px) + 4px);padding:3px 6px;gap:4px;border-width:2px;border-radius:12px}
         #v85bBar button{width:44px;height:44px}
       }
 
@@ -190,8 +190,9 @@
         border:4px solid var(--v85u-wood);padding:16px;box-sizing:border-box;
         font:700 16px/1.618 Nunito,sans-serif;color:var(--v85u-ink);
         box-shadow:0 10px 0 #4d331a,0 20px 44px rgba(18,10,4,.48),inset 0 2px 0 rgba(255,255,255,.9);
-        animation:v85uPop 262ms cubic-bezier(.2,.85,.25,1);overflow:hidden;
+        overflow:hidden;
       }
+      #v85bTui .v85u-k.v85u-anim{animation:v85uPop 262ms cubic-bezier(.2,.85,.25,1)}
       @keyframes v85uPop{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
       .v85u-h{
         display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
@@ -205,7 +206,7 @@
       }
       .v85u-pill.cho{background:#fff3b0;border-color:var(--v85u-wood)}
       #v85bTui .v85u-x{
-        min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--v85u-wood);
+        min-width:46px;min-height:46px;padding:0 14px;border-radius:12px;border:2px solid var(--v85u-wood);
         background:#fff;font:800 16px/1 Nunito,sans-serif;color:var(--v85u-ink);cursor:pointer;
         box-shadow:0 3px 0 rgba(107,74,42,.25);transition:transform 162ms ease,background 162ms ease;
       }
@@ -213,8 +214,8 @@
       #v85bTui .v85u-x:active{transform:translateY(1px)}
       .v85u-tab{display:flex;gap:6px;flex-wrap:wrap}
       #v85bTui .v85u-tab button{
-        display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:12px;
-        border:2px solid var(--v85u-rim);background:#fffcf4;font:800 14px/1.2 Nunito,sans-serif;
+        display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:6px 12px;border-radius:12px;
+        border:2px solid var(--v85u-rim);background:#fffcf4;font:800 14px/1.2 Nunito,sans-serif;white-space:nowrap;
         color:var(--v85u-ink);cursor:pointer;box-shadow:none;transition:background 162ms ease,transform 162ms ease,border-color 162ms ease;
       }
       #v85bTui .v85u-tab button:hover{border-color:var(--v85u-wood);background:#fff4d2}
@@ -273,14 +274,14 @@
       .v85u-sec{font-size:14px;font-weight:800;color:var(--v85u-sub)}
       .v85u-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
       #v85bTui .v85u-slots button{
-        min-height:44px;padding:4px;border-radius:10px;border:2px solid var(--v85u-rim);
+        min-height:46px;padding:4px;border-radius:10px;border:2px solid var(--v85u-rim);
         background:#fff;font:800 14px/1.15 Nunito,sans-serif;color:var(--v85u-ink);cursor:pointer;box-shadow:none;
       }
       #v85bTui .v85u-slots button:hover{background:#fff4d2;border-color:var(--v85u-wood)}
       #v85bTui .v85u-slots button.on{background:var(--v85u-gold);border-color:var(--v85u-wood);color:var(--v85u-ink)}
       .v85u-acts{display:flex;gap:8px;flex-wrap:wrap}
       #v85bTui .v85u-btn{
-        min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--v85u-wood);
+        min-height:46px;padding:8px 14px;border-radius:12px;border:2px solid var(--v85u-wood);
         background:#fff;font:800 14px/1.2 Nunito,sans-serif;color:var(--v85u-ink);cursor:pointer;
         box-shadow:0 3px 0 rgba(107,74,42,.22);transition:transform 162ms ease,background 162ms ease;
       }
@@ -303,26 +304,33 @@
         #v85bTui{padding:6px}
         #v85bTui .v85u-k{width:98vw;max-height:92dvh;padding:12px;gap:8px;border-radius:16px}
         .v85u-ht{font-size:22px}
-        .v85u-tab{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-        #v85bTui .v85u-tab button{flex:0 0 auto;padding:6px 10px}
-        .v85u-body{flex-direction:column;gap:10px}
+        .v85u-tab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;overflow:visible}
+        #v85bTui .v85u-tab button{min-width:0;padding:4px 4px;gap:4px}
+        .v85u-tab .v85u-cnt{display:none}
+        .v85u-body{flex-direction:column;gap:8px}
         .v85u-gwrap{flex:1 1 auto;min-height:132px}
         .v85u-g{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
         #v85bTui .v85u-o{min-height:80px;padding:6px 4px}
-        .v85u-ct{flex:0 0 auto;min-width:0;max-height:46dvh;padding:10px;gap:8px}
+        .v85u-ct{flex:0 0 auto;min-width:0;max-height:45dvh;padding:10px;gap:8px}
         .v85u-slots{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
         #v85bTui .v85u-slots button{font-size:14px;padding:2px}
       }
       @media (orientation:landscape) and (max-height:500px){
-        #v85bTui{padding:6px}
-        #v85bTui .v85u-k{width:min(820px,96vw);max-height:94dvh;padding:10px 12px;gap:6px;border-radius:16px}
-        .v85u-h{padding-bottom:6px}
+        #v85bTui{padding:4px}
+        #v85bTui .v85u-k{width:min(826px,97vw);max-height:95dvh;padding:8px 12px;gap:5px;border-radius:16px}
+        .v85u-h{padding-bottom:4px}
         .v85u-ht{font-size:20px}
-        .v85u-tab{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
-        #v85bTui .v85u-tab button{min-height:44px;padding:4px 10px}
+        .v85u-tab{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;padding-bottom:0}
+        #v85bTui .v85u-tab button{flex:1 0 auto;min-height:44px;padding:4px 6px;gap:4px}
+        .v85u-tab .v85u-cnt{display:none}
         .v85u-body{flex-direction:row;gap:10px}
         .v85u-gwrap{flex:61.8 1 0;min-height:0}
-        .v85u-ct{flex:38.2 1 0;max-height:none;min-width:240px;padding:10px;gap:6px}
+        .v85u-ct{flex:38.2 1 0;max-height:none;min-width:250px;padding:8px 10px;gap:4px}
+        .v85u-cth{gap:8px}
+        .v85u-ctico{width:42px;height:42px;border-radius:10px}
+        .v85u-cttitle{font-size:16px}
+        .v85u-mota{padding:5px 8px;line-height:1.35}
+        #v85bTui .v85u-slots button,#v85bTui .v85u-btn{min-height:44px;padding:4px 10px}
       }
     `;
     document.head.appendChild(st);
@@ -381,7 +389,7 @@
       return;
     }
 
-    // 2) Trong màn ngang: ưu tiên kẹp giữa #mJoy (trái) và .mbtns (phải)
+    // 2) Trong màn ngang: ưu tiên kẹp giữa #mJoy (trái) và .mbtns (phải), tránh #v85ePill
     const leftEdge = joy ? joy.right + 8 : 8;
     const rightEdge = btns.length ? Math.min(...btns.map(b => b.left)) - 8 : vw - 8;
     if(rightEdge - leftEdge >= r.width){
@@ -390,8 +398,16 @@
       el.style.transform = 'translateX(-50%)';
       if(!hit()) return;
     }
-    // Nếu vẫn đụng #v85ePill → hạ sát mép dưới
-    el.style.bottom = 'calc(env(safe-area-inset-bottom, 0px) + 6px)';
+    el.style.bottom = 'calc(env(safe-area-inset-bottom, 0px) + 2px)';
+    if(!hit()) return;
+    if(pill){
+      const tryX = [leftEdge, rightEdge - r.width].filter(x => x >= leftEdge && x + r.width <= rightEdge);
+      for(const lx of tryX){
+        el.style.left = Math.round(lx) + 'px';
+        el.style.transform = 'none';
+        if(!hit()) return;
+      }
+    }
   }
 
   // ---------- thanh công cụ 5 ô + nút túi ----------
@@ -524,7 +540,8 @@
     }
 
     const khungSp = sprSpan('khung-tui', 28, 'v85u-sp');
-    t.innerHTML = `<div class="v85u-k" role="dialog" aria-label="Túi đồ">
+    const firstOpen = !t.querySelector('.v85u-k');
+    t.innerHTML = `<div class="v85u-k${firstOpen ? ' v85u-anim' : ''}" role="dialog" aria-label="Túi đồ">
       <div class="v85u-h">
         <div class="v85u-ht">${khungSp || '🎒'}<span>Túi đồ</span></div>
         <div class="v85u-hm">
@@ -552,5 +569,27 @@
       tuiRaf = requestAnimationFrame(() => { tuiRaf = 0; if(V85B.tui && V85B.tui.classList.contains('on')) v85bTui(); });
     }
   });
+  // Theo dõi khi #v85ePill / nút vào khu bật/tắt hoặc #v85bBar hiện lại để tránh che nút
+  try {
+    let lastBarDisp = '', neScheduled = false;
+    const WATCH_IDS = {v85ePill:1, v50Enter:1, v51tEnter:1, mJoy:1, mBtnE:1, mBtnJump:1};
+    const mo = new MutationObserver(muts => {
+      let need = false;
+      for(const m of muts){
+        const t = m.target;
+        if(t === V85B.el){
+          const d = V85B.el.style.display;
+          if(d !== lastBarDisp){ lastBarDisp = d; need = true; }
+        } else if(t && (WATCH_IDS[t.id] || t === document.body)){
+          need = true;
+        }
+      }
+      if(need && !neScheduled){
+        neScheduled = true;
+        requestAnimationFrame(() => { neScheduled = false; v85uNeTranh(); });
+      }
+    });
+    mo.observe(document.body, {subtree:true, attributes:true, attributeFilter:['class', 'style']});
+  } catch(e){}
   if(V85B.el && typeof v85bVe === 'function') v85bVe();
 })();
