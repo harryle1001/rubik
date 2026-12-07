@@ -73,4 +73,8 @@ for(const job of fs.readdirSync(SRC).filter(d => /v8[3-9]/.test(d))){
   }
 }
 fs.writeFileSync(atlasFile, JSON.stringify(atlas));
+if(!process.argv.includes('--no-hd')){
+  const args = [path.join(__dirname, 'v83-hd.py'), SRC, ONLY.join(',')];
+  require('child_process').execFileSync('python', args, { stdio: 'inherit' });
+}
 void PHI;
