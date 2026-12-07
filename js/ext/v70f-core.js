@@ -16,7 +16,10 @@ const v70fRM = () => typeof RM === 'object' && RM && RM.matches;
 // áp dụng mức đồ hoạ: trần DPR (v26 tự hạ tiếp nếu cần), lớp tối nửa độ phân giải ở mức Thấp
 function v70fApply(){
   const q = V70F.q; document.body.dataset.v70fq = q;
-  try { if(typeof V26 === 'object' && V26ON){ const real = Math.min(2, (V70F.realDpr || 1)); V26.native = Math.min(real, V70F_DPR[q]); V26.dpr = Math.min(V26.native, V26.levels[V26.li] || V26.native); resize(); } } catch(e){}
+  const touch = typeof MOB === 'object' && MOB && MOB.touch;
+  const maxDpr = touch ? [.72, .92, 1.25][q] : V70F_DPR[q];
+  try { if(typeof V26 === 'object' && V26ON){ const real = Math.min(2, (V70F.realDpr || 1)); V26.native = Math.min(real, maxDpr); V26.dpr = Math.min(V26.native, V26.levels[V26.li] || V26.native); resize(); } } catch(e){}
+  if(typeof V25 === 'object' && touch && q <= 1) V25.low = true;
   v70fSetUi();
 }
 function v70fSet(q, auto){
@@ -28,10 +31,11 @@ function v70fTick(now){
   requestAnimationFrame(v70fTick);
   const dt = now - V70F.last; V70F.last = now; if(dt <= 0 || dt > 250 || document.hidden) return;
   V70F.ema += (dt - V70F.ema)*.05; V70F.fps = 1000/V70F.ema;
-  if(typeof V25 === 'object') V25.low = V25.low || V70F.q === 0;
+  if(typeof V25 === 'object') V25.low = V25.low || V70F.q === 0 || (typeof MOB === 'object' && MOB && MOB.touch && V70F.q <= 1);
   if(!V70F.auto || !V70F.on || V70F.q === 0 || (typeof openModal !== 'undefined' && openModal)){ V70F.slow = 0; return; }
-  if(V70F.fps < 46) V70F.slow += dt; else V70F.slow = Math.max(0, V70F.slow - dt*.5);
-  if(V70F.slow > 3500 && now - V70F.down > 8000){ V70F.down = now; V70F.slow = 0; v70fSet(V70F.q - 1, true); }
+  const touch = typeof MOB === 'object' && MOB && MOB.touch;
+  if(V70F.fps < (touch ? 48 : 46)) V70F.slow += dt; else V70F.slow = Math.max(0, V70F.slow - dt*.5);
+  if(V70F.slow > (touch ? 1500 : 3500) && now - V70F.down > (touch ? 3000 : 8000)){ V70F.down = now; V70F.slow = 0; v70fSet(V70F.q - 1, true); }
 }
 
 // ---------- rung nhẹ camera (tôn trọng “giảm chuyển động”) ----------

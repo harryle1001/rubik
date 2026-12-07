@@ -21,8 +21,8 @@ function v41Sync(){
   set('v41Bike', bike, boat || fly, bike ? V41_ICON.walk : V39_P.bike, bike ? 'Walk' : 'Bike');
   set('v41Boat', boat, fly, boat ? V41_ICON.leave : V39_P.sail, boat ? 'Leave boat' : 'Boat');
   set('v41Fly', fly, false, fly ? V41_ICON.chute : V39_P.balloon, fly ? 'Land' : 'Fly');
-  const hide = (V32 && V32.menuOpen) || !!document.querySelector('.modal:not([hidden])') || ($('#quick') && $('#quick').classList.contains('open')) || ($('.app') && $('.app').classList.contains('immersive')) || ($('#v32Map') && !$('#v32Map').hidden) || ($('#v40Coach') && !$('#v40Coach').hidden);
-  col.hidden = hide;
+  const hide = (V32 && V32.menuOpen) || !!(typeof openModal !== 'undefined' && openModal) || ($('#quick') && $('#quick').classList.contains('open')) || ($('.app') && $('.app').classList.contains('immersive')) || ($('#v32Map') && !$('#v32Map').hidden) || ($('#v40Coach') && !$('#v40Coach').hidden);
+  if(col.hidden !== hide) col.hidden = hide;
 }
 function v41Init(){
   const st = $('#stage'); if(!st || $('#v41Col')) return; const col = document.createElement('div'); col.id = 'v41Col'; col.setAttribute('aria-label', 'Đi lại');

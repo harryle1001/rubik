@@ -49,6 +49,8 @@ function updatePanel(){
   v78pText($('#hudPeriod'), festival ? FEST_NAME[festival.kind] : concert ? `Biểu diễn "${SONG}"` : pname(period(clock)));
   v78pText($('#hudWeather'), `Mùa ${SEASONS[season].name} · ${WEATHERS[weather].name}`);
   applyVolume();
+  const appEl = document.querySelector('.app');
+  if(appEl && appEl.classList.contains('noconsole')) return;
   const ir = lightLevel() > .3;
   FEEDS.forEach(f => { if(!f.btn) return;
     const n = f.dynamic ? (A.haquan.visible ? agents.filter(a => a.visible && a !== A.haquan && dist(a.x, a.y, f.cx, f.cy) < 170).length : 0) : agents.filter(a => a.visible && regionAt(a.x, a.y) === f.rid).length;
@@ -86,6 +88,8 @@ function updatePanel(){
   $('#control').setAttribute('aria-pressed', !!a.controlled);
 }
 function renderLog(){
+  const appEl = document.querySelector('.app');
+  if(appEl && appEl.classList.contains('noconsole')) return;
   const only = $('#onlySel').checked && selected;
   const list = logs.filter(l => !only || l.who === selected.id).slice(0, 180);
   $('#feedlog').innerHTML = list.length ? list.map(l => `<div class="e ${l.type}"><span class="tm">${l.t}</span><span class="tx">${l.text}</span></div>`).join('') : '<div class="empty">Chưa có sự kiện nào.</div>';

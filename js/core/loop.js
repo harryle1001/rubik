@@ -5,7 +5,8 @@ function frame(now){
   SKYST = skyState(); if(!paused) updateSky(dtR);
   const p = period(clock);
   const ff = (p === 'dem' || p === 'nghi') && clock < 1080 && !students.some(s => s.visible) && !agents.some(a => a.controlled) && !concert && !festival;
-  hudFF.hidden = !ff || paused || REALT.on;
+  const ffH = !ff || paused || REALT.on;
+  if(hudFF.hidden !== ffH) hudFF.hidden = ffH;
   if(!paused){ simulate(rtStep(dtR, ff)); v25AfterSim(); updateHazards(dtR); updateShips(dtR); updateNpcs(dtR); updateCars(dtR); updateSea(dtR); extUpdate(dtR); }
   if(pirate){ const ta = Math.atan2((pirate.y - (LIGHTHOUSE[1]-206))/.55, pirate.x - LIGHTHOUSE[0]); lhAng += (ta - lhAng)*Math.min(1, dtR*2); }
   else lhAng += dtR * (RM.matches ? .2 : .6);
@@ -26,11 +27,15 @@ function frame(now){
   } else if(c) c.moving = false;
   immTick(dtR);
   if(followCam && selected && selected.visible && !immersive){ const _p = v46CamT(selected), tx = _p[0], ty = _p[1] - 20 /* v46: camera follows the island position */ - (selected.flying ? selected.lift : 0); cam.x += (tx - cam.x)*Math.min(1, dtR*5); cam.y += (ty - cam.y)*Math.min(1, dtR*5); clampCam(); }
-  spawnParticles(paused ? 0 : dtR);
-  render(paused ? 0 : dtR);
-  drawConfetti(dtR);
-  renderFeeds();
-  renderMini();
+  const _ov = document.body.classList.contains('v44fs') || (typeof openModal !== 'undefined' && openModal && openModal.id !== 'mLogin') || (typeof V32 === 'object' && (V32.menuOpen || V32.mapOpen)) || (typeof V78S === 'object' && V78S.ui && V78S.ui.map && !V78S.ui.map.hidden);
+  if(!_ov || ((window._ovSkip = ((window._ovSkip || 0) + 1) & 15) === 1)){
+    if(!_ov) window._ovSkip = 0;
+    spawnParticles(paused ? 0 : dtR);
+    render(paused ? 0 : dtR);
+    drawConfetti(dtR);
+    renderFeeds();
+    renderMini();
+  }
   requestAnimationFrame(frame);
 }
 function canMove(ox, oy, nx, ny){

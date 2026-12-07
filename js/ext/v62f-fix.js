@@ -7,7 +7,7 @@
 var V62F = {col:null, colT:0, m:null, why:'', whyT:0, rideMsg:0};
 
 // ---------- 5) nhãn dưới cột nút trái ----------
-function v62fColRect(){ const now = performance.now(); if(now - V62F.colT > 700){ V62F.colT = now; V62F.col = null;
+function v62fColRect(){ const now = performance.now(), lk = innerWidth + '|' + innerHeight + '|' + document.body.classList.contains('v32phone'); if(V62F.lk !== lk || now - V62F.colT > 2500){ V62F.lk = lk; V62F.colT = now; V62F.col = null;
     const els = ['#v41Col', '#prof', '.mini', '.v32ic'].map(s => document.querySelector(s)).filter(e => e && e.offsetParent); const R = els.map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
     V62F.col = R.length ? R : null; }
   return V62F.col; }

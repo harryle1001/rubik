@@ -1,7 +1,7 @@
 // ================= EXT31 (v26): smoothness — adaptive resolution, area-based updates (off-screen work runs ~4×/s),
 // cheaper daytime lighting; phone menu sheet at the top, bigger and grouped; area title when you arrive somewhere =================
 var V26F = 0, V26ON = false;
-const V26 = {fr:0, acc:{}, hiN:0, dpr:0, native:1, levels:[2, 1.5, 1.25, 1], li:0, area:null, areaT:0};
+const V26 = {fr:0, acc:{}, hiN:0, dpr:0, native:1, levels:[2, 1.5, 1.25, 1, .85, .72], li:0, area:null, areaT:0};
 const v26Vis = (x, y, w, h, m) => VB.x1 > x - m && VB.x0 < x + w + m && VB.y1 > y - m && VB.y0 < y + h + m;
 // off-screen people update 4×/s with the time they missed (like loading only the area you are in)
 function v26Agent(a, dt){
@@ -15,7 +15,7 @@ function v26Slow(key, fn, dtR, r){ // run every frame when on screen, otherwise 
 function v26Beam(a){ if(a <= .075 && weather !== 'suongmu' && !isStorm()) return false; const lx = LIGHTHOUSE[0]; return VB.x0 < lx + 1400 && VB.x1 > lx - 1400; }
 // adaptive resolution: keep 60 fps by lowering the canvas pixel density a step when the device struggles
 function v26Res(){
-  const f = V25.fps || 60; if(V26.native <= 1) return; let li = V26.li;
+  const f = V25.fps || 60; if(V26.native < .75) return; let li = V26.li;
   if(f < 50 && li < V26.levels.length - 1) li++; else if(f > 58){ if(++V26.hiN >= 12 && li > 0){ li--; V26.hiN = 0; } } else V26.hiN = 0;
   if(li === V26.li) return; V26.li = li; V26.dpr = Math.min(V26.native, V26.levels[li]); try { resize(); } catch(e){}
 }

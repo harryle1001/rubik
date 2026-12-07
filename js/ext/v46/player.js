@@ -14,7 +14,10 @@ function v46PlayerInit(){
   const cm0 = canMove;
   canMove = function(ox, oy, nx, ny){
     if(!V46.on || V46.sky) return cm0(ox, oy, nx, ny);
-    if(v46Raw(ox)){ const x = nx - V46E, y = ny; if(!v46Walk(x, y)) return false; const z = v46ZoneNew(x, y); if(z){ const o = v46O(z, x, y); return v46OldFree(z, o[0], o[1]); } return true; }
+    if(v46Raw(ox)){ const x = nx - V46E, y = ny; if(!v46Walk(x, y)) return false; const z = v46ZoneNew(x, y); if(z){ const o = v46O(z, x, y); if(v46OldFree(z, o[0], o[1])) return true;
+      // Nếu đã lỡ chạm mép tường trong toạ độ raw (ví dụ sau v32Walk), cho phép bước thoát ra khỏi khu/tường
+      const curZ = v46ZoneNew(ox - V46E, oy); if(curZ){ const co = v46O(curZ, ox - V46E, oy); if(!v46OldFree(curZ, co[0], co[1])){ if(z !== curZ) return true; const e = curZ.entry || v46Entry(curZ); return Math.hypot(x - e[0], y - e[1]) < Math.hypot(ox - V46E - e[0], oy - e[1]) || !v46In(z.n, x, y); } }
+      return false; } return true; }
     const c = agents.find(a => a.controlled), z = (c && c._z && V46.ZI[c._z] && v46In(V46.ZI[c._z].e, ox, oy)) ? V46.ZI[c._z] : v46ZoneOld(ox, oy);
     if(!z) return cm0(ox, oy, nx, ny);
     if(v46In(z.e, nx, ny)) return v46OldMove(z, ox, oy, nx, ny);

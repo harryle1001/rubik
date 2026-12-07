@@ -2,7 +2,7 @@
 // Đo bằng tools/build/v78p-perf.js (giả đồng hồ + ép thời tiết, lấy trung vị). Nguyên nhân FPS "tụt" trong phonecheck:
 // game chạy theo giờ thật → buổi tối luôn gặp ĐÊM (lớp tối + đèn) và thời tiết ngẫu nhiên; ban đêm tô cả màn hình nhiều lần hơn.
 // Tên toàn cục tiền tố v78p / V78P.
-const V78P = {vig:null, vigKey:'', t0:0, warm:6000, win:5000, acc:0, n:0, checked:false};
+const V78P = {vig:null, vigKey:'', t0:0, warm:2500, win:2500, acc:0, n:0, checked:false};
 
 // ---------- 1. viền tối ban đêm (v70fSky): vẽ sẵn 1 lần đúng cỡ canvas, mỗi khung chỉ chép 4 dải mép (giữa trong suốt) ----------
 // Trước: mỗi khung phóng ảnh 256×256 lên 124% màn hình (lọc song tuyến cả màn hình). Giờ: chép không phóng, bỏ ~17% giữa.

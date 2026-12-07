@@ -43,9 +43,9 @@ function v46ZoneContent(z, dt, withLife){
   if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
   sp.sort((p, q) => p.y - q.y); sp.forEach(s => { try { s.f(); } catch(e){} });
 }
-// refresh the cached zones in turns: close up ~8×/s, far away ~1×/s
+// refresh the cached zones in turns: ~1×/s close up, ~2×/s far away
 function v46ZoneCaches(){
-  const list = V46.seen, near = cam.z >= .8, age = near ? .12 : .9; let n = near ? 2 : 1;
+  const list = V46.seen, low = (typeof V25 === 'object' && V25.low) || (typeof MOB === 'object' && MOB && MOB.touch), age = low ? 12.0 : 6.0; let n = 1;
   list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => { if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); } });
 }
 function v46ZonePass(z, VBn, dt){

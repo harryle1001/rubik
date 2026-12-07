@@ -59,10 +59,11 @@ function v32Walk(pts, x, y, name){
   P.autoDest = ['v32', name, x, y]; select(P, false); followCam = true; V32.walk = {x, y, name};
 }
 function v32NavTick(){
-  const N = V32.nav; if(!N || !GUIDE || !PLAYER || !PLAYER.visible) { $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; return; }
+  const N = V32.nav, el = V32._navEl || (V32._navEl = $('#v32Nav')), ar = V32._arEl || (V32._arEl = $('#v32Arrow'));
+  if(!N || !GUIDE || !PLAYER || !PLAYER.visible) { if(el && !el.hidden) el.hidden = true; if(ar && !ar.hidden) ar.hidden = true; return; }
   const P = PLAYER, pts = GUIDE.pts; while(pts.length > 1 && Math.hypot(pts[0][0] - P.x, pts[0][1] - P.y) < 30) pts.shift();
   const dT = Math.hypot(N.x - P.x, N.y - P.y);
-  if(dT < 46){ const cb = N.onArrive; toast(`Đã tới ${N.name} 🎉`); blipSfx(1320); GUIDE = null; V32.nav = null; V32.walk = null; $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; if(cb) setTimeout(cb, 120); return; }
+  if(dT < 46){ const cb = N.onArrive; toast(`Đã tới ${N.name} 🎉`); blipSfx(1320); GUIDE = null; V32.nav = null; V32.walk = null; if(el && !el.hidden) el.hidden = true; if(ar && !ar.hidden) ar.hidden = true; if(cb) setTimeout(cb, 120); return; }
   // off the route by more than 3 cells: find the way again
   if(realT - N.t > 1.2 && pts.length && onLandBand(P.x, P.y)){ const a = pts[0], dseg = Math.hypot(a[0] - P.x, a[1] - P.y); if(dseg > 3*NAVG.C*4 && !V32.walk){ N.t = realT; GUIDE.pts = navFind(P.x, P.y, N.x, N.y); } }
   // instruction card
@@ -70,11 +71,16 @@ function v32NavTick(){
   const p0 = pts[0], p1 = pts[1]; let turn = '↑ Đi thẳng', dm = Math.round(Math.hypot(p0[0] - P.x, p0[1] - P.y)/8);
   if(p1){ const ax = p0[0] - P.x, ay = p0[1] - P.y, bx = p1[0] - p0[0], by = p1[1] - p0[1], cr = ax*by - ay*bx, ang = Math.abs(Math.atan2(cr, ax*bx + ay*by)); if(ang > .5) turn = cr > 0 ? '↱ Rẽ phải' : '↰ Rẽ trái'; }
   else turn = '◎ Điểm đến';
-  const mins = Math.max(1, Math.round(total/140/60)); const el = $('#v32Nav'); el.hidden = false; el.querySelector('b').textContent = `${turn}${p1 ? ' sau ' + dm + 'm' : ' ' + dm + 'm'}`; el.querySelector('span').textContent = `${N.name} · ${Math.round(total/8)}m · ${mins} phút`;
+  const mins = Math.max(1, Math.round(total/140/60));
+  if(el){ if(el.hidden) el.hidden = false; const bTxt = `${turn}${p1 ? ' sau ' + dm + 'm' : ' ' + dm + 'm'}`, sTxt = `${N.name} · ${Math.round(total/8)}m · ${mins} phút`, nk = bTxt + '|' + sTxt;
+    if(V32._navK !== nk){ V32._navK = nk; const eb = el._b || (el._b = el.querySelector('b')), es = el._s || (el._s = el.querySelector('span')); if(eb && eb.textContent !== bTxt) eb.textContent = bTxt; if(es && es.textContent !== sTxt) es.textContent = sTxt; } }
   // compass arrow on the screen edge when the destination is off-screen
-  const sx = (N.x - cam.x)*cam.z + cw/2, sy = (N.y - cam.y)*cam.z + ch/2, ar = $('#v32Arrow');
-  if(sx < 20 || sx > cw - 20 || sy < 20 || sy > ch - 20){ const a = Math.atan2(sy - ch/2, sx - cw/2), R0 = Math.min(cw, ch)/2 - 40; ar.hidden = false; ar.style.left = (cw/2 + Math.cos(a)*Math.min(cw/2 - 34, R0*1.6) ) + 'px'; ar.style.top = Math.max(110, Math.min(ch - 40, ch/2 + Math.sin(a)*Math.min(ch/2 - 34, R0*1.6))) + 'px'; ar.style.transform = `translate(-50%,-50%) rotate(${a}rad)`; }
-  else ar.hidden = true;
+  const sx = (N.x - cam.x)*cam.z + cw/2, sy = (N.y - cam.y)*cam.z + ch/2;
+  if(ar){
+    if(sx < 20 || sx > cw - 20 || sy < 20 || sy > ch - 20){ const a = Math.atan2(sy - ch/2, sx - cw/2), R0 = Math.min(cw, ch)/2 - 40, ax = Math.round(cw/2 + Math.cos(a)*Math.min(cw/2 - 34, R0*1.6)), ay = Math.round(Math.max(110, Math.min(ch - 40, ch/2 + Math.sin(a)*Math.min(ch/2 - 34, R0*1.6)))), arRad = Math.round(a*50)/50, ak = ax + '|' + ay + '|' + arRad;
+      if(ar.hidden) ar.hidden = false; if(V32._arK !== ak){ V32._arK = ak; ar.style.left = ax + 'px'; ar.style.top = ay + 'px'; ar.style.transform = `translate(-50%,-50%) rotate(${arRad}rad)`; } }
+    else if(!ar.hidden) ar.hidden = true;
+  }
 }
 // ---------- 2. tap the map: walk there, or walk to a building's door and go in ----------
 function v32Target(wx, wy){
@@ -296,9 +302,13 @@ function mghTour(id, force){
 }
 // ---------- glue ----------
 function v32Tick(){
-  V32.phone = v32Phone(); document.body.classList.toggle('v32phone', V32.phone);
-  V32.idleT += .25; if(V32.phone && V32.idleT > 6 && !V32.nav) stage.classList.add('v32idle');
-  const n = $('#v32MisN'); if(n){ const left = MISSIONS.filter(m => !mstate[m.id + '_done']).length; n.textContent = left > 99 ? '99+' : left; }
+  const ph = v32Phone();
+  if(V32.phone !== ph || document.body.classList.contains('v32phone') !== ph){ V32.phone = ph; document.body.classList.toggle('v32phone', ph); }
+  V32.idleT += .25; if(V32.phone && V32.idleT > 6 && !V32.nav && !stage.classList.contains('v32idle')) stage.classList.add('v32idle');
+  if(((V32._mt = (V32._mt || 0) + 1) & 3) === 1){
+    const n = V32._misN || (V32._misN = $('#v32MisN'));
+    if(n){ let left = 0; for(let i = 0; i < MISSIONS.length; i++) if(!mstate[MISSIONS[i].id + '_done']) left++; const txt = left > 99 ? '99+' : String(left); if(n.textContent !== txt) n.textContent = txt; }
+  }
 }
 function v32Init(){
   V32.phone = v32Phone(); try { V32.joyFloat = !!JSON.parse(localStorage.getItem('truong-v32') || '{}').joyFloat; } catch(e){}

@@ -127,7 +127,8 @@ const dist = (ax,ay,bx,by) => Math.hypot(ax-bx, ay-by);
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function log(type, text, who){
   logs.unshift({day, t:fmt(clock), type, text, who: who||null});
-  if(logs.length > 600) logs.length = 600;
+  const cap = document.querySelector('.app.noconsole') ? 160 : 600;
+  if(logs.length > cap) logs.length = cap;
   logDirty = true;
 }
 function say(a, text){ if(text){ a.bubble = text; a.bubbleT = realT + 2.8; } }

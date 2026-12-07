@@ -126,10 +126,15 @@ function v78sPill(){
   if(p.hidden === show) p.hidden = !show;
 }
 function v78sTrack(){
-  const box = document.getElementById('mtrackList'); if(!box) return; const old = box.querySelector('.v78sTrk'); if(old) old.remove();
-  if(typeof PROF === 'undefined' || !PROF) return; const s = v78sSt(); if(!s.intro) return; const x = v78sNext();
+  const box = document.getElementById('mtrackList'); if(!box) return;
+  if(document.body.classList.contains('v32phone') && !box.closest('.v32sheet')) return;
+  const old = box.querySelector('.v78sTrk');
+  if(typeof PROF === 'undefined' || !PROF){ if(old) old.remove(); return; } const s = v78sSt(); if(!s.intro){ if(old) old.remove(); return; } const x = v78sNext();
+  const html = x ? `<span>⭐ ${v70sEsc(v78sLabel(x))}: ${v70sEsc(v78sShort(x.L))}</span><small>${s.on ? '👣 Chạm để chỉ đường · ' + v70sEsc(v78sPlaceName(x.L.at)) : '🗺️ Chạm để mở Bản đồ chương'}</small>` : '<span>🌈 Cốt truyện: đã hoàn thành 6 chương!</span><small>🗺️ Chạm để xem lại</small>';
+  if(old && old._h === html && box.firstChild === old) return;
+  if(old) old.remove();
   const li = document.createElement('li'); li.className = 'v78sTrk'; li.setAttribute('role', 'button');
-  li.innerHTML = x ? `<span>⭐ ${v70sEsc(v78sLabel(x))}: ${v70sEsc(v78sShort(x.L))}</span><small>${s.on ? '👣 Chạm để chỉ đường · ' + v70sEsc(v78sPlaceName(x.L.at)) : '🗺️ Chạm để mở Bản đồ chương'}</small>` : '<span>🌈 Cốt truyện: đã hoàn thành 6 chương!</span><small>🗺️ Chạm để xem lại</small>';
+  li._h = html; li.innerHTML = html;
   li.onclick = e => { e.stopPropagation(); if(x && s.on) v78sGuide(false); else v78sMap(); };
   box.insertBefore(li, box.firstChild);
 }

@@ -217,8 +217,12 @@ function v55sWhale(m, P){ const t = realT, d = P[2] < 0 ? -1 : 1, x = P[0], y = 
   ctx.fillStyle = '#2f4a62'; ctx.beginPath(); ctx.ellipse(x + 10*d, y - 4, 58, 13, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x - 40, y - 2, 96, 3);
   if(cyc > .7){ const k = (cyc - .7)/.3; ctx.fillStyle = '#2f4a62'; const fx = x - 78*d; ctx.beginPath(); ctx.moveTo(fx, y - 4); ctx.lineTo(fx - 26*d, y - 30*k - 6); ctx.lineTo(fx - 4*d, y - 18*k - 4); ctx.lineTo(fx + 18*d, y - 30*k - 6); ctx.closePath(); ctx.fill(); }
   if(cyc < .3){ const k = cyc/.3; ctx.fillStyle = 'rgba(235,248,255,' + (.85*(1 - k)) + ')'; for(let i = 0; i < 9; i++){ const a = -Math.PI/2 + (i - 4)*.16; ctx.beginPath(); ctx.arc(x + 36*d + Math.cos(a)*k*30, y - 14 + Math.sin(a)*k*58, 3 + k*3, 0, Math.PI*2); ctx.fill(); } } }
+function v55sInland(VBn){
+  const L = V46L, dx = Math.max(Math.abs(VBn.x0 - L.CX), Math.abs(VBn.x1 - L.CX)), dy = Math.max(Math.abs(VBn.y0 - L.CY), Math.abs(VBn.y1 - L.CY));
+  return dx*dx + dy*dy < (L.ISLAND - 80)*(L.ISLAND - 80);
+}
 function v55sLayer(VBn){
-  if(!V55S.on || !V46.on || V46.sky) return; const z = cam.z; let n = 0;
+  if(!V55S.on || !V46.on || V46.sky || v55sInland(VBn)) return; const z = cam.z; let n = 0;
   if(z >= .2) v55sWaves(VBn);
   if(z >= .2){ v55sSurf(VBn); v55sIsleFoam(VBn); const night = lightLevel() > .3; for(const b of V55S.buoys) if(v55sIn(VBn, b.x, b.y, 40)) v55sBuoyDraw(b, night); }
   const vis = [];
@@ -230,14 +234,14 @@ function v55sLayer(VBn){
 // lớp trên cùng: chim biển (đảo + bay theo tàu cá) và chùm sáng đèn biển ban đêm
 function v55sBird(x, y, f, sc){ ctx.strokeStyle = '#37474f'; ctx.lineWidth = 2*sc; ctx.beginPath(); const w = 11*sc, h = f ? -6*sc : 3*sc; ctx.moveTo(x - w, y + h); ctx.quadraticCurveTo(x - w*.4, y - 4*sc, x, y); ctx.quadraticCurveTo(x + w*.4, y - 4*sc, x + w, y + h); ctx.stroke(); }
 function v55sTop(VBn){
-  if(!V55S.on || !V46.on || V46.sky || cam.z < .2) return; const t = realT;
+  if(!V55S.on || !V46.on || V46.sky || cam.z < .2 || v55sInland(VBn)) return; const t = realT;
   const flock = (cx, cy, n, rad, ph) => { for(let i = 0; i < n; i++){ const a = t*.5 + ph + i*Math.PI*2/n, x = cx + Math.cos(a)*rad, y = cy - 110 + Math.sin(a)*rad*.4 + Math.sin(t*2 + i)*6; v55sBird(x, y, ((t*5 + i) | 0) % 2, 1.2); } };
   for(const f of V55S.flocks) if(v55sIn(VBn, f.x, f.y, 260)) flock(f.x, f.y, f.n, f.rad, f.ph);
   for(const m of V55S.movers) if(m.t === 'ship' && m.s.k === 'fish' && m.P && v55sIn(VBn, m.P[0], m.P[1], 200)) flock(m.P[0] - m.P[2]*40, m.P[1], 3, 46, m.a0);
 }
 // sau lớp tối ban đêm: chùm sáng đèn biển + đèn phao, đèn tàu (nổi rõ trong đêm)
 function v55sNight(VBn){
-  if(!V55S.on || !V46.on || V46.sky || cam.z < .15) return; const t = realT;
+  if(!V55S.on || !V46.on || V46.sky || cam.z < .15 || v55sInland(VBn)) return; const t = realT;
   if(lightLevel() <= .3) return;
   for(const s of V55S.isl){ if(!s.light || !v55sIn(VBn, s.x, s.y, 1000)) continue; const x = s.k === 'isle' ? s.x + s.r*.12 : s.x, y = (s.k === 'isle' ? s.y - s.r*.1 : s.y) - 90, a = t*.6 + s.ph;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(x, y, 4, x, y, 900); gr.addColorStop(0, 'rgba(255,245,170,.45)'); gr.addColorStop(1, 'rgba(255,245,170,0)'); ctx.fillStyle = gr;
@@ -260,7 +264,7 @@ const v55sPaint0 = v46Paint;
 v46Paint = function(g, x0, y0, w, h, lod){ v55sPaint0(g, x0, y0, w, h, lod); try { v55sSeaPaint(g, x0, y0, w, h, lod); } catch(e){ if(!V55S.msg.paint){ V55S.msg.paint = 1; console.warn('v55s paint', e); } } };
 // nền: ảnh biển xa (cả vùng âm) → ảnh toàn cảnh cũ → các ô gần (lặp cả vùng biển mới)
 v46DrawGround = function(VBn){
-  v46CheckCaches(); V46T.budget = V46T.L0.size < 4 ? 6 : 1;
+  v46CheckCaches(); V46T.budget = V46T.L0.size < 2 ? 2 : 1;
   const ov = v46Overview(), s = V46T.OVS, z = cam.z, X = V55S;
   ctx.fillStyle = V55S.on ? v55sDeep() : S().sea2; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0);
   if(V55S.on){ const fv = v55sFar(), fs = fv.width/(X.X1 - X.X0), ax = Math.max(X.X0, VBn.x0), ay = Math.max(X.Y0, VBn.y0), bx = Math.min(X.X1, VBn.x1), by = Math.min(X.Y1, VBn.y1);

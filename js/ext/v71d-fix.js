@@ -103,7 +103,9 @@ function v71dLabels(){
 }
 
 // ---------- 5 · vị trí thông báo: ngay dưới HUD (đo thật mỗi giây, đổi khi xoay máy) ----------
-function v71dToastPos(){
+function v71dToastPos(force){
+  const k = innerWidth + '|' + innerHeight + '|' + document.body.classList.contains('v32phone') + '|' + Boolean(typeof openModal !== 'undefined' && openModal);
+  if(!force && V71D._tk === k && ((V71D._tn = (V71D._tn || 0) + 1) % 12) !== 0) return; V71D._tk = k;
   const st = document.getElementById('stage'); if(!st) return; const sr = st.getBoundingClientRect(); let b = 0;
   const phone = document.body.classList.contains('v32phone');
   (phone ? ['#prof'] : ['#prof', '#quick', '.hud']).forEach(q => { const e = document.querySelector(q); if(!e || !e.offsetParent) return; const r = e.getBoundingClientRect(); if(r.height > 0 && r.top - sr.top < 260) b = Math.max(b, r.bottom - sr.top); });
@@ -132,6 +134,6 @@ function v71dInit(){
   if(!document.getElementById('v71dCss')){ const s = document.createElement('style'); s.id = 'v71dCss'; s.textContent = V71D_CSS; document.head.appendChild(s); }
   const step = (n, f) => { try { f(); } catch(e){ console.warn('v71d ' + n, e); } };
   step('treas', v71dTreas); step('day', v71dDayNote); step('menu', v71dMenu); step('labels', v71dLabels); step('fonts', v71dFonts);
-  step('toast', v71dToastPos); setInterval(() => { try { v71dToastPos(); v71dChipTick(); } catch(e){} }, 500);
+  step('toast', () => v71dToastPos(true)); addEventListener('resize', () => v71dToastPos(true)); setInterval(() => { try { v71dToastPos(false); v71dChipTick(); } catch(e){} }, 500);
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v71d = {V71D, v71dTreasLeft};
 }

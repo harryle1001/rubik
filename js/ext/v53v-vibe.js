@@ -1,6 +1,6 @@
 // ================= v53v: nhịp chill (đồng hồ chậm, NPC thong thả, ít thông báo, ít thiên tai, camera/menu mượt)
 // + nhân vật rõ nét (sprite cache theo trang phục/khung hình, vẽ đúng pixel màn hình, viền tối, bóng, vòng sáng người chơi, tên Nunito) =================
-const V53V = {K:1.25, clockK:.6, walkK:.78, cache:new Map(), px:0, budget:6e6, hit:0, miss:0,
+const V53V = {K:1.25, clockK:.6, walkK:.78, cache:new Map(), tw:new Map(), px:0, budget:3e6, hit:0, miss:0,
   tq:[], tBusy:0, tLast:{}, logSeen:new Map(), logType:{}, lastWild:-1e9, wOrig:null, bgmOrig:null, cx:null, cy:null,
   pc:null, sc:null, oc:null, BX:30, BY:66, BW:60, BH:76};
 const V53V_WILD = ['bao', 'sieubao', 'loc', 'dongdat', 'songthan', 'baotuyet', 'samset', 'muada'];
@@ -118,8 +118,9 @@ function v53vDrawPerson(a, dp0){
   else ctx.drawImage(F, dx, dy);
   ctx.restore();
 }
+function v53vTw(t){ let w = V53V.tw.get(t); if(w != null) return w; w = Math.ceil(ctx.measureText(t).width); if(V53V.tw.size > 600) V53V.tw.clear(); V53V.tw.set(t, w); return w; }
 function v53vPill(text, sx, sy, bg){
-  ctx.font = '700 16px Nunito, "Be Vietnam Pro", sans-serif'; const w = Math.ceil(ctx.measureText(text).width) + 16, h = 24, x = Math.round(sx - w/2), y = Math.round(sy - h/2);
+  const w = v53vTw(text) + 16, h = 24, x = Math.round(sx - w/2), y = Math.round(sy - h/2);
   ctx.fillStyle = bg; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, y, w, h, 12); else ctx.rect(x, y, w, h); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.fillText(text, Math.round(sx), y + h/2 + 1);
@@ -131,6 +132,7 @@ function v53vLabels(dl0, args){
   for(const a of agents) if(a.bubble && a.bubbleT > realT){ saved.push(a, a.bubbleT); a.bubbleT = 0; }
   try { dl0.apply(this, args); } finally { v35Name = keepN; for(let i = 0; i < saved.length; i += 2) saved[i].bubbleT = saved[i + 1]; }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+  ctx.font = '700 16px Nunito, "Be Vietnam Pro", sans-serif';
   const small = cam.z < .5;
   for(const a of agents){
     if(!a.visible || a.inSub) continue;
@@ -139,7 +141,7 @@ function v53vLabels(dl0, args){
     let ty = sy;
     if(keepN(a) && (!small || a === selected || !a.student)) ty = v53vPill(a.name + (a.saoDo && !small ? ' ★' : ''), sx, sy, a === PLAYER ? 'rgba(18,110,72,.86)' : a.student ? 'rgba(15,21,48,.72)' : 'rgba(64,24,78,.76)') - 4;
     if(a.bubble && realT < a.bubbleT){
-      ctx.font = '700 16px Nunito, "Be Vietnam Pro", sans-serif'; const w = Math.min(260, Math.ceil(ctx.measureText(a.bubble).width) + 20), h = 26, bx = Math.round(sx - w/2), byy = Math.round(ty - h - 6);
+      const w = Math.min(260, v53vTw(a.bubble) + 20), h = 26, bx = Math.round(sx - w/2), byy = Math.round(ty - h - 6);
       ctx.fillStyle = '#fff'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(bx, byy, w, h, 10); else ctx.rect(bx, byy, w, h); ctx.fill();
       ctx.beginPath(); ctx.moveTo(sx - 5, byy + h); ctx.lineTo(sx + 5, byy + h); ctx.lineTo(sx, byy + h + 6); ctx.fill();
       ctx.strokeStyle = '#0f1530'; ctx.lineWidth = 2; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(bx, byy, w, h, 10); else ctx.rect(bx, byy, w, h); ctx.stroke();

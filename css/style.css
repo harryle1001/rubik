@@ -699,14 +699,18 @@ body.v32phone.v38full .modal canvas{max-width:100%!important;max-height:calc(100
 #v39Say.show{animation:v38g 2.6s ease forwards}
 .v39vol{display:grid;gap:8px;padding:8px 0;border-bottom:2px solid var(--line)}
 .v39vol h3{margin:0}.v39vol label{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:8px;font-size:16px}
+.v39vol input[type=range]{min-height:28px;cursor:pointer}
+body.touchdev .v39vol input[type=range],body.v32phone .v39vol input[type=range]{min-height:44px}
 .v39cred{margin:0;font-size:13px;color:var(--muted)}
 /* mentor: small card bottom-left, folds into an avatar bubble */
-body #mentor.mentor.v39m{left:max(10px, env(safe-area-inset-left))!important;right:auto!important;top:auto!important;bottom:calc(max(12px, env(safe-area-inset-bottom)) + 12px)!important;max-width:min(260px, calc(100vw - 20px))!important;padding:8px 26px 8px 8px!important;gap:8px!important;font-size:13.5px!important;border-radius:16px!important;background:rgba(11,16,32,.9)!important;border:1px solid rgba(232,194,122,.6)!important;box-shadow:0 6px 18px rgba(0,0,0,.45)!important;z-index:60!important;font-family:"Nunito",sans-serif;align-items:flex-start}
+body #mentor.mentor.v39m{left:max(10px, env(safe-area-inset-left))!important;right:auto!important;top:auto!important;bottom:calc(max(12px, env(safe-area-inset-bottom)) + 12px)!important;max-width:min(260px, calc(100vw - 20px))!important;padding:8px 34px 8px 8px!important;gap:8px!important;font-size:13.5px!important;border-radius:16px!important;background:rgba(11,16,32,.9)!important;border:1px solid rgba(232,194,122,.6)!important;box-shadow:0 6px 18px rgba(0,0,0,.45)!important;z-index:60!important;font-family:"Nunito",sans-serif;align-items:flex-start}
 @media (min-width:900px){body #mentor.mentor.v39m{max-width:320px!important;bottom:20px!important}}
 #mentor.v39m canvas{width:36px!important;height:40px!important;flex:none}
 #mentor.v39m .mtx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
 #mentor.v39m .mtx b{font-size:13px;color:#E8C27A;margin-right:4px}#mentor.v39m .mtx p,#mentor.v39m .mtx q{display:inline;margin:0;font-size:13px}#mentor.v39m .mtx span{display:none}
-#mentor.v39m .v39x{position:absolute;right:4px;top:4px;width:22px;height:22px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:12px;line-height:1;background:rgba(255,255,255,.08);border:0;color:#F7F5EF;box-shadow:none}
+#mentor.v39m .v39x{position:absolute;right:4px;top:4px;width:26px;height:26px;min-width:26px;min-height:26px;padding:0;border-radius:50%;font-size:14px;line-height:1;background:rgba(255,255,255,.1);border:0;color:#F7F5EF;box-shadow:none}
+body.touchdev #mentor.mentor.v39m,body.v32phone #mentor.mentor.v39m{padding-right:48px!important}
+body.touchdev #mentor.v39m .v39x,body.v32phone #mentor.v39m .v39x{width:44px;height:44px;min-width:44px;min-height:44px;right:2px;top:2px;font-size:16px}
 #mentor.v39m.mini{padding:4px!important;border-radius:50%!important;max-width:none!important;width:52px;height:52px;justify-content:center;align-items:center}
 #mentor.v39m.mini .mtx,#mentor.v39m.mini .v39x{display:none}
 #v32Grid.v39grid{grid-auto-rows:max-content!important}
@@ -789,7 +793,7 @@ body:not(.v32phone) .v40ic{display:grid;position:fixed;left:16px;bottom:96px;wid
 body.v32phone #v35Fly,body.v32phone #v35Bike{display:none!important}
 body.v32phone .v40ic{top:calc(var(--v32t) + 98px)!important}
 #quick #hBike,#quick #hBoat,#quick #hFly,#quick #dismountBtn,section #boatBtn,section #dismountBtn{display:none!important}
-@media (orientation:landscape) and (max-height:500px){#v41Col{gap:5px}.v41b .ic{width:44px;height:44px}.v41b{gap:2px}}
+@media (orientation:landscape) and (max-height:500px){#v41Col{gap:3px}.v41b .ic{width:44px;height:44px}.v41b{gap:0}.v41b small{display:none}}
 @media (min-width:900px) and (min-height:501px){#v41Col{right:256px}#v41Card{right:330px}}
 /* ===== EXT47 (v42): touch-only mini games ===== */
 body.touchdev #arcPad,body.touchdev #mArcade .padrow,body.touchdev #arcAct,body.touchdev #arcAlt,body.touchdev #dpad,body.touchdev .dpad{display:none!important}
@@ -917,7 +921,7 @@ body.v44fs #mSudoku .sdkpad button{height:clamp(54px, calc((100dvh - 100vw - 250
 .v45c.lock > button:disabled{opacity:1;color:#c3c9de;background:rgba(255,255,255,.06)}
 
 /* ===== v45 farm ===== */
-#v45Act{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 32px);pointer-events:none}
+#v45Act{position:fixed;left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 32px);pointer-events:none}
 #v45Act[hidden]{display:none}
 #v45Act .v45b{pointer-events:auto;width:auto;aspect-ratio:auto;flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:50px;padding:10px 16px;border-radius:16px;border:2px solid rgba(255,255,255,.85);background:#2f7d4a;color:#fff;font:700 17px/1 Nunito,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer;touch-action:manipulation;animation:v45pop .25s ease-out}
 #v45Act .v45b .ic{font-size:22px}

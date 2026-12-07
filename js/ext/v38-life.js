@@ -53,8 +53,12 @@ const V38_COL = {nang:'#ffd23f', nangnong:'#ff8a65', mua:'#81d4fa', muaphun:'#b3
 function v38Btn(id, html){ const b = $('#' + id); if(!b) return; const keep = b.querySelector('i'); if(b._v38 === html) return; b._v38 = html; b.innerHTML = html; if(keep) b.appendChild(keep); }
 function v38Hud(){
   v38Btn('v32MenuBtn', v38Ic('menu', '#1a1400', 24)); v38Btn('v32MisBtn', v38Ic('scroll', '#ffd23f', 24)); v38Btn('v32LogBtn', v38Ic('book', '#ffd23f', 24));
-  const P = PLAYER; v38Btn('v35Fly', v38Ic(P && P.v16fly ? 'chute' : 'balloon', '#ffd23f', 24)); v38Btn('v35Bike', v38Ic('bike', '#ffd23f', 24));
-  const f = $('#v35Fly'), b = $('#v35Bike'); if(f) f.setAttribute('aria-pressed', !!(P && P.v16fly)); if(b) b.setAttribute('aria-pressed', !!(P && P.cycling));
+  if(document.body.classList.contains('v32phone')) return;
+  const P = PLAYER, fly = !!(P && P.v16fly), cyc = !!(P && P.cycling);
+  v38Btn('v35Fly', v38Ic(fly ? 'chute' : 'balloon', '#ffd23f', 24)); v38Btn('v35Bike', v38Ic('bike', '#ffd23f', 24));
+  const f = $('#v35Fly'), b = $('#v35Bike');
+  if(f && f._ap !== fly){ f._ap = fly; f.setAttribute('aria-pressed', fly); }
+  if(b && b._ap !== cyc){ b._ap = cyc; b.setAttribute('aria-pressed', cyc); }
 }
 v35BtnSync = v38Hud;
 v37Info = function(){
@@ -70,10 +74,13 @@ function v38Rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s*1664525 + 1
 function v38Today(){ if(V38.mDay === day) return V38.mToday; const r = v38Rng(day*7919 + 17), ids = MISSIONS.map(m => m.id); for(let i=ids.length-1;i>0;i--){ const j = Math.floor(r()*(i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } V38.mDay = day; V38.mOrder = ids; V38.mToday = new Set(ids.filter(id => !mstate[id + '_done']).slice(0, 10)); return V38.mToday; }
 const V38 = {mDay:-1, mToday:new Set(), mOrder:[], ev:[], evDay:-1};
 trackRender = function(){
-  const box = $('#mtrackList'); if(!box) return; const today = v38Today(), byId = Object.fromEntries(MISSIONS.map(m => [m.id, m])), done = MISSIONS.filter(m => mstate[m.id + '_done']).length;
-  $('#mtrackN').textContent = `${done}/${MISSIONS.length}`;
+  const box = $('#mtrackList'); if(!box) return;
+  const phone = document.body.classList.contains('v32phone');
+  if(phone && !box.closest('.v32sheet')) return;
+  const today = v38Today(), byId = Object.fromEntries(MISSIONS.map(m => [m.id, m])), done = MISSIONS.filter(m => mstate[m.id + '_done']).length;
+  const mn = $('#mtrackN'), nt = `${done}/${MISSIONS.length}`; if(mn && mn.textContent !== nt) mn.textContent = nt;
   const row = (m, star) => { const ok = mstate[m.id + '_done'], p = m.goal ? Math.min(1, (mstate[m.id] || 0)/m.goal) : 0; return `<li class="${ok ? 'v38ok' : star ? 'v38today' : ''}"><span>${star && !ok ? v38Ic('star', '#ffd23f', 13) + ' ' : ok ? '✓ ' : ''}${m.t.replace(/[<>&]/g, '')}</span>${m.goal && !ok ? `<i><b style="width:${Math.round(p*100)}%"></b></i><small>${Math.floor(mstate[m.id] || 0)}/${m.goal}</small>` : ''}</li>`; };
-  const phone = document.body.classList.contains('v32phone'), order = V38.mOrder.map(id => byId[id]).filter(Boolean);
+  const order = V38.mOrder.map(id => byId[id]).filter(Boolean);
   const first = order.filter(m => today.has(m.id)).slice(0, phone ? 10 : 6), rest = order.filter(m => !today.has(m.id) && !mstate[m.id + '_done']), fin = order.filter(m => !today.has(m.id) && mstate[m.id + '_done']);
   let html = `<li class="v38h">Hôm nay · thưởng thêm $15</li>` + first.map(m => row(m, true)).join('');
   if(phone) html += `<li class="v38h">Các nhiệm vụ khác</li>` + rest.map(m => row(m)).join('') + (fin.length ? `<li class="v38h">Đã hoàn thành</li>` + fin.map(m => row(m)).join('') : '');
@@ -111,7 +118,7 @@ function v38EvBox(){
   d.innerHTML = '<div class="mthead"><b>Sự kiện hôm nay</b> <span>chạm để được dẫn đường</span></div><ol></ol>'; lg.appendChild(d);
   d.querySelector('ol').addEventListener('click', e => { const li = e.target.closest('li'); if(li) v38EvGo(li.dataset.k); });
 }
-function v38Sheet(){ const base = v32Sheet; v32Sheet = function(which){ base(which); const l = $('#mlog'); if(which === 'l' && l && l.classList.contains('v32sheet')){ V27.lastTop = ''; v27Diary(); v38EvRender(); const live = v38EvToday().filter(e => v38EvState(e) === 'live').map(e => e.n); if(typeof WEV !== 'undefined' && WEV) live.unshift(WEV.T.n); toast(live.length ? `🎪 Đang diễn ra: ${live.join(', ')}` : 'Hôm nay chưa có sự kiện nào diễn ra. Xem giờ bắt đầu bên dưới nhé!'); } }; }
+function v38Sheet(){ const base = v32Sheet; v32Sheet = function(which){ base(which); if(which === 'm') try { trackRender(); } catch(e){} const l = $('#mlog'); if(which === 'l' && l && l.classList.contains('v32sheet')){ V27.lastTop = ''; v27Diary(); v38EvRender(); const live = v38EvToday().filter(e => v38EvState(e) === 'live').map(e => e.n); if(typeof WEV !== 'undefined' && WEV) live.unshift(WEV.T.n); toast(live.length ? `🎪 Đang diễn ra: ${live.join(', ')}` : 'Hôm nay chưa có sự kiện nào diễn ra. Xem giờ bắt đầu bên dưới nhé!'); } }; }
 
 // ---------- inside houses: a host who chats, pets, chests and pick-ups, tap to walk ----------
 const V38_NAMES = ['Bà Hoa', 'Chú Tâm', 'Cô Liên', 'Ông Bảy', 'Chị Thảo', 'Anh Việt', 'Bác Sáu', 'Cô Ngân', 'Chú Lộc', 'Bà Tư'];

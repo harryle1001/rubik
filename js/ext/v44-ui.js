@@ -4,7 +4,7 @@
 const V44 = {lamp:null};
 // ---------- 1. readable fonts on every canvas (VT323 pixel text → Nunito ExtraBold) ----------
 (function(){ const P = CanvasRenderingContext2D.prototype, d = Object.getOwnPropertyDescriptor(P, 'font'); if(!d || !d.set) return; const cache = new Map();
-  const conv = v => { let o = cache.get(v); if(o) return o; o = v.replace(/^(?:bold\s+)?(\d+(?:\.\d+)?)px\s+VT323(?:\s*,\s*monospace)?$/, (m, n) => `800 ${Math.max(9, Math.round(n*.86))}px Nunito, system-ui, sans-serif`); if(cache.size < 600) cache.set(v, o); return o; };
+  const conv = v => { if(v.indexOf('VT323') < 0) return v; let o = cache.get(v); if(o) return o; o = v.replace(/^(?:bold\s+)?(\d+(?:\.\d+)?)px\s+VT323(?:\s*,\s*monospace)?$/, (m, n) => `800 ${Math.max(9, Math.round(n*.86))}px Nunito, system-ui, sans-serif`); if(cache.size < 600) cache.set(v, o); return o; };
   Object.defineProperty(P, 'font', {configurable:true, get:d.get, set(v){ d.set.call(this, conv(String(v))); }}); })();
 // ---------- 2. mini games: full screen ----------
 const V44_ICONS = [[/hoàng hôn|sunset/i, '🌇'], [/đêm|night/i, '🌙'], [/ngày|day|sáng/i, '☀️'], [/dễ|easy/i, '🟢'], [/vừa|thường|normal/i, '🟡'], [/khó|hard/i, '🔴'], [/2 người|hai người|2p|đôi/i, '👥'], [/máy|solo|1 người|ai\b/i, '🤖'], [/tự do|free/i, '🕊️'], [/đua|race|thi/i, '🏁'], [/luyện|practice|tập/i, '🎯'], [/tuyết|snow/i, '❄️'], [/biển|sea/i, '🌊']];
@@ -80,13 +80,14 @@ function v44Balloon(x, y, c, i){ const by = y - 58 + Math.sin(realT*1.2 + i)*3; 
   ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 12, by + 18); ctx.lineTo(x - 5, y - 10); ctx.moveTo(x + 12, by + 18); ctx.lineTo(x + 5, y - 10); ctx.stroke(); rect('#8d6e4a', x - 6, y - 10, 12, 9); rect('#6d4c2e', x - 6, y - 10, 12, 2); }
 // ---------- 4. HUD: menu under the profile card, no Coach / Boat / Fly buttons, oil-lamp button ----------
 function v44Hud(){
-  const place = () => { const p = $('#prof'); if(!p) return; const r = p.getBoundingClientRect(), s = $('#stage').getBoundingClientRect(); if(r.height) document.documentElement.style.setProperty('--v44mt', Math.round(r.bottom - s.top + 10) + 'px'); };
-  place(); setInterval(place, 700); addEventListener('resize', place);
+  const place = force => { const k = innerWidth + '|' + innerHeight + '|' + document.body.classList.contains('v32phone') + '|' + Boolean(typeof openModal !== 'undefined' && openModal); if(!force && V44._lk === k) return; V44._lk = k;
+    const p = $('#prof'), st = $('#stage'); if(!p || !st) return; const r = p.getBoundingClientRect(), s = st.getBoundingClientRect(); if(r.height){ const v = Math.round(r.bottom - s.top + 10) + 'px'; if(V44.mt !== v){ V44.mt = v; document.documentElement.style.setProperty('--v44mt', v); } } };
+  place(true); setInterval(() => place(false), 700); addEventListener('resize', () => place(true));
   const lamp = document.createElement('button'); lamp.type = 'button'; lamp.id = 'v44Lamp'; lamp.className = 'v41b'; lamp.setAttribute('aria-label', 'Cầm hoặc cất đèn dầu'); lamp.innerHTML = '<span class="ic">🏮</span><small>Lamp</small>';
   const sync = () => { const on = SETTINGS.lantern !== false; lamp.classList.toggle('on', on); lamp.setAttribute('aria-pressed', on); lamp.querySelector('small').textContent = on ? 'Lamp on' : 'Lamp'; };
   lamp.onclick = e => { e.stopPropagation(); SETTINGS.lantern = SETTINGS.lantern === false; try { setSave(); } catch(err){} sync(); toast(SETTINGS.lantern ? '🏮 Đã cầm đèn dầu (sáng khi trời tối)' : 'Đã cất đèn dầu'); };
   const add = () => { const col = $('#v41Col'); if(!col){ setTimeout(add, 500); return; } col.prepend(lamp); sync(); };
   add();
-  setInterval(() => { const P = PLAYER, f = $('#v41Fly'), b = $('#v41Boat'); if(f) f.hidden = !(P && P.v16fly); if(b) b.hidden = !(P && P.boat); }, 300);
+  setInterval(() => { const P = PLAYER, f = $('#v41Fly'), b = $('#v41Boat'), fh = !(P && P.v16fly), bh = !(P && P.boat); if(f && f.hidden !== fh) f.hidden = fh; if(b && b.hidden !== bh) b.hidden = bh; }, 300);
 }
 function v44Init(){ v44Arcade(); v44Windows(); v44World(); v44Hud(); }

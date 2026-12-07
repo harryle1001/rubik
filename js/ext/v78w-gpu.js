@@ -353,8 +353,8 @@ function v78wDraw(dt){
   const lf = V78W.rm ? E.life.map((v, i) => i === 0 ? v*.6 : 0) : E.life; gl.uniform4f(u.uLife, lf[0], lf[1], lf[2], lf[3]);
   const wa = (realT*.013) % 6.283; gl.uniform2f(u.uWind, 6 + E.wind*14, 3 + Math.sin(wa)*2);
   v78wBirds(dt, V, !V78W.rm && E.day > .6 && !E.rain && !E.fog && cam.z > .35);
-  const bz = new Float32Array(24); V78W.birds.forEach((b, i) => { if(i < 6){ bz[i*4] = b.x; bz[i*4 + 1] = b.y; bz[i*4 + 3] = b.s; } }); gl.uniform4fv(u.uBird, bz);
-  const zz = new Float32Array(24), za = new Float32Array(24); V78W.zoneOrder.forEach((id, i) => { const q = V78W.zones[id]; if(i > 5) return;
+  const bz = V78W.bz || (V78W.bz = new Float32Array(24)); bz.fill(0); V78W.birds.forEach((b, i) => { if(i < 6){ bz[i*4] = b.x; bz[i*4 + 1] = b.y; bz[i*4 + 3] = b.s; } }); gl.uniform4fv(u.uBird, bz);
+  const zz = V78W.zz || (V78W.zz = new Float32Array(24)), za = V78W.za || (V78W.za = new Float32Array(24)); V78W.zoneOrder.forEach((id, i) => { const q = V78W.zones[id]; if(i > 5) return;
     zz.set([q.cx, q.cy, q.r0, q.r1], i*4); za.set([q.am, q.ah, 1 - q.k, 0], i*4); }); gl.uniform4fv(u.uZ, zz); gl.uniform4fv(u.uZa, za);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   // 4. đèn đêm toả sáng mềm
@@ -392,11 +392,11 @@ function v78wAuto(){
   const inGame = typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible && !document.hidden;
   if(!V78W.on){
     if(V78W.autoFail || !inGame || v78wTouch() || V78W.ok === false) { V78W.fast = 0; return; }
-    if(fps >= 55) V78W.fast++; else V78W.fast = 0;
+    if(fps >= 58) V78W.fast++; else V78W.fast = 0;
     if(V78W.fast >= 5){ if(v78wEnable(true) && V78W.soft && !V78W.prof && !/[?&]v78w=/.test(location.search)){ v78wEnable(false); V78W.autoFail = true; V78W.why = 'GPU giả lập bằng phần mềm — giữ đồ hoạ thường'; } v78wUi(); }
   } else {
-    if(fps < 45) V78W.slow++; else V78W.slow = Math.max(0, V78W.slow - 1);
-    if(V78W.slow >= 4){ v78wEnable(false); V78W.autoFail = true; V78W.why = 'tự tắt vì máy hơi chậm'; v78wUi(); try { toast('⚙️ Hiệu ứng GPU tạm tắt cho mượt hơn. Bật lại trong Cài đặt → Đồ hoạ.'); } catch(e){} }
+    if(fps < 52) V78W.slow++; else V78W.slow = Math.max(0, V78W.slow - 1);
+    if(V78W.slow >= 2){ v78wEnable(false); V78W.autoFail = true; V78W.why = 'tự tắt vì máy hơi chậm'; v78wUi(); try { toast('⚙️ Hiệu ứng GPU tạm tắt cho mượt hơn. Bật lại trong Cài đặt → Đồ hoạ.'); } catch(e){} }
   }
 }
 

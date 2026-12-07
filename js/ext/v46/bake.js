@@ -105,7 +105,7 @@ function v46Tile(lod, i, j){
   c = document.createElement('canvas'); c.width = c.height = V46T.TS; const g = c.getContext('2d'), span = V46T.TS*(lod ? 2 : 1), sc = 1/(lod ? 2 : 1);
   g.imageSmoothingEnabled = false; g.setTransform(sc, 0, 0, sc, -i*span*sc, -j*span*sc); const prev = ctx; ctx = g;
   try { v46Paint(g, i*span, j*span, span, span, lod); if(lod === 0) v46TileStatics(g, i*span, j*span, span); } catch(e){ console.warn('v46 tile', e); }
-  ctx = prev; M.set(k, c); const cap = lod ? 16 : 26; while(M.size > cap) M.delete(M.keys().next().value);
+  ctx = prev; M.set(k, c); const cap = (typeof MOB === 'object' && MOB && MOB.touch) ? (lod ? 8 : 14) : (lod ? 14 : 22); while(M.size > cap) M.delete(M.keys().next().value);
   return c;
 }
 function v46Overview(){

@@ -184,7 +184,7 @@ function v51pInit(){
   try { V39_P.plane = '<path d="M2.5 13.5l7.5-2V5.2a2 2 0 0 1 4 0v6.3l7.5 2v2.2l-7.5-1.6v4.1l2.2 1.6v1.7L12 20.4l-4.2 1.1v-1.7l2.2-1.6v-4.1l-7.5 1.6z"/>'; } catch(e){}
   const col = document.getElementById('v41Col'); if(col){ const b = document.createElement('button'); b.type = 'button'; b.id = 'v51pBtn'; b.className = 'v41b'; b.setAttribute('aria-label', 'Máy bay'); b.innerHTML = '<span class="ic">' + (typeof v41Svg === 'function' ? v41Svg(V39_P.plane) : '✈️') + '</span><small>Plane</small>';
     b.onclick = e => { e.stopPropagation(); try { v32Wake(); } catch(er){} v51pMenu(); }; col.appendChild(b);
-    setInterval(() => { b.classList.toggle('on', V51P.on); b.setAttribute('aria-pressed', V51P.on); const s = b.querySelector('small'), t = V51P.on ? 'Land' : 'Plane'; if(s.textContent !== t) s.textContent = t; }, 300); }
+    setInterval(() => { const on = !!V51P.on; if(b._v51k === on) return; b._v51k = on; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); const s = b.querySelector('small'), t = on ? 'Land' : 'Plane'; if(s && s.textContent !== t) s.textContent = t; }, 300); }
   if(typeof v32Items === 'function'){ const mi = v32Items; v32Items = function(){ const L = mi(); L.push({ic:'plane', en:'Airplane', vi:'Máy bay', grp:'world', f:() => v51pMenu()}); return L; }; }
   setInterval(() => { try { v51pHud(); } catch(e){} }, 250);
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v51p = {V51P, v51pBoard, v51pExit, v51pMgStart, v51pPanel, v51pState};
