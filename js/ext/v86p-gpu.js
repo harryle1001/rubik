@@ -22,7 +22,7 @@ const V86P_MUA = {
   dong: {mul:[.966, 1.0, 1.056],   sat:.854,  lift:.034, warm:-.034}
 };
 const V86P_MUA_EN = {spring:'xuan', summer:'ha', autumn:'thu', fall:'thu', winter:'dong'};
-const V86P = {on:false, ok:false, gl:null, cv:null, prog:null, tex:null, u:{}, ms:0, n:0, dat:null, cur:null, loi:0, _tw:0, _th:0, scale:1};
+const V86P = {on:false, ok:false, gl:null, cv:null, prog:null, tex:null, u:{}, ms:0, n:0, dat:null, cur:null, loi:0, _tw:0, _th:0, scale:1, _dt:0, _drew:false, _lowN:0, _up:0, _coolN:0};
 
 const V86P_VS = `attribute vec2 p; varying vec2 v; void main(){ v = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p, 0., 1.); }`;
 const V86P_FS = `precision mediump float;
@@ -51,8 +51,8 @@ function v86pUi(){
 function v86pMua(){
   if(V86P.dat && V86P.dat.mua) return V86P.dat.mua;
   let m = null;
-  try { m = typeof v86lHom === 'function' ? v86lHom().mua : null; } catch(e){}
-  if(!m && typeof season !== 'undefined') m = V86P_MUA_EN[season] || season;
+  if(typeof season !== 'undefined' && season) m = V86P_MUA_EN[season] || season;
+  if(!V86P_MUA[m]) try { m = typeof v86lHom === 'function' ? v86lHom().mua : null; } catch(e){}
   return V86P_MUA[m] ? m : 'xuan';
 }
 function v86pGio(){ if(V86P.dat && V86P.dat.gio != null) return V86P.dat.gio; return typeof clock === 'number' ? ((clock % 1440) + 1440) % 1440 : 720; }
@@ -79,7 +79,7 @@ function v86pTao(){
   cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); v86pHong('mất context'); });
   w.parentNode.insertBefore(cv, w.nextSibling);
   if(getComputedStyle(w.parentNode).position === 'static') w.parentNode.style.position = 'relative';
-  Object.assign(V86P, {gl, cv, prog:pr, tex, w, cur:null, _tw:0, _th:0});
+  Object.assign(V86P, {gl, cv, prog:pr, tex, w, cur:null, _tw:0, _th:0, n:0, ms:0, scale:1, _lowN:0, _up:0, _coolN:0});
   return true;
 }
 function v86pHong(ly){
@@ -124,7 +124,11 @@ function v86pVe(dt){
   } catch(e){ v86pHong(e.message); return; }
   const ms = performance.now() - t0; V86P.n++;
   if(V86P.n > 45){ const s = Math.min(ms, 8); V86P.ms = V86P.n === 46 ? s : V86P.ms + (s - V86P.ms) * .0618; }
-  if(V86P.scale === 1 && V86P.n >= 180 && V86P.ms > 2.0){ V86P.scale = .618; }
+  if(V86P.scale === 1 && V86P.n >= (V86P._coolN || 180) && V86P.ms > 2.0){ V86P.scale = .618; V86P._lowN = 0; }
+  else if(V86P.scale < 1){
+    if(V86P.ms < 1.0) V86P._lowN++; else V86P._lowN = 0;
+    if(V86P._up < 1 && V86P._lowN >= 240){ V86P.scale = 1; V86P._up++; V86P._lowN = 0; V86P._coolN = V86P.n + 180; }
+  }
 }
 function v86pBat(on){
   const q = /[?&]gpu=0\b/.test(location.search), s = v86pS();
@@ -146,7 +150,23 @@ function v86pDo(){ return {bat:V86P.on && V86P.ok, ms:+V86P.ms.toFixed(2), mua:v
 function v86pInit(){
   if(typeof render !== 'function') return;
   const r0 = render;
-  render = function(dt){ const r = r0(dt); if(!(typeof v39Covered === 'function' && v39Covered())) v86pVe(dt); return r; };
+  render = function(dt){
+    const r = r0(dt);
+    V86P._dt = dt; V86P._drew = true;
+    if(typeof drawConfetti !== 'function' && !(typeof v39Covered === 'function' && v39Covered())){ V86P._drew = false; v86pVe(dt); }
+    return r;
+  };
+  if(typeof drawConfetti === 'function'){
+    const dc0 = drawConfetti;
+    drawConfetti = function(){
+      const r = dc0.apply(this, arguments);
+      if(V86P._drew){
+        V86P._drew = false;
+        if(!(typeof v39Covered === 'function' && v39Covered())) v86pVe(V86P._dt);
+      }
+      return r;
+    };
+  }
   if(typeof v78wAuto === 'function'){
     const a0 = v78wAuto;
     v78wAuto = function(){ if(V86P.on && V86P.ok && typeof V78W === 'object' && V78W.mode === 'auto') return; return a0.apply(this, arguments); };
