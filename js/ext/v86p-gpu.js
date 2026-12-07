@@ -22,7 +22,7 @@ const V86P_MUA = {
   dong: {mul:[.966, 1.0, 1.056], sat:.854, lift:.056, warm:-.034}
 };
 const V86P_MUA_EN = {spring:'xuan', summer:'ha', autumn:'thu', fall:'thu', winter:'dong'};
-const V86P = {on:false, ok:false, gl:null, cv:null, prog:null, tex:null, u:{}, ms:0, n:0, dat:null, cur:null, loi:0};
+const V86P = {on:false, ok:false, gl:null, cv:null, prog:null, tex:null, u:{}, ms:0, n:0, dat:null, cur:null, loi:0, _tw:0, _th:0, scale:1};
 
 const V86P_VS = `attribute vec2 p; varying vec2 v; void main(){ v = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p, 0., 1.); }`;
 const V86P_FS = `precision mediump float;
@@ -35,13 +35,19 @@ void main(){
   float s = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
   c = mix(c, mix(vec3(l), c, .854), smoothstep(.618, .854, s));     // gom màu quá gắt về dải chung
   c = c + lift * (1. - c) * (1. - smoothstep(0., .382, l));         // nâng vùng tối, không làm bệt vùng sáng
-  c += vec3(warm, warm * .382, -warm);                              // ấm / lạnh
+  c += vec3(warm, warm * .382, -warm) * smoothstep(.034, .236, l);  // ấm / lạnh (giữ nét đen không bị bệt)
   c = mix(c, c * vec3(1.09, 1.0, .854), gold * smoothstep(.146, .618, l)); // nắng vàng sớm / chiều
   vec2 d = v - .5; c *= 1. - vig * smoothstep(.382, .854, length(d * vec2(1., .854)));
   gl_FragColor = vec4(mix(c0, clamp(c, 0., 1.), mix_), 1.);
 }`;
 
-function v86pS(){ if(typeof PROF === 'undefined' || !PROF) return {}; return PROF.v86 || (PROF.v86 = {}); }
+function v86pS(){ if(typeof PROF === 'undefined' || !PROF) return null; return PROF.v86 || (PROF.v86 = {}); }
+function v86pUi(){
+  const b = document.getElementById('stGpu'); if(!b) return;
+  const on = !!(V86P.on && V86P.ok);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.textContent = on ? 'Bật' : (V86P.loi >= 3 ? 'Tắt (lỗi GPU)' : 'Tắt');
+}
 function v86pMua(){
   if(V86P.dat && V86P.dat.mua) return V86P.dat.mua;
   let m = null;
@@ -55,10 +61,11 @@ function v86pVang(g){ const k = (t) => Math.exp(-Math.pow((g - t)/68, 2)); retur
 
 function v86pTao(){
   const w = document.getElementById('world'); if(!w) return false;
+  if(V86P.cv && V86P.cv.parentNode) V86P.cv.remove();
   const cv = document.createElement('canvas'); cv.id = 'v86pGl'; cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;opacity:0';
   const gl = cv.getContext('webgl', {alpha:false, antialias:false, depth:false, stencil:false, premultipliedAlpha:false, preserveDrawingBuffer:false, powerPreference:'high-performance'});
-  if(!gl) return false;
+  if(!gl || gl.isContextLost()) return false;
   const sh = (k, src) => { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, V86P_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, V86P_FS)); gl.linkProgram(pr);
   if(!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
@@ -72,14 +79,15 @@ function v86pTao(){
   cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); v86pHong('mất context'); });
   w.parentNode.insertBefore(cv, w.nextSibling);
   if(getComputedStyle(w.parentNode).position === 'static') w.parentNode.style.position = 'relative';
-  Object.assign(V86P, {gl, cv, prog:pr, tex, w, cur:null});
+  Object.assign(V86P, {gl, cv, prog:pr, tex, w, cur:null, _tw:0, _th:0});
   return true;
 }
 function v86pHong(ly){
   console.warn('v86p tắt lớp màu GPU:', ly);
-  V86P.ok = false; V86P.loi++;
+  V86P.ok = false; V86P.on = false; V86P.gl = null; V86P._tw = 0; V86P._th = 0; V86P.loi++;
   if(V86P.w) V86P.w.style.opacity = '';
   if(V86P.cv) V86P.cv.style.opacity = '0';
+  v86pUi();
 }
 // Pha trộn mượt khi đổi mùa / giờ: tiến tới đích theo hệ số mỗi khung (≈ 686 ms để gần đủ)
 function v86pThongSo(dt){
@@ -92,12 +100,21 @@ function v86pThongSo(dt){
   return c;
 }
 function v86pVe(dt){
-  if(!V86P.on || !V86P.ok) return;
+  if(!V86P.on || !V86P.ok || !V86P.gl) return;
   const t0 = performance.now(), gl = V86P.gl, w = V86P.w, cv = V86P.cv;
+  if(gl.isContextLost()){ v86pHong('mất context'); return; }
+  const src = (typeof V78W === 'object' && V78W.on && V78W.shown && V78W.cv) ? V78W.cv : w;
   try {
-    if(cv.width !== w.width || cv.height !== w.height){ cv.width = w.width; cv.height = w.height; gl.viewport(0, 0, cv.width, cv.height); }
+    if(src.nextSibling !== cv && src.parentNode === cv.parentNode) src.parentNode.insertBefore(cv, src.nextSibling);
+    const tw = Math.max(1, Math.round(src.width * V86P.scale)), th = Math.max(1, Math.round(src.height * V86P.scale));
+    if(cv.width !== tw || cv.height !== th){ cv.width = tw; cv.height = th; gl.viewport(0, 0, tw, th); }
     gl.bindTexture(gl.TEXTURE_2D, V86P.tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, w); // Chrome: chép GPU→GPU khi canvas 2D đã tăng tốc
+    if(V86P._tw !== src.width || V86P._th !== src.height){
+      V86P._tw = src.width; V86P._th = src.height;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); // cấp phát lại chỉ khi đổi cỡ
+    } else {
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, src); // chép GPU→GPU không cấp phát mới
+    }
     const c = v86pThongSo(dt), u = V86P.u;
     gl.uniform3f(u.mul, c.mul[0], c.mul[1], c.mul[2]);
     gl.uniform1f(u.sat, c.sat); gl.uniform1f(u.lift, c.lift); gl.uniform1f(u.warm, c.warm);
@@ -106,23 +123,52 @@ function v86pVe(dt){
     if(cv.style.opacity !== '1'){ cv.style.opacity = '1'; w.style.opacity = '0'; } // khung đầu vẽ được mới che canvas gốc (chuột/chạm vẫn vào #world)
   } catch(e){ v86pHong(e.message); return; }
   const ms = performance.now() - t0; V86P.ms = V86P.n ? V86P.ms + (ms - V86P.ms) * .0618 : ms; V86P.n++;
+  if(V86P.scale === 1 && V86P.n >= 60 && V86P.ms > 1.9){
+    V86P.scale = .618;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    cv.style.imageRendering = 'auto';
+  }
 }
 function v86pBat(on){
-  const s = v86pS(); s.gpu = on ? 1 : 0; try { saveProfile(); } catch(e){}
+  const q = /[?&]gpu=0\b/.test(location.search), s = v86pS();
+  if(s && !q){ s.gpu = on ? 1 : 0; try { saveProfile(); } catch(e){} }
   V86P.on = !!on;
-  if(on && !V86P.ok && V86P.loi < 3){ try { V86P.ok = !!V86P.gl || v86pTao(); } catch(e){ v86pHong(e.message); } }
-  if(!on){ if(V86P.w) V86P.w.style.opacity = ''; if(V86P.cv) V86P.cv.style.opacity = '0'; }
+  if(on && (!V86P.ok || !V86P.gl || V86P.gl.isContextLost()) && V86P.loi < 3){
+    try { V86P.ok = !!((V86P.gl && !V86P.gl.isContextLost()) || v86pTao()); } catch(e){ v86pHong(e.message); }
+  }
+  if(!V86P.on || !V86P.ok){
+    V86P.on = false;
+    if(V86P.w) V86P.w.style.opacity = '';
+    if(V86P.cv) V86P.cv.style.opacity = '0';
+  }
+  v86pUi();
   return V86P.on && V86P.ok;
 }
-function v86pDo(){ return {bat:V86P.on && V86P.ok, ms:+V86P.ms.toFixed(2), mua:v86pMua(), gio:v86pGio(), loi:V86P.loi}; }
+function v86pDo(){ return {bat:V86P.on && V86P.ok, ms:+V86P.ms.toFixed(2), mua:v86pMua(), gio:v86pGio(), loi:V86P.loi, scale:V86P.scale}; }
 
 function v86pInit(){
   if(typeof render !== 'function') return;
   const r0 = render;
   render = function(dt){ const r = r0(dt); if(!(typeof v39Covered === 'function' && v39Covered())) v86pVe(dt); return r; };
+  if(typeof v78wAuto === 'function'){
+    const a0 = v78wAuto;
+    v78wAuto = function(){ if(V86P.on && V86P.ok && typeof V78W === 'object' && V78W.mode === 'auto') return; return a0.apply(this, arguments); };
+  }
+  if(typeof enterGame === 'function'){
+    const e0 = enterGame;
+    enterGame = function(){
+      const r = e0.apply(this, arguments);
+      const q = /[?&]gpu=0\b/.test(location.search), s = v86pS();
+      if(q) v86pBat(false);
+      else if(s && s.gpu === 0) v86pBat(false);
+      else if(V86P.loi < 3 && !V86P.on) v86pBat(true);
+      return r;
+    };
+  }
   // Mặc định bật; người chơi tắt thì nhớ (PROF.v86.gpu = 0). Thêm ?gpu=0 trên đường dẫn để tắt khi thử.
   const q = /[?&]gpu=0\b/.test(location.search), s = v86pS();
-  v86pBat(!q && s.gpu !== 0);
+  v86pBat(!q && (!s || s.gpu !== 0));
 }
 (function(){
   const go = () => { try { v86pInit(); } catch(e){ console.warn('v86p init', e); } };

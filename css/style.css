@@ -389,6 +389,8 @@ body:has(.modal:not([hidden])) .mentor{left:auto;right:16px;bottom:auto;top:16px
 .stsec h3{margin:0 0 6px;font-family:var(--f-display);font-weight:400;font-size:13px;color:var(--cube-y)}.stsec h3 small{font-family:inherit;color:var(--muted)}
 .strow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:17px}
 .strow input[type=checkbox]{width:20px;height:20px}.strow.fixed{color:var(--muted)}
+.v86p-toggle{min-width:72px;min-height:44px;padding:6px 16px;border-radius:10px;border:2px solid var(--line);background:var(--ink);color:var(--text);font:700 16px var(--f-body,Nunito,sans-serif);cursor:pointer;touch-action:manipulation}
+.v86p-toggle[aria-pressed="true"]{background:var(--cube-y);color:#1a1400;border-color:#b8941e}
 .kbd{min-width:64px;text-align:center;border-radius:10px;font-family:var(--f-mono, monospace)}b.kbd{display:inline-block;border:2px solid var(--line);padding:2px 8px}
 .kbd.wait{background:var(--cube-y);color:#1a1400;animation:pulseBtn 1s infinite}
 #stage.nomini .mini{display:none!important}#stage.notrack .mtrack{display:none!important}#stage.nomini .mtrack{top:10px}

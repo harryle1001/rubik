@@ -40,6 +40,7 @@ function openSettings(){ showModal('mSet'); renderSettings(); }
 function renderSettings(){
   const S0 = SETTINGS, chk = (id, v) => { const e = $('#' + id); if(e) e.checked = !!v; };
   chk('stReal', REALT.on); chk('stWeather', S0.weatherHourly); chk('stSeason', S0.seasonDaily); chk('stMini', S0.minimap); chk('stTrack', S0.tracker); chk('stAmb', AMB.on); chk('stMentor', $('#mentorOn') ? $('#mentorOn').checked : true);
+  if(typeof v86pUi === 'function') v86pUi();
   $('#stVol').value = vol; $('#stVolN').textContent = Math.round(vol*100) + '%';
   $('#stNow').textContent = `Bây giờ: ${['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'][dow()]} · ${String(Math.floor(clock/60) % 24).padStart(2, '0')}:${String(Math.floor(clock % 60)).padStart(2, '0')} · mùa ${SEASONS[season].name} · ${WEATHERS[weather].name}`;
   const box = $('#stKeys'); box.innerHTML = '';
@@ -75,6 +76,14 @@ function v21Init(){
   $('#stTrack').onchange = e => { SETTINGS.tracker = e.target.checked; setSave(); applyDisplay(); };
   $('#stAmb').onchange = e => { try { ambToggle(e.target.checked); } catch(err){} };
   $('#stMentor').onchange = e => { const m = $('#mentorOn'); if(m){ m.checked = e.target.checked; m.dispatchEvent(new Event('change')); } };
+  const gpuBtn = $('#stGpu');
+  if(gpuBtn) gpuBtn.onclick = () => {
+    if(typeof v86pBat !== 'function') return;
+    const next = !(typeof V86P === 'object' && V86P.on && V86P.ok);
+    const ok = v86pBat(next);
+    if(next && !ok) toast('Thiết bị chưa hỗ trợ hoặc đã tắt màu đồng bộ GPU.');
+    renderSettings();
+  };
   $('#stVol').oninput = e => { vol = +e.target.value; const v = $('#vol'); if(v) v.value = vol; try { applyVolume(); } catch(err){} $('#stVolN').textContent = Math.round(vol*100) + '%'; };
   $('#stReset').onclick = () => { SETTINGS.keys = Object.assign({}, SET_DEF.keys); setSave(); applyKeymap(); renderSettings(); toast('Đã khôi phục phím tắt mặc định.'); };
   if(REALT.on){ clock = realMin(); lastBrainMin = -1; rtSync(); rtWeather(); }
