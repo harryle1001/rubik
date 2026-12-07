@@ -281,22 +281,40 @@ function v78pFrameInit(){
     if(mt) v78pGuardProp(mt, 'innerHTML');
     if(mn) v78pGuardProp(mn, 'textContent');
   } catch(e){}
-  // 0a) khi đứng yên và đã đủ ô nền gần, không nướng thêm ô xa gây giật khung lúc đứng yên
+  // 0a) khi đứng yên và đã đủ ô nền gần (<16), nướng trước nhẹ xung quanh nếu không bận
   if(typeof v72pStep === 'function'){
     const vp0 = v72pStep;
     v72pStep = function(VBn, dt){
-      if(typeof V72P === 'object' && V72P.pre && typeof V46T === 'object' && V46T.L0.size >= 9 && (V72P.vx*V72P.vx + V72P.vy*V72P.vy) < 9 && (!V72P.warm || !V72P.warm.length)) return;
+      if(typeof V72P === 'object' && V72P.pre && typeof V46T === 'object'){
+        const busy = (typeof V61F === 'object' && (V61F.job || V61F.ovJob)) || (typeof V80A === 'object' && V80A.jobs && V80A.jobs.size > 0);
+        if(busy && (!V72P.warm || !V72P.warm.length)) return;
+        const still = (V72P.vx*V72P.vx + V72P.vy*V72P.vy) < 9;
+        if(still && V46T.L0.size >= 16 && (!V72P.warm || !V72P.warm.length)) return;
+      }
       return vp0.apply(this, arguments);
     };
   }
-  // 0b) tối ưu v61fOvSteps (dùng cỡ V46T.OVN trên điện thoại) + bỏ v81bSnap getImageData khi dựng ảnh toàn cảnh
+  // 0b) tối ưu v61fOvSteps (dùng cỡ V46T.OVN, pre-patch V47W từng khu, bỏ v80aRemap đồng bộ khi V84W bật) + bỏ v81bSnap getImageData khi dựng ảnh toàn cảnh
   if(typeof v61fOvSteps === 'function'){
     v61fOvSteps = function*(out){
+      if(typeof V47W === 'object' && typeof v47wPatch === 'function' && typeof groundCache !== 'undefined' && groundCache && typeof V46 === 'object' && Array.isArray(V46.Z)){
+        for(const z of V46.Z){ if(!z.flip && !V47W.pc[z.id]){ try { v47wPatch(z); } catch(e){} yield 'patch'; } }
+      }
       const N = (typeof V46T === 'object' && V46T.OVN) || 2048, s = N/V46L.W, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
       V46T.OVS = s;
-      for(let y0 = 0; y0 < V46L.H; y0 += V61F_STRIP){ const h = Math.min(V61F_STRIP, V46L.H - y0), prev = ctx; ctx = g;
-        try { g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, y0, V46L.W, h); g.clip(); v46Paint(g, 0, y0, V46L.W, h, 2); } catch(e){ console.warn('v61f ov', e); } finally { g.restore(); ctx = prev; }
-        yield; }
+      const useV84 = typeof V84W === 'object' && V84W.on && V84W.ok && typeof v84wPaintBase === 'function';
+      for(let y0 = 0; y0 < V46L.H; y0 += V61F_STRIP){
+        const h = Math.min(V61F_STRIP, V46L.H - y0), prev = ctx; ctx = g;
+        const keepDefer = typeof V80A === 'object' ? V80A.defer : false;
+        if(useV84 && typeof V80A === 'object'){ V80A.defer = true; V80A.newJob = null; }
+        try {
+          g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, y0, V46L.W, h); g.clip();
+          v46Paint(g, 0, y0, V46L.W, h, 2);
+          if(useV84) v84wPaintBase(g, 0, y0, V46L.W, h, 2);
+        } catch(e){ console.warn('v61f ov', e); }
+        finally { if(typeof V80A === 'object'){ V80A.defer = keepDefer; V80A.newJob = null; } g.restore(); ctx = prev; }
+        yield;
+      }
       const prev = ctx; ctx = g; V78P._inOv = true;
       try { g.setTransform(s, 0, 0, s, 0, 0); v46OverviewBuildings(g); } catch(e){ console.warn('v61f ovb', e); }
       finally { V78P._inOv = false; g.setTransform(1, 0, 0, 1, 0, 0); ctx = prev; }
@@ -434,12 +452,13 @@ function v78pFrameInit(){
       let best = null, bestAge = 0;
       for(let i = 0; i < V46.seen.length; i++){
         const z = V46.seen[i], c = V46ZC[z.id]; if(!c) continue;
+        const dirty = typeof V83F === 'object' && V83F._dirty && V83F._dirty[z.id];
         const hasFlow = typeof V83F === 'object' && V83F._baked && V83F._baked[z.id] && V83F._baked[z.id].startsWith('1|');
-        if(hasFlow){
+        if(hasFlow && !dirty){
           if(V83F._baked[z.id].endsWith('|' + season)) continue;
           best = z; break;
         }
-        const stale = (c.se && c.se !== season) || (c.ni != null && c.ni !== night);
+        const stale = dirty || (c.se && c.se !== season) || (c.ni != null && c.ni !== night);
         const age = realT - c.t;
         if(stale || age > 26.18){
           if(stale || age > bestAge){ best = z; bestAge = age; if(stale) break; }
@@ -596,9 +615,103 @@ if(typeof v32NavTick === 'function'){
   };
 }
 
+function v78pFastOv(){
+  const N = (typeof V46T === 'object' && V46T.OVN) || 1024, s = N/V46L.W, c = document.createElement('canvas');
+  c.width = c.height = N; V46T.OVS = s;
+  const g = c.getContext('2d'), L = V46L, se = S(), tau = Math.PI*2;
+  const avg = typeof V84W === 'object' && V84W.avg ? V84W.avg : {};
+  g.setTransform(s, 0, 0, s, 0, 0);
+  g.fillStyle = avg['nuoc-sau'] || se.sea2; g.fillRect(0, 0, L.W, L.H);
+  const ring = (r, col) => { g.fillStyle = col; g.beginPath(); g.arc(L.CX, L.CY, r, 0, tau); g.fill(); };
+  ring(L.ISLAND + 420, avg['nuoc-nong'] || se.sea);
+  ring(L.ISLAND, avg.cat || se.sand);
+  ring(L.GRASS, avg['co-' + season] || se.grass);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  return c;
+}
+
+function v78pPostInit(){
+  if(V78P._postDone) return;
+  V78P._postDone = true;
+
+  // 1) Không xoá V61F.lastOv khi rebake & tạo ảnh toàn cảnh lần đầu 1ms thay vì dựng đồng bộ 1024²
+  if(typeof v84wRebake === 'function' && typeof V61F === 'object'){
+    const wr0 = v84wRebake;
+    v84wRebake = function(){
+      const prevOv = V61F.lastOv;
+      const r = wr0.apply(this, arguments);
+      if(prevOv && !V61F.lastOv) V61F.lastOv = prevOv;
+      return r;
+    };
+  }
+  if(typeof v80aRebake === 'function' && typeof V61F === 'object'){
+    const ar0 = v80aRebake;
+    v80aRebake = function(){
+      const prevOv = V61F.lastOv;
+      const r = ar0.apply(this, arguments);
+      if(prevOv && !V61F.lastOv) V61F.lastOv = prevOv;
+      return r;
+    };
+  }
+  if(typeof v61fOverview === 'function' && typeof V61F === 'object'){
+    const ov0 = v61fOverview;
+    v61fOverview = function(){
+      if(V46T.ov) return ov0.apply(this, arguments);
+      if(!V61F.lastOv){
+        V61F.lastOv = v78pFastOv();
+        if(!V61F.ovJob && !V61F.job && typeof v61fOvSteps === 'function'){
+          const J = V61F.ovJob = {r:{}, it:null}; J.it = v61fOvSteps(J.r); V61F.stat.ovJobs++;
+        }
+        return V61F.lastOv;
+      }
+      return ov0.apply(this, arguments);
+    };
+  }
+
+  // 2) Tối ưu v80a khi V84W bật: bỏ v80aWarp (v84w tự vẽ cỏ/cát/nước Flow sau v80aFinish)
+  if(typeof V80A === 'object'){
+    if(typeof v80aPrep === 'function'){
+      const ap0 = v80aPrep;
+      v80aPrep = function(g, x0, y0, w, h, lod){
+        const S = ap0.apply(this, arguments);
+        if(S && typeof V84W === 'object' && V84W.on && V84W.ok) S.WZ = null;
+        return S;
+      };
+    }
+  }
+
+  // 3) Bỏ v55sSurf (clip Path2D toàn màn hình) khi camera nằm sâu trong đất liền
+  if(typeof v55sSurf === 'function' && typeof V46L === 'object'){
+    const sf0 = v55sSurf;
+    v55sSurf = function(VBn){
+      const L = V46L, farR = L.ISLAND - 120;
+      if(Math.max(Math.abs(VBn.x0 - L.CX), Math.abs(VBn.x1 - L.CX))**2 + Math.max(Math.abs(VBn.y0 - L.CY), Math.abs(VBn.y1 - L.CY))**2 < farR*farR) return;
+      return sf0.apply(this, arguments);
+    };
+  }
+}
+
 function v78pInit(){
+  // Ngăn v80aIdle chạy quá ngân sách khung hình hoặc chạy khi hết timeout (gây giật 67–167ms)
+  if(typeof requestIdleCallback === 'function' && !V78P._ric){
+    V78P._ric = true;
+    const ric0 = window.requestIdleCallback.bind(window);
+    window.requestIdleCallback = function(cb, opts){
+      if(cb && cb.name === 'v80aIdle'){
+        return ric0(dl => cb({ didTimeout: dl.didTimeout, timeRemaining(){ return dl.didTimeout ? 0 : Math.max(0, dl.timeRemaining() - 5); } }), opts);
+      }
+      return ric0(cb, opts);
+    };
+  }
   try { v78pGfxInit(); } catch(e){ console.warn('v78p gfx', e); }
   try { v78pMemInit(); } catch(e){ console.warn('v78p mem', e); }
   try { v78pFrameInit(); } catch(e){ console.warn('v78p frame', e); }
+  if(typeof render === 'function'){
+    const r0 = render;
+    render = function(){
+      if(!V78P._postDone){ try { v78pPostInit(); } catch(e){ console.warn('v78p post', e); } }
+      return r0.apply(this, arguments);
+    };
+  }
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v78p = V78P;
 }

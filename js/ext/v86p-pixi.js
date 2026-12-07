@@ -236,6 +236,7 @@ function v86pSetupGL(){
     V86P.pBuf = gl.createBuffer();
     gl.bindVertexArray(V86P.pVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, V86P.pBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, V86P.pts.byteLength, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 28, 0);
     gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 28, 8);
     gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 28, 12);
@@ -246,6 +247,7 @@ function v86pSetupGL(){
     V86P.lBuf = gl.createBuffer();
     gl.bindVertexArray(V86P.lVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, V86P.lBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, V86P.lines.byteLength, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
     gl.bindVertexArray(null);
     return true;
@@ -313,9 +315,12 @@ function v86pRenderGL(VBn){
     }
   }
 
-  const needDraw = tc[3] > .004 || dk > .01 || snowAcc > .02 || vigA > .01 || showBeam || flash > .004 || fade > .004 || ptN > 0 || lnN > 0;
-  if(!needDraw){
+  const needGL = dk > .01 || snowAcc > .02 || vigA > .01 || showBeam || ptN > 0 || lnN > 0;
+  if(!needGL){
     if(V86P.active){ cv.style.display = 'none'; V86P.active = false; }
+    if(tc[3] > .004){ ctx.fillStyle = tintStr; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0); }
+    if(flash > .004){ ctx.fillStyle = `rgba(235,240,255,${flash*.22})`; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0); }
+    if(fade > .004){ ctx.fillStyle = `rgba(5,8,20,${fade})`; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0); }
     return;
   }
   if(!V86P.active){ cv.style.display = 'block'; V86P.active = true; }
@@ -333,7 +338,7 @@ function v86pRenderGL(VBn){
     gl.uniform4f(V86P.lu.cam, cam.x, cam.y, camW, camH);
     gl.bindVertexArray(V86P.lVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, V86P.lBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, V86P.lines.subarray(0, lnN*4), gl.DYNAMIC_DRAW);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, V86P.lines.subarray(0, lnN*4));
     gl.drawArrays(gl.LINES, 0, lnN*2);
   }
   if(ptN > 0){
@@ -341,7 +346,7 @@ function v86pRenderGL(VBn){
     gl.uniform4f(V86P.pu.cam, cam.x, cam.y, camW, camH);
     gl.bindVertexArray(V86P.pVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, V86P.pBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, V86P.pts.subarray(0, ptN*7), gl.DYNAMIC_DRAW);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, V86P.pts.subarray(0, ptN*7));
     gl.drawArrays(gl.POINTS, 0, ptN);
   }
 
@@ -465,6 +470,7 @@ if(typeof v83fInit === 'function'){
   v83fInit = function(){
     const r = v86pPrev.apply(this, arguments);
     try { v86pInit(); } catch(e){ console.warn('v86p', e); }
+    try { if(typeof v78pPostInit === 'function') v78pPostInit(); } catch(e){}
     return r;
   };
 }

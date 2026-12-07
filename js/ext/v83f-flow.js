@@ -13,7 +13,7 @@
 // Thử trên localhost: __dbg("v83fDi('rubik')") đưa nhân vật tới khu · __dbg("v83fNap()") nướng lại nền sau khi sửa dữ liệu
 // · __dbg("v83fTen('rubik')") liệt kê tên vật + cỡ · __dbg("v83fTrong(dx, dy, w, h)") đất đó có trống không · thêm ?nov83f vào địa chỉ để tắt cả lớp (so trước/sau).
 const V83F_PHI = 1.61803;
-const V83F = {dir:'assets/art-v83/', at:null, img:{}, timg:{}, timgT:{}, winSpr:{}, winItems:null, lampItems:null, scanCv:null, dat:{}, khu:{}, list:null, zoGroups:null, shad:null, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}, _baked:{}};
+const V83F = {dir:'assets/art-v83/', at:null, img:{}, timg:{}, timgT:{}, winSpr:{}, winItems:null, lampItems:null, scanCv:null, dat:{}, khu:{}, list:null, zoGroups:null, shad:null, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}, _baked:{}, _dirty:{}};
 const V83F_TINT = {thu:'rgba(220,136,40,.15)', dong:'rgba(202,226,252,.22)'};
 const V83F_BLD = /^(nha-|choi-|gian-hang-|leu-|chuong-|tram-cap-treo|cong-tam-quan|nha-kinh)/;
 const V83F_LAMP = /^(cot-den|den-|day-den-long|lua-trai|bep-bbq)/;
@@ -149,7 +149,12 @@ function v83fNenGet(id, k){
     const i2 = new Image();
     i2.onload = () => {
       V83F.nimg[k] = i2;
-      try { if(typeof V46ZC === 'object' && V46ZC[id]){ V46ZC[id].cv.width = V46ZC[id].cv.height = 1; delete V46ZC[id]; delete V83F._baked[id]; } } catch(e){}
+      try {
+        if(typeof V46ZC === 'object' && V46ZC[id]){
+          if(typeof V61F === 'object') V83F._dirty[id] = 1;
+          else { V46ZC[id].cv.width = V46ZC[id].cv.height = 1; delete V46ZC[id]; delete V83F._baked[id]; }
+        }
+      } catch(e){}
     };
     i2.src = 'assets/art-v84/nen/' + k + '.png';
   }
@@ -158,6 +163,7 @@ function v83fNenGet(id, k){
 function v83fZoneStatic(z){
   if(!V83F.on || !z || (typeof mainCtx !== 'undefined' && ctx === mainCtx)) return;
   const id = z.id, N = V83F.nen, se = typeof season === 'string' ? season : '';
+  if(V83F._dirty) delete V83F._dirty[id];
   let hasNen = false;
   if(N && N[id]){
     const m = Array.isArray(N[id]) ? N[id] : [0, 0, 0, 0], o = z.o, x = o.x - m[0], y = o.y - m[1], w = o.w + m[0] + m[2], h = o.h + m[1] + m[3];
@@ -202,7 +208,32 @@ function v83fSprites(sp){
     }
   }
 }
-function v83fNap(){ V83F.list = null; V83F.zoGroups = null; V83F._baked = {}; try { V46T.L0.clear(); V46T.L1.clear(); if(V46T.ov){ V46T.ov.width = V46T.ov.height = 1; V46T.ov = null; } if(typeof V46ZC === 'object') for(const k in V46ZC){ V46ZC[k].cv.width = V46ZC[k].cv.height = 1; delete V46ZC[k]; } } catch(e){} return v83fBuild() ? V83F.list.length : 0; }
+function v83fNap(soft){
+  V83F.list = null; V83F.zoGroups = null; V83F._baked = {};
+  const built = v83fBuild();
+  if(soft){
+    try {
+      const span0 = typeof V46T === 'object' ? V46T.TS : 512, span1 = span0 * 2;
+      const dropMap = (M, span) => {
+        if(!M || !M.size || !built || !built.length) return;
+        for(const [k, cv] of [...M]){
+          const [i, j] = k.split(',').map(Number), x0 = i * span, y0 = j * span, x1 = x0 + span, y1 = y0 + span;
+          if(built.some(t => t.x + t.w/2 >= x0 && t.x - t.w/2 <= x1 && t.y >= y0 && t.y - t.h <= y1 + 6)){
+            M.delete(k); if(cv) cv.width = cv.height = 1;
+          }
+        }
+      };
+      if(typeof V46T === 'object'){ dropMap(V46T.L0, span0); dropMap(V46T.L1, span1); if(V46T.ov){ V46T.ov.width = V46T.ov.height = 1; V46T.ov = null; } }
+      if(typeof V46ZC === 'object' && V83F.zo){
+        const nenZones = new Set(); for(const t of V83F.zo) if(t.nen) nenZones.add(t.khu);
+        for(const id of nenZones) if(V46ZC[id]){ V46ZC[id].cv.width = V46ZC[id].cv.height = 1; delete V46ZC[id]; }
+      }
+    } catch(e){}
+    return built ? built.length : 0;
+  }
+  try { V46T.L0.clear(); V46T.L1.clear(); if(V46T.ov){ V46T.ov.width = V46T.ov.height = 1; V46T.ov = null; } if(typeof V46ZC === 'object') for(const k in V46ZC){ V46ZC[k].cv.width = V46ZC[k].cv.height = 1; delete V46ZC[k]; } } catch(e){}
+  return built ? built.length : 0;
+}
 // đất trống? hình chữ nhật tâm (dx, dy) tính từ tâm đảo, rộng w cao h: nằm trong vùng cỏ, không đè khu nào, không đè đường
 function v83fTrong(dx, dy, w, h){
   const L = V46L, cx = L.CX + dx, cy = L.CY + dy;
@@ -267,7 +298,7 @@ function v83fInit(){
     V83F.canh = A._canh || {}; delete A._canh; V83F.nen = A._nen || null; delete A._nen; V83F.nenMua = A._nenMua || null; delete A._nenMua; V83F.nenDem = A._nenDem || null; delete A._nenDem; V83F.at = A;
     // chỉ nạp ảnh của khu có dùng; nạp xong hết mới nướng lại nền 1 lần
     const need = new Set(); for(const id in V83F.dat) for(const it of V83F.dat[id]) need.add((it[3] && it[3].tu) || id);
-    let left = need.size; if(!left) return; const done = () => { if(--left === 0) v83fNap(); };
+    let left = need.size; if(!left) return; const done = () => { if(--left === 0) v83fNap(true); };
     need.forEach(id => { if(!A[id]){ done(); return; } const im = new Image(); im.onload = () => { V83F.img[id] = im; done(); }; im.onerror = done; im.src = V83F.dir + id + '.png'; });
   }).catch(e => console.warn('v83f: không nạp được atlas', e));
   setInterval(v83fTick, 424);
