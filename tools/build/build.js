@@ -83,9 +83,10 @@ const sig = list => { let h = 5381; const s = list.join('|'); for(let i = 0; i <
   if(!/<!--v61l-build-->[\s\S]*?<!--\/v61l-build-->/.test(html)){ console.error('Không thấy <!--v61l-build--> trong index.html'); process.exit(1); }
   html = html.replace(/<!--v61l-build-->[\s\S]*?<!--\/v61l-build-->/, block); fs.writeFileSync(HTML, html);
   // 5. service worker: phiên bản = hash bundle → bản mới tự thay cache cũ
-  // v74l: phiên bản đổi khi bản gói, dữ liệu, trang chính hoặc bất kỳ ảnh/css nào đổi
+  // v74l: phiên bản đổi khi bản gói, dữ liệu, trang chính, manifest hoặc bất kỳ ảnh/css nào đổi
+  const manifestStr = fs.existsSync(path.join(ROOT, 'manifest.json')) ? fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8') : '';
   const pre = ['dist/' + fn].concat(lazy.code ? [lazy.code] : [], lazy.cat ? [lazy.cat] : []);
-  const sw = fs.readFileSync(path.join(__dirname, 'sw.template.js'), 'utf8').replace('__V61L_VER__', hash(out + JSON.stringify(lazy) + html + manFn))
+  const sw = fs.readFileSync(path.join(__dirname, 'sw.template.js'), 'utf8').replace('__V61L_VER__', hash(out + JSON.stringify(lazy) + html + manFn + manifestStr))
     .replace('__V61L_PRE__', JSON.stringify(pre)).replace('__V74L_MAN__', manFn ? 'dist/' + manFn : '').replace('__V74L_DIST__', JSON.stringify(['dist/' + fn].concat(Object.values(lazy))));
   fs.writeFileSync(path.join(ROOT, 'sw.js'), sw);
   const raw = Buffer.byteLength(code), min = Buffer.byteLength(out);

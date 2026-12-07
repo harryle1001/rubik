@@ -6,9 +6,9 @@
 //  • ảnh trong assets/: bảng băm nội dung dist/assets.<hash>.json (build.js tạo) → ảnh không đổi thì không bao giờ hỏi lại máy chủ,
 //    ảnh đổi nội dung thì khoá cache đổi theo → tải bản mới. Ảnh lạ (không có trong bảng): dùng cache, hỏi lại ở nền.
 //  • cài bản mới: nạp sẵn bản gói + trang + css; ảnh đã có trong cache HTTP thì chép sang (không tải lại).
-const VER = 'v61l-091ea74939';
+const VER = 'v61l-d2b216fbf9';
 const PRE = ["dist/game.4188a99f1c.js","dist/lazy.064f4f386b.json","dist/cat.3e417e9e52.json"];                 // bản gói hiện tại + dữ liệu nhỏ: nạp sẵn khi cài
-const MAN = 'dist/assets.604e87d7ed.json';               // bảng băm ảnh/css (rỗng nếu thư mục không có assets/)
+const MAN = 'dist/assets.84eced7eaf.json';               // bảng băm ảnh/css (rỗng nếu thư mục không có assets/)
 const DIST = ["dist/game.4188a99f1c.js","dist/piano.666dfec6ba.json","dist/cat.3e417e9e52.json","dist/books.ac53496e42.json","dist/lazy.064f4f386b.json"];               // mọi file dist/ của phiên bản này (bản gói + dữ liệu tải lười)
 const IMM = 'v74l-imm', RT = 'v74l-rt', META = 'v74l-meta';
 const IMMUTABLE = [/\/dist\/[\w-]+\.[0-9a-f]{8,}\.(js|json)$/, /\/js\/vendor\//, /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\//, /^https:\/\/fonts\.gstatic\.com\//];
@@ -25,11 +25,12 @@ async function put(cache, key, res){ try { if(res && (res.ok || res.type === 'op
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil((async () => {
   const c = await caches.open(IMM); await Promise.all(PRE.map(u => c.match(u).then(h => h || fetch(u).then(r => put(c, u, r)))).concat(MAN ? [fetch(MAN).then(r => put(c, MAN, r))] : [])).catch(() => {});
   const rt = await caches.open(RT);
-  // trang + css mới (bỏ qua cache HTTP) → cùng phiên bản với bản gói vừa nạp
-  await Promise.all(['index.html', 'css/style.css'].map(p => fetch(BASE + p, {cache:'no-cache'}).then(r => r.ok ? (p === 'index.html' ? put(rt, PAGE(), r) : man().then(m => put(rt, m[p] ? keyOf(p, m[p]) : BASE + p, r))) : 0).catch(() => {})));
-  // ảnh lần đầu chơi đã tải (đang nằm trong cache HTTP): chép sang cache của SW, không tốn mạng
+  // trang + css + manifest + fb-bridge mới (bỏ qua cache HTTP) → cùng phiên bản với bản gói vừa nạp
+  await Promise.all(['index.html', 'css/style.css', 'manifest.json', 'js/fb-bridge.js', 'js/fb-rtdb-room.js'].map(p => fetch(BASE + p, {cache:'no-cache'}).then(r => r.ok ? (p === 'index.html' ? put(rt, PAGE(), r) : (p === 'manifest.json' || p.startsWith('js/')) ? put(rt, BASE + p, r) : man().then(m => put(rt, m[p] ? keyOf(p, m[p]) : BASE + p, r))) : 0).catch(() => {})));
+  // bộ icon app/PWA + ảnh lần đầu chơi đã tải (đang nằm trong cache HTTP): chép sang cache của SW
   const m = await man(), have = new Set((await rt.keys()).map(q => q.url));
-  await Promise.all(Object.keys(m).filter(p => /\.png$/.test(p) && !have.has(keyOf(p, m[p]))).map(p => fetch(BASE + p, {cache:'only-if-cached', mode:'same-origin'}).then(r => r.ok && put(rt, keyOf(p, m[p]), r)).catch(() => {})));
+  await Promise.all(Object.keys(m).filter(p => p.startsWith('assets/icon/') && !have.has(keyOf(p, m[p]))).map(p => fetch(BASE + p, {cache:'no-cache'}).then(r => r.ok && put(rt, keyOf(p, m[p]), r)).catch(() => {})));
+  await Promise.all(Object.keys(m).filter(p => /\.png$/.test(p) && !p.startsWith('assets/icon/') && !have.has(keyOf(p, m[p]))).map(p => fetch(BASE + p, {cache:'only-if-cached', mode:'same-origin'}).then(r => r.ok && put(rt, keyOf(p, m[p]), r)).catch(() => {})));
 })()); });
 
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -48,7 +49,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 })()));
 
 async function swr(q, key, cache, tell){
-  const hit = await cache.match(key), old = hit && tell ? hit.clone() : null;   // bản sao để so (hit trả về trang, thân sẽ bị đọc)
+  const hit = await cache.match(key, {ignoreVary:true}), old = hit && tell ? hit.clone() : null;   // bản sao để so (hit trả về trang, thân sẽ bị đọc)
   const net = fetch(q.mode === 'navigate' ? new Request(q.url, {cache:'no-cache', credentials:'same-origin'}) : q).then(async r => {
     if(r && (r.ok || r.type === 'opaque')){
       if(old && r.ok){ try { const [a, b] = await Promise.all([old.text(), r.clone().text()]); if(a !== b) (await self.clients.matchAll()).forEach(c => c.postMessage({v74l:'new'})); } catch(e){} }
@@ -59,13 +60,14 @@ async function swr(q, key, cache, tell){
 self.addEventListener('fetch', e => {
   const q = e.request; if(q.method !== 'GET') return; const u = q.url;
   if(IMMUTABLE.some(r => r.test(u))){
-    e.respondWith(caches.open(IMM).then(c => c.match(q).then(hit => hit || fetch(q).then(r => { put(c, q, r.clone()); return r; })))); return; }
+    e.respondWith(caches.open(IMM).then(c => c.match(q, {ignoreVary:true}).then(hit => hit || fetch(q).then(r => { put(c, q, r.clone()); return r; }).catch(() => Response.error())))); return; }
   if(SWR.some(r => r.test(u))){ e.respondWith(caches.open(RT).then(c => swr(q, q, c))); return; }
   const p = rel(u); if(p == null || q.headers.has('range')) return;
+  if(p === 'manifest.json' || /^js\/fb-.*\.js$/.test(p)){ e.respondWith(caches.open(RT).then(c => swr(q, BASE + p, c))); return; }
   if(isPage(q) && !/[?&](nobundle|bundle|nosw)/.test(u)){ e.respondWith(caches.open(RT).then(c => swr(q, PAGE(), c, true))); return; }
-  if(/^(assets|css)\/.*\.(png|gif|jpe?g|webp|svg|css)$/.test(p)) e.respondWith((async () => {
+  if(/^(assets|css)\/.*\.(png|gif|jpe?g|webp|svg|css|json)$/.test(p)) e.respondWith((async () => {
     const c = await caches.open(RT), m = await man(), h = m[p];
-    if(h){ const k = keyOf(p, h), hit = await c.match(k); if(hit) return hit;
+    if(h){ const k = keyOf(p, h), hit = await c.match(k, {ignoreVary:true}); if(hit) return hit;
       const r = await fetch(q.url, {cache:'no-cache'}).catch(() => null); if(r && r.ok) await put(c, k, r.clone()); return r || Response.error(); }
     return swr(q, BASE + p, c);
   })());
