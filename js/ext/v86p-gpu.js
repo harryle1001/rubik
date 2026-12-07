@@ -16,10 +16,10 @@
 const V86P_PHI = 1.61803;
 // [nhân R, G, B], bão hoà, nâng tối, ấm(+)/lạnh(-) — mùa
 const V86P_MUA = {
-  xuan: {mul:[1.0, 1.034, 1.0],  sat:1.056, lift:.034, warm:.013},
-  ha:   {mul:[1.034, 1.021, .979], sat:1.09, lift:.021, warm:.034},
-  thu:  {mul:[1.056, 1.0, .932], sat:1.0,  lift:.034, warm:.056},
-  dong: {mul:[.966, 1.0, 1.056], sat:.854, lift:.056, warm:-.034}
+  xuan: {mul:[1.0, 1.021, 1.0],   sat:1.034, lift:.021, warm:.013},
+  ha:   {mul:[1.021, 1.013, .979], sat:1.056, lift:.021, warm:.021},
+  thu:  {mul:[1.034, 1.0, .966],   sat:.944,  lift:.021, warm:.021},
+  dong: {mul:[.966, 1.0, 1.056],   sat:.854,  lift:.034, warm:-.034}
 };
 const V86P_MUA_EN = {spring:'xuan', summer:'ha', autumn:'thu', fall:'thu', winter:'dong'};
 const V86P = {on:false, ok:false, gl:null, cv:null, prog:null, tex:null, u:{}, ms:0, n:0, dat:null, cur:null, loi:0, _tw:0, _th:0, scale:1};
@@ -92,7 +92,7 @@ function v86pHong(ly){
 // Pha trộn mượt khi đổi mùa / giờ: tiến tới đích theo hệ số mỗi khung (≈ 686 ms để gần đủ)
 function v86pThongSo(dt){
   const m = V86P_MUA[v86pMua()], g = v86pVang(v86pGio());
-  const dich = {mul:m.mul, sat:m.sat, lift:m.lift, warm:m.warm, gold:g * .236, vig:.146};
+  const dich = {mul:m.mul, sat:m.sat, lift:m.lift, warm:m.warm, gold:g * .146, vig:.09};
   if(!V86P.cur){ V86P.cur = JSON.parse(JSON.stringify(dich)); return V86P.cur; }
   const k = 1 - Math.exp(-(dt || .016) / .229), c = V86P.cur;
   for(const n of ['sat', 'lift', 'warm', 'gold', 'vig']) c[n] += (dich[n] - c[n]) * k;
@@ -123,7 +123,7 @@ function v86pVe(dt){
     if(cv.style.opacity !== '1'){ cv.style.opacity = '1'; w.style.opacity = '0'; } // khung đầu vẽ được mới che canvas gốc (chuột/chạm vẫn vào #world)
   } catch(e){ v86pHong(e.message); return; }
   const ms = performance.now() - t0; V86P.ms = V86P.n ? V86P.ms + (ms - V86P.ms) * .0618 : ms; V86P.n++;
-  if(V86P.scale === 1 && V86P.n >= 60 && V86P.ms > 1.9){
+  if(V86P.scale === 1 && V86P.n >= 180 && V86P.ms > 2.2){
     V86P.scale = .618;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
