@@ -125,12 +125,12 @@ function v78pTrim(){
     }
   }
   if(typeof V46ZC === 'object'){
-    const cap = phone ? 5 : 14;
+    const cap = phone ? 8 : 16;
     const entries = Object.entries(V46ZC).map(([id, c]) => ({id, c, t:c && c.seenT != null ? c.seenT : rt}));
     entries.sort((a, b) => a.t - b.t);
     for(let i = 0; i < entries.length; i++){
       const {id, c, t} = entries[i];
-      if(entries.length - i > cap || rt - t > 16.18){
+      if(entries.length - i > cap || rt - t > 38.2){
         if(c && c.cv) v78pCvFree(c.cv);
         delete V46ZC[id];
         if(typeof V83F === 'object' && V83F._baked) delete V83F._baked[id];
@@ -430,16 +430,22 @@ function v78pFrameInit(){
       const moved = Math.abs(cam.x - lastCamX) + Math.abs(cam.y - lastCamY);
       lastCamX = cam.x; lastCamY = cam.y;
       if(moved > 3) return;
-      const near = cam.z >= .8;
+      const night = typeof v81bNightNow === 'function' ? v81bNightNow() : false;
       let best = null, bestAge = 0;
       for(let i = 0; i < V46.seen.length; i++){
         const z = V46.seen[i], c = V46ZC[z.id]; if(!c) continue;
         const hasFlow = typeof V83F === 'object' && V83F._baked && V83F._baked[z.id] && V83F._baked[z.id].startsWith('1|');
-        const minAge = hasFlow ? 5.0 : (near ? 1.618 : 2.618);
+        if(hasFlow){
+          if(V83F._baked[z.id].endsWith('|' + season)) continue;
+          best = z; break;
+        }
+        const stale = (c.se && c.se !== season) || (c.ni != null && c.ni !== night);
         const age = realT - c.t;
-        if(age > minAge && age > bestAge){ best = z; bestAge = age; }
+        if(stale || age > 26.18){
+          if(stale || age > bestAge){ best = z; bestAge = age; if(stale) break; }
+        }
       }
-      if(best) v46ZoneCache(best, true);
+      if(best){ v46ZoneCache(best, true); const c = V46ZC[best.id]; if(c){ c.se = season; c.ni = night; } }
     };
   }
   // h) v46Shore: tính sẵn 720 điểm bờ, bỏ qua nếu camera không chạm vòng bờ biển, bước 2 trên điện thoại

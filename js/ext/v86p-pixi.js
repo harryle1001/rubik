@@ -384,13 +384,18 @@ function v86pRenderGL(VBn){
 // Bọc v25Dark & v46Lighting trước khi v70f/v78s/v81l/v83f bọc ở extFinalInit()
 if(typeof v25Dark === 'function'){
   const v86pDark0 = v25Dark;
+  let v86pColFr = 0, v86pColX = 0, v86pColY = 0;
   v25Dark = function(d){
     if(!V86P.on || !V86P.gl || (typeof FEED !== 'undefined' && FEED)) return v86pDark0.apply(this, arguments);
     if(typeof v25Spr === 'function') v25Spr();
     const dk1 = Math.min(.42, d*.66); if(dk1 <= .01){ V86P.dk = 0; return true; }
     const kb = V25.boost || 0;
     V86P.dk = dk1 + kb*dk1*(1 - dk1);
-    v25Collect(dk1);
+    const jump = Math.abs(cam.x - v86pColX) + Math.abs(cam.y - v86pColY) > 24;
+    if((v86pColFr++ & 1) === 0 || jump || !V25.n){
+      v86pColX = cam.x; v86pColY = cam.y;
+      v25Collect(dk1);
+    }
     v25FleetLights(V86P.dk); v25Lanterns(); v25BikeLights();
     return true;
   };
