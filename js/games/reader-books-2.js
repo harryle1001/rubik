@@ -6,14 +6,28 @@ function loadTexts(){
     const ds = new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip')); TEXTS = JSON.parse(await new Response(ds).text()); } catch(e){ TEXTS = {}; } return TEXTS; })();
   return TEXTS_P;
 }
-// local (inline) Vietnamese books
+// local (inline) Vietnamese books (tách sang dist/vnb.*.json lúc build, nạp lười khi mở thư viện/sách)
 const VNB = [];
-VN_TALES.forEach(([t, x], i) => VNB.push({id:'vt' + i, t, a:'Truyện cổ tích Việt Nam · kể lại cho thiếu nhi', cat:'Truyện cổ tích', text:x, comic:true}));
-VN_FABLES.forEach(([t, x], i) => VNB.push({id:'vf' + i, t, a:'Ngụ ngôn Aesop · bản kể tiếng Việt', cat:'Ngụ ngôn', text:x, comic:true}));
-VN_WISDOM.forEach(([t, x], i) => VNB.push({id:'vw' + i, t, a:'Sách đạo đức cho thiếu nhi', cat:'Lời dạy yêu thương', text:x, comic:i < 2}));
-TEXT_META.forEach(m => VNB.push({id:m.id, t:m.t, a:m.a, cat:m.cat, big:true, lang:m.lang}));
+function vnbBuild(){
+  VNB.length = 0;
+  VN_TALES.forEach(([t, x], i) => VNB.push({id:'vt' + i, t, a:'Truyện cổ tích Việt Nam · kể lại cho thiếu nhi', cat:'Truyện cổ tích', text:x, comic:true}));
+  VN_FABLES.forEach(([t, x], i) => VNB.push({id:'vf' + i, t, a:'Ngụ ngôn Aesop · bản kể tiếng Việt', cat:'Ngụ ngôn', text:x, comic:true}));
+  VN_WISDOM.forEach(([t, x], i) => VNB.push({id:'vw' + i, t, a:'Sách đạo đức cho thiếu nhi', cat:'Lời dạy yêu thương', text:x, comic:i < 2}));
+  TEXT_META.forEach(m => VNB.push({id:m.id, t:m.t, a:m.a, cat:m.cat, big:true, lang:m.lang}));
+}
+vnbBuild();
+let VNB_P = null;
+function vnbReady(){
+  if(VN_TALES.length) return Promise.resolve(true);
+  if(VNB_P) return VNB_P;
+  const B = window.V61L_BUILD; if(!B || !B.lazy || !B.lazy.vnb || typeof v61lAsset !== 'function') return Promise.resolve(false);
+  return VNB_P = v61lAsset('vnb').then(d => {
+    if(d){ if(Array.isArray(d.VN_TALES)) VN_TALES = d.VN_TALES; if(Array.isArray(d.VN_FABLES)) VN_FABLES = d.VN_FABLES; if(Array.isArray(d.VN_WISDOM)) VN_WISDOM = d.VN_WISDOM; vnbBuild(); }
+    return true;
+  }, () => false);
+}
 const vnBook = id => VNB.find(b => b.id === id);
-async function bookText(id){ const b = vnBook(id); if(b && b.text) return b.text; const T = await loadTexts(); return T[id] || null; }
+async function bookText(id){ await vnbReady(); const b = vnBook(id); if(b && b.text) return b.text; const T = await loadTexts(); return T[id] || null; }
 // ---------- reader ----------
 var RD = {id:null, b:null, pages:[], p:0, fs:19};
 function paginate(text, size){ const out = [], paras = text.replace(/\r/g, '').split(/\n{2,}/); let cur = '';
@@ -21,6 +35,7 @@ function paginate(text, size){ const out = [], paras = text.replace(/\r/g, '').s
   if(cur) out.push(cur); return out; }
 async function openReader(id, meta){
   showModal('mReader'); $('#rdTitle').textContent = 'Đang mở sách…'; $('#rdText').textContent = ''; $('#rdAuthor').textContent = '';
+  await vnbReady();
   let b = vnBook(id) || meta, text = await bookText(id);
   if(!text && /^pg\d+$/.test(id)){ $('#rdText').textContent = 'Đang tải toàn văn từ Project Gutenberg…'; try { const r = await fetch(`https://www.gutenberg.org/cache/epub/${id.slice(2)}/pg${id.slice(2)}.txt`); if(r.ok){ text = cleanPG(await r.text()); } } catch(e){} }
   if(!text){ $('#rdTitle').textContent = b ? b.t : 'Sách'; $('#rdText').textContent = 'Trang này chưa tải được toàn văn cuốn sách này ngay trong game. Bấm "Mở trên Gutenberg" để đọc trực tuyến trong tab mới. Các sách có nhãn "Đọc ngay trong game" luôn đọc được trọn vẹn.'; $('#rdExt').hidden = !(id && id.startsWith('pg')); $('#rdExt').href = id ? bookUrl(id.slice(2)) : '#'; return; }
@@ -41,7 +56,7 @@ var TTS = null;
 async function rdSpeak(){ try { if(!TTS) TTS = window.claude && claude.use ? await claude.use('tts') : null; if(!TTS){ toast('Nghe đọc cần mở trang trên claude.ai (trình duyệt Chrome).'); return; } if($('#rdSpeak').dataset.on === '1'){ TTS.stop(); $('#rdSpeak').dataset.on = '0'; $('#rdSpeak').textContent = 'Nghe đọc'; return; } $('#rdSpeak').dataset.on = '1'; $('#rdSpeak').textContent = 'Dừng đọc'; const vi = !RD.b.lang || RD.b.lang === 'vi'; await TTS.speak((RD.pages[RD.p] || '').slice(0, 2000), vi ? {language:'vi'} : {}).catch(() => {}); $('#rdSpeak').dataset.on = '0'; $('#rdSpeak').textContent = 'Nghe đọc'; } catch(e){} }
 // ---------- quizzes for in-game books ----------
 async function startTextQuiz(id){
-  if(!PROF){ openLogin(); return; } const b = vnBook(id); const text = await bookText(id); if(!text) return;
+  if(!PROF){ openLogin(); return; } await vnbReady(); const b = vnBook(id); const text = await bookText(id); if(!text) return;
   const cd = PROF.cdo['bq' + id]; if(cd && Date.now() - cd < 5*60000){ toast('Bạn vừa làm bài này. Đọc lại và thử lại sau ít phút.'); return; }
   showModal('mBookQuiz'); $('#bqTitle').textContent = b.t; $('#bqBody').innerHTML = ''; $('#bqMsg').textContent = 'Đang soạn 10 câu hỏi từ chính nội dung cuốn sách…';
   let qs = null;
@@ -65,7 +80,7 @@ function clozeQuiz(text){
 // ---------- comic books (illustrated from the story text) ----------
 var CB = {id:null, panels:[], page:0};
 function comicPanels(text){ const ps = []; text.split(/\n+/).map(s => s.trim()).filter(Boolean).forEach(pa => { if(/^[A-ZĐÀ-Ỹ0-9 .,:]+$/.test(pa) && pa.length < 60){ ps.push({cap:pa, title:true}); return; } if(pa.length <= 260){ ps.push({cap:pa}); return; } const ss = pa.split(/(?<=[.!?…"])\s+/); let cur = ''; ss.forEach(s => { if((cur + ' ' + s).length > 240 && cur){ ps.push({cap:cur}); cur = s; } else cur = cur ? cur + ' ' + s : s; }); if(cur) ps.push({cap:cur}); }); return ps; }
-function openComic(id){ const b = vnBook(id); if(!b) return; CB.id = id; CB.b = b; CB.panels = comicPanels(b.text); CB.page = 0; showModal('mComic'); $('#cbTitle').textContent = b.t; cbDraw(); mprog('comicread'); }
+async function openComic(id){ await vnbReady(); const b = vnBook(id); if(!b) return; CB.id = id; CB.b = b; CB.panels = comicPanels(b.text); CB.page = 0; showModal('mComic'); $('#cbTitle').textContent = b.t; cbDraw(); mprog('comicread'); }
 function cbDraw(){
   const cv = $('#cbCv'), c = cv.getContext('2d'), per = 4, pages = Math.ceil(CB.panels.length/per); cv.width = 960; cv.height = 640;
   c.fillStyle = '#fffdf6'; c.fillRect(0, 0, 960, 640);
@@ -109,6 +124,7 @@ function drawPanel(c, P, x, y, w, h, n){
   c.fillStyle = '#ef4b4b'; c.font = '12px Bungee, sans-serif'; c.fillText(String(n + 1), x + w - 24, y + 18);
 }
 function renderVnBooks(box, filter){
+  if(!VN_TALES.length && typeof vnbReady === 'function') vnbReady().then(ok => { try { if(ok && VN_TALES.length && !$('#mLib').hidden) renderLib(); } catch(e){} });
   const q = LIB.q.trim().toLowerCase(); const list = VNB.filter(b => (!filter || filter(b)) && (!q || (b.t + ' ' + b.a + ' ' + b.cat).toLowerCase().includes(q)));
   $('#libCount').textContent = `${list.length} cuốn đọc trọn vẹn ngay trong game`;
   const cats = [...new Set(list.map(b => b.cat))];
