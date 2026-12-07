@@ -122,13 +122,9 @@ function v86pVe(dt){
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if(cv.style.opacity !== '1'){ cv.style.opacity = '1'; w.style.opacity = '0'; } // khung đầu vẽ được mới che canvas gốc (chuột/chạm vẫn vào #world)
   } catch(e){ v86pHong(e.message); return; }
-  const ms = performance.now() - t0; V86P.ms = V86P.n ? V86P.ms + (ms - V86P.ms) * .0618 : ms; V86P.n++;
-  if(V86P.scale === 1 && V86P.n >= 180 && V86P.ms > 2.2){
-    V86P.scale = .618;
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    cv.style.imageRendering = 'auto';
-  }
+  const ms = performance.now() - t0; V86P.n++;
+  if(V86P.n > 45){ const s = Math.min(ms, 8); V86P.ms = V86P.n === 46 ? s : V86P.ms + (s - V86P.ms) * .0618; }
+  if(V86P.scale === 1 && V86P.n >= 180 && V86P.ms > 2.0){ V86P.scale = .618; }
 }
 function v86pBat(on){
   const q = /[?&]gpu=0\b/.test(location.search), s = v86pS();
