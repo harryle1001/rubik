@@ -99,10 +99,11 @@ function v85sSpecies(){
   }
   V85S2_STREAM_EXTRA.forEach(push);
 
-  // 2. Biển & bến tàu (từ SPECIES + V53S_EXTRA có sẵn)
-  const seaAll = typeof v53sAll === 'function'
-    ? v53sAll()
-    : (typeof SPECIES !== 'undefined' ? SPECIES.map(s => ({n:s.n, z:s.z, w:s.w, r:s.r, v:s.v, col:s.col, shape:s.shape, c:s.night ? {t:'night'} : null, fx:'Loài cá vùng biển đảo Rubik.', rel:false, lure:s.lure})) : []);
+  // 2. Biển & bến tàu (đọc trực tiếp SPECIES + V53S_EXTRA để không gọi sớm hàm lạnh v53sAll lúc khởi động)
+  const seaAll = typeof SPECIES !== 'undefined'
+    ? SPECIES.map(s => ({n:s.n, z:s.z, w:s.w, r:s.r, v:s.v, col:s.col, shape:s.shape, c:s.night ? {t:'night'} : null, fx:(typeof V53S_FX === 'object' && V53S_FX[s.n]) || 'Một loài cá của biển khơi.', rel:false, lure:s.lure}))
+        .concat(typeof V53S_EXTRA !== 'undefined' ? V53S_EXTRA : [])
+    : (typeof v53sAll === 'function' ? v53sAll() : []);
   seaAll.forEach(s => {
     if(s.z > 2) return; // ven bờ & bến tàu (z 1..2; z 3..5 dành cho thuyền ra khơi)
     const noi = s.z === 1 ? ['bien', 'ben'] : ['ben', 'bien'];
@@ -128,7 +129,7 @@ function v85sRegDo(){
     v85bDo({ id: sp.id, ten: sp.n, ngan: 'cau', ic: sp.ic, gia, an });
   }
 }
-try { v85sRegDo(); } catch(e){}
+// Đăng ký vào v85bDo được gọi trong v85sInit() để tránh chạy trùng ở top-level khi nạp script
 
 // ---------- Lưu trữ sổ tay cá ----------
 function v85sWho(){ return (typeof PROF !== 'undefined' && PROF && PROF.name) || 'guest'; }
