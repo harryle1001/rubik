@@ -175,7 +175,7 @@ function v83fSprites(sp){
     if(t.x + t.w/2 < VB.x0 || t.x - t.w/2 > VB.x1 || t.y < VB.y0 || t.y - t.h > VB.y1) continue;
     sp.push({y:t.nen ? -1e9 + t.y : t.y, f:() => { ctx.imageSmoothingEnabled = false; v83fDraw(ctx, t, 0); ctx.imageSmoothingEnabled = ys; }}); }
 }
-function v83fNap(){ V83F.list = null; V83F._baked = {}; try { V46T.L0.clear(); V46T.L1.clear(); if(V46T.ov){ V46T.ov.width = V46T.ov.height = 1; V46T.ov = null; } if(typeof V46ZC === 'object') for(const k in V46ZC){ V46ZC[k].cv.width = V46ZC[k].cv.height = 1; delete V46ZC[k]; } } catch(e){} return v83fBuild() ? V83F.list.length : 0; }
+function v83fNap(){ V83F.list = null; V83F._baked = {}; try { V46T.L0.clear(); V46T.L1.clear(); if(V46T.ov){ if(typeof V61F !== 'object' || V61F.lastOv !== V46T.ov){ V46T.ov.width = V46T.ov.height = 1; } V46T.ov = null; } if(typeof V46ZC === 'object') for(const k in V46ZC){ V46ZC[k].cv.width = V46ZC[k].cv.height = 1; delete V46ZC[k]; } } catch(e){} return v83fBuild() ? V83F.list.length : 0; }
 // đất trống? hình chữ nhật tâm (dx, dy) tính từ tâm đảo, rộng w cao h: nằm trong vùng cỏ, không đè khu nào, không đè đường
 function v83fTrong(dx, dy, w, h){
   const L = V46L, cx = L.CX + dx, cy = L.CY + dy;

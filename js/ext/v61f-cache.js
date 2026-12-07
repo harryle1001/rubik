@@ -58,7 +58,7 @@ function v61fTile(lod, i, j){
 }
 function v61fOverview(){
   if(V46T.ov){ const c = v61fOv0(); V61F.lastOv = c; return c; }
-  if(!V61F.lastOv) return (V61F.lastOv = v61fOv0());   // lần đầu: dựng ngay
+  if(!V61F.lastOv || V61F.lastOv.width <= 1) return (V61F.lastOv = v61fOv0());   // lần đầu: dựng ngay
   if(!V61F.ovJob && !V61F.job){ const J = V61F.ovJob = {r:{}, it:null}; J.it = v61fOvSteps(J.r); V61F.stat.ovJobs++; }
   return V61F.lastOv;
 }

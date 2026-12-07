@@ -350,6 +350,7 @@ function v85eEnsureCss(){
   st.textContent = '#v85ePill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);max-width:calc(100vw - 180px);transform:translate(-50%,10px);opacity:0;pointer-events:none;z-index:55;' +
     'display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:26px;background:rgba(40,28,16,.84);color:#fff8e6;font:800 16px/1.618 Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity 262ms cubic-bezier(.2,.8,.2,1),transform 262ms cubic-bezier(.2,.8,.2,1)}' +
     '#v85ePill.on{opacity:1;transform:translate(-50%,0)}#v85ePill b{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:6px;background:#ffd23f;color:#3a2410;font-size:16px}' +
+    'body.v32phone:not(.v32land) #v85ePill{left:12px;max-width:calc(100vw - 100px);transform:translate(0,10px)}body.v32phone:not(.v32land) #v85ePill.on{transform:translate(0,0)}' +
     '@media (pointer:coarse){#v85ePill b{display:none}#v85ePill{padding-left:16px}}@media (orientation:landscape) and (max-height:480px){#v85ePill{bottom:68px}}' +
     'body.v32phone.v85e-has #stage #mBtnE{display:grid!important;width:68px;height:68px;font-size:22px;transition:transform 162ms cubic-bezier(.2,.8,.2,1),background 262ms;animation:v85ePop 162ms cubic-bezier(.2,.8,.2,1)}' +
     'body.v32phone.v85e-has #stage #mBtnE:active{transform:scale(.92)}' +

@@ -105,7 +105,7 @@ function v46CheckCaches(){
   if(V46T.key !== k || V46T.gc !== gc || V46T.nc !== nc){
     V46T.key = k; V46T.gc = gc; V46T.nc = nc;
     if(typeof v78pClearTiles === 'function') v78pClearTiles(); else { V46T.L0.clear(); V46T.L1.clear(); }
-    if(V46T.ov){ V46T.ov.width = V46T.ov.height = 1; V46T.ov = null; }
+    if(V46T.ov){ if(typeof V61F !== 'object' || V61F.lastOv !== V46T.ov){ V46T.ov.width = V46T.ov.height = 1; } V46T.ov = null; }
   }
 }
 function v46Tile(lod, i, j){
