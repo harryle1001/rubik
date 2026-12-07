@@ -1,9 +1,9 @@
-// ================= v85m · ÂM THANH CHILL (A14) =================
+// ================= v85m · ÂM THANH CHILL & MƯỢT (A14) =================
 // Tệp CC0 trong assets/sfx/v85/ (OpenGameArt CC0 1.0):
 //   chim-sang.mp3 (chim hót sáng) · ve-sau.mp3 (ve sầu trưa hè) · de-dem.mp3 (dế đêm)
 //   gio.mp3 (gió) · song-bien.mp3 (sóng biển gần bờ) · mua.mp3 (mưa)
 //   buoc-co.mp3 (bước chân cỏ) · buoc-da.mp3 (bước chân đá) · buoc-go.mp3 (bước chân gỗ)
-// Phát nhẹ nhàng theo giờ / mùa / thời tiết / vùng, tôn trọng cài đặt tắt tiếng & âm lượng sẵn có của game (AMB.on, AMB.vol, V39S.vol.sfx).
+// Phát mượt mà theo giờ / mùa / thời tiết / vùng, tôn trọng cài đặt tắt tiếng & âm lượng sẵn có của game (AMB.on, AMB.vol, V39S.vol.sfx).
 // Thử: __dbg("v85mState()") xem trạng thái lớp âm thanh · ?nov85m tắt lớp.
 const V85M_PHI = 1.61803;
 const V85M_DIR = 'assets/sfx/v85/';
@@ -12,11 +12,17 @@ const V85M_STEP = {grass:'buoc-co', stone:'buoc-da', wood:'buoc-go'};
 const V85M_MAX = {'chim-sang':.24, 've-sau':.18, 'de-dem':.20, gio:.22, 'song-bien':.28, mua:.24};
 const V85M_RAIN = new Set(['mua', 'muaphun', 'bao', 'loc', 'sieubao', 'samset', 'muada']);
 const V85M_WIND = new Set(['gio', 'bao', 'sieubao', 'loc', 'baotuyet']);
-const V85M = {on:true, dir:V85M_DIR, buf:{}, loading:{}, loops:{}, bus:null, targets:{}, lastZone:'', surf:'grass', timer:0, muted:false};
+const V85M_UI_PRELOAD = ['press', 'open', 'close', 'select', 'k-confirm', 'k-coin', 'reward', 'notification', 'snap', 'drop'];
+const V85M = {
+  on:true, dir:V85M_DIR, buf:{}, loading:{}, loops:{}, bus:null, comp:null,
+  targets:{}, lastZone:'', surf:'grass', timer:0, muted:false,
+  lastStepAt:0, busTarget:-1, unlocked:false
+};
 
 function v85mAmbEnabled(){
   try {
     if(!V85M.on || document.hidden) return false;
+    if(document.getElementById('v78fTitle')) return false;
     if(typeof AMB === 'object' && (!AMB.on || !AMB.started)) return false;
     if(typeof musicOn !== 'undefined' && musicOn) return false;
     return true;
@@ -41,7 +47,19 @@ function v85mBus(){
   if(!V85M.bus){
     V85M.bus = AC.createGain();
     V85M.bus.gain.value = v85mAmbVol();
-    V85M.bus.connect(AC.destination);
+    if(typeof AC.createDynamicsCompressor === 'function'){
+      const comp = AC.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 18;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.006;
+      comp.release.value = 0.18;
+      V85M.bus.connect(comp);
+      comp.connect(AC.destination);
+      V85M.comp = comp;
+    } else {
+      V85M.bus.connect(AC.destination);
+    }
   }
   return V85M.bus;
 }
@@ -52,8 +70,8 @@ function v85mLoad(name){
   V85M.loading[name] = fetch(V85M_DIR + name + '.mp3')
     .then(r => r.ok ? r.arrayBuffer() : null)
     .then(ab => ab ? new Promise((ok, no) => AC.decodeAudioData(ab, ok, no)) : null)
-    .then(b => { if(b) V85M.buf[name] = b; return b; })
-    .catch(() => null);
+    .then(b => { delete V85M.loading[name]; if(b) V85M.buf[name] = b; return b; })
+    .catch(() => { delete V85M.loading[name]; return null; });
   return V85M.loading[name];
 }
 
@@ -101,13 +119,15 @@ function v85mContext(){
   const morning = c >= 330 && c < 600;     // 5:30 – 10:00
   const noon = c >= 630 && c < 990;        // 10:30 – 16:30
   const night = c < 330 || c >= 1110;      // 18:30 – 5:30
-  return {c, se, w, rg, inside, boat, nearSea, high, nature, rain, storm, wind, morning, noon, night, chill:typeof V85C === 'object' && !!V85C.mo};
+  const chMusic = typeof V78F === 'object' && V78F && !!(V78F.mu && V78F.mu.key && V78F.set && V78F.set.music);
+  return {c, se, w, rg, inside, boat, nearSea, high, nature, rain, storm, wind, morning, noon, night, chMusic, chill:typeof V85C === 'object' && !!V85C.mo};
 }
 
 function v85mTargets(ctx){
   const t = {'chim-sang':0, 've-sau':0, 'de-dem':0, gio:0, 'song-bien':0, mua:0};
   const modalMute = (typeof openModal !== 'undefined' && openModal && !ctx.chill) ? .25 : 1;
-  const inF = ctx.inside ? .18 : 1;
+  const musicDuck = ctx.chMusic ? .382 : 1;
+  const inF = (ctx.inside ? .18 : 1) * musicDuck;
 
   // 1. Sóng biển gần bờ
   if(ctx.nearSea > 0) t['song-bien'] = ctx.nearSea * (ctx.inside ? .15 : 1) * modalMute;
@@ -152,36 +172,61 @@ function v85mEnsureLoop(name){
   const src = AC.createBufferSource();
   src.buffer = buf;
   src.loop = true;
+  if(buf.duration > .5){
+    const trim = Math.min(.06, buf.duration*.04);
+    src.loopStart = trim;
+    src.loopEnd = Math.max(trim + .2, buf.duration - trim);
+  }
   const g = AC.createGain();
-  g.gain.value = 0;
+  g.gain.setValueAtTime(0, AC.currentTime);
   src.connect(g);
   g.connect(bus);
-  src.start(0, Math.random()*Math.max(.1, buf.duration*.5));
-  V85M.loops[name] = {src, g};
+  const startOff = buf.duration > .6 ? (src.loopStart || 0) + Math.random()*Math.max(.1, buf.duration*.4) : 0;
+  src.start(0, startOff);
+  V85M.loops[name] = {src, g, target:0, offSince:0};
+}
+
+function v85mKillLoop(k){
+  const l = V85M.loops[k];
+  if(!l) return;
+  delete V85M.loops[k];
+  try {
+    if(typeof AC !== 'undefined' && AC && AC.state === 'running'){
+      l.g.gain.setTargetAtTime(0, AC.currentTime, .06);
+      setTimeout(() => { try { l.src.stop(); l.src.disconnect(); l.g.disconnect(); } catch(e){} }, 262);
+    } else {
+      l.src.stop(); l.src.disconnect(); l.g.disconnect();
+    }
+  } catch(e){}
 }
 
 function v85mStopAll(){
-  for(const k of Object.keys(V85M.loops)){
-    const l = V85M.loops[k];
-    try { l.src.stop(); l.src.disconnect(); l.g.disconnect(); } catch(e){}
-    delete V85M.loops[k];
-  }
+  for(const k of Object.keys(V85M.loops)) v85mKillLoop(k);
 }
 
 function v85mApplyBus(){
   if(typeof AC === 'undefined' || !AC) return;
   const v = v85mAmbVol();
-  if(V85M.bus) V85M.bus.gain.setTargetAtTime(v, AC.currentTime, .25);
+  if(V85M.bus && Math.abs(v - V85M.busTarget) > .002){
+    V85M.busTarget = v;
+    V85M.bus.gain.setTargetAtTime(v, AC.currentTime, .18);
+  }
   V85M.muted = v <= 0;
   if(V85M.muted){
-    for(const k of Object.keys(V85M.loops)) V85M.loops[k].g.gain.setTargetAtTime(0, AC.currentTime, .18);
+    for(const k of Object.keys(V85M.loops)){
+      const l = V85M.loops[k];
+      if(l.target !== 0){ l.target = 0; l.g.gain.setTargetAtTime(0, AC.currentTime, .162); }
+    }
   }
 }
 
 function v85mTick(){
   if(!V85M.on) return;
   const ambV = v85mAmbVol();
-  if(V85M.bus && typeof AC !== 'undefined' && AC) V85M.bus.gain.setTargetAtTime(ambV, AC.currentTime, .35);
+  if(V85M.bus && typeof AC !== 'undefined' && AC && Math.abs(ambV - V85M.busTarget) > .002){
+    V85M.busTarget = ambV;
+    V85M.bus.gain.setTargetAtTime(ambV, AC.currentTime, .262);
+  }
   if(ambV <= 0 || typeof AC === 'undefined' || !AC || AC.state !== 'running'){
     V85M.muted = true;
     return;
@@ -191,15 +236,27 @@ function v85mTick(){
   const tg = v85mTargets(ctx);
   V85M.targets = tg;
   V85M.lastZone = ctx.rg;
+  const now = performance.now();
   for(const k of V85M_AMB){
     const want = tg[k] * (V85M_MAX[k] || .22);
     if(want > .004){
       v85mEnsureLoop(k);
       const l = V85M.loops[k];
-      if(l) l.g.gain.setTargetAtTime(want, AC.currentTime, .618);
+      if(l){
+        l.offSince = 0;
+        if(Math.abs(want - l.target) > .002){
+          l.target = want;
+          l.g.gain.setTargetAtTime(want, AC.currentTime, .618);
+        }
+      }
     } else if(V85M.loops[k]){
       const l = V85M.loops[k];
-      l.g.gain.setTargetAtTime(0, AC.currentTime, .618);
+      if(l.target !== 0){
+        l.target = 0;
+        l.g.gain.setTargetAtTime(0, AC.currentTime, .424);
+      }
+      if(!l.offSince) l.offSince = now;
+      else if(now - l.offSince > 4200) v85mKillLoop(k);
     }
   }
 }
@@ -222,16 +279,26 @@ function v85mPlayStep(sf){
   const k = V85M_STEP[sf]; if(!k) return false;
   const sv = v85mSfxVol(); if(sv <= 0) return true;
   if(typeof AC === 'undefined' || !AC || AC.state !== 'running') return false;
+  const now = performance.now();
+  if(now - V85M.lastStepAt < 162) return true;
   const b = V85M.buf[k];
   if(!b){ v85mLoad(k); return false; }
+  V85M.lastStepAt = now;
   try {
-    const out = typeof v39Bus === 'function' ? v39Bus() : AC.destination;
+    const hasBus = typeof v39Bus === 'function';
+    const out = hasBus ? v39Bus() : AC.destination;
     const s = AC.createBufferSource();
     s.buffer = b;
-    s.playbackRate.value = .92 + Math.random()*.16;
+    const rate = .94 + Math.random()*.12;
+    s.playbackRate.value = rate;
     const g = AC.createGain();
-    g.gain.value = sf === 'wood' ? .26 : sf === 'stone' ? .24 : .22;
-    s.connect(g); g.connect(out); s.start();
+    const baseGain = (sf === 'wood' ? .26 : sf === 'stone' ? .24 : .22) * (.92 + Math.random()*.16) * (hasBus ? 1 : sv);
+    const t = AC.currentTime;
+    const dur = Math.max(.08, b.duration / rate);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.linearRampToValueAtTime(baseGain, t + .008);
+    if(dur > .05) g.gain.setTargetAtTime(.0001, t + dur - .035, .012);
+    s.connect(g); g.connect(out); s.start(t);
     V85M.surf = sf;
     return true;
   } catch(e){ return false; }
@@ -241,6 +308,9 @@ function v85mState(){
   const ctx = v85mContext();
   return {
     on: V85M.on,
+    acState: (typeof AC !== 'undefined' && AC) ? AC.state : 'none',
+    unlocked: V85M.unlocked,
+    hasCompressor: !!V85M.comp,
     ambEnabled: v85mAmbEnabled(),
     ambVol: +v85mAmbVol().toFixed(3),
     sfxVol: +v85mSfxVol().toFixed(3),
@@ -256,9 +326,9 @@ function v85mState(){
 
 function v85mInit(){
   if(/[?&]nov85m/.test(location.search)){ V85M.on = false; return; }
-  window.__v85m = {V85M, v85mState, v85mTick, v85mContext, v85mTargets, v85mStopAll};
+  window.__v85m = {V85M, v85mState, v85mTick, v85mContext, v85mTargets, v85mStopAll, v85mPlayStep};
 
-  // Móc bước chân vào v70fStep (dùng mẫu CC0 cho cỏ/đá/gỗ; còn lại dùng âm gốc)
+  // Móc bước chân vào v70fStep (chống trùng nhịp < 162ms; dùng mẫu CC0 cho cỏ/đá/gỗ; còn lại dùng âm gốc)
   if(typeof v70fStep === 'function'){
     const st0 = v70fStep;
     v70fStep = function(sf){
@@ -266,7 +336,39 @@ function v85mInit(){
       const realSf = (sf === 'grass' || sf === 'sand' || sf === 'stone' || sf === 'wood') ? v85mSurface(P) : sf;
       V85M.surf = realSf;
       if(V85M.on && V85M_STEP[realSf] && v85mPlayStep(realSf)) return;
+      const now = performance.now();
+      if(now - V85M.lastStepAt < 162) return;
+      V85M.lastStepAt = now;
       return st0.apply(this, arguments);
+    };
+  }
+
+  // Tránh phát 2 lớp mưa chồng nhau khi mua.mp3 của v85m đã sẵn sàng
+  if(typeof v70fRainTick === 'function'){
+    const rt0 = v70fRainTick;
+    v70fRainTick = function(){
+      if(V85M.on && V85M.buf.mua && v85mAmbEnabled()){
+        try {
+          if(typeof V70F_S === 'object' && V70F_S.rain && V70F_S.rainK !== 0 && typeof AC !== 'undefined' && AC){
+            V70F_S.rainK = 0;
+            V70F_S.rain.g.gain.setTargetAtTime(0, AC.currentTime, .424);
+          }
+        } catch(e){}
+        return;
+      }
+      return rt0.apply(this, arguments);
+    };
+  }
+
+  // Làm mượt SFX UI v39Sfx (chống kẹt khi tab ẩn, chống trùng quá dày)
+  if(typeof v39Sfx === 'function'){
+    const sfx0 = v39Sfx, lastUi = {};
+    v39Sfx = function(n, v, rate){
+      if(document.hidden || v85mSfxVol() <= 0) return;
+      const key = String(n || ''), now = performance.now();
+      if(key !== 'k-coin' && now - (lastUi[key] || 0) < 72) return;
+      lastUi[key] = now;
+      return sfx0.apply(this, arguments);
     };
   }
 
@@ -287,15 +389,22 @@ function v85mInit(){
       return r;
     };
   }
-  document.addEventListener('visibilitychange', () => { try { v85mApplyBus(); } catch(e){} });
+  document.addEventListener('visibilitychange', () => { try { v85mApplyBus(); if(!document.hidden) v85mTick(); } catch(e){} });
 
-  // Nạp sẵn các âm thanh CC0 sau cử chỉ đầu tiên
+  // Nạp sẵn âm thanh CC0 sau cử chỉ đầu tiên & nối ngay khi AudioContext resume xong
   const unlock = () => {
+    V85M.unlocked = true;
     try {
       if(typeof ensureAC === 'function') ensureAC();
       Object.values(V85M_STEP).forEach(v85mLoad);
       V85M_AMB.forEach(v85mLoad);
-      setTimeout(v85mTick, 262);
+      if(typeof v39Load === 'function') V85M_UI_PRELOAD.forEach(n => { try { v39Load(n); } catch(e){} });
+      const syncNow = () => { try { v85mApplyBus(); v85mTick(); } catch(e){} };
+      if(typeof AC !== 'undefined' && AC){
+        if(AC.state === 'running') setTimeout(syncNow, 162);
+        else if(typeof AC.resume === 'function') AC.resume().then(syncNow).catch(() => {});
+      }
+      setTimeout(syncNow, 262);
     } catch(e){}
     window.removeEventListener('pointerdown', unlock, true);
     window.removeEventListener('keydown', unlock, true);
