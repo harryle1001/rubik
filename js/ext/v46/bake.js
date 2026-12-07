@@ -1,5 +1,6 @@
 // ================= v46 · 4/9 BAKE: nền tĩnh của đảo theo ô (tile) + ảnh toàn cảnh nhỏ =================
-const V46T = {L0:new Map(), L1:new Map(), ov:null, key:'', deco:[], TS:1024, OVS:2048/11200, budget:0};
+const V46_OVN = (typeof innerWidth === 'number' && Math.min(innerWidth, innerHeight) < 700) ? 1024 : 2048;
+const V46T = {L0:new Map(), L1:new Map(), ov:null, key:'', deco:[], TS:1024, OVN:V46_OVN, OVS:V46_OVN/11200, budget:0};
 const v46Rnd = (s => () => (s = (s*16807) % 2147483647) / 2147483647)(4601);
 function v46Mix(a, b, k){ const h = c => [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)], A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v)*k).toString(16).padStart(2, '0')).join(''); }
 // trees, bushes and flowers between the zones (never on a road, never inside a zone)
@@ -95,9 +96,17 @@ function v46PaintHarbor(g, z, se){
 }
 function v46TileKey(){ return season + '|' + (groundCache ? 1 : 0) + (northCache ? 1 : 0); }
 function v46CheckCaches(){
-  if(!groundCache || groundSeason !== season) buildGround(); if(!northCache || northSeason !== season) buildNorth();
-  const k = season, gc = groundCache;
-  if(V46T.key !== k || V46T.gc !== gc || V46T.nc !== northCache){ V46T.key = k; V46T.gc = gc; V46T.nc = northCache; V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; }
+  const baked = typeof V47W === 'object' && V47W.bakedSeason === season;
+  if(!baked){
+    if(!groundCache || groundSeason !== season) buildGround();
+    if(!northCache || northSeason !== season) buildNorth();
+  }
+  const k = season, gc = baked ? 1 : groundCache, nc = baked ? 1 : northCache;
+  if(V46T.key !== k || V46T.gc !== gc || V46T.nc !== nc){
+    V46T.key = k; V46T.gc = gc; V46T.nc = nc;
+    if(typeof v78pClearTiles === 'function') v78pClearTiles(); else { V46T.L0.clear(); V46T.L1.clear(); }
+    if(V46T.ov){ V46T.ov.width = V46T.ov.height = 1; V46T.ov = null; }
+  }
 }
 function v46Tile(lod, i, j){
   const M = lod ? V46T.L1 : V46T.L0, k = i + ',' + j; let c = M.get(k);
@@ -110,19 +119,35 @@ function v46Tile(lod, i, j){
   return c;
 }
 function v46Overview(){
-  if(V46T.ov) return V46T.ov; const c = document.createElement('canvas'), N = 2048; c.width = c.height = N; const g = c.getContext('2d'), s = V46T.OVS;
+  if(V46T.ov) return V46T.ov; const c = document.createElement('canvas'), N = V46T.OVN || 2048; c.width = c.height = N; V46T.OVS = N/V46L.W; const g = c.getContext('2d'), s = V46T.OVS;
   g.setTransform(s, 0, 0, s, 0, 0); const prev = ctx; ctx = g;
   try { v46Paint(g, 0, 0, V46L.W, V46L.H, 2); v46OverviewBuildings(g); } catch(e){ console.warn('v46 overview', e); }
   ctx = prev; V46T.ov = c; return c;
 }
-// draw the static island under the camera: tiles when close, the small overview when far
+// draw the static island under the camera: tiles when close, the small overview when far (skip full-screen ov/sea2 overdraw when all visible tiles cover the viewport)
 function v46DrawGround(VBn){
   v46CheckCaches(); V46T.budget = V46T.L0.size < 4 ? 6 : 1;
-  const ov = v46Overview(), s = V46T.OVS, z = cam.z;
-  const ax = Math.max(0, VBn.x0), ay = Math.max(0, VBn.y0), bx = Math.min(V46L.W, VBn.x1), by = Math.min(V46L.H, VBn.y1);
-  ctx.fillStyle = S().sea2; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0);
-  if(bx > ax && by > ay) ctx.drawImage(ov, ax*s, ay*s, (bx - ax)*s, (by - ay)*s, ax, ay, bx - ax, by - ay);
-  if(z < .2) return;
+  const z = cam.z, ax = Math.max(0, VBn.x0), ay = Math.max(0, VBn.y0), bx = Math.min(V46L.W, VBn.x1), by = Math.min(V46L.H, VBn.y1);
+  if(z < .2){
+    ctx.fillStyle = S().sea2; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0);
+    const ov = v46Overview(), s = V46T.OVS;
+    if(bx > ax && by > ay) ctx.drawImage(ov, ax*s, ay*s, (bx - ax)*s, (by - ay)*s, ax, ay, bx - ax, by - ay);
+    return;
+  }
   const lod = z >= .55 ? 0 : 1, span = V46T.TS*(lod ? 2 : 1);
-  for(let j = Math.floor(ay/span); j*span < by; j++) for(let i = Math.floor(ax/span); i*span < bx; i++){ const t = v46Tile(lod, i, j); if(t) ctx.drawImage(t, i*span, j*span, span + 1, span + 1); }
+  const i0 = Math.floor(ax/span), j0 = Math.floor(ay/span), tiles = [];
+  let miss = 0;
+  for(let j = j0; j*span < by; j++) for(let i = i0; i*span < bx; i++){
+    const t = v46Tile(lod, i, j);
+    if(t) tiles.push(t, i*span, j*span); else miss++;
+  }
+  const covered = !miss && ax <= VBn.x0 && ay <= VBn.y0 && bx >= VBn.x1 && by >= VBn.y1;
+  if(!covered){
+    ctx.fillStyle = S().sea2; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0);
+  }
+  if(miss && bx > ax && by > ay){
+    const ov = v46Overview(), s = V46T.OVS;
+    ctx.drawImage(ov, ax*s, ay*s, (bx - ax)*s, (by - ay)*s, ax, ay, bx - ax, by - ay);
+  }
+  for(let k = 0; k < tiles.length; k += 3) ctx.drawImage(tiles[k], tiles[k + 1], tiles[k + 2], span + 1, span + 1);
 }
