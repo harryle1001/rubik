@@ -148,13 +148,17 @@ function v83fNenGet(id, k){
     V83F.nimg[k] = null;
     const i2 = new Image();
     i2.onload = () => {
-      V83F.nimg[k] = i2;
-      try {
-        if(typeof V46ZC === 'object' && V46ZC[id]){
-          if(typeof V61F === 'object') V83F._dirty[id] = 1;
-          else { V46ZC[id].cv.width = V46ZC[id].cv.height = 1; delete V46ZC[id]; delete V83F._baked[id]; }
-        }
-      } catch(e){}
+      const apply = () => {
+        V83F.nimg[k] = i2;
+        try {
+          if(typeof V46ZC === 'object' && V46ZC[id]){
+            if(typeof V61F === 'object') V83F._dirty[id] = 1;
+            else { V46ZC[id].cv.width = V46ZC[id].cv.height = 1; delete V46ZC[id]; delete V83F._baked[id]; }
+          }
+        } catch(e){}
+      };
+      if(typeof i2.decode === 'function') i2.decode().then(apply, apply);
+      else apply();
     };
     i2.src = 'assets/art-v84/nen/' + k + '.png';
   }

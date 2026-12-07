@@ -39,6 +39,11 @@ function v86pSetupGL(){
   }
   const gl = cv.getContext('webgl2', {alpha:true, antialias:false, depth:false, stencil:false, premultipliedAlpha:true, preserveDrawingBuffer:false});
   if(!gl) return false;
+  try {
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const ren = (dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || '';
+    if(/SwiftShader|llvmpipe|Microsoft Basic Render/i.test(ren)){ cv.remove(); return false; }
+  } catch(e){}
   V86P.cv = cv; V86P.gl = gl;
 
   const VS = `#version 300 es

@@ -1,6 +1,16 @@
 // ================= v46 · 4/9 BAKE: nền tĩnh của đảo theo ô (tile) + ảnh toàn cảnh nhỏ =================
 const V46_OVN = (typeof innerWidth === 'number' && Math.min(innerWidth, innerHeight) < 700) ? 1024 : 2048;
-const V46T = {L0:new Map(), L1:new Map(), ov:null, key:'', deco:[], TS:1024, OVN:V46_OVN, OVS:V46_OVN/11200, budget:0};
+const V46T = {L0:new Map(), L1:new Map(), ov:null, key:'', deco:[], decoGrid:null, _decoRef:null, _decoN:-1, TS:1024, OVN:V46_OVN, OVS:V46_OVN/11200, budget:0};
+function v46DecoGrid(){
+  if(V46T.decoGrid && V46T._decoRef === V46T.deco && V46T._decoN === V46T.deco.length) return V46T.decoGrid;
+  const G = new Map();
+  for(const t of V46T.deco){
+    const gx = Math.floor(t.x/512), gy = Math.floor(t.y/512), k = gx + ',' + gy;
+    let a = G.get(k); if(!a){ a = []; G.set(k, a); } a.push(t);
+  }
+  V46T._decoRef = V46T.deco; V46T._decoN = V46T.deco.length;
+  return (V46T.decoGrid = G);
+}
 const v46Rnd = (s => () => (s = (s*16807) % 2147483647) / 2147483647)(4601);
 function v46Mix(a, b, k){ const h = c => [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)], A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v)*k).toString(16).padStart(2, '0')).join(''); }
 // trees, bushes and flowers between the zones (never on a road, never inside a zone)
@@ -70,10 +80,14 @@ function v46Paint(g, x0, y0, w, h, lod){
   g.fillStyle = '#b0472f'; g.fillRect(G[0] - 104, G[1] - 96, 208, 30); g.fillStyle = '#2b1c14'; g.fillRect(G[0] - 104, G[1] - 70, 208, 4);
   g.font = "700 17px 'Be Vietnam Pro', Nunito, sans-serif"; g.fillStyle = '#fff3d6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CỔNG TRƯỜNG RUBIK', G[0], G[1] - 81); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   // decorations
-  for(const t of V46T.deco){ if(t.x < x0 - 60 || t.x > x1 + 60 || t.y < y0 - 10 || t.y > y1 + 70) continue;
-    if(lod === 2){ if(t.k < 3){ g.fillStyle = t.k === 1 ? '#2f7d4a' : se.leaf || '#cfd8dc'; g.fillRect(t.x - 14, t.y - 24, 28, 24); } continue; }
-    if(t.k === 8){ g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(t.x - 5, t.y - 1, 12, 4); g.fillStyle = '#3a3f4f'; g.fillRect(t.x - 2, t.y - 40, 4, 40); g.fillRect(t.x - 6, t.y - 2, 12, 3); g.fillStyle = '#2b2f3a'; g.fillRect(t.x - 7, t.y - 48, 14, 9); g.fillStyle = '#ffe39a'; g.fillRect(t.x - 5, t.y - 46, 10, 5); continue; }
-    if(t.k < 3) v46Tree(g, t, se); else if(t.k < 9){ if(lod === 0) v46Flower(g, t); } else v46Sign(g, t); }
+  const dg = v46DecoGrid(), gx0 = Math.floor((x0 - 60)/512), gx1 = Math.floor((x1 + 60)/512), gy0 = Math.floor((y0 - 10)/512), gy1 = Math.floor((y1 + 70)/512);
+  for(let gy = gy0; gy <= gy1; gy++) for(let gx = gx0; gx <= gx1; gx++){
+    const cell = dg.get(gx + ',' + gy); if(!cell) continue;
+    for(const t of cell){ if(t.x < x0 - 60 || t.x > x1 + 60 || t.y < y0 - 10 || t.y > y1 + 70) continue;
+      if(lod === 2){ if(t.k < 3){ g.fillStyle = t.k === 1 ? '#2f7d4a' : se.leaf || '#cfd8dc'; g.fillRect(t.x - 14, t.y - 24, 28, 24); } continue; }
+      if(t.k === 8){ g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(t.x - 5, t.y - 1, 12, 4); g.fillStyle = '#3a3f4f'; g.fillRect(t.x - 2, t.y - 40, 4, 40); g.fillRect(t.x - 6, t.y - 2, 12, 3); g.fillStyle = '#2b2f3a'; g.fillRect(t.x - 7, t.y - 48, 14, 9); g.fillStyle = '#ffe39a'; g.fillRect(t.x - 5, t.y - 46, 10, 5); continue; }
+      if(t.k < 3) v46Tree(g, t, se); else if(t.k < 9){ if(lod === 0) v46Flower(g, t); } else v46Sign(g, t); }
+  }
   // zone ground patches cut from the old baked ground
   for(const z of V46.Z){ const n = z.n; if(n.x1 < x0 || n.x0 > x1 || n.y1 < y0 || n.y0 > y1) continue;
     if(z.flip){ v46PaintHarbor(g, z, se); continue; }

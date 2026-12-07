@@ -281,15 +281,27 @@ function v78pFrameInit(){
     if(mt) v78pGuardProp(mt, 'innerHTML');
     if(mn) v78pGuardProp(mn, 'textContent');
   } catch(e){}
-  // 0a) khi đứng yên và đã đủ ô nền gần (<16), nướng trước nhẹ xung quanh nếu không bận
+  // 0a) khi đứng yên và đã đủ ô nền gần (<16), nướng trước nhẹ xung quanh; hoàn thành tiếp việc V80A.jobs đang dở
   if(typeof v72pStep === 'function'){
     const vp0 = v72pStep;
     v72pStep = function(VBn, dt){
       if(typeof V72P === 'object' && V72P.pre && typeof V46T === 'object'){
-        const busy = (typeof V61F === 'object' && (V61F.job || V61F.ovJob)) || (typeof V80A === 'object' && V80A.jobs && V80A.jobs.size > 0);
-        if(busy && (!V72P.warm || !V72P.warm.length)) return;
+        if(typeof V61F === 'object' && (V61F.job || V61F.ovJob) && (!V72P.warm || !V72P.warm.length)) return;
+        if(typeof V80A === 'object' && V80A.ok && V80A.jobs && V80A.jobs.size > 0 && typeof v80aRun === 'function'){
+          if(!V72P.warm.length && ++V72P.gap >= 3 && dt < V72P.avg*1.25 + 3){
+            const [k, J] = V80A.jobs.entries().next().value;
+            const M = J.lod ? V46T.L1 : V46T.L0;
+            if(J.map !== M || J.se !== season){ v80aDropRw(J, false); V80A.jobs.delete(k); }
+            else {
+              V72P.gap = 0; V80A.spent = 0; v80aRun(J);
+              if(J.done){ V80A.jobs.delete(k); M.set(J.ij, J.c); V72P.warm.push(J.c); V72P.stat.tiles++; }
+            }
+          }
+          return;
+        }
         const still = (V72P.vx*V72P.vx + V72P.vy*V72P.vy) < 9;
-        if(still && V46T.L0.size >= 16 && (!V72P.warm || !V72P.warm.length)) return;
+        const cap0 = Math.min(24, (V72P.cap && V72P.cap[0]) || 24);
+        if(still && V46T.L0.size >= cap0 && (!V72P.warm || !V72P.warm.length)) return;
       }
       return vp0.apply(this, arguments);
     };
@@ -668,7 +680,7 @@ function v78pPostInit(){
     };
   }
 
-  // 2) Tối ưu v80a khi V84W bật: bỏ v80aWarp (v84w tự vẽ cỏ/cát/nước Flow sau v80aFinish)
+  // 2) Tối ưu v80a khi V84W bật: bỏ v80aWarp, bỏ qua dải trong suốt hoàn toàn trong 1 lần getImageData duy nhất
   if(typeof V80A === 'object'){
     if(typeof v80aPrep === 'function'){
       const ap0 = v80aPrep;
@@ -678,6 +690,102 @@ function v78pPostInit(){
         return S;
       };
     }
+    if(typeof v80aStrip === 'function' && typeof v80aGetRw === 'function'){
+      const as0 = v80aStrip;
+      v80aStrip = function(S, rows){
+        if(!(typeof V84W === 'object' && V84W.on && V84W.ok)) return as0.call(this, S, rows);
+        const t0 = performance.now(), W = S.W, y0 = S.y, y1 = Math.min(S.H, y0 + rows);
+        const ra = Math.max(0, y0 - 4), rb = Math.min(S.H, y1 + 4), RH = rb - ra, N = W*RH;
+        const rg = v80aGetRw(S), im = rg.getImageData(0, ra, W, RH), u = new Uint32Array(im.data.buffer);
+        const s0 = (y0 - ra)*W, s1 = (y1 - ra)*W, end = s1 - 3; let any = false;
+        for(let i = s0; i < end; i += 4){
+          if((u[i] & 0xff000000) || (u[i + 1] & 0xff000000) || (u[i + 2] & 0xff000000) || (u[i + 3] & 0xff000000)){ any = true; break; }
+        }
+        if(!any) for(let i = Math.max(s0, end); i < s1; i++) if(u[i] & 0xff000000){ any = true; break; }
+        if(!any){ S.y = y1; V80A.ms += performance.now() - t0; return S.y >= S.H; }
+        if(!V80A.lv || V80A.lv.length < N) V80A.lv = new Uint16Array(Math.max(N, 512*72));
+        const lv = V80A.lv, lut = V80A.lut;
+        for(let i = 0; i < N; i++){ const p = u[i]; lv[i] = p < 0x01000000 ? 0 : lut[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]; }
+        const {mode, ramps, texs, bases, ns, dz0, dz1, texOn, dong, WZ, pr, colW, colC, inv} = S;
+        const PU = V80A.palU, near = V80A.near, e = S.M[4], f = S.M[5], px0 = S.px0, py0 = S.py0;
+        const PR = V80A.prof, G = V80A_GRASS, edgeOn = S.a >= .4, palK = V80A.palK;
+        for(let y = y0 - ra; y < y1 - ra; y++){
+          const wy = Math.floor((py0 + ra + y + .5 - f)*inv), ty = (wy & 31)*32, cyh = ((wy >> 5)*19349663) | 0, row = y*W, top = y > 0, bot = y < RH - 1;
+          const pRow = pr && wy >= pr.y0 && wy < pr.y1;
+          for(let x = 0; x < W; x++){
+            const i = row + x, p = u[i]; if(p < 0x01000000) continue;
+            const L = lv[i]; let m = L >> 8;
+            { const pi = palK[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]; if(pi && PU[pi - 1] === (p | 0xff000000) >>> 0) continue; }
+            if(pRow){ const wx = (px0 + x + .5 - e)*inv; if(wx >= pr.x0 && wx < pr.x1) continue; }
+            if(m === 0 && (L & 255) < 90 && edgeOn){ const ng = (x > 0 && (lv[i - 1] >> 8) === G) + (x < W - 1 && (lv[i + 1] >> 8) === G) + (top && (lv[i - W] >> 8) === G) + (bot && (lv[i + W] >> 8) === G); if(ng >= 2) m = G; }
+            if(m === 0 || (m === V80A_SNOW && !dong) || (m === V80A_WATER && WZ !== true && !(WZ && v80aInWater(WZ, (px0 + x + .5 - e)*inv, wy)))){ u[i] = PU[near[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]]; continue; }
+            let dl = m === (L >> 8) ? (L & 255) - mode[m] : 0, sh = 0;
+            if(m === V80A_WATER && edgeOn){ let dd = 0; for(let d = 1; d <= 4 && !dd; d++){ if((y - d >= 0 && (lv[i - d*W] >> 8) > m) || (x - d >= 0 && (lv[i - d] >> 8) > m) || (x + d < W && (lv[i + d] >> 8) > m)) dd = d; }
+              if(dd === 1 && ((colC[x]*7 + wy*3 + (colW[x] >> 2)) % 5) > 1){ u[i] = ramps[m][3]; continue; } if(dd){ sh = 1; dl = 0; } }
+            if(m === V80A_SAND && edgeOn){ for(let d = 1; d <= 3; d++){ if((bot && y + d < RH && (lv[i + d*W] >> 8) === V80A_WATER) || (x - d >= 0 && (lv[i - d] >> 8) === V80A_WATER) || (x + d < W && (lv[i + d] >> 8) === V80A_WATER)){ sh = -1; dl = 0; break; } } }
+            if(edgeOn){
+              const mu = top ? lv[i - W] >> 8 : m, md = bot ? lv[i + W] >> 8 : m;
+              if(m !== G && PR[m]){ const dep = PR[m][colW[x]]; let k = 0;
+                for(let d = 1; d <= 4 && y - d >= 0; d++){ const q = lv[i - d*W] >> 8; if(q === G){ k = d; break; } if(q !== m) break; }
+                if(k){ if(k < dep){ m = G; dl = 0; } else if(k === dep){ u[i] = ramps[G][0]; continue; } else if(k === dep + 1) sh = -1; } }
+              if(m === G && L >> 8 === G){
+                if(md !== G && md < G && PR[md] && PR[md][colW[x]] > 0){}
+                else if((x > 0 && (lv[i - 1] >> 8) < m) || (x < W - 1 && (lv[i + 1] >> 8) < m) || md < m){ u[i] = ramps[m][0]; continue; }
+                else if(mu < m){ u[i] = ramps[m][3]; continue; }
+              } else if(m !== G){
+                if((x > 0 && (lv[i - 1] >> 8) < m) || (x < W - 1 && (lv[i + 1] >> 8) < m) || mu < m || md < m){ u[i] = ramps[m][0]; continue; }
+                if(!sh && mu > m) sh = -1;
+              }
+            }
+            const z = dz0[m]; let k = bases[m] + sh;
+            if(dl > z || dl < -z){ const q = Math.round(dl*dz1[m]); k += q < -3 ? -3 : q > 2 ? 2 : q; }
+            if(texOn) k += texs[m][((colC[x]*73856093) ^ cyh) & 3][ty + colW[x]];
+            const n = ns[m]; k = k < 1 ? (dl < -z*2 ? 0 : 1) : k > n - 1 ? n - 1 : k; u[i] = ramps[m][k];
+          }
+        }
+        rg.putImageData(im, 0, ra, 0, y0 - ra, W, y1 - y0);
+        S.y = y1; V80A.ms += performance.now() - t0; return S.y >= S.H;
+      };
+    }
+  }
+
+  // 2b) Cắt đoạn đường trong v84wPaintBase chỉ còn các khúc giao ô nền (tránh tô đường vòng ~400 điểm × 3 lớp mỗi ô)
+  if(typeof v84wPaintBase === 'function'){
+    const pb0 = v84wPaintBase;
+    const clipLine = (l, x0, y0, x1, y1) => {
+      const P = l.P, pad = (l.w || 40) + 24, ax = x0 - pad, ay = y0 - pad, bx = x1 + pad, by = y1 + pad;
+      const out = []; let cur = null;
+      const n = P.length, segIn = (a, b) => Math.max(a[0], b[0]) >= ax && Math.min(a[0], b[0]) <= bx && Math.max(a[1], b[1]) >= ay && Math.min(a[1], b[1]) <= by;
+      for(let i = 1; i < n; i++){
+        if(segIn(P[i - 1], P[i])){
+          if(!cur) cur = [P[i - 1]];
+          cur.push(P[i]);
+        } else if(cur){
+          out.push({P:cur, closed:false, w:l.w, k:l.k, _box:[ax, ay, bx, by]}); cur = null;
+        }
+      }
+      if(l.closed && n > 1 && segIn(P[n - 1], P[0])){
+        if(!cur) cur = [P[n - 1]];
+        cur.push(P[0]);
+      }
+      if(cur) out.push({P:cur, closed:false, w:l.w, k:l.k, _box:[ax, ay, bx, by]});
+      return out;
+    };
+    v84wPaintBase = function(g, x0, y0, w, h, lod){
+      if(lod >= 2) return pb0.apply(this, arguments);
+      const useV52 = typeof V52W === 'object' && V52W.on && V52W.isle;
+      const src = useV52 ? V52W.isle : (typeof V46R === 'object' && V46R.lines) || null;
+      if(!src) return pb0.apply(this, arguments);
+      const x1 = x0 + w, y1 = y0 + h, clipped = [];
+      for(const l of src){
+        const b = typeof v84wLineBox === 'function' ? v84wLineBox(l) : null;
+        if(b && (b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1)) continue;
+        if(l.P && l.P.length > 16){ for(const s of clipLine(l, x0, y0, x1, y1)) clipped.push(s); }
+        else clipped.push(l);
+      }
+      if(useV52){ const k = V52W.isle; V52W.isle = clipped; try { return pb0.apply(this, arguments); } finally { V52W.isle = k; } }
+      const k = V46R.lines; V46R.lines = clipped; try { return pb0.apply(this, arguments); } finally { V46R.lines = k; }
+    };
   }
 
   // 3) Bỏ v55sSurf (clip Path2D toàn màn hình) khi camera nằm sâu trong đất liền
@@ -687,6 +795,54 @@ function v78pPostInit(){
       const L = V46L, farR = L.ISLAND - 120;
       if(Math.max(Math.abs(VBn.x0 - L.CX), Math.abs(VBn.x1 - L.CX))**2 + Math.max(Math.abs(VBn.y0 - L.CY), Math.abs(VBn.y1 - L.CY))**2 < farR*farR) return;
       return sf0.apply(this, arguments);
+    };
+  }
+
+  // 4) Giảm tần suất renderMini (tránh gọi getBoundingClientRect + vẽ bản đồ con 60×/s, chỉ vẽ mỗi ~100ms)
+  if(typeof renderMini === 'function'){
+    const rm0 = renderMini; let lastMini = 0;
+    renderMini = function(){
+      const now = performance.now();
+      if(now - lastMini < 100) return;
+      lastMini = now;
+      return rm0.apply(this, arguments);
+    };
+  }
+
+  // 5) Đệm bề rộng chữ trong v53vPill / v53vLabels (không đụng Object.defineProperty lên ctx)
+  if(typeof v53vLabels === 'function'){
+    const mw = V78P._mw = new Map(), FNT = '700 16px Nunito, "Be Vietnam Pro", sans-serif';
+    const tw = (t) => { let w = mw.get(t); if(w !== undefined) return w; w = Math.ceil(ctx.measureText(t).width); if(mw.size > 512) mw.clear(); mw.set(t, w); return w; };
+    v53vLabels = function(dl0, args){
+      const keepN = v35Name, saved = [];
+      v35Name = () => false;
+      for(const a of agents) if(a.bubble && a.bubbleT > realT){ saved.push(a, a.bubbleT); a.bubbleT = 0; }
+      try { dl0.apply(this, args); } finally { v35Name = keepN; for(let i = 0; i < saved.length; i += 2) saved[i].bubbleT = saved[i + 1]; }
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = FNT;
+      const small = cam.z < .5;
+      for(const a of agents){
+        if(!a.visible || a.inSub) continue;
+        const top = ((a.y > 880 ? 44 : 50) + (typeof v72Lift === 'function' ? v72Lift(a) : 0))*V53V.K + 4, [sx, sy] = toScreen(a.x, a.y - top - (a.flying ? a.lift : 0));
+        if(sx < -80 || sx > cw + 80 || sy < -60 || sy > ch + 60) continue;
+        let ty = sy;
+        if(keepN(a) && (!small || a === selected || !a.student)){
+          const txt = a.name + (a.saoDo && !small ? ' ★' : '');
+          const w = tw(txt) + 16, h = 24, x = Math.round(sx - w/2), y = Math.round(sy - h/2);
+          ctx.fillStyle = a === PLAYER ? 'rgba(18,110,72,.86)' : a.student ? 'rgba(15,21,48,.72)' : 'rgba(64,24,78,.76)';
+          ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, y, w, h, 12); else ctx.rect(x, y, w, h); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.fillText(txt, Math.round(sx), y + h/2 + 1);
+          ty = y - 4;
+        }
+        if(a.bubble && realT < a.bubbleT){
+          const w = Math.min(260, tw(a.bubble) + 20), h = 26, bx = Math.round(sx - w/2), byy = Math.round(ty - h - 6);
+          ctx.fillStyle = '#fff'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(bx, byy, w, h, 10); else ctx.rect(bx, byy, w, h); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(sx - 5, byy + h); ctx.lineTo(sx + 5, byy + h); ctx.lineTo(sx, byy + h + 6); ctx.fill();
+          ctx.strokeStyle = '#0f1530'; ctx.lineWidth = 2; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(bx, byy, w, h, 10); else ctx.rect(bx, byy, w, h); ctx.stroke();
+          ctx.fillStyle = '#0f1530'; ctx.fillText(a.bubble, Math.round(sx), byy + h/2 + 1, w - 12);
+        }
+      }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     };
   }
 }
