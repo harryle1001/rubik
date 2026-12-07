@@ -473,7 +473,8 @@ function v85cInit(){
     if(typeof V83F !== 'object' || !V83F.at) return;
     clearInterval(t);
     if(V83F.at['v85-troi'] && !V83F.img['v85-troi']){
-      const im = new Image(); im.onload = () => { V83F.img['v85-troi'] = im; }; im.src = V83F.dir + 'v85-troi.png';
+      if(typeof v83fNapAnh === 'function') v83fNapAnh('v85-troi');
+      else { const im = new Image(); im.onload = () => { V83F.img['v85-troi'] = im; }; im.src = V83F.dir + 'v85-troi.png'; }
     }
   }, 686);
   window.addEventListener('resize', () => { if(V85C.mo) v85cSize(); });

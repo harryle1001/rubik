@@ -756,9 +756,12 @@ function v85bInit(){
     clearInterval(t);
     ['v85-dungcu', 'v85-tuthe', 'v85-cay', 'v85-vatnuoi'].forEach(k => {
       if(V83F.at[k] && !V83F.img[k]){
-        const im = new Image();
-        im.onload = () => { V83F.img[k] = im; v85bVe(); };
-        im.src = V83F.dir + k + '.png';
+        if(typeof v83fNapAnh === 'function') v83fNapAnh(k, () => v85bVe());
+        else {
+          const im = new Image();
+          im.onload = () => { V83F.img[k] = im; v85bVe(); };
+          im.src = V83F.dir + k + '.png';
+        }
       }
     });
   }, 686);

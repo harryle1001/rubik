@@ -702,9 +702,12 @@ function v86lSpr(src, key){
   const im = V83F.img && V83F.img[src];
   if(!im && !V86L.loadImg[src]){
     V86L.loadImg[src] = 1;
-    const i2 = new Image();
-    i2.onload = () => { if(V83F.img) V83F.img[src] = i2; };
-    i2.src = (V83F.dir || 'assets/art-v83/') + src + '.png';
+    if(typeof v83fNapAnh === 'function') v83fNapAnh(src);
+    else {
+      const i2 = new Image();
+      i2.onload = () => { if(V83F.img) V83F.img[src] = i2; };
+      i2.src = (V83F.dir || 'assets/art-v83/') + src + '.png';
+    }
   }
   return im ? [im, q] : null;
 }

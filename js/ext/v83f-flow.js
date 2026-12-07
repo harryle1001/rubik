@@ -13,7 +13,7 @@
 // Thử trên localhost: __dbg("v83fDi('rubik')") đưa nhân vật tới khu · __dbg("v83fNap()") nướng lại nền sau khi sửa dữ liệu
 // · __dbg("v83fTen('rubik')") liệt kê tên vật + cỡ · __dbg("v83fTrong(dx, dy, w, h)") đất đó có trống không · thêm ?nov83f vào địa chỉ để tắt cả lớp (so trước/sau).
 const V83F_PHI = 1.61803;
-const V83F = {dir:'assets/art-v83/', at:null, img:{}, timg:{}, winSpr:{}, winItems:null, lampItems:null, scanCv:null, dat:{}, khu:{}, list:null, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}};
+const V83F = {dir:'assets/art-v83/', at:null, img:{}, timg:{}, winSpr:{}, winItems:null, lampItems:null, scanCv:null, dat:{}, khu:{}, list:null, vis:null, vi:0, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}};
 const V83F_TINT = {thu:'rgba(220,136,40,.15)', dong:'rgba(202,226,252,.22)'};
 const V83F_BLD = /^(nha-|choi-|gian-hang-|leu-|chuong-|tram-cap-treo|cong-tam-quan|nha-kinh)/;
 const V83F_LAMP = /^(cot-den|den-|day-den-long|lua-trai|bep-bbq)/;
@@ -142,13 +142,31 @@ function v83fDraw(g, t, lod){
   if(t.lat){ g.save(); g.translate(dx + t.w, dy); g.scale(-1, 1); g.drawImage(im, t.q[0], t.q[1], t.q[2], t.q[3], 0, 0, t.w, t.h); g.restore(); }
   else g.drawImage(im, t.q[0], t.q[1], t.q[2], t.q[3], dx, dy, t.w, t.h);
 }
+function v83fCollect(VBn){
+  V83F.vis = null; V83F.vi = 0;
+  if(!V83F.on || typeof cam !== 'object' || cam.z < .2) return;
+  const L = v83fBuild(); if(!L || !L.length) return;
+  const x0 = VBn.x0, y0 = VBn.y0, x1 = VBn.x1, y1 = VBn.y1, vis = [];
+  const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  for(const t of L){
+    if(t.x + t.w/2 < x0 || t.x - t.w/2 > x1 || t.y < y0 || t.y - t.h > y1 + 6) continue;
+    if(t.nen) v83fDraw(ctx, t, 0); else vis.push(t);
+  }
+  ctx.imageSmoothingEnabled = ys;
+  V83F.vis = vis;
+}
+function v83fFlush(maxY){
+  const V = V83F.vis; if(!V || V83F.vi >= V.length) return;
+  const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  while(V83F.vi < V.length && V[V83F.vi].y <= maxY) v83fDraw(ctx, V[V83F.vi++], 0);
+  ctx.imageSmoothingEnabled = ys;
+}
 function v83fPaint(g, x0, y0, w, h, lod){
   if(!V83F.on) return; const L = v83fBuild(); if(!L || !L.length) return; const x1 = x0 + w, y1 = y0 + h;
   const ys = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
   for(const t of L){ if(t.x + t.w/2 < x0 || t.x - t.w/2 > x1 || t.y < y0 || t.y - t.h > y1 + 6) continue; if(lod === 2 && t.h < 26) continue; v83fDraw(g, t, lod); }
   g.imageSmoothingEnabled = ys;
 }
-// vật trong khu cũ: thêm vào danh sách vẽ theo y của lượt vẽ khu (extSprites; VB + ctx đang ở toạ độ cũ)
 // TẤM NỀN KHU (v84): assets/art-v84/nen/<khu>.png — cả khu vẽ lại trong Flow đúng góc nhìn game, phủ kín hình chữ nhật thật của khu (z.o),
 // vẽ đè lên nền + đồ cũ, dưới mọi vật và người. Khai trong atlas.json: "_nen": {"<khu>": 1} (hoặc [lề trái, trên, phải, dưới] px nếu tấm rộng hơn khu).
 function v83fNen(sp){
@@ -158,7 +176,11 @@ function v83fNen(sp){
     // bản theo mùa: "_nenMua": {"<khu>": ["xuan","thu","dong"]} → nen/<khu>-<mùa>.png (mùa không khai dùng bản thường);
     // bản đêm: "_nenDem": {"<khu>": 1} → nen/<khu>-dem.png (cửa sổ sáng đèn, đèn lồng…) vẽ chồng lên với độ đậm = lightLevel()
     const se = typeof season === 'string' ? season : '', mua = V83F.nenMua && V83F.nenMua[id] && V83F.nenMua[id].includes(se) ? '-' + se : '';
-    const get = k => { let im = V83F.nimg[k]; if(im === undefined){ V83F.nimg[k] = null; const i2 = new Image(); i2.onload = () => { V83F.nimg[k] = i2; }; i2.src = 'assets/art-v84/nen/' + k + '.png'; } return im || null; };
+    const get = k => { let im = V83F.nimg[k]; if(im === undefined){ V83F.nimg[k] = null; const i2 = new Image(); i2.decoding = 'async';
+      const tryHd = V83F_HD >= 2;
+      i2.onload = () => { if(tryHd && i2.src.indexOf('@2x.png') >= 0) i2.__k = 2; V83F.nimg[k] = i2; };
+      i2.onerror = () => { if(i2.src.indexOf('@2x.png') >= 0){ delete i2.__k; i2.src = 'assets/art-v84/nen/' + k + '.png'; } };
+      i2.src = 'assets/art-v84/nen/' + k + (tryHd ? '@2x' : '') + '.png'; } return im || null; };
     const im = get(id + mua) || (mua ? get(id) : null); if(!im) continue;
     let dem = null, da = 0; if(V83F.nenDem && V83F.nenDem[id]){ try { da = Math.max(0, Math.min(1, lightLevel())); } catch(e){} if(da > .05) dem = get(id + '-dem'); }
     sp.push({y:-2e9, f:() => { const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, x, y, w, h);
@@ -197,14 +219,16 @@ function v83fCard(id){
       '#v83fCard{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 68px);width:min(288px,61.8vw);transform:translate(-50%,-16px);opacity:0;pointer-events:none;z-index:60;' +
       'border-radius:16px;overflow:hidden;background:#fff8e6;border:3px solid #6b4a2a;box-shadow:0 6px 0 rgba(60,40,20,.35);transition:opacity 424ms ease,transform 424ms ease}' +
       '#v83fCard.on{opacity:1;transform:translate(-50%,0)}' +
-      '#v83fCard img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated}' +
+      '#v83fCard img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;image-rendering:' + (V83F_HD >= 2 ? 'auto' : 'pixelated') + '}' +
       '#v83fCard b{display:block;padding:6px 10px;font:800 16px/1.618 Nunito,sans-serif;color:#4a2f14;text-align:center}' +
       '@media (orientation:landscape) and (max-height:480px){#v83fCard{top:10px;width:min(178px,38.2vw)}#v83fCard b{font-size:14px;padding:2px 6px}}';
     document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'v83fCard'; el.innerHTML = '<img alt=""><b></b>'; document.body.appendChild(el);
   }
   const im = el.firstChild; im.onload = () => { el.classList.add('on'); clearTimeout(V83F.cardT); V83F.cardT = setTimeout(() => el.classList.remove('on'), 2618); };
-  el.lastChild.textContent = v83fName(id); im.src = V83F.dir + 'canh/' + id + '.jpg';
+  im.onerror = () => { if(im.dataset.hd){ delete im.dataset.hd; im.src = V83F.dir + 'canh/' + id + '.jpg'; } };
+  el.lastChild.textContent = v83fName(id);
+  if(V83F_HD >= 2){ im.dataset.hd = '1'; im.src = V83F.dir + 'canh/' + id + '@2x.jpg'; } else { delete im.dataset.hd; im.src = V83F.dir + 'canh/' + id + '.jpg'; }
 }
 function v83fTick(){
   try { if(typeof PLAYER !== 'object' || !PLAYER || !V46.on || !V83F.on) return; const id = v83fHere(); if(id === V83F.cur) return; V83F.cur = id; if(id) v83fCard(id); } catch(e){}
@@ -222,7 +246,11 @@ function v83fInit(){
       }
     }
   } catch(e){}
-  const p0 = v46Paint; v46Paint = function(g, x0, y0, w, h, lod){ p0(g, x0, y0, w, h, lod); try { v83fPaint(g, x0, y0, w, h, lod); } catch(e){ console.warn('v83f paint', e); } };
+  // khu mới (v83fKhu): chỉ nướng bản overview (lod === 2), còn khi lại gần vẽ trực tiếp vật nét cao @2x/@4x lên trên (không tốn VRAM nướng 2× tile, giữ RAM ≤ 150 MB)
+  const p0 = v46Paint; v46Paint = function(g, x0, y0, w, h, lod){ p0(g, x0, y0, w, h, lod); if(lod === 2) try { v83fPaint(g, x0, y0, w, h, lod); } catch(e){ console.warn('v83f paint', e); } };
+  if(typeof v46DrawGround === 'function'){ const dg0 = v46DrawGround; v46DrawGround = function(VBn){ const r = dg0.apply(this, arguments); try { v83fCollect(VBn); } catch(e){} return r; }; }
+  if(typeof v46DrawRaw === 'function'){ const dr0 = v46DrawRaw; v46DrawRaw = function(a){ try { v83fFlush(v46Pos(a)[1]); } catch(e){} return dr0.apply(this, arguments); }; }
+  if(typeof v47wWorld === 'function'){ const w0 = v47wWorld; v47wWorld = function(VBn){ try { v83fFlush(1e9); } catch(e){} return w0.apply(this, arguments); }; }
   if(typeof extSprites === 'function'){ const e0 = extSprites; extSprites = function(sp){ const r = e0.apply(this, arguments); try { v83fSprites(sp); } catch(e){} return r; }; }
   if(typeof v46Lighting === 'function'){ const l0 = v46Lighting; v46Lighting = function(VBn){ const r = l0.apply(this, arguments); try { if(V83F.on) v83fNightPass(VBn); } catch(e){} return r; }; }
   // khu mới lên bản đồ / lộ trình: toạ độ đảo mã hoá kiểu "đất mở" (x + V46E) như các lớp v52w/v53c
