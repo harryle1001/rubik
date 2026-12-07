@@ -37,6 +37,15 @@ function v46Roads(){
     for(let i = 0; i <= n; i++) P.push([e[0] + (t[0] - e[0])*i/n, e[1] + (t[1] - e[1])*i/n]);
     P = P.map((p, i) => i === 0 || i === n ? p : v46Push(p, obs, z)); P = v46Smooth(P, obs, false, 3, z);
     lines.push({P, closed:false, w:L.roads.path, k:'spoke', z:z.id}); });
+  if(typeof V83F === 'object' && V83F.khu) for(const id in V83F.khu){
+    const k = V83F.khu[id], cx = L.CX + k.dx, cy = L.CY + k.dy, dx = L.CX - cx, dy = L.CY - cy;
+    const e = Math.abs(dx)*k.h > Math.abs(dy)*k.w ? [cx + (dx > 0 ? k.w/2 + 8 : -k.w/2 - 8), cy] : [cx, cy + (dy > 0 ? k.h/2 + 8 : -k.h/2 - 8)];
+    k.entry = e; const q = v46Nearest(e[0], e[1]), t = V46R.nodes[q]; if(!t) continue;
+    const len = Math.hypot(t[0] - e[0], t[1] - e[1]), n = Math.max(2, Math.ceil(len/50)); let P = [];
+    for(let i = 0; i <= n; i++) P.push([e[0] + (t[0] - e[0])*i/n, e[1] + (t[1] - e[1])*i/n]);
+    P = P.map((p, i) => i === 0 || i === n ? p : v46Push(p, obs)); P = v46Smooth(P, obs, false, 3);
+    lines.push({P, closed:false, w:L.roads.path, k:'spoke', z:id});
+  }
   v46Graph(); V46R.ready = true;
 }
 // zone entrance in new coordinates: the door when there is one, else the side facing the island centre

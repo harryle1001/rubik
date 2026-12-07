@@ -16,6 +16,9 @@ function v65eLibrary(g, r){
   const beds = [[70, 246, 352, 118], [578, 246, 352, 118], [70, 436, 352, 104], [578, 436, 352, 104]];
   beds.forEach(([bx, by, bw, bh], i) => { const wT = Math.floor(bw/32), hT = Math.floor(bh/32), x = X + bx, y = Y + by; v64sNine(g, 'FL', 0, dong ? 12 : 6, x, y, wT, hT);
     if(dong) return; const fl = [[0, 11], [3, 11], [6, 11], [1, 11]][i]; for(let j = 0; j < hT; j++) for(let k = 0; k < wT; k++) if((j + k + i) % 2 === 0 && !(i < 2 && k > 1 && k < wT - 2 && j < hT - 1)) v64sT(g, 'N', fl[0], fl[1], x + k*32 + 4, y + j*32 + 2, 1, 1, 1.5); });
+  // góc truyện tranh, đọc ngoài trời, đài phun nước, ghế đá (ẩn khi đã có vật Flow library)
+  const flwLib = typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.library;
+  if(!flwLib){
   // góc truyện tranh (trái) — thảm + 2 giá sách + đệm ngồi
   { const [x, y] = P(150, 262); v65eR(g, V65E_O, x - 2, y - 2, 164, 74); v65eR(g, '#c0392b', x, y, 160, 70); v65eR(g, '#e8b04a', x + 6, y + 6, 148, 58); v65eR(g, '#c0392b', x + 12, y + 12, 136, 46); for(let i = 0; i < 6; i++) v65eR(g, '#ffd23f', x + 18 + i*22, y + 33, 8, 4);
     v64sT(g, 'E', 3, 7, x + 2, y - 44, 1, 2, 2); v64sT(g, 'E', 4, 7, x + 126, y - 44, 1, 2, 2); [[x + 50, y + 44, '#3d7bff'], [x + 106, y + 46, '#2fbf71']].forEach(([bx, by, c]) => { g.fillStyle = V65E_O; g.beginPath(); g.ellipse(bx, by, 15, 10, 0, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.ellipse(bx, by - 1, 13, 8, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(bx - 7, by - 6, 6, 2); }); }
@@ -29,6 +32,7 @@ function v65eLibrary(g, r){
     v65eR(g, V65E_O, x - 7, y - 26, 14, 26); v65eR(g, '#e4ded2', x - 5, y - 24, 10, 24); v65eR(g, V65E_O, x - 13, y - 30, 26, 7); v65eR(g, '#f4f1ea', x - 11, y - 29, 22, 4); });
   // ghế đá + đèn dọc lối giữa
   [[418, 300], [582, 300], [418, 498], [582, 498]].forEach(([x, y]) => v65eBench(g, X + x, Y + y));
+  }
   V65E_LIB_LAMPS.forEach(([x, y]) => v65eLamp(g, X + x, Y + y));
   // hàng rào cây quanh khu + cây cổ thụ hai góc dưới + thông dọc hai bên
   v65eHedge(g, X + 14, Y + 220, X + W - 14, Y + 220 + Math.floor((H - 250)/26)*26, cx, 52);
@@ -76,6 +80,8 @@ function v65eAcademy(g, r){
   [[X + 96, '#e8453c', '🧩'], [X + 200, '#2fbf71', '♟'], [X + W - 200, '#3d7bff', '🔢'], [X + W - 96, '#ff8a2b', '🧠']].forEach(([x, c, ic]) => { v65eR(g, V65E_O, x - 12, Y + 100, 24, 40); v65eR(g, c, x - 10, Y + 102, 20, 30); g.fillStyle = c; g.beginPath(); g.moveTo(x - 10, Y + 132); g.lineTo(x, Y + 140); g.lineTo(x + 10, Y + 132); g.fill();
     g.font = "16px 'Noto Color Emoji', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ic, x, Y + 118); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; });
   v65ePot(g, cx - 46, Y + 176); v65ePot(g, cx + 46, Y + 176);
+  const flwAc = typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.academy;
+  if(!flwAc){
   // Phòng Rubik (x+160, y+200): bàn tròn + khối Rubik lớn + 4 ghế đẩu
   { const x = X + 160, y = Y + 214; [[-40, 0], [40, 0], [0, -26], [0, 28]].forEach(([dx, dy]) => { v65eR(g, V65E_O, x + dx - 9, y + dy - 6, 18, 14); v65eR(g, '#b97a45', x + dx - 7, y + dy - 4, 14, 10); });
     g.fillStyle = V65E_O; g.beginPath(); g.ellipse(x, y, 30, 18, 0, 0, 7); g.fill(); g.fillStyle = '#9a6236'; g.beginPath(); g.ellipse(x, y, 27, 15, 0, 0, 7); g.fill(); g.fillStyle = '#c99560'; g.beginPath(); g.ellipse(x, y - 2, 25, 12, 0, 0, 7); g.fill();
@@ -85,6 +91,7 @@ function v65eAcademy(g, r){
     for(let i = 0; i < 8; i++) for(let j = 0; j < 8; j++) v65eR(g, (i + j) % 2 ? '#739552' : '#ebecd0', x0 + i*s, y0 + j*s, s, s);
     const pc = (i, j, w) => { const x = x0 + i*s + 3, y = y0 + j*s + 2; v65eR(g, V65E_O, x - 1, y - 1, 8, 10); v65eR(g, w ? '#fbf8f1' : '#2b2430', x, y, 6, 8); };
     [[4, 7, 1], [3, 7, 1], [2, 6, 1], [5, 6, 1], [4, 0, 0], [3, 0, 0], [2, 1, 0], [6, 1, 0], [4, 4, 1], [3, 3, 0]].forEach(([i, j, w]) => pc(i, j, w)); }
+  }
   // 3 thảm trò chơi (x+140/320/500, y+350): Sudoku · Toán nhanh · Trí nhớ
   const mat = (mx, col) => { const x = X + mx - 60, y = Y + 322; v65eR(g, V65E_O, x - 2, y - 2, 124, 68); v65eR(g, col, x, y, 120, 64); v65eR(g, 'rgba(255,255,255,.25)', x, y, 120, 3); return [x, y]; };
   g.font = "900 16px Nunito, sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle';

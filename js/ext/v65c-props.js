@@ -215,12 +215,12 @@ function v65cLayout(id){
   if(id === 'lotus'){ const C = LOTUS; Lp(C.cx - 40, C.cy + C.ry + 30); Lp(C.cx + 40, C.cy + C.ry + 30); B(C.cx - 110, C.cy + C.ry + 26); B(C.cx + 110, C.cy + C.ry + 26); }
   if(id === 'lake'){ const C = LAKE; TENTS.forEach(([x, y, c], i) => { P.push({k:'tent', x, y:y + 8, c}); if(i % 2 === 0) P.push({k:'fire', x:x + 30, y:y + 8}); });
     P.push({k:'pav', x:C.cx, y:C.cy - 10}); Lp(C.cx - C.rx - 34, C.cy - 22); Lp(C.cx + C.rx + 34, C.cy - 22); }
-  if(id === 'zen'){ const cx = r.x + 320;
+  if(id === 'zen' && !(flw && V83F.dat.zen)){ const cx = r.x + 320;
     P.push({k:'temple', x:cx, y:r.y + 132}, {k:'torii', x:cx, y:r.y + 236}, {k:'old', x:r.x + 478, y:r.y + 132});
     [[cx - 108, r.y + 128], [cx + 102, r.y + 128], [r.x + 316, r.y + 486], [r.x + 488, r.y + 470]].forEach(([x, y]) => P.push({k:'lant', x, y}));
     [[20, 100, 0], [38, 150, 1], [56, 104, 0], [72, 152, 1], [28, 196, 1], [62, 200, 0]].forEach(([dx, dy, v]) => P.push({k:'bam', x:r.x + dx, y:r.y + dy, i:v}));
     [[r.x + 140, r.y + 160, 0], [r.x + 380, r.y + 260, 1], [r.x + 220, r.y + 430, 0]].forEach(([x, y, v]) => P.push({k:'rock', x, y:y + 14, i:v})); }
-  if(id === 'botanic' && typeof obsPlan === 'function'){ const O = obsPlan(r);
+  if(id === 'botanic' && !(flw && V83F.dat.botanic) && typeof obsPlan === 'function'){ const O = obsPlan(r);
     P.push({k:'obs', o:'giant', x:O.giant.x, y:O.giant.y + 62}, {k:'obs', o:'radio', x:O.radio.x, y:O.radio.y + 46}, {k:'obs', o:'solar', x:O.solar.x, y:O.solar.y + 50}, {k:'obs', o:'dome', x:O.dome.x, y:O.dome.y + 44}, {k:'obs', o:'refr', x:O.refr.x, y:O.refr.y + 50});
     for(let k = 0; k < 4; k++) P.push({k:'obs', o:'scope', x:O.deck.x - 80 + k*54, y:O.deck.y + 24});
     for(let k = 0; k < 12; k++) P.push({k:'bush', x:r.x + 30 + k*60, y:r.y + r.h - 8, i:k});

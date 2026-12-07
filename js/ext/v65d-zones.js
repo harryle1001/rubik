@@ -110,7 +110,7 @@ V65D_LAY.shopst = z => {
       for(const wx of [20, W - 44]){ g.fillStyle = V65D_K; g.fillRect(wx + 2, S.wallY + 52, 26, 8); g.fillStyle = col; g.fillRect(wx + 3, S.wallY + 53, 24, 6); }
       v64sBoard(g, 4 + W/2, S.wallY - 32, ic + ' ' + nm);
     }}); });
-  [0, 1, 3, 4].forEach((k, j) => { const cx = r.x + 20 + k*176 + 75 + z.d[0], sb = r.y + r.h - 4 + z.d[1], col = V65D_SHOPS[k][2];
+  if(!(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.shopst)) [0, 1, 3, 4].forEach((k, j) => { const cx = r.x + 20 + k*176 + 75 + z.d[0], sb = r.y + r.h - 4 + z.d[1], col = V65D_SHOPS[k][2];
     L.push({id:'st' + k, x:cx - 62, y:sb - 100, w:124, h:104, base:sb, draw:g => v65dStall(g, 62, 100, col, j*3)}); });
   return L;
 };
@@ -146,6 +146,7 @@ function v65dArcade(g, w, h, k){
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
 }
 V65D_LAY.hall2p = z => {
+  if(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.hall2p) return [];
   const r = R.hall2p, L = [];
   for(let k = 0; k < 6; k++){ const [x, y] = v65dN(z, r.x + 60 + (k % 3)*210, r.y + 110 + Math.floor(k/3)*150);
     L.push({id:'ar' + k, x:x + 7, y:y - 12, w:96, h:128, base:y + 112, draw:g => v65dArcade(g, 96, 128, k)}); }
@@ -170,6 +171,7 @@ V65D_GROUND.hall2p = (g, z, lod) => {
 
 // ---------- 5. QUẢNG TRƯỜNG LỄ HỘI: đá lát hoa văn, cờ phướn, quầy ăn, vòng quay kiểu NA; công viên cờ Ikigai bằng cỏ & hoa ----------
 V65D_LAY.plaza = z => {
+  if(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.plaza) return [];
   const r = R.plaza, L = [], [cx, cy] = v65dN(z, r.x + 660, r.y + 220), base = r.y + 460 + z.d[1];
   L.push({id:'wheel', dyn:true, x:cx - 190, y:cy - 190, w:380, h:base - cy + 196, base, live:(g, ox, oy) => v65dWheel(g, cx + ox, cy + oy, base + oy)});
   const sb = r.y + r.h - 6 + z.d[1];

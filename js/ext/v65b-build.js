@@ -36,6 +36,7 @@ const v65bS = (k, x, y, w, h, draw, extra) => Object.assign({k, x, y, w, h, base
 
 const V65B_SPR = {
   stadium:r => {
+    if(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.stadium) return [];
     const L = [];
     L.push(v65bS('stL', r.x + 24, r.y - 28, 270, 68, (g, w, h) => v65bStand(g, w, h, 1)));
     L.push(v65bS('stC', r.x + 316, r.y - 30, 268, 48, (g, w, h) => v65bStand(g, w, h, 2, '🏟️ Sân vận động Olympic')));
@@ -46,7 +47,7 @@ const V65B_SPR = {
     L.push(v65bS('score', r.x + 150, r.y + 540, 70, 48, (g, w, h) => { g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(8, h - 4, w - 16, 4); g.fillStyle = V65B_O; g.fillRect(w/2 - 4, 26, 8, h - 28); g.fillRect(0, 0, w, 28); g.fillStyle = '#1b2533'; g.fillRect(2, 2, w - 4, 24);
       g.fillStyle = '#ffd23f'; g.font = "900 16px Nunito, sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🥇🥈🥉', w/2, 15); }));
     return L; },
-  pool:r => [
+  pool:r => (typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.pool) ? [] : [
     // ghế cứu hộ cao
     v65bS('guard', r.x + r.w - 70, r.y + r.h - 70, 36, 64, (g, w, h) => { g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(2, h - 5, w - 4, 5); g.fillStyle = V65B_O; g.fillRect(4, 20, 5, h - 22); g.fillRect(w - 9, 20, 5, h - 22); g.fillRect(4, 18, w - 8, 6); g.fillStyle = '#f4f4f4'; g.fillRect(5, 21, 3, h - 24); g.fillRect(w - 8, 21, 3, h - 24); for(let y = 30; y < h - 4; y += 9){ g.fillStyle = V65B_O; g.fillRect(8, y, w - 16, 3); g.fillStyle = '#ef4b4b'; g.fillRect(9, y + 1, w - 18, 1); }
       g.fillStyle = V65B_O; g.fillRect(2, 0, w - 4, 20); g.fillStyle = '#ef4b4b'; g.fillRect(4, 2, w - 8, 16); g.fillStyle = '#ffffff'; g.fillRect(w/2 - 2, 4, 4, 12); g.fillRect(w/2 - 6, 8, 12, 4); }),
@@ -56,6 +57,7 @@ const V65B_SPR = {
     v65bLampS(r.x - 14, r.y + 60), v65bLampS(r.x + r.w + 14, r.y + 60)
   ],
   archery:r => {
+    if(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.archery) return [];
     const L = [];
     // 5 bia tập: giá gỗ chữ A + bao rơm + mặt bia vòng màu (không có cảnh bạo lực)
     for(let k = 0; k < 5; k++){ const x = r.x + r.w - 60, y = r.y + 40 + k*50;
@@ -68,7 +70,7 @@ const V65B_SPR = {
     // cột cờ gió
     L.push(v65bS('sock', r.x + 300, r.y - 18, 40, 40, (g, w, h) => { g.fillStyle = V65B_O; g.fillRect(4, 2, 3, h - 2); g.fillStyle = '#ff8a2b'; g.fillRect(7, 3, 12, 8); g.fillStyle = '#ffffff'; g.fillRect(19, 4, 8, 6); g.fillStyle = '#ff8a2b'; g.fillRect(27, 5, 7, 4); }));
     return L; },
-  gym:r => [
+  gym:r => (typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.gym) ? [] : [
     // cầu thăng bằng (chân xám, xà gỗ)
     v65bS('beam', r.x + 226, r.y + 94, 160, 30, (g, w, h) => { g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(6, h - 4, w - 12, 4); [12, w - 18].forEach(x => { g.fillStyle = V65B_O; g.fillRect(x, 6, 7, h - 6); g.fillRect(x - 4, h - 5, 15, 5); g.fillStyle = '#9aa3ab'; g.fillRect(x + 2, 7, 3, h - 10); });
       g.fillStyle = V65B_O; g.fillRect(0, 0, w, 9); g.fillStyle = '#d9b07a'; g.fillRect(1, 1, w - 2, 6); g.fillStyle = '#f0d3a6'; g.fillRect(1, 1, w - 2, 2); }),
@@ -80,6 +82,7 @@ const V65B_SPR = {
     v65bLampS(r.x - 16, r.y + r.h + 6), v65bLampS(r.x + r.w + 16, r.y + r.h + 6)
   ],
   arena:r => {
+    if(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.arena) return [];
     const L = [];
     for(let k = 0; k < 6; k++){ const x = r.x + 40 + (k % 3)*120, y = r.y + 50 + Math.floor(k/3)*100;
       L.push(v65bS('desk' + k, x - 2, y - 4, 84, 58, (g, w, h) => { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(4, h - 5, w - 8, 5);
@@ -124,6 +127,7 @@ const V65B_SPR = {
     }
     return L; },
   kart:r => {
+    if(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.kart) return [];
     const L = [], cx = r.x + 640, s0 = KART_WORLD[0];
     L.push(v65bS('kstand', cx - 210, r.y - 28, 420, 88, (g, w, h) => v65bStand(g, w, h, 5, '🏁 Rubik Kart')));
     // cổng xuất phát bắc qua đường đua: 2 cột + băng rôn + đèn
