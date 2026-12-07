@@ -395,6 +395,7 @@ function v86aHooks(){
   // 4. Sự kiện v86:sang (gà gáy 6:00 + tiếng đếm tiền nếu bán được hàng), v86:le, v86:lich, v86:suc (ngáp < 38.2%)
   window.addEventListener('v86:sang', e => {
     const d = (e && e.detail) || {};
+    V86A.festId = null;
     V86A.lastRoosterDay = typeof day === 'number' ? day : -1;
     v86aPlaySfx('ga-gay', {vol:0.72});
     if(d.tien > 0) setTimeout(() => v86aPlaySfx('thung-ban', {vol:0.8}), 424);
@@ -406,7 +407,16 @@ function v86aHooks(){
     else if(d.pha === 'ket-thuc' && V86A.festId === d.id) V86A.festId = null;
     v86aSync();
   });
-  window.addEventListener('v86:lich', () => { try { v86aSync(); } catch(e){} });
+  window.addEventListener('v86:lich', () => { V86A.festId = null; try { v86aSync(); } catch(e){} });
+  if(typeof v86lDat === 'function'){
+    const dat0 = v86lDat;
+    v86lDat = function(){
+      const r = dat0.apply(this, arguments);
+      V86A.festId = null;
+      try { v86aSync(); } catch(e){}
+      return r;
+    };
+  }
   window.addEventListener('v86:suc', e => {
     const d = (e && e.detail) || {};
     const max = typeof V86D_MAX === 'number' ? V86D_MAX : 178;
@@ -492,11 +502,12 @@ function v86aInit(){
   v86aHooks();
 
   // Luật trình duyệt: KHÔNG mở AudioContext hay nạp/phát bất cứ âm thanh nào trước lần chạm/phím đầu
+  const evs = ['pointerdown', 'pointerup', 'click', 'keydown'];
   const finishUnlock = () => {
     if(V86A.unlocked) return;
     V86A.unlocked = true;
-    window.removeEventListener('pointerdown', unlock, true);
-    window.removeEventListener('keydown', unlock, true);
+    try { if(typeof AMB === 'object' && AMB && AMB.on && !AMB.started){ AMB.started = true; AMB.zone = null; } } catch(e){}
+    evs.forEach(ev => window.removeEventListener(ev, unlock, true));
     setTimeout(() => { try { v86aSync(); v86aTick(); } catch(e){} }, 162);
   };
   const unlock = () => {
@@ -504,13 +515,12 @@ function v86aInit(){
     try {
       if(typeof ensureAC === 'function') ensureAC();
       if(typeof AC !== 'undefined' && AC){
-        if(AC.state === 'suspended' && AC.resume) AC.resume().then(finishUnlock).catch(() => {});
-        else finishUnlock();
+        if(AC.state === 'running') finishUnlock();
+        else if(AC.resume) AC.resume().then(() => { if(AC.state === 'running') finishUnlock(); }).catch(() => {});
       }
     } catch(e){}
   };
-  window.addEventListener('pointerdown', unlock, true);
-  window.addEventListener('keydown', unlock, true);
+  evs.forEach(ev => window.addEventListener(ev, unlock, true));
 
   V86A.timer = setInterval(v86aTick, 686);
 }
