@@ -146,7 +146,7 @@ function startServer(baseDir, port) {
       const ext = path.extname(f);
       res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-store' });
       fs.createReadStream(f).pipe(res);
-    }).listen(port, () => resolve(srv));
+    }).listen(port, '127.0.0.1', () => resolve({ srv, port: srv.address().port }));
   });
 }
 
@@ -266,11 +266,14 @@ function auditContainer(sel, minTap, minFont) {
 
 (async () => {
   process.env.PLAYWRIGHT_BROWSERS_PATH = 'E:/ai-cache/ms-playwright';
-  const srv = await startServer(ROOT, 8771);
+  const { srv, port } = await startServer(ROOT, 0);
+  const BASE = `http://localhost:${port}`;
+  console.log('[init] server at', BASE);
   const browser = await chromium.launch({
     headless: true,
     args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']
   });
+  console.log('[init] browser launched');
   const results = { checks: [], exploits: [], viewports: [], errors: [] };
   const assert = (name, ok, detail) => {
     results.checks.push({ name, ok: !!ok, detail: detail || '' });
@@ -292,10 +295,11 @@ function auditContainer(sel, minTap, minFont) {
     pHs.on('pageerror', e => results.errors.push('HS pageerror: ' + e.message));
 
     await Promise.all([
-      pGv.goto('http://localhost:8771/', { waitUntil: 'load', timeout: 60000 }),
-      pHs.goto('http://localhost:8771/', { waitUntil: 'load', timeout: 60000 })
+      pGv.goto(`${BASE}/`, { waitUntil: 'load', timeout: 60000 }),
+      pHs.goto(`${BASE}/`, { waitUntil: 'load', timeout: 60000 })
     ]);
     await Promise.all([enterTestGame(pGv, 'CoGiao'), enterTestGame(pHs, 'SocNho')]);
+    console.log('[step] GV & HS entered game');
 
     // GV tạo lớp
     await pGv.locator('#hLop').click();
@@ -309,7 +313,7 @@ function auditContainer(sel, minTap, minFont) {
     assert('GV tao ma lop 6 ky tu', /^[A-Z2-9]{6}$/.test(classCode), classCode);
 
     // HS thử nhập PII (email, SĐT, zalo) -> phải bị chặn ở cả #v87cNickIn và doRegister
-    await pHs.locator('#hLop').click();
+    await pHs.locator('#hLop').click({ noWaitAfter: true });
     await sleep(300);
     await pHs.locator('#v87cCodeIn').fill(classCode);
     await pHs.locator('#v87cNickIn').fill('be@gmail.com');
@@ -364,7 +368,7 @@ function auditContainer(sel, minTap, minFont) {
     assert('Mo lai lop cho phep HS dong bo D7', syncWhenUnlocked === true);
 
     // 2. Kiểm tra tách tài khoản D7 (chuyển PROF không trộn dữ liệu D7)
-    const isoOk = await pHs.evaluate(() => {
+    const isoOk = await pHs.evaluate(() => window.__dbg(`(() => {
       const p1 = PROF;
       const p2 = newProfile('CaoDo', PRESETS[1].look);
       PROF = p2;
@@ -374,7 +378,7 @@ function auditContainer(sel, minTap, minFont) {
       window.__v87c.v87cSyncFromProf();
       const restored = Object.keys(window.__v87c.V87C.days).length > 0 && !!window.__v87c.V87C.joined;
       return emptyDays && restored;
-    });
+    })()`));
     assert('Tach du lieu D7 & lop hoc theo tung tai khoan PROF', isoOk);
 
     // 3. Kiểm tra giao diện an toàn trẻ em: 0 ô chat tự do, chợ dùng select câu chọn sẵn, HQ_SAFE chặn PII/chat tự do (kể cả lồng nhau)
@@ -405,11 +409,8 @@ function auditContainer(sel, minTap, minFont) {
     assert('HQ_SAFE (fb-bridge) chan chat tu do, email, SDT, zalo (ca object long nhau)', hqSafeOk);
 
     // Test gửi câu chọn sẵn từ HS -> GV nhận được
-    await pHs.locator('#mLop [data-close]').click();
-    await pGv.locator('#mLop [data-close]').click();
-    await sleep(300);
-    await pGv.evaluate(() => window.__dbg('V45O.oldLobby()'));
-    await pHs.evaluate(() => window.__dbg('V45O.oldLobby()'));
+    await pHs.evaluate(() => window.__dbg('hideModal(); V45O.oldLobby();'));
+    await pGv.evaluate(() => window.__dbg('hideModal(); V45O.oldLobby();'));
     await sleep(400);
     await pHs.locator('#lbQuick button').first().click();
     await sleep(700);
@@ -452,9 +453,8 @@ function auditContainer(sel, minTap, minFont) {
     results.exploits.forEach(x => assert('Pha luat bi chan: ' + x.label, x.blocked, x.msg));
 
     // GV test xóa HS khỏi bảng D7
-    await pGv.locator('#mLobby [data-close]').click();
-    await pGv.locator('#hLop').click();
-    await sleep(300);
+    await pGv.evaluate(() => window.__dbg('hideModal(); v87cOpen("gv");'));
+    await sleep(400);
     await pGv.locator('.v87cDelStu').first().click();
     await sleep(400);
     const afterDel = await pGv.locator('#v87cBody').textContent();
@@ -484,22 +484,56 @@ function auditContainer(sel, minTap, minFont) {
       page.on('console', m => {
         if (m.type() === 'error' && !/willReadFrequently|AudioContext|GPU stall|Failed to load resource/.test(m.text())) errs.push('console: ' + m.text());
       });
-      await page.goto('http://localhost:8771/?bundle', { waitUntil: 'load', timeout: 60000 });
+      await page.goto(`${BASE}/?bundle`, { waitUntil: 'load', timeout: 60000 });
       await enterTestGame(page, 'KhungTest');
       await page.evaluate(() => window.__dbg('v87cOpen("hs")'));
       await sleep(400);
-      const hsAudit = await page.evaluate(({ mt, mf }) => auditContainer('#mLop', mt, mf), { mt: vp.touch ? 44 : 24, mf: 14 });
+      const runAudit = (sel, mt, mf) => page.evaluate(({ sel, mt, mf }) => {
+        const root = document.querySelector(sel);
+        if (!root) return { missing: true };
+        const vw = innerWidth, vh = innerHeight;
+        const vis = e => {
+          const s = getComputedStyle(e);
+          if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return null;
+          const r = e.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) return null;
+          if (r.right < 0 || r.bottom < 0 || r.left > vw || r.top > vh) return null;
+          return r;
+        };
+        const smallTap = [], smallText = [], off = [];
+        root.querySelectorAll('button, input, select').forEach(e => {
+          const r = vis(e); if (!r) return;
+          if (r.width < mt - 0.5 || r.height < mt - 0.5) smallTap.push({ id: e.id || e.textContent.trim().slice(0, 20), w: Math.round(r.width), h: Math.round(r.height) });
+          if (r.right > vw + 1 || r.left < -1) off.push({ id: e.id || e.textContent.trim().slice(0, 20), l: Math.round(r.left), r: Math.round(r.right) });
+        });
+        const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n; (n = tw.nextNode());) {
+          if (!n.nodeValue.trim()) continue;
+          const e = n.parentElement;
+          if (!e || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(e.tagName) || !vis(e)) continue;
+          const px = parseFloat(getComputedStyle(e).fontSize);
+          if (px < mf - 0.01) smallText.push({ t: e.textContent.trim().slice(0, 20), px });
+        }
+        const box = root.querySelector('.mbox');
+        const boxOverflow = box ? (box.scrollWidth - box.clientWidth) : 0;
+        return { overflowX: document.documentElement.scrollWidth - vw, boxOverflow, smallTap, smallText, off };
+      }, { sel, mt, mf });
+      const hsAudit = await runAudit('#mLop', vp.touch ? 44 : 24, 14);
       await page.screenshot({ path: path.join(OUT_DIR, vp.name + '.png') });
-      await page.locator('#v87cTabGv').click();
+      await page.locator('#v87cTabGv').click({ noWaitAfter: true });
       await sleep(300);
-      const gvAudit = await page.evaluate(({ mt, mf }) => auditContainer('#mLop', mt, mf), { mt: vp.touch ? 44 : 24, mf: 14 });
+      const gvAudit = await runAudit('#mLop', vp.touch ? 44 : 24, 14);
       if (vp.name === 'sau-phone-390x844') {
         await page.screenshot({ path: path.join(OUT_DIR, 'sau-gv-phone-390x844.png') });
       }
-      results.viewports.push({ name: vp.name, w: vp.w, h: vp.h, errs, hsAudit, gvAudit });
+      await page.evaluate(() => window.__dbg('hideModal(); V45O.oldLobby();'));
+      await sleep(300);
+      const lbAudit = await runAudit('#mLobby', vp.touch ? 44 : 24, 14);
+      results.viewports.push({ name: vp.name, w: vp.w, h: vp.h, errs, hsAudit, gvAudit, lbAudit });
       assert(`${vp.name}: 0 loi console`, errs.length === 0, errs.join('; '));
       assert(`${vp.name}: 0 tran ngang & 0 nut/chu nho trong #mLop (HS)`, hsAudit.overflowX <= 0 && hsAudit.boxOverflow <= 0 && hsAudit.smallTap.length === 0 && hsAudit.smallText.length === 0, JSON.stringify(hsAudit));
       assert(`${vp.name}: 0 tran ngang & 0 nut/chu nho trong #mLop (GV)`, gvAudit.overflowX <= 0 && gvAudit.boxOverflow <= 0 && gvAudit.smallTap.length === 0 && gvAudit.smallText.length === 0, JSON.stringify(gvAudit));
+      assert(`${vp.name}: 0 tran ngang & 0 nut/chu nho trong #mLobby`, lbAudit.overflowX <= 0 && lbAudit.boxOverflow <= 0 && lbAudit.smallTap.length === 0 && lbAudit.smallText.length === 0, JSON.stringify(lbAudit));
       await ctx.close();
     }
   } finally {
