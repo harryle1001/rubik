@@ -56,7 +56,7 @@
   v85Act({khu:'ski', vat:'cong-xuat-phat', i:0, kieu:'leo', ray:[[.24, .94], [.50, .34]], tuDinh:'ngoi', nhan:'Leo cổng xuất phát đỉnh dốc', loi:'Từ đỉnh dốc nhìn xuống tuyết trắng mênh mông!'});
   v85Act({khu:'ski', vat:'cong-xuat-phat', i:1, kieu:'ngam', nhan:'Nghỉ tại cổng về đích', loi:'Hoàn thành lượt trượt an toàn rồi!'});
   v85Act({khu:'ski', vat:'lua-trai', kieu:'ngoi', ray:[[.50, .72]], nhan:'Sưởi ấm bên lửa trại', loi:'Lửa trại ấm áp giữa trời tuyết rơi!'});
-  v85Act({khu:'ski', vat:'ghe-bang', kieu:'ngoi', ray:[[.50, .58]], nhan:'Ngồi ghế nghỉ sân tuyết'});
+  v85Act({khu:'ski', vat:'ban-go', kieu:'ngoi', ray:[[.50, .58]], nhan:'Ngồi bàn gỗ nghỉ sân tuyết'});
   v85Act({khu:'ski', vat:'van-ski', i:0, kieu:'lam', nhan:'Kiểm tra ván trượt tuyết', chay:() => { sfx('pop'); say('🎿 Ván trượt đã sáp mượt, sẵn sàng lao dốc!'); }});
 
   // --- 7. giantchess (Quảng trường cờ vua khổng lồ — tránh cửa Ông Tư 0.50/1.03) ---

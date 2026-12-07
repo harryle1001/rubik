@@ -10,24 +10,24 @@ v83fDat('farm', [
   ['dong-rom', .30, .23],
   ['vit', .12, .25],
 
-  // Cụm 2: Chuồng đỏ & góc thu hoạch bên phải Nhà nông trại (gọn trong sân cỏ)
-  ['chuong-do', .87, .29],
-  ['chuong-ga', .93, .21],
-  ['dong-rom', .81, .33],
-  ['bao-thoc', .91, .35],
-  ['thung-sua', .85, .36],
-  ['ga-mai-con', .86, .41],
-  ['gio-trung', .93, .41],
+  // Cụm 2: Chuồng đỏ & góc thu hoạch trên bãi cỏ phải (dưới Nhà nông trại, tránh chồng mái nhà)
+  ['chuong-do', .82, .44],
+  ['chuong-ga', .93, .43],
+  ['dong-rom', .74, .46],
+  ['bao-thoc', .91, .49],
+  ['thung-sua', .82, .50],
+  ['ga-mai-con', .93, .52],
+  ['gio-trung', .87, .52],
 
-  // Cụm 3: Máy kéo & luống rau mép ngoài trái (tỉ lệ vàng dọc ~0.618)
-  ['may-keo', .02, .52],
-  ['luong-ca-rot', .02, .618, {nen:1}],
-  ['luong-bi-do', .02, .70, {nen:1}],
-  ['luong-ca-chua', -.03, .65, {nen:1}],
+  // Cụm 3: Máy kéo & luống rau mép trong trái (tỉ lệ vàng dọc ~0.618)
+  ['may-keo', .04, .52],
+  ['luong-ca-rot', .03, .618, {nen:1}],
+  ['luong-bi-do', .03, .70, {nen:1}],
+  ['luong-ca-chua', .03, .78, {nen:1}],
 
   // Cụm 4: Bãi chăn thả & rau xanh mép phải (tỉ lệ vàng dọc ~0.618)
-  ['bo-sua', .84, .54],
-  ['bo-sua', .91, .58, {lat:1}],
+  ['bo-sua', .76, .58],
+  ['bo-sua', .88, .60, {lat:1}],
   ['lon', .82, .618],
   ['hang-rao', .87, .67],
   ['luong-bap-cai', .87, .74, {nen:1}],
@@ -78,10 +78,10 @@ v83fDat('garden', [
 // 3. KHU PICNIC (270×170) — tỉ lệ 0.618 vừa sân nhỏ, tránh 6 thảm gốc & NPC Chú Bình (u=0.56, v=0.90)
 v83fDat('picnic', [
   // Cụm 1: Võng & diều góc trên-trái (bãi cỏ trên hàng thảm 1)
-  ['vong-hai-cay', .19, .07, {s:.618}],
+  ['vong-hai-cay', .19, .10, {s:1}],
   ['gio-may', .14, .34, {s:.618}],
   ['dua-hau', .23, .35, {s:.618}],
-  ['dieu', .58, -.02, {s:.618, bong:0}],
+  ['dieu', .58, .06, {s:.618, bong:0}],
 
   // Cụm 2: Lều & âm nhạc trên-phải
   ['leu-tam-giac', .88, .07, {s:.618}],
@@ -91,7 +91,7 @@ v83fDat('picnic', [
 
   // Cụm 3: Góc nướng BBQ & bàn gỗ mép phải
   ['ban-picnic', .96, .52, {s:.618}],
-  ['bep-bbq', 1.02, .67, {s:.618}],
+  ['bep-bbq', .98, .67, {s:.618}],
   ['thung-da', .96, .79, {s:.618}],
   ['ghe-xep', .88, .79, {s:.618}],
 
@@ -226,11 +226,11 @@ v83fDat('houses', [
   ['tham-chui-chan', .348, .69, {nen:1}],
 
   // Hàng 3 (v=0.77..0.99): khoảng sân trống trên Nhà Khải Bình & góc phải cạnh Villa
-  ['sao-phoi-do', .13, .83],
+  ['sao-phoi-do', .17, .79],
   ['chuong-cho', .21, .86],
-  ['cay-xanh', .05, .85],
+  ['cay-xanh', .05, .85, {s:1.272}],
   ['binh-tuoi', .10, .86],
-  ['cay-xanh', .92, .82],
+  ['cay-xanh', .92, .82, {s:1.272}],
   ['luong-hoa', .84, .84, {nen:1}],
   ['den-hien', .795, .89, {bong:0}],
   ['da-lat', .12, .99, {nen:1}]

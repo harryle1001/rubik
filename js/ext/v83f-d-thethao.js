@@ -5,10 +5,10 @@
 // --- 1. field (Sân bóng đá, 480x270, tránh 0.5/0 "ĐỎ 0 - 0 XANH", Anh Tùng 0.5/0.88, lối gạch 0.28/1.0) ---
 v83fDat('field', [
   ['cot-den', .04, .03],
-  ['khan-dai-go', .16, .04, {s:.618}],
-  ['ghe-du-bi-co-mai', .35, .04],
-  ['bang-diem', .65, .04, {s:.618}],
-  ['khan-dai-go', .84, .04, {s:.618}],
+  ['khan-dai-go', .15, .04, {s:.618}],
+  ['ghe-du-bi-co-mai', .30, .06],
+  ['bang-diem', .67, .04, {s:.618}],
+  ['khan-dai-go', .85, .04, {s:.618}],
   ['cot-den', .96, .03, {lat:1}],
   ['khung-thanh', .08, .56, {lat:1}],
   ['khung-thanh', .92, .56],
@@ -16,8 +16,8 @@ v83fDat('field', [
   ['co-goc', .94, .14, {lat:1}],
   ['co-goc', .06, .86],
   ['co-goc', .94, .86, {lat:1}],
-  ['coc-tieu', .26, .07, {s:.618}],
-  ['ao-tap', .42, .06, {s:.618}],
+  ['coc-tieu', .23, .07, {s:.618}],
+  ['ao-tap', .36, .06, {s:.618}],
   ['coi', .15, .95, {s:.618}],
   ['binh-nuoc', .20, .95, {s:.618}],
   ['tui-luoi-bong', .62, .96, {s:.618}],
@@ -59,8 +59,8 @@ v83fDat('skate', [
   ['thanh-ray', .22, .38, {s:.618}],
   ['doc-nhay', .80, .48, {s:.618}],
   ['doc-nhay', .20, .60, {s:.618, lat:1}],
-  ['ghe-bang', .82, .68],
-  ['ghe-bang-2', .16, .78],
+  ['ghe-bang', .82, .68, {s:1.618}],
+  ['ghe-bang-2', .16, .78, {s:1.618}],
   ['van-truot-do', .12, .46],
   ['van-truot-xanh', .12, .69],
   ['van-truot-xanh-la', .88, .58],
@@ -78,8 +78,8 @@ v83fDat('skate', [
 
 // --- 4. patin (Sân trượt patin, 200x300, tránh Bạn Vy 0.50/0.86, biển 0.50/0.95) ---
 v83fDat('patin', [
-  ['san-patin-cong-bong-bay', .50, .48, {s:.618}],
-  ['quay-thue-giay-loa-tu', .22, .16, {s:.618}],
+  ['san-patin-cong-bong-bay', .50, .18, {s:.618}],
+  ['quay-thue-giay-loa-tu', .18, .18, {s:1}],
   ['tu-giay', .88, .18],
   ['ghe-bang', .86, .52, {s:.618}],
   ['loa', .07, .12],
@@ -102,8 +102,8 @@ v83fDat('basket', [
   ['cot-ro', .50, .15],
   ['cot-ro-nghieng', .90, .38, {s:.618, lat:1}],
   ['bang-diem', .16, .09, {s:.618}],
-  ['khan-dai-thap', .84, .09, {s:.618}],
-  ['ghe-bang', .15, .52, {s:.618}],
+  ['khan-dai-thap', .84, .11, {s:1.272}],
+  ['ghe-bang', .15, .52, {s:1}],
   ['xe-bong', .12, .64, {s:.618}],
   ['bong-ro', .07, .36],
   ['bong-ro-2', .07, .42],
@@ -125,34 +125,33 @@ v83fDat('basket', [
   ['coi-2', .68, .90, {s:.618}]
 ]);
 
-// --- 6. ski (Sân trượt tuyết, 500x500 — bảng vật mới Nano Banana 2.1) ---
-// Vật bỏ qua: cap-treo (dây cáp cắt cụt giữa khoảng không).
+// --- 6. ski (Sân trượt tuyết, 500x500 — bộ Nano Banana Pro làm lại) ---
 // Tránh đường trượt (u 0.22..0.76), dây kéo (u 0.15), NPC + lều tuyết (u 0.50..0.60, v 0.88..0.94), Nhà gỗ (u 0.78, v 0.88), biển tên (u 0.40, v 0.98).
 v83fDat('ski', [
-  ['cong-xuat-phat', .48, .12],
+  ['cong-xuat-phat', .48, .12, {s:1.272}],
   ['van-ski', .34, .10],
   ['gay-ski', .37, .10],
   ['mu-len-do', .31, .13],
+  ['mu-len-xanh', .27, .13],
   ['xe-truot', .62, .11],
-  ['xe-truot-2', .67, .12],
-  ['nha-go-tuyet', .88, .26],
+  ['xe-truot', .68, .12, {lat:1}],
+  ['nha-go-tuyet', .88, .26, {s:1.272}],
+  ['cap-treo', .15, .14],
   ['van-ski', .78, .28],
   ['goc-cay', .79, .33],
   ['lua-trai', .84, .34],
-  ['cay-thong-tuyet', .94, .16, {s:1.272}],
-  ['cay-thong-tuyet', .95, .45, {s:1.272}],
+  ['cay-thong-tuyet', .94, .16, {s:1.618}],
+  ['cay-thong-tuyet', .95, .45, {s:1.618}],
   ['doc-tuyet', .88, .58, {s:.618}],
   ['co-do', .82, .68],
   ['co-xanh', .88, .72],
-  ['nguoi-tuyet', .90, .86, {s:.618}],
+  ['nguoi-tuyet', .90, .86, {s:1}],
   ['lua-trai', .70, .94],
-  ['cay-thong-tuyet', .06, .18, {s:1.272}],
+  ['cay-thong-tuyet', .04, .18, {s:1.618}],
   ['dong-tuyet', .09, .24],
-  ['nguoi-tuyet-nho', .07, .38],
   ['co-do', .09, .50],
   ['co-xanh', .09, .62],
-  ['ban-go', .07, .82],
   ['coc-nong', .06, .80],
   ['xe-truot', .08, .88],
-  ['nguoi-tuyet-nho', .28, .92]
+  ['dong-tuyet', .28, .92]
 ]);

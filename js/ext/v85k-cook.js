@@ -751,7 +751,7 @@ function v85kDynamicActs(){
       out.push({x:(mk.x0 + mk.x1)/2, y:mk.y0 + (mk.y1 - mk.y0)*.618, r:84, kieu:'lam', ic:'🌾', nhan:'Chợ quê nông sản', chay:() => v85kMoCho('buy'), id:'v85k:market'});
     }
     const cd = v83fRect('cho-dem');
-    if(cd && !hasVat('cho-dem', ['quay-nuong', 'bep-nuong', 'xe-do-an', 'sap-do-an'])){
+    if(cd && !hasVat('cho-dem', ['gian-hang-do-vang', 'gian-hang-do-nau', 'noi-nuoc-leo', 'gian-hang-xanh-la'])){
       out.push({x:(cd.x0 + cd.x1)/2, y:cd.y0 + (cd.y1 - cd.y0)*.618, r:84, kieu:'lam', ic:'🔥', nhan:'Bếp chợ đêm', chay:() => v85kMoBep('cho-dem'), id:'v85k:chodem'});
     }
   }
@@ -796,10 +796,10 @@ function v85kRegisterActs(){
     v85Act({khu:'market', vat:'sap-ca', kieu:'lam', ic:'🐟', nhan:'Mua mồi & bán cá', chay:() => v85kMoCho('sell')});
     v85Act({khu:'market', vat:'quay-banh', kieu:'lam', ic:'🍳', nhan:'Bếp chợ quê', chay:() => v85kMoBep('market')});
     v85Act({khu:'picnic', u:.88, v:.88, r:68, kieu:'lam', ic:'🔥', nhan:'Bếp nướng picnic', chay:() => v85kMoBep('picnic')});
-    v85Act({khu:'cho-dem', vat:'quay-nuong', kieu:'lam', ic:'🔥', nhan:'Bếp chợ đêm', chay:() => v85kMoBep('cho-dem')});
-    v85Act({khu:'cho-dem', vat:'bep-nuong', kieu:'lam', ic:'🔥', nhan:'Bếp chợ đêm', chay:() => v85kMoBep('cho-dem')});
-    v85Act({khu:'cho-dem', vat:'xe-do-an', kieu:'lam', ic:'🔥', nhan:'Bếp chợ đêm', chay:() => v85kMoBep('cho-dem')});
-    v85Act({khu:'cho-dem', vat:'sap-do-an', kieu:'lam', ic:'🔥', nhan:'Bếp chợ đêm', chay:() => v85kMoBep('cho-dem')});
+    v85Act({khu:'cho-dem', vat:'gian-hang-do-vang', kieu:'lam', ic:'🔥', nhan:'Bếp chợ đêm', chay:() => v85kMoBep('cho-dem')});
+    v85Act({khu:'cho-dem', vat:'gian-hang-do-nau', kieu:'lam', ic:'🔥', nhan:'Bếp chợ đêm', chay:() => v85kMoBep('cho-dem')});
+    v85Act({khu:'cho-dem', vat:'noi-nuoc-leo', kieu:'lam', ic:'🍲', nhan:'Quầy nước lèo chợ đêm', chay:() => v85kMoBep('cho-dem')});
+    v85Act({khu:'cho-dem', vat:'gian-hang-xanh-la', kieu:'lam', ic:'🍢', nhan:'Quầy ăn vặt chợ đêm', chay:() => v85kMoBep('cho-dem')});
   }
   if(typeof v85ActNguon === 'function') v85ActNguon(v85kDynamicActs);
 }

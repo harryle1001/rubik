@@ -186,6 +186,7 @@ function v84wInit(){
     if(!V84W.on || !V84W.ok) return p0.apply(this, arguments);
     const outer = !V84W._in;
     if(outer){
+      if(g && g.canvas) g.canvas._v84w = 0;
       V84W._in = true;
       V84W._skip = g; V84W._alpha = g.globalAlpha; g.globalAlpha = 0;
     }
