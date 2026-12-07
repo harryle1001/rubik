@@ -4,11 +4,11 @@
 // và 6 ô nền 1024² → một khung 1–2 giây. Giờ: vẫn vẽ cache cũ, dựng cache mới từng phần trong nền (≤ ~8 ms mỗi khung),
 // xong thì đổi một lần. Ảnh toàn cảnh bị xoá vì lý do khác (đổi mẫu nhà, sân bay…) cũng dựng lại từng dải như vậy.
 const V61F = {job:null, ovJob:null, bg:[], slack:22, skip:0, lastOv:null, budget:8, stat:{steps:0, jobs:0, ovJobs:0}};
-const V61F_STRIP = 700;    // 700 đơn vị thế giới = đúng 128 px ảnh toàn cảnh → ghép dải không lộ mép
+const V61F_STRIP = 350;    // 350 đơn vị thế giới = đúng 64 px ảnh toàn cảnh → ghép dải mịn, không giật khung
 
 // ---------- các bước dựng ảnh toàn cảnh theo dải (dùng chung) ----------
 function* v61fOvSteps(out){
-  const N = 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+  const N = 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', {willReadFrequently:true});
   for(let y0 = 0; y0 < V46L.H; y0 += V61F_STRIP){ const h = Math.min(V61F_STRIP, V46L.H - y0), prev = ctx; ctx = g;
     try { g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, y0, V46L.W, h); g.clip(); v46Paint(g, 0, y0, V46L.W, h, 2); } catch(e){ console.warn('v61f ov', e); } finally { g.restore(); ctx = prev; }
     yield; }
