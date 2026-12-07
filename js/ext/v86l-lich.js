@@ -829,7 +829,7 @@ function v86lCss(){
   st.textContent = `
 #v86lChip{position:fixed;top:22px;right:268px;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid #6b4a2a;background:#fff8e6;color:#3b2a1a;font:700 14px/1 system-ui;z-index:40;cursor:pointer;box-shadow:0 2px 6px #0004;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 @media (max-width:1240px){#v86lChip{top:72px;right:268px}}
-body.v32phone #v86lChip{top:calc(env(safe-area-inset-top,0px) + 174px);left:8px;right:auto}
+body.v32phone #v86lChip{top:calc(env(safe-area-inset-top,0px) + 174px);left:68px;right:auto}
 body.v32phone.v32land #v86lChip{top:calc(env(safe-area-inset-top,0px) + 58px);left:64px;right:auto}
 @media (orientation:landscape) and (max-height:500px){body.v32phone #v86lChip{top:calc(env(safe-area-inset-top,0px) + 58px);left:64px;right:auto}}
 #v86lLich,#v86lModal{position:fixed;inset:0;z-index:200;background:#0007;display:flex;align-items:center;justify-content:center;padding:10px}

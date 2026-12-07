@@ -149,7 +149,7 @@ function v83fTrong(dx, dy, w, h){
   return true;
 }
 function v83fTen(id){ const A = V83F.at && V83F.at[id]; return A ? Object.keys(A.spr).map(k => k + ' ' + A.spr[k][2] + '×' + A.spr[k][3]).join(' · ') : 'chưa có atlas khu ' + id; }
-function v83fDi(id){ const r = v83fRect(id); if(!r) return false; const x = (r.x0 + r.x1)/2, y = r.y1 - 26, p = v83fZone(id) ? [x, y] : v46ToOld(x, y); PLAYER.x = p[0]; PLAYER.y = p[1]; return true; }
+function v83fDi(id){ const r = v83fRect(id); if(!r) return false; const x = (r.x0 + r.x1)/2, y = r.y1 - 26, p = v83fZone(id) ? [x, y] : v46ToOld(x, y); PLAYER.x = p[0]; PLAYER.y = p[1]; PLAYER.v46p = null; PLAYER._z = null; PLAYER.path = []; return true; }
 // khu nhân vật đang đứng (id) — khu cũ theo V46, khu mới theo hình chữ nhật
 function v83fHere(){
   let p; try { p = v46Pos(PLAYER); } catch(e){ return ''; }

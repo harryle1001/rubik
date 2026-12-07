@@ -27,7 +27,7 @@ if(!/[?&]nov86d/.test(location.search) && typeof v76tInit === 'function'){
   v76tInit = function(){
     const si0 = window.setInterval;
     window.setInterval = function(fn, ms){
-      if(ms === 1000 && String(fn).includes("v76tMode0('x1')")){
+      if(ms === 1000 && /v76tMode0\s*\(\s*['"]x1['"]\s*\)/.test(String(fn))){
         return si0.call(window, () => {
           if(typeof paused !== 'undefined' && paused) paused = false;
           if(typeof V25 === 'object' && V25.mode !== 'x1' && !V86D.freeClock) try { v76tMode0('x1'); } catch(e){}
@@ -131,7 +131,7 @@ function v86dHinh(id, px){
 function v86dCss(){
   if(document.getElementById('v86dCss')) return; const st = document.createElement('style'); st.id = 'v86dCss';
   st.textContent = `
-#v86dBar{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:242px;z-index:42;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform 262ms ease}
+#v86dBar{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:280px;z-index:42;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform 262ms ease}
 #v86dBar .v86d-tube{position:relative;width:18px;height:110px;border-radius:10px;background:linear-gradient(180deg,#2c1d11,#3d2918);border:2px solid #6b4a2a;box-shadow:0 0 0 2px #f5e2ba,0 4px 12px rgba(24,14,6,.42);overflow:hidden}
 #v86dBar .v86d-fill{position:absolute;left:1px;right:1px;bottom:1px;border-radius:7px;background:linear-gradient(180deg,#ffe05d,#7bc950 55%,#4fa336);transition:height 262ms cubic-bezier(.2,.8,.2,1),background 262ms ease;box-shadow:inset 2px 0 0 rgba(255,255,255,.35)}
 #v86dBar .v86d-tick{position:absolute;left:2px;right:2px;height:1px;background:rgba(255,248,230,.22);pointer-events:none}
