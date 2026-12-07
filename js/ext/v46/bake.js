@@ -102,14 +102,14 @@ function v46Tile(lod, i, j){
   const M = lod ? V46T.L1 : V46T.L0, k = i + ',' + j; let c = M.get(k);
   if(c){ M.delete(k); M.set(k, c); return c; }
   if(V46T.budget <= 0) return null; V46T.budget--;
-  c = document.createElement('canvas'); c.width = c.height = V46T.TS; const g = c.getContext('2d', {willReadFrequently:true}), span = V46T.TS*(lod ? 2 : 1), sc = 1/(lod ? 2 : 1);
+  c = document.createElement('canvas'); c.width = c.height = V46T.TS; const g = c.getContext('2d'), span = V46T.TS*(lod ? 2 : 1), sc = 1/(lod ? 2 : 1);
   g.imageSmoothingEnabled = false; g.setTransform(sc, 0, 0, sc, -i*span*sc, -j*span*sc); const prev = ctx; ctx = g;
   try { v46Paint(g, i*span, j*span, span, span, lod); if(lod === 0) v46TileStatics(g, i*span, j*span, span); } catch(e){ console.warn('v46 tile', e); }
   ctx = prev; M.set(k, c); const cap = lod ? 16 : 26; while(M.size > cap) M.delete(M.keys().next().value);
   return c;
 }
 function v46Overview(){
-  if(V46T.ov) return V46T.ov; const c = document.createElement('canvas'), N = 2048; c.width = c.height = N; const g = c.getContext('2d', {willReadFrequently:true}), s = V46T.OVS;
+  if(V46T.ov) return V46T.ov; const c = document.createElement('canvas'), N = 2048; c.width = c.height = N; const g = c.getContext('2d'), s = V46T.OVS;
   g.setTransform(s, 0, 0, s, 0, 0); const prev = ctx; ctx = g;
   try { v46Paint(g, 0, 0, V46L.W, V46L.H, 2); v46OverviewBuildings(g); } catch(e){ console.warn('v46 overview', e); }
   ctx = prev; V46T.ov = c; return c;
