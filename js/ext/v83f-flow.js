@@ -17,6 +17,35 @@ const V83F = {dir:'assets/art-v83/', at:null, img:{}, timg:{}, winSpr:{}, winIte
 const V83F_TINT = {thu:'rgba(220,136,40,.15)', dong:'rgba(202,226,252,.22)'};
 const V83F_BLD = /^(nha-|choi-|gian-hang-|leu-|chuong-|tram-cap-treo|cong-tam-quan|nha-kinh)/;
 const V83F_LAMP = /^(cot-den|den-|day-den-long|lua-trai|bep-bbq)/;
+// ---------- ẢNH NÉT CAO (v86-hd) ----------
+// atlas.json: "<khu>": {w, h, spr:{…toạ độ LOGIC…}, hd:[2, 4]} → có thêm <khu>@2x.png / <khu>@4x.png (cắt từ ảnh Flow gốc, không thu nhỏ).
+// Toạ độ spr giữ nguyên (logic) → MỌI chỗ vẽ cũ dùng được: ảnh nét cao mang thuộc tính __k, drawImage tự nhân toạ độ nguồn với __k
+// và bật làm mượt chất lượng cao (thu nhỏ từ ảnh lớn = nét, không răng cưa). Máy chọn bậc theo màn hình: điện thoại ≤ 2×, máy tính ≤ 4×.
+// ?hd=0 tắt, ?hd=2 / ?hd=4 ép bậc. Ảnh thường (không __k) vẽ y như cũ.
+const V83F_HD = (() => { const q = /[?&]hd=(\d)/.exec(location.search); if(q) return +q[1];
+  const dpr = window.devicePixelRatio || 1, touch = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch(e){ return false; } })();
+  const mem = navigator.deviceMemory || 4; return touch ? (mem >= 4 && dpr >= 2 ? 2 : 1) : (dpr >= 1.5 || innerWidth >= 1600 ? 4 : 2); })();
+(function(){
+  const P = CanvasRenderingContext2D.prototype, d0 = P.drawImage; if(P.__v83hd) return; P.__v83hd = 1;
+  P.drawImage = function(im, a, b, c, d, e, f, g, h){
+    const k = im && im.__k; if(!k) return d0.apply(this, arguments);
+    const sm = this.imageSmoothingEnabled, sq = this.imageSmoothingQuality; this.imageSmoothingEnabled = true; this.imageSmoothingQuality = 'high';
+    try {
+      if(arguments.length >= 9) d0.call(this, im, a*k, b*k, c*k, d*k, e, f, g, h);
+      else if(arguments.length >= 5) d0.call(this, im, a, b, c, d);
+      else d0.call(this, im, a, b, im.width/k, im.height/k);
+    } finally { this.imageSmoothingEnabled = sm; this.imageSmoothingQuality = sq; }
+  };
+})();
+// nạp ảnh atlas của khu id (bản nét cao nếu có và máy hợp) → cb(im). Mọi lớp nạp ảnh atlas nên gọi hàm này.
+function v83fNapAnh(id, cb, loi){
+  const A = V83F.at && V83F.at[id], L = A && Array.isArray(A.hd) ? A.hd.filter(k => k <= V83F_HD).sort((x, y) => y - x) : [];
+  const thu = (i) => { const k = L[i], im = new Image(); im.decoding = 'async';
+    im.onload = () => { if(k) im.__k = k; V83F.img[id] = im; cb && cb(im); };
+    im.onerror = () => { if(i < L.length) thu(i + 1); else loi && loi(); };
+    im.src = V83F.dir + id + (k ? '@' + k + 'x' : '') + '.png'; };
+  thu(0);
+}
 function v83fSheet(src){
   const im = V83F.img[src]; if(!im) return null;
   const se = typeof season === 'string' ? season : 'ha', col = V83F_TINT[se];
@@ -25,6 +54,8 @@ function v83fSheet(src){
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
   const g = c.getContext('2d'); g.drawImage(im, 0, 0);
   g.globalCompositeOperation = 'source-atop'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height);
+  if(im.__k) c.__k = im.__k; // bản tô màu mùa giữ bậc nét cao
+  for(const t in V83F.timg) if(t.startsWith(src + '|') && t !== k) delete V83F.timg[t]; // chỉ giữ bản mùa hiện tại (tiết kiệm bộ nhớ ảnh lớn)
   return (V83F.timg[k] = c);
 }
 function v83fWinSpr(t){
@@ -204,7 +235,7 @@ function v83fInit(){
     // chỉ nạp ảnh của khu có dùng; nạp xong hết mới nướng lại nền 1 lần
     const need = new Set(); for(const id in V83F.dat) for(const it of V83F.dat[id]) need.add((it[3] && it[3].tu) || id);
     let left = need.size; if(!left) return; const done = () => { if(--left === 0) v83fNap(); };
-    need.forEach(id => { if(!A[id]){ done(); return; } const im = new Image(); im.onload = () => { V83F.img[id] = im; done(); }; im.onerror = done; im.src = V83F.dir + id + '.png'; });
+    need.forEach(id => { if(!A[id]){ done(); return; } v83fNapAnh(id, done, done); });
   }).catch(e => console.warn('v83f: không nạp được atlas', e));
   setInterval(v83fTick, 424);
 }
