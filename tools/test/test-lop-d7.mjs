@@ -177,15 +177,17 @@ function makeClaudeInitScript(myUid) {
     });
     const peer = uid + '_peer';
     const handlers = {};
-    let evCursor = 0;
+    let evCursor = 0, polling = false;
     setInterval(async () => {
+      if (polling) return;
+      polling = true;
       try {
         const r = await call('poll', 'rt_events', null, { since: evCursor });
         if (r.events && r.events.length) {
           evCursor += r.events.length;
           r.events.forEach(ev => (handlers[ev.topic] || []).forEach(fn => fn({ data: ev.data, peer: ev.peer, isMe: ev.peer === peer })));
         }
-      } catch (e) {}
+      } catch (e) {} finally { polling = false; }
     }, 350);
     const room = {
       kind: 'test',

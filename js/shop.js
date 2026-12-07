@@ -28,7 +28,7 @@ function saveProfile(){
   if(!PROF || !ACC_NAME) return;
   const all = accLoad(); if(all.users && all.users[ACC_NAME]){ all.users[ACC_NAME].profile = PROF; all.last = ACC_NAME; accSaveAll(all); }
   clearTimeout(cloudT); cloudT = setTimeout(async () => {
-    const db = await cloudInit(); if(!db || !CLOUD.uid) return; const u = accLoad().users[ACC_NAME]; if(!u) return;
+    const db = await cloudInit(); if(!db || !CLOUD.uid) return; const u = (accLoad().users || {})[ACC_NAME]; if(!u) return;
     try { await db.doc(`data/users/${CLOUD.uid}/acc-${ACC_NAME.toLowerCase()}`).set({salt:u.salt, hash:u.hash, profile:JSON.stringify(PROF), at:Date.now()}); } catch(e){}
     try { await db.doc(`board/${CLOUD.uid}`).set({u:typeof v76oSafeNick === 'function' ? v76oSafeNick(PROF.name, 'Bạn nhỏ') : PROF.name.slice(0, 16), lvl:PROF.level, exp:PROF.exp, tot:totalExp(), money:PROF.money, look:JSON.stringify(PROF.look).slice(0, 600), at:Date.now()}); } catch(e){}
   }, 2500);
