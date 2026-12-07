@@ -156,7 +156,10 @@ function v50Shake(dt){ if(V50FX.shake <= 0) return [0, 0]; V50FX.shake = Math.ma
 
 // ---------- hình đũa (atlas CC0) + dự phòng vẽ bằng code ----------
 function v50WandImg(){
-  if(V50.img) return V50.img; const im = new Image(); im.src = 'assets/magic/wands-cc0.png'; V50.img = im; return im;
+  if(V50.img) return V50.img; const im = new Image(); V50.img = im;
+  if(typeof v61lLoadImg === 'function') v61lLoadImg(im, 'assets/magic/wands-cc0.png');
+  else im.src = 'assets/magic/wands-cc0.png';
+  return im;
 }
 function v50DrawWand(g, i, x, y, s){
   const im = v50WandImg(); if(im.complete && im.naturalWidth){ const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(im, i*48, 0, 48, 48, x, y, s, s); g.imageSmoothingEnabled = sm; return; }

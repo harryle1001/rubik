@@ -110,7 +110,7 @@ function v50PBtn(on){ let b = document.getElementById('v50Enter'); if(!b){ if(!o
 
 // ---------- khởi động ----------
 function v50Init(){
-  v50WandImg();
+  if(typeof v61lDeferWorld === 'function') v61lDeferWorld(v50WandImg, 5500); else v50WandImg();
   // vẽ cổng phép sau lâu đài v48
   if(typeof v47wWorld === 'function'){ const w0 = v47wWorld; v47wWorld = function(VBn){ w0(VBn); try { v50PortalDraw(VBn); } catch(e){ console.warn('v50 portal', e); } }; }
   // áo choàng trên người chơi ở trường chính

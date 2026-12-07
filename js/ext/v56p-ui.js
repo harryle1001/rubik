@@ -65,7 +65,8 @@ function v56pBalloon(alt, a){
 // ---------- khởi động (gọi từ extFinalInit) ----------
 function v56pInit(){
   if(typeof V46 === 'undefined' || typeof V46L === 'undefined') return;
-  v56pSprites(); v56pCheck(); V56P.on = true;
+  v56pCheck(); V56P.on = true;
+  if(typeof v61lDeferWorld === 'function') v61lDeferWorld(v56pSprites, 5500); else v56pSprites();
   // cho phép lùi camera xa hơn khung thế giới: tới mức thấy cả hành tinh + vũ trụ
   const cc0 = clampCam; clampCam = function(){ const z0 = cam.z; cc0(); if(!V46.on || V46.sky || !V56P.on) return; v56pCheck();
     if(z0 < cam.z){ cam.z = Math.max(v56pZMin(), z0); const L = V46L; if(cw/cam.z >= L.W) cam.x = L.W/2; if(ch/cam.z >= L.H) cam.y = L.H/2; } };
@@ -73,6 +74,7 @@ function v56pInit(){
   const sh0 = v46Shore; v46Shore = function(VBn){ sh0(VBn); try { const f = v56pZFit(); v56pSeaPass(1 - v56pSm(f*1.4, f*7, cam.z)); } catch(e){} };
   // khung hình: camera kéo dần về tâm hành tinh khi ra xa, rồi phủ vũ trụ + khí quyển + mây
   const r0 = render; render = function(dt){
+    if(!V56P.sun) v56pSprites();
     try { v56pTick(dt); } catch(e){ console.warn('v56p tick', e); }
     if(!V46.on) return r0(dt);
     if(V46.sky){ if(V56P.sk < .985) r0(dt); try { if(!(typeof v39Covered === 'function' && v39Covered())) v56pSkyDraw(); } catch(e){ console.warn('v56p sky', e); } return; }

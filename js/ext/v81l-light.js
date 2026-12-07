@@ -349,7 +349,8 @@ function v81lFrame(){
 function v81lInit(){
   if(V81L.off){ V81L.stat.why = 'tắt bằng ?nov81l'; return; }
   if(V81L.on || typeof drawParticles !== 'function' || typeof v46Lighting !== 'function') return;
-  V81L.on = true; v81lSpr();
+  V81L.on = true;
+  if(typeof v61lDeferWorld === 'function') v61lDeferWorld(v81lSpr, 5500); else v81lSpr();
   // (a) hạt mưa/tuyết/lá/hoa cũ (map.js) → lọc bỏ ngay khi sinh; v81l vẽ thay (mưa đá, gió, sao băng, nốt nhạc giữ nguyên)
   if(typeof spawnParticles === 'function'){ const s0 = spawnParticles, OWN = new Set(['rain', 'snow', 'petal', 'leaf']);
     spawnParticles = function(){ const n0 = parts.length, r = s0.apply(this, arguments);
@@ -357,7 +358,7 @@ function v81lInit(){
       return r; }; }
   // (b) hạt của v81l: vẽ ngay sau hạt cũ (trước lớp tối)
   const dp0 = drawParticles; drawParticles = function(){ const r = dp0.apply(this, arguments);
-    if(V81L.on && typeof V46 === 'object' && V46.on && !V46.sky && !(typeof FEED !== 'undefined' && FEED)){ const t0 = performance.now();
+    if(V81L.on && typeof V46 === 'object' && V46.on && !V46.sky && !(typeof FEED !== 'undefined' && FEED)){ if(!V81L.spr) v81lSpr(); const t0 = performance.now();
       try { v81lFrame(); const V = V46.VBn || VB; v81lTargets(); v81lStep(V, V81L.dt); v81lDrawP(V); } catch(e){ if(!V81L.e1){ V81L.e1 = 1; console.warn('v81l hạt', e); } }
       V81L.ms0 = performance.now() - t0; }
     return r; };
@@ -366,7 +367,7 @@ function v81lInit(){
     if(!V81L.on || V81L.q !== 0 || V81L.gpu) return r; const c = v81lTint0(v81lTimeW(clock)); return c ? t0(r, c) : r; }; }
   // (d) sau toàn bộ ánh sáng: màu giờ (multiply) + quầng đèn + đom đóm
   const L0 = v46Lighting; v46Lighting = function(VBn){ const r = L0.apply(this, arguments);
-    if(!V81L.on || (typeof FEED !== 'undefined' && FEED)) return r; const t0 = performance.now();
+    if(!V81L.on || (typeof FEED !== 'undefined' && FEED)) return r; if(!V81L.spr) v81lSpr(); const t0 = performance.now();
     try { const W = v81lTimeW(clock), rk = v81lRainK();
       if(V81L.q > 0 && !V81L.gpu){ const m = v81lMul2D(W, rk); if(Math.abs(m[0] - 1) + Math.abs(m[1] - 1) + Math.abs(m[2] - 1) > .015){
         const col = v81lRgb(m); V81L.stat.mul = col;

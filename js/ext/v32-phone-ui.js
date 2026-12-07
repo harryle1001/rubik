@@ -4,7 +4,7 @@ const V32 = {phone:false, idleT:0, walk:null, nav:null, navT:0, logo:null, joyFl
 const v32Phone = () => MOB.touch && Math.min(innerWidth, innerHeight) <= 900;
 // ---------- 6. logo (drawn once, reused as image) ----------
 function v32Logo(){
-  if(V32.logo) return V32.logo; const c = document.createElement('canvas'), W0 = 720, H0 = 260; c.width = W0; c.height = H0; const g = c.getContext('2d');
+  if(V32.logo) return V32.logo; const c = document.createElement('canvas'), W0 = 720, H0 = 260; c.width = W0; c.height = H0; const g = c.getContext('2d', {willReadFrequently:true});
   const col = ['#ef4b4b', '#ffd23f', '#3d7bff', '#2fbf71', '#f4f4f4', '#ff8a2b'];
   const cx = 130, cy = 140, s = 26, iso = (x, y, z) => [cx + (x - y)*s*.87, cy + (x + y)*s*.5 - z*s];
   const face = (pts, fill) => { g.fillStyle = fill; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); g.strokeStyle = '#0a0f22'; g.lineWidth = 3; g.stroke(); };
@@ -15,7 +15,7 @@ function v32Logo(){
   const [rx, ry] = iso(1.5, 1.5, 3); g.fillStyle = '#b71c1c'; g.beginPath(); g.moveTo(rx - 34, ry - 4); g.lineTo(rx, ry - 34); g.lineTo(rx + 34, ry - 4); g.closePath(); g.fill(); g.strokeStyle = '#0a0f22'; g.lineWidth = 3; g.stroke();
   g.fillStyle = '#fff8e1'; g.fillRect(rx - 22, ry - 6, 44, 12); g.strokeRect(rx - 22, ry - 6, 44, 12); g.fillStyle = '#5d4037'; g.fillRect(rx - 4, ry - 4, 8, 10); g.fillStyle = '#0a0f22'; g.fillRect(rx - 1, ry - 58, 2, 26); g.fillStyle = '#ef4b4b'; g.fillRect(rx + 1, ry - 58, 16, 10);
   g.textBaseline = 'middle'; g.font = '46px Bungee, "Arial Black", sans-serif';
-  [['THE RUBIK', 104], ['SCHOOL', 164]].forEach(([t, y], k) => { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillText(t, 262, y + 6); g.lineWidth = 9; g.strokeStyle = '#0a0f22'; g.strokeText(t, 256, y); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.fillStyle = k ? '#E8C27A' : '#F7F5EF'; g.fillText(t, 256, y); g.shadowColor = 'transparent'; });
+  [['THE RUBIK', 104], ['SCHOOL', 164]].forEach(([t, y], k) => { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillText(t, 262, y + 6); g.lineWidth = 9; g.strokeStyle = '#0a0f22'; g.strokeText(t, 256, y); g.fillStyle = k ? '#E8C27A' : '#F7F5EF'; g.fillText(t, 256, y); });
   V32.logo = c.toDataURL('image/png'); return V32.logo;
 }
 // ---------- 4. A* navigation on a walkable grid built once from the game's own movement rules ----------
@@ -302,9 +302,10 @@ function v32Tick(){
 }
 function v32Init(){
   V32.phone = v32Phone(); try { V32.joyFloat = !!JSON.parse(localStorage.getItem('truong-v32') || '{}').joyFloat; } catch(e){}
-  const logo = v32Logo(); try { document.fonts && document.fonts.load('46px Bungee').then(() => { V32.logo = null; const src = v32Logo(); const im = $('#v32LogoImg'); if(im) im.src = src; document.querySelectorAll('.v32logo').forEach(i => i.src = src); setFav(src); }); } catch(e){}
-  const setFav = src => { let l = document.querySelector('link[rel="icon"]'); if(!l){ l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); } const c = document.createElement('canvas'); c.width = c.height = 64; const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 0, 0, 260, 260, 0, 0, 64, 64); l.href = c.toDataURL(); }; im.src = src; };
-  setFav(logo);
+  const logo = v32Logo();
+  const setFav = src => { let l = document.querySelector('link[rel="icon"]'); if(!l){ l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); } const c = document.createElement('canvas'); c.width = c.height = 64; const im = new Image(); im.onload = () => { c.getContext('2d', {willReadFrequently:true}).drawImage(im, 0, 0, 260, 260, 0, 0, 64, 64); l.href = c.toDataURL(); }; im.src = src; };
+  try { document.fonts && document.fonts.load('46px Bungee').then(() => { V32.logo = null; const src = v32Logo(); const im = $('#v32LogoImg'); if(im) im.src = src; document.querySelectorAll('.v32logo').forEach(i => i.src = src); }); } catch(e){}
+  if(typeof v61lDeferWorld === 'function') v61lDeferWorld(() => setFav(V32.logo || logo), 6000); else setTimeout(() => setFav(V32.logo || logo), 6000);
   const lg = $('#mLogin .mbox'); if(lg && !lg.querySelector('.v32logo')){ const im = document.createElement('img'); im.className = 'v32logo'; im.alt = 'The Rubik School'; im.src = logo; lg.insertBefore(im, lg.firstChild); }
   v32Ui(); v32JoyInit(); v32TapInit(); v32MenuInit(); v32MapInit();
   const big = document.createElement('div'); big.id = 'v32Big'; stage.appendChild(big);

@@ -115,8 +115,8 @@ function v64pSkyInit(){
   const setFly = () => { try { if(typeof V51P !== 'undefined') V51P.spr.cloud = v64pBig(v64pCloud(1, '#ffffff', '#c9d6e6', '#ffffff'), 4, 1.15); } catch(e){ console.warn('v64p fly cloud', e); } };
   // vòng mây hành tinh v56p: 3 sắc (trắng · xám · xám đậm), khung 5:3 như sprite cũ
   const setRing = () => { try { if(typeof V56P === 'undefined' || !V56P.puff) return; V56P.puff = [['#ffffff', '#c9d6e6', '#ffffff'], ['#a2aab8', '#7c8494'], ['#646c7e', '#474e60']].map(([b, s, h]) => v64pBig(v64pCloud(1, b, s, h), 2, 1.55)); } catch(e){ console.warn('v64p ring', e); } };
-  const ci = v64pImg('cloud', 'assets/cc0/ninja-adventure/FX/Particle/Clouds.png');
-  ci.onload = () => { V64P_SKY.ok = true; setFly(); setRing(); };
+  const loadCloud = () => { const ci = v64pImg('cloud', 'assets/cc0/ninja-adventure/FX/Particle/Clouds.png'); ci.onload = () => { V64P_SKY.ok = true; setFly(); setRing(); }; };
+  if(typeof v61lDeferWorld === 'function') v61lDeferWorld(loadCloud, 5500); else loadCloud();
   if(typeof drawMapClouds === 'function'){ const mc0 = drawMapClouds; drawMapClouds = function(){ if(!V64P_SKY.ok) return mc0(); try { v64pMapClouds(); } catch(e){ mc0(); } }; }
   if(typeof drawCloud === 'function'){ const dc0 = drawCloud; drawCloud = function(c, col, alpha){ if(!V64P_SKY.ok) return dc0(c, col, alpha); try { v64pDrawCloud(c, col, alpha, dc0); } catch(e){ dc0(c, col, alpha); } }; }
   // góc nhìn hành tinh

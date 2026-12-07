@@ -57,5 +57,6 @@ function* v61fStars(){
 
 function v61fPerfInit(){
   if(typeof updateTables === 'function' && typeof TABLES !== 'undefined'){ updateTables = v61fUpdateTables; }
-  setTimeout(() => { if(typeof buildStars === 'function') V61F.bg.push(v61fStars()); }, 3000);
+  const arm = () => { if(typeof buildStars === 'function') V61F.bg.push(v61fStars()); };
+  if(typeof v61lDeferWorld === 'function') v61lDeferWorld(arm, 6000); else setTimeout(arm, 3000);
 }

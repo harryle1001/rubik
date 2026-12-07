@@ -187,10 +187,12 @@ function v70fShadowHook(){
 
 // ---------- móc vào khung hình ----------
 function v70fFxInit(){
-  v70fSpr(); v70fShadowHook();
+  v70fShadowHook();
+  if(typeof v61lDeferWorld === 'function') v61lDeferWorld(v70fSpr, 5500); else v70fSpr();
   if(typeof spawnParticles === 'function'){ const s0 = spawnParticles; spawnParticles = function(dt){ return s0(V70F.q === 0 ? dt*.45 : dt); }; }   // Thấp: bớt hạt mưa/lá có sẵn
   if(typeof v46Lighting === 'function'){ const L0 = v46Lighting; v46Lighting = function(VBn){
     if(!V70F.on || (typeof FEED !== 'undefined' && FEED)) return L0(VBn);
+    if(!V70F_X.spr.glow) v70fSpr();
     const t = performance.now(), dt = Math.min(.1, V70F_X.t ? (t - V70F_X.t)/1000 : .016); V70F_X.t = t;
     const run = !(typeof paused !== 'undefined' && paused), d = lightLevel(); V70F_X.sun = v70fSunVec();
     try { v70fPuddles(VBn); v70fGlints(VBn); if(run) v70fEmit(dt); v70fDrawP(run ? dt : 0, false); } catch(e){ if(!V70F.stat.e1){ V70F.stat.e1 = 1; console.warn('v70f under', e); } }

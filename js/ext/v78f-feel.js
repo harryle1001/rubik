@@ -216,7 +216,7 @@ function v78fTitleDraw(now){
     g.fillStyle = `rgba(255,${230 + Math.round(s.c*25)},${150 + Math.round(s.c*80)},${al.toFixed(2)})`; g.fillRect(Math.round(x), Math.round(y), 1, 1); if(al > .7){ g.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); g.fillRect(Math.round(x), Math.round(y) - 1, 1, 3); } });
 }
 function v78fTitleSize(){
-  const T = V78F.title; if(!T) return; const px = innerWidth < 600 ? 3 : 4, W = Math.ceil(innerWidth/px), H = Math.ceil(innerHeight/px), land = innerWidth > innerHeight*1.15;
+  const T = V78F.title; if(!T || !T.g) return; const px = innerWidth < 600 ? 3 : 4, W = Math.ceil(innerWidth/px), H = Math.ceil(innerHeight/px), land = innerWidth > innerHeight*1.15;
   T.cv.width = W; T.cv.height = H; T.W = W; T.H = H; T.bg = v78fTitleBg(W, H, land); T.cube = v78fCubeSprite(Math.max(6, T.bg.unit*2.6)); T.last = 0;
   let sd = 11; const rnd = () => (sd = (sd*16807) % 2147483647)/2147483647;
   T.tw = Array.from({length:18}, () => ({x:Math.floor(rnd()*W), y:Math.floor(rnd()*H*.45), f:1 + rnd()*3, p:rnd()*6}));
@@ -241,9 +241,13 @@ function v78fTitleShow(){
     <button type="button" class="v78ft-skip" data-v="go" aria-label="Bỏ qua màn hình tiêu đề">Bỏ qua ›</button>
     <section class="v78ft-set" hidden aria-label="Cài đặt nhanh"><h2>Cài đặt</h2>${v78fSetHtml('t')}<button type="button" class="v78ft-b go" data-v="setdone">Xong</button></section>`;
   document.body.appendChild(d);
-  const T = V78F.title = {el:d, cv:d.querySelector('canvas'), on:true, rm:v78fRM()}; T.g = T.cv.getContext('2d'); T.g.imageSmoothingEnabled = false;
-  v78fTitleSize(); T.onR = () => { clearTimeout(T.rT); T.rT = setTimeout(v78fTitleSize, 120); }; addEventListener('resize', T.onR);
-  V78F.tRaf = requestAnimationFrame(v78fTitleDraw);
+  const useImg = typeof v84tUpgradeTitle === 'function';
+  const T = V78F.title = {el:d, cv:d.querySelector('canvas'), on:!useImg, rm:v78fRM()};
+  if(!useImg){
+    T.g = T.cv.getContext('2d'); T.g.imageSmoothingEnabled = false;
+    v78fTitleSize(); T.onR = () => { clearTimeout(T.rT); T.rT = setTimeout(v78fTitleSize, 120); }; addEventListener('resize', T.onR);
+    V78F.tRaf = requestAnimationFrame(v78fTitleDraw);
+  } else { T.onR = () => {}; }
   d.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if(!b) return; v78fTitlePick(b.dataset.v); });
   d.addEventListener('pointerdown', () => { if(!V78F.mu) v78fMusic('title'); }, true);   // cử chỉ đầu tiên: mở âm thanh + nhạc tiêu đề
   v78fSetBind(d, 't');

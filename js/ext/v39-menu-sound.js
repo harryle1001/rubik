@@ -146,12 +146,12 @@ function v39Mentor(){
 }
 
 // ---------- sound files (CC0) through Web Audio ----------
-const V39S = {buf:{}, loading:{}, bus:null, vol:{sfx:.8, amb:.6}, last:{}};
+const V39S = {buf:{}, loading:{}, bus:null, vol:{sfx:.8, amb:.6}, last:{}, unlocked:false};
 try { Object.assign(V39S.vol, JSON.parse(localStorage.getItem('truong-vol-v39') || '{}')); } catch(e){}
 function v39Bus(){ ensureAC(); if(!V39S.bus){ V39S.bus = AC.createGain(); V39S.bus.connect(AC.destination); } V39S.bus.gain.value = V39S.vol.sfx; return V39S.bus; }
 function v39Load(n){ if(V39S.buf[n] || V39S.loading[n]) return V39S.loading[n]; ensureAC(); V39S.loading[n] = fetch('assets/sfx/' + n + '.mp3').then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => AC.decodeAudioData(a, ok, no))).then(b => { V39S.buf[n] = b; return b; }).catch(() => null); return V39S.loading[n]; }
 function v39Sfx(n, v, rate){
-  if(V39S.vol.sfx <= 0) return; const now = performance.now(); if(now - (V39S.last[n] || 0) < 60) return; V39S.last[n] = now;
+  if(V39S.vol.sfx <= 0 || !V39S.unlocked) return; const now = performance.now(); if(now - (V39S.last[n] || 0) < 60) return; V39S.last[n] = now;
   try { const play = b => { if(!b) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.playbackRate.value = (rate || 1)*(1 + (Math.random() - .5)*.1); g.gain.value = v == null ? .6 : v; s.connect(g); g.connect(v39Bus()); s.start(); };
     if(V39S.buf[n]) play(V39S.buf[n]); else { const p = v39Load(n); if(p) p.then(play); } } catch(e){}
 }
@@ -176,7 +176,7 @@ function v39SoundHooks(){
   const ft = flyToggle; flyToggle = function(){ const r = ft.apply(this, arguments); v39Sfx(PLAYER && PLAYER.v16fly ? 'wake' : 'k-land', .55); return r; };
   const bb = boardBoat; boardBoat = function(){ const r = bb.apply(this, arguments); if(PLAYER && PLAYER.boat) v39Sfx('k-impact', .4, .7); return r; };
   const ts = toast; toast = function(t){ const r = ts.apply(this, arguments); const s = String(t); if(/Thắng|thắng|Hoàn thành|Chúc mừng/.test(s)) v39Sfx('success', .45); else if(/Chưa đủ|không thể|Không thể|lỗi|Sai/.test(s)) v39Sfx('error', .35); else if(now39() - (V39S.last.toast || 0) > 4000){ V39S.last.toast = now39(); v39Sfx('notification', .22); } return r; };
-  const unlock = () => { ['press', 'open', 'close', 'select', 'k-coin', 'k-step', 'notification'].forEach(v39Load); v39VolApply(); window.removeEventListener('pointerdown', unlock, true); }; window.addEventListener('pointerdown', unlock, true);
+  const unlock = () => { V39S.unlocked = true; setTimeout(() => { ['press', 'open', 'close', 'select', 'k-coin', 'k-step', 'notification'].forEach(v39Load); }, 1200); v39VolApply(); window.removeEventListener('pointerdown', unlock, true); }; window.addEventListener('pointerdown', unlock, true);
 }
 const now39 = () => performance.now();
 function v39Steps(dt){
