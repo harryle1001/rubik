@@ -206,7 +206,7 @@ function v84tUpgradeTitle(){
 
   const chkLoad = () => {
     if(!V84T.el) return;
-    const ready = typeof window.v61lDrawn !== 'function' || window.v61lDrawn();
+    const ready = typeof window.v61lDrawn !== 'function' || window.v61lDrawn() || (typeof V46 === 'object' && V46.ready);
     ld.hidden = ready;
     if(!ready) V84T.statT = setTimeout(chkLoad, 262);
   };

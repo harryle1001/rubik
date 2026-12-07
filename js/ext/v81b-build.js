@@ -176,11 +176,14 @@ function v81bReady(){
 function v81bInit(){
   if(/[?&]nov81b/.test(location.search) || typeof v64sHouse !== 'function') return;
   v81bHook();
-  const im = new Image();
-  const onOk = () => { V81B.img = im; try { v81bReady(); } catch(e){ V81B.ok = false; V81B.why = 'lỗi dựng'; console.warn('v81b', e); } };
-  const onErr = () => { V81B.why = 'không tải được atlas'; };
-  if(typeof v61lLoadImg === 'function') v61lLoadImg(im, 'assets/art-v81b/atlas.png', onOk, onErr);
-  else { im.onload = onOk; im.onerror = onErr; im.src = 'assets/art-v81b/atlas.png'; }
+  const loadAtlas = () => {
+    const im = new Image();
+    const onOk = () => { V81B.img = im; try { v81bReady(); } catch(e){ V81B.ok = false; V81B.why = 'lỗi dựng'; console.warn('v81b', e); } };
+    const onErr = () => { V81B.why = 'không tải được atlas'; };
+    if(typeof v61lLoadImg === 'function') v61lLoadImg(im, 'assets/art-v81b/atlas.png', onOk, onErr);
+    else { im.onload = onOk; im.onerror = onErr; im.src = 'assets/art-v81b/atlas.png'; }
+  };
+  if(typeof v61lDeferWorld === 'function') v61lDeferWorld(loadAtlas, 1600); else loadAtlas();
   if(/^(localhost|127\.0\.0\.[12])$/.test(location.hostname)) window.__v81b = V81B;
 }
 try { v81bInit(); } catch(e){ console.warn('v81b init', e); }

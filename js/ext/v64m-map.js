@@ -197,15 +197,20 @@ function v64mInit(){
   if(typeof V46 === 'undefined' || !V46.on || typeof V55S === 'undefined') return;
   V64M.on = true; V64M.bg0 = v46MapBg; V64M.md0 = mapDraw; V64M.rm0 = rmRender;
   v46MapBg = v64mBg; mapDraw = v64mMapDraw; rmRender = v64mMini;
-  const ts = new Image();
-  const onOk = () => { V64M.ts = ts; V64M.tsOk = true;
-    try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(ts, 23*16 + 8, 11*16 + 8, 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; V64M.deep = `rgb(${d[0]},${d[1]},${d[2]})`; } catch(e){}
-    setTimeout(v64mBuild, 1200); };
-  const onErr = () => console.warn('v64m: không tải được tileset Puny World');
-  if(typeof v61lLoadImg === 'function') v61lLoadImg(ts, V64M_SRC, onOk, onErr);
-  else { ts.onload = onOk; ts.onerror = onErr; ts.src = V64M_SRC; }
+  let tsReq = false;
+  const loadTs = () => {
+    if(tsReq) return; tsReq = true;
+    const ts = new Image();
+    const onOk = () => { V64M.ts = ts; V64M.tsOk = true;
+      try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(ts, 23*16 + 8, 11*16 + 8, 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; V64M.deep = `rgb(${d[0]},${d[1]},${d[2]})`; } catch(e){}
+      v64mBuild(); };
+    const onErr = () => console.warn('v64m: không tải được tileset Puny World');
+    if(typeof v61lLoadImg === 'function') v61lLoadImg(ts, V64M_SRC, onOk, onErr);
+    else { ts.onload = onOk; ts.onerror = onErr; ts.src = V64M_SRC; }
+  };
+  setTimeout(loadTs, 6000);
   // thế giới đổi (sắp xếp v48m, mùa đông v49…) → dựng lại; chỉ kiểm tra chuỗi khoá 2 giây/lần
   setInterval(() => { if(V64M.tsOk && !V64M.job && v64mKey() !== V64M.key) v64mBuild(); }, 2000);
-  const op = v32MapOpen; v32MapOpen = function(){ v64mBuild(); return op.apply(this, arguments); }; openBigMap = v32MapOpen;
+  const op = v32MapOpen; v32MapOpen = function(){ loadTs(); v64mBuild(); return op.apply(this, arguments); }; openBigMap = v32MapOpen;
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v64m = V64M;
 }

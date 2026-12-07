@@ -4,6 +4,20 @@
 // Khi chạy từng file (dev / dự phòng) thì TEXT_GZ, PIANO_B64 đã có sẵn → các hàm bọc dưới đây không làm gì.
 const V61L = {p:{}, three:null, pl:0};
 const V61L_THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+function v61lDeferWorld(fn, maxMs){
+  let done = false;
+  const wait = Math.max(5200, maxMs || 5500);
+  let t0 = 0;
+  const go = () => { if(done) return; done = true; fn(); };
+  const chk = () => {
+    if(done) return;
+    if(!t0 && window.__RS_RAN) t0 = performance.now();
+    const inLogin = typeof openModal !== 'undefined' && openModal && openModal.id === 'mLogin';
+    if(!inLogin || (t0 && performance.now() - t0 >= wait)) go();
+    else setTimeout(chk, 250);
+  };
+  setTimeout(chk, 500);
+}
 function v61lAsset(k){
   const B = window.V61L_BUILD, u = B && B.lazy && B.lazy[k];
   if(!u) return Promise.reject(new Error('v61l: thiếu ' + k));
@@ -44,11 +58,16 @@ function v61lOvBuild(ov0){
     if(gen() !== g0){ c = null; requestAnimationFrame(() => setTimeout(step, 0)); return; }
     V46T.ov = c; done(); try { ov0(); } catch(e){ console.warn('v61l ov0', e); }
   };
-  requestAnimationFrame(() => setTimeout(step, 0));
+  v61lDeferWorld(() => requestAnimationFrame(() => setTimeout(step, 0)), 2200);
 }
 function v61lInit(){
   // màn chờ (index.html) hỏi: game đã vẽ được khung hình thật chưa
   window.v61lDrawn = () => { try { return typeof V46T === 'undefined' || V46T.L0.size + V46T.L1.size > 0 || !!V46T.ov; } catch(e){ return true; } };
+  // nạp phần mở rộng ít dùng (thể thao, nấu ăn, lịch lễ hội, máy bay, album, QA…) sau khi đăng nhập ổn định
+  if(typeof __v61lLate === 'function'){
+    if(/[?&]qa\b/.test(location.search)) __v61lLate();
+    else v61lDeferWorld(() => { __v61lLate(); }, 2000);
+  }
   // ảnh toàn cảnh: dựng dần (xem trên)
   if(typeof V46T !== 'undefined' && !V46T.ov && typeof v46Paint === 'function'){ const ov0 = v46Overview; V61L.warm = true;
     v46Overview = function(){ if(!V61L.warm || V46T.ov) return ov0(); try { v46CheckCaches(); } catch(e){} return V61L.warm && !V46T.ov ? v61lOvTemp() : ov0(); };
@@ -59,8 +78,8 @@ function v61lInit(){
     const fr = () => { V61L.fr++; if(V61L.warm) requestAnimationFrame(fr); }; requestAnimationFrame(fr);
     v46Tile = function(lod, i, j){ if(!V61L.warm) return t0(lod, i, j); const M = lod ? V46T.L1 : V46T.L0;
       if(!M.has(i + ',' + j)){ if(V61L.fr < 3 || V61L.tb === V61L.fr) return null; V61L.tb = V61L.fr; } return t0(lod, i, j); };
-    // cache nền cũ (buildGround/buildNorth) dựng ở task riêng ngay sau khi font sẵn sàng, không dồn vào khung hình đầu
-    try { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { try { v46CheckCaches(); } catch(e){} }, 0)); } catch(e){} }
+    // cache nền cũ (buildGround/buildNorth) dựng lúc rảnh sau khi màn đăng nhập ổn định, không chặn khung hình đầu
+    try { v61lDeferWorld(() => (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { try { v46CheckCaches(); } catch(e){} }, 0)), 2200); } catch(e){} }
   // sách lớn (thư viện): chỉ tải ~3 MB khi mở sách lần đầu
   if(TEXT_GZ === null){ const o = loadTexts;
     loadTexts = function(){ if(TEXT_GZ !== null) return o(); return v61lAsset('books').then(s => { TEXT_GZ = s; return o(); }, e => { console.warn('v61l books', e); return {}; }); }; }

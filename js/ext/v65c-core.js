@@ -107,4 +107,4 @@ function v65cLights(on){
   for(const id of V65C_IDS){ const z = v65cZ(id), L = v65cLayout(id); if(!z || !L) continue;
     for(const p of L){ if(p.k === 'lamp') v25Push(p.x + z.d[0], p.y - 48 + z.d[1], 70, on*.85, 2); else if(p.k === 'fire') v25Push(p.x + z.d[0], p.y - 6 + z.d[1], 90, on, 2); else if(p.light) v25Push(p.x + z.d[0], p.y + z.d[1], p.light, on*.9, 2); } }
 }
-v65cLoad();
+if(typeof v61lDeferWorld === 'function') v61lDeferWorld(v65cLoad, 2600); else setTimeout(v65cLoad, 2500);

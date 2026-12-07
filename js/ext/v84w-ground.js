@@ -213,15 +213,18 @@ function v84wInit(){
       return c;
     };
   }
-  let left = V84W_KEYS.length;
-  const done = () => { if(--left === 0 && Object.keys(V84W.img).length === V84W_KEYS.length){ V84W.ok = true; v84wRebake(); } };
-  for(const k of V84W_KEYS){
-    const im = new Image();
-    const onOk = () => { V84W.img[k] = im; V84W.avg[k] = v84wAvgColor(im); done(); };
-    const onErr = () => { console.warn('v84w: thiếu gạch ' + k); done(); };
-    if(typeof v61lLoadImg === 'function') v61lLoadImg(im, V84W.dir + k + '.png', onOk, onErr);
-    else { im.onload = onOk; im.onerror = onErr; im.src = V84W.dir + k + '.png'; }
-  }
+  const loadGround = () => {
+    let left = V84W_KEYS.length;
+    const done = () => { if(--left === 0 && Object.keys(V84W.img).length === V84W_KEYS.length){ V84W.ok = true; v84wRebake(); } };
+    for(const k of V84W_KEYS){
+      const im = new Image();
+      const onOk = () => { V84W.img[k] = im; V84W.avg[k] = v84wAvgColor(im); done(); };
+      const onErr = () => { console.warn('v84w: thiếu gạch ' + k); done(); };
+      if(typeof v61lLoadImg === 'function') v61lLoadImg(im, V84W.dir + k + '.png', onOk, onErr);
+      else { im.onload = onOk; im.onerror = onErr; im.src = V84W.dir + k + '.png'; }
+    }
+  };
+  if(typeof v61lDeferWorld === 'function') v61lDeferWorld(loadGround, 1400); else loadGround();
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '127.0.0.2') window.__v84w = V84W;
 }
 

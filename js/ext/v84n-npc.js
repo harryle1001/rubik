@@ -257,4 +257,4 @@ function v84nBoot() {
   });
 }
 
-v84nBoot();
+if(typeof v61lDeferWorld === 'function') v61lDeferWorld(v84nBoot, 1600); else setTimeout(v84nBoot, 1200);

@@ -57,7 +57,16 @@ function v74lInit(){
   // setTimeout, nhưng hẹn giờ đó thường phải chờ khung đầu chạy xong. Giờ: mở ngay khi khởi tạo xong (cùng điều kiện "chưa có cửa sổ
   // nào mở"; hẹn giờ cũ thấy đã mở thì thôi) và nhường 1 khung để hộp đăng nhập vẽ ra trước. Nền tối 72% của hộp thoại che thế giới phía sau.
   if(typeof openLogin === 'function' && typeof frame === 'function'){ const f0 = frame;
-    frame = function(t){ frame = f0; if(typeof openModal !== 'undefined' && openModal && openModal.id === 'mLogin' && !V74L.lf){ V74L.lf = 1; requestAnimationFrame(t2 => f0(t2)); return; } return f0.apply(this, arguments); };
+    frame = function(t){
+      const inLogin = typeof openModal !== 'undefined' && openModal && openModal.id === 'mLogin';
+      if(inLogin){
+        if(!V74L.lf) V74L.lf = 1;
+        requestAnimationFrame(frame);
+        return;
+      }
+      frame = f0;
+      return f0.apply(this, arguments);
+    };
     queueMicrotask(() => { try { if(!openModal) openLogin(); } catch(e){} }); }
   // service worker: có bản mới khi còn ở màn chờ → tải lại
   // (tin nhắn có thể tới trước khi trang kịp nghe → kiểm tra thêm: trang chính mới nhất trong cache trỏ bản gói khác bản đang chạy)
@@ -75,7 +84,7 @@ function v74lInit(){
     renderLib = function(){ const o = r0.apply(this, arguments); if(!v74lCatReady()){ try { const c = $('#libCount'); if(c) c.textContent = 'Đang tải danh mục sách…'; } catch(e){}
       v74lCat().then(ok => { try { if(ok && v74lCatReady() && !$('#mLib').hidden) r0(); } catch(e){} }); } return o; };
     // nạp sẵn lúc rảnh, sau khi màn đăng nhập đã hiện (không tranh băng thông với ảnh lúc mở game)
-    setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => v74lCat(), {timeout:10000}), 12000); }
+    setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => { v74lCat(); if(typeof vnbReady === 'function') vnbReady(); }, {timeout:10000}), 12000); }
   // bộ nhớ ô nền
   if(typeof V72P !== 'undefined' && V72P.cap && typeof v46Tile === 'function'){
     V74L.tier = v74lTier(); v74lCaps();

@@ -336,8 +336,11 @@ function v80aInit(){
   // đồ trang trí v78w-deco: món dùng ảnh CC0 → vẽ bằng sprite atlas (lều trại tự vẽ giữ nguyên, được đổi màu chung)
   v80aTreeHook(); v80aZoneHook(); v80aIdleArm();
   if(typeof v78wdItem === 'function'){ const it0 = v78wdItem; v78wdItem = function(g, t){ if(V80A.hold && t.k !== 'camp') return; return it0.apply(this, arguments); }; }
-  const im = new Image();
-  if(typeof v61lLoadImg === 'function') v61lLoadImg(im, 'assets/art-v80/atlas.png', () => { V80A.img = im; v80aReady(); }, () => { V80A.why = 'không tải được atlas'; });
-  else { im.onload = () => { V80A.img = im; v80aReady(); }; im.onerror = () => { V80A.why = 'không tải được atlas'; }; im.src = 'assets/art-v80/atlas.png'; }
+  const loadAtlas = () => {
+    const im = new Image();
+    if(typeof v61lLoadImg === 'function') v61lLoadImg(im, 'assets/art-v80/atlas.png', () => { V80A.img = im; v80aReady(); }, () => { V80A.why = 'không tải được atlas'; });
+    else { im.onload = () => { V80A.img = im; v80aReady(); }; im.onerror = () => { V80A.why = 'không tải được atlas'; }; im.src = 'assets/art-v80/atlas.png'; }
+  };
+  if(typeof v61lDeferWorld === 'function') v61lDeferWorld(loadAtlas, 1600); else loadAtlas();
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '127.0.0.2') window.__v80a = V80A;
 }

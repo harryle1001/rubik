@@ -183,4 +183,4 @@ function v64sInit(){
   if(V64S.loaded) v64sStart();
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v64s = {V64S, v64sStart, v64sLayout};
 }
-v64sLoad();
+if(typeof v61lDeferWorld === 'function') v61lDeferWorld(v64sLoad, 1800); else setTimeout(v64sLoad, 1100);

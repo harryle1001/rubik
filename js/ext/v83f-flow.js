@@ -137,16 +137,33 @@ function v83fPaint(g, x0, y0, w, h, lod){
 // vẽ đè lên nền + đồ cũ, dưới mọi vật và người. Khai trong atlas.json: "_nen": {"<khu>": 1} (hoặc [lề trái, trên, phải, dưới] px nếu tấm rộng hơn khu).
 function v83fNen(sp){
   const N = V83F.nen; if(!N) return;
+  if(typeof openModal !== 'undefined' && openModal && openModal.id === 'mLogin') return;
+  const cx = typeof cam === 'object' ? cam.x : 0, cy = typeof cam === 'object' ? cam.y : 0;
+  const vis = [];
   for(const id in N){ const z = v83fZone(id); if(!z) continue; const m = Array.isArray(N[id]) ? N[id] : [0, 0, 0, 0], o = z.o, x = o.x - m[0], y = o.y - m[1], w = o.w + m[0] + m[2], h = o.h + m[1] + m[3];
     if(x > VB.x1 || x + w < VB.x0 || y > VB.y1 || y + h < VB.y0) continue;
-    // bản theo mùa: "_nenMua": {"<khu>": ["xuan","thu","dong"]} → nen/<khu>-<mùa>.png (mùa không khai dùng bản thường);
-    // bản đêm: "_nenDem": {"<khu>": 1} → nen/<khu>-dem.png (cửa sổ sáng đèn, đèn lồng…) vẽ chồng lên với độ đậm = lightLevel()
-    const se = typeof season === 'string' ? season : '', mua = V83F.nenMua && V83F.nenMua[id] && V83F.nenMua[id].includes(se) ? '-' + se : '';
-    const get = k => { let im = V83F.nimg[k]; if(im === undefined){ V83F.nimg[k] = null; const i2 = new Image(); v61lLoadImg(i2, 'assets/art-v84/nen/' + k + '.png', () => { V83F.nimg[k] = i2; }); } return im || null; };
+    vis.push({id, x, y, w, h, d:Math.hypot(x + w/2 - cx, y + h/2 - cy)});
+  }
+  vis.sort((a, b) => a.d - b.d);
+  let active = V83F.nenBusy || 0;
+  for(const v of vis){
+    const id = v.id, se = typeof season === 'string' ? season : '', mua = V83F.nenMua && V83F.nenMua[id] && V83F.nenMua[id].includes(se) ? '-' + se : '';
+    const get = k => {
+      let im = V83F.nimg[k];
+      if(im === undefined){
+        if(active >= 2) return null;
+        active++; V83F.nenBusy = (V83F.nenBusy || 0) + 1;
+        V83F.nimg[k] = null; const i2 = new Image();
+        const fin = ok => { V83F.nenBusy = Math.max(0, (V83F.nenBusy || 1) - 1); if(ok) V83F.nimg[k] = i2; };
+        v61lLoadImg(i2, 'assets/art-v84/nen/' + k + '.png', () => fin(true), () => fin(false));
+      }
+      return im || null;
+    };
     const im = get(id + mua) || (mua ? get(id) : null); if(!im) continue;
     let dem = null, da = 0; if(V83F.nenDem && V83F.nenDem[id]){ try { da = Math.max(0, Math.min(1, lightLevel())); } catch(e){} if(da > .05) dem = get(id + '-dem'); }
-    sp.push({y:-2e9, f:() => { const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, x, y, w, h);
-      if(dem){ const ga = ctx.globalAlpha; ctx.globalAlpha = ga*da; ctx.drawImage(dem, x, y, w, h); ctx.globalAlpha = ga; } ctx.imageSmoothingEnabled = ys; }}); }
+    sp.push({y:-2e9, f:() => { const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, v.x, v.y, v.w, v.h);
+      if(dem){ const ga = ctx.globalAlpha; ctx.globalAlpha = ga*da; ctx.drawImage(dem, v.x, v.y, v.w, v.h); ctx.globalAlpha = ga; } ctx.imageSmoothingEnabled = ys; }});
+  }
 }
 function v83fSprites(sp){
   if(!V83F.on) return; try { v83fNen(sp); } catch(e){}
@@ -214,35 +231,48 @@ function v83fInit(){
     for(const id in V83F.khu){ if(v83fZone(id) || P.some(p => p.k === 'v83f-' + id)) continue; const k = V83F.khu[id], r = v83fRect(id); if(!r) continue;
       P.push({k:'v83f-' + id, name:k.name, x:(r.x0 + r.x1)/2 + V46E, y:(r.y0 + r.y1)/2, ic:k.ic || '📍', desc:k.desc || k.name, cat:k.cat || 'world'}); }
     P.v83f = 1; return P; }; }
-  fetch(V83F.dir + 'atlas.json').then(r => r.json()).then(A => {
-    V83F.canh = A._canh || {}; delete A._canh; V83F.nen = A._nen || null; delete A._nen; V83F.nenMua = A._nenMua || null; delete A._nenMua; V83F.nenDem = A._nenDem || null; delete A._nenDem; V83F.at = A;
-    // nạp dần theo khoảng cách: ưu tiên khu quanh điểm xuất phát trước (~8 atlas), các khu xa nạp lúc rảnh hoặc khi bước tới
-    const needMap = new Map();
-    let cx = typeof V46L === 'object' ? V46L.CX : 0, cy = typeof V46L === 'object' ? V46L.CY : 0;
-    try { if(typeof PLAYER === 'object' && PLAYER && typeof v46Pos === 'function'){ const p = v46Pos(PLAYER); cx = p[0]; cy = p[1]; } } catch(e){}
-    for(const id in V83F.dat){
-      const r = v83fRect(id), d = r ? Math.hypot((r.x0 + r.x1)/2 - cx, (r.y0 + r.y1)/2 - cy) : 9e9;
-      for(const it of V83F.dat[id]){ const src = (it[3] && it[3].tu) || id; if(!A[src]) continue; const cur = needMap.get(src); if(cur === undefined || d < cur) needMap.set(src, d); }
-    }
-    const ordered = Array.from(needMap.entries()).sort((a, b) => a[1] - b[1]).map(e => e[0]);
-    if(!ordered.length) return;
-    const near = [], far = [];
-    for(const src of ordered){ if(src === 'nature' || src === 'rubik' || (near.length < 8 && needMap.get(src) < 1900)) near.push(src); else far.push(src); }
-    if(!near.length) near.push(...far.splice(0, 4));
-    let left = near.length; const done = () => { if(--left === 0) v83fNap(); };
-    near.forEach(src => v83fLoadSheet(src, done));
-    if(far.length){
-      let idx = 0;
-      const pump = () => {
-        if(idx >= far.length) return;
-        const batch = far.slice(idx, idx + 4); idx += 4;
-        let rem = batch.length;
-        const next = () => { if(--rem === 0 && idx < far.length) setTimeout(() => typeof requestIdleCallback === 'function' ? requestIdleCallback(pump, {timeout: 2000}) : pump(), 650); };
-        batch.forEach(src => v83fLoadSheet(src, ok => { if(ok) v83fClrTile(); next(); }));
-      };
-      setTimeout(() => typeof requestIdleCallback === 'function' ? requestIdleCallback(pump, {timeout: 2500}) : pump(), 4500);
-    }
-  }).catch(e => console.warn('v83f: không nạp được atlas', e));
+  const startAtlas = () => {
+    if(V83F.atBoot) return; V83F.atBoot = 1;
+    fetch(V83F.dir + 'atlas.json').then(r => r.json()).then(A => {
+      V83F.canh = A._canh || {}; delete A._canh; V83F.nen = A._nen || null; delete A._nen; V83F.nenMua = A._nenMua || null; delete A._nenMua; V83F.nenDem = A._nenDem || null; delete A._nenDem; V83F.at = A;
+      // nạp dần theo khoảng cách: ưu tiên 4 khu gần điểm xuất phát nhất, các khu xa nạp từng đợt lúc rảnh
+      const needMap = new Map();
+      let cx = typeof V46L === 'object' ? V46L.CX : 0, cy = typeof V46L === 'object' ? V46L.CY : 0;
+      try { if(typeof PLAYER === 'object' && PLAYER && typeof v46Pos === 'function'){ const p = v46Pos(PLAYER); cx = p[0]; cy = p[1]; } } catch(e){}
+      for(const id in V83F.dat){
+        const r = v83fRect(id), d = r ? Math.hypot((r.x0 + r.x1)/2 - cx, (r.y0 + r.y1)/2 - cy) : 9e9;
+        for(const it of V83F.dat[id]){ const src = (it[3] && it[3].tu) || id; if(!A[src]) continue; const cur = needMap.get(src); if(cur === undefined || d < cur) needMap.set(src, d); }
+      }
+      const ordered = Array.from(needMap.entries()).sort((a, b) => a[1] - b[1]).map(e => e[0]);
+      if(!ordered.length) return;
+      const near = [], far = [];
+      for(const src of ordered){ if((src === 'nature' || src === 'rubik' || near.length < 4) && needMap.get(src) < 1600) near.push(src); else far.push(src); }
+      if(!near.length) near.push(...far.splice(0, 3));
+      let left = near.length; const done = () => { if(--left === 0) v83fNap(); };
+      near.forEach(src => v83fLoadSheet(src, done));
+      if(far.length){
+        let idx = 0;
+        const pump = () => {
+          if(idx >= far.length) return;
+          const batch = far.slice(idx, idx + 3); idx += 3;
+          let rem = batch.length;
+          const next = () => { if(--rem === 0 && idx < far.length) setTimeout(() => typeof requestIdleCallback === 'function' ? requestIdleCallback(pump, {timeout: 2000}) : pump(), 750); };
+          batch.forEach(src => v83fLoadSheet(src, ok => { if(ok) v83fClrTile(); next(); }));
+        };
+        setTimeout(() => typeof requestIdleCallback === 'function' ? requestIdleCallback(pump, {timeout: 2500}) : pump(), 3500);
+      }
+    }).catch(e => console.warn('v83f: không nạp được atlas', e));
+  };
+  if(typeof v61lDeferWorld === 'function') v61lDeferWorld(startAtlas, 2400);
+  else {
+    let waitN = 0;
+    const armAtlas = () => {
+      const inLogin = typeof openModal !== 'undefined' && openModal && openModal.id === 'mLogin';
+      if(!inLogin || ++waitN > 16) startAtlas();
+      else setTimeout(armAtlas, 300);
+    };
+    setTimeout(armAtlas, 1100);
+  }
   setInterval(v83fTick, 424);
 }
 // chạy sau v80a/v81l (lớp vẽ cuối) → vật Flow nằm trên mọi lớp nền khác
