@@ -32,7 +32,7 @@ function v72pStep(VBn, dt){
   // chỉ nướng khi máy đang dư sức: khung vừa rồi không chậm hơn mức thường lệ, và cách lần nướng trước ≥ 3 khung
   V72P.avg = V72P.avg ? V72P.avg*.95 + dt*.05 : dt;
   if(!V72P.pre) return;
-  if(++V72P.gap < 3 || dt > V72P.avg*1.25 + 2) return;
+  if(++V72P.gap < 4 || dt > V72P.avg*1.15 + 1.5) return;
   const p = v72pPick(VBn); if(!p) return;
   V72P.gap = 0; const keep = V46T.budget; V46T.budget = 1;
   try { const c = v46Tile(p.lod, p.i, p.j); if(c){ V72P.warm.push(c); V72P.stat.tiles++; } } finally { V46T.budget = keep; }

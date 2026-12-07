@@ -74,11 +74,11 @@ function v55sLane(o){
       for(let k = 0; k < 24 && v55sNearZone(L.CX + Math.cos(a)*r, L.CY + Math.sin(a)*r, 150); k++) r += 30; T[i] = r; }
     else T[i] = v55sRo(a) + o.off + 40*Math.sin(3*a + o.off*.01); }
   for(let p = 0; p < 3; p++){ const S = T.slice(); for(let i = 0; i < N; i++){ let s = 0; for(let k = -4; k <= 4; k++) s += S[(i + k + N) % N]; T[i] = Math.max(S[i], s/9)*(o.k === 's' ? 1 : 0) + (o.k === 's' ? 0 : s/9); } }
-  let bad = 0, sum = 0;
+  let bad = 0, sum = 0, lo = 1e9, hi = 0;
   for(let i = 0; i < N; i++){ const a = i/N*tau, c = Math.cos(a), s = Math.sin(a); let r = T[i];
     if(!v55sWater(L.CX + c*r, L.CY + s*r, m)){ let f = 0; for(let k = 1; k < 16 && !f; k++) for(const sg of [1, -1]){ const rr = r + sg*k*25; if(v55sWater(L.CX + c*rr, L.CY + s*rr, m)){ r = rr; f = 1; break; } } if(!f) bad++; T[i] = r; }
-    sum += T[i]; }
-  const l = Object.assign({tab:T, R:sum/N, bad}, o); V55S.bad += bad; V55S.lanes.push(l); return l;
+    if(r < lo) lo = r; if(r > hi) hi = r; sum += r; }
+  const l = Object.assign({tab:T, R:sum/N, lo, hi, bad}, o); V55S.bad += bad; V55S.lanes.push(l); return l;
 }
 function v55sLaneR(l, u){ const N = l.tab.length, f = (((u/(Math.PI*2)) % 1) + 1) % 1*N, i = Math.floor(f), k = f - i; return l.tab[i % N]*(1 - k) + l.tab[(i + 1) % N]*k; }
 function v55sLanePos(l, u){ const r = v55sLaneR(l, u), du = .003, dr = (v55sLaneR(l, u + du) - v55sLaneR(l, u - du))/(2*du), c = Math.cos(u), s = Math.sin(u);
@@ -169,7 +169,15 @@ function v55sDeep(){ return v55sColAt(S(), 1e9); }
 
 // ---------- 4. lớp động: sóng, bọt bờ, phao, tàu, sinh vật (chỉ thứ trong màn hình) ----------
 function v55sIn(VBn, x, y, m){ return x > VBn.x0 - m && x < VBn.x1 + m && y > VBn.y0 - m && y < VBn.y1 + m; }
-function v55sWaves(VBn){
+function v55sAnnulus(VBn){
+  const cx = V46L.CX, cy = V46L.CY;
+  const dxMax = Math.max(Math.abs(VBn.x0 - cx), Math.abs(VBn.x1 - cx)), dyMax = Math.max(Math.abs(VBn.y0 - cy), Math.abs(VBn.y1 - cy));
+  const dxMin = VBn.x0 > cx ? VBn.x0 - cx : VBn.x1 < cx ? cx - VBn.x1 : 0;
+  const dyMin = VBn.y0 > cy ? VBn.y0 - cy : VBn.y1 < cy ? cy - VBn.y1 : 0;
+  return [Math.hypot(dxMin, dyMin), Math.hypot(dxMax, dyMax)];
+}
+function v55sWaves(VBn, rFar){
+  if(rFar < V46L.ISLAND + 30) return 0;
   const k0 = Math.max(1, .45/cam.z), st = 150*k0, t = realT, w = (typeof WEATHERS !== 'undefined' && WEATHERS[weather]) ? WEATHERS[weather].wind || 0 : 0;   // nhìn xa: sóng thưa + to hơn
   ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = 2.5*k0; ctx.beginPath(); let n = 0;
   for(let y = Math.floor(VBn.y0/st)*st; y < VBn.y1; y += st) for(let x = Math.floor(VBn.x0/st)*st; x < VBn.x1; x += st){
@@ -218,11 +226,15 @@ function v55sWhale(m, P){ const t = realT, d = P[2] < 0 ? -1 : 1, x = P[0], y = 
   if(cyc > .7){ const k = (cyc - .7)/.3; ctx.fillStyle = '#2f4a62'; const fx = x - 78*d; ctx.beginPath(); ctx.moveTo(fx, y - 4); ctx.lineTo(fx - 26*d, y - 30*k - 6); ctx.lineTo(fx - 4*d, y - 18*k - 4); ctx.lineTo(fx + 18*d, y - 30*k - 6); ctx.closePath(); ctx.fill(); }
   if(cyc < .3){ const k = cyc/.3; ctx.fillStyle = 'rgba(235,248,255,' + (.85*(1 - k)) + ')'; for(let i = 0; i < 9; i++){ const a = -Math.PI/2 + (i - 4)*.16; ctx.beginPath(); ctx.arc(x + 36*d + Math.cos(a)*k*30, y - 14 + Math.sin(a)*k*58, 3 + k*3, 0, Math.PI*2); ctx.fill(); } } }
 function v55sLayer(VBn){
-  if(!V55S.on || !V46.on || V46.sky) return; const z = cam.z; let n = 0;
-  if(z >= .2) v55sWaves(VBn);
-  if(z >= .2){ v55sSurf(VBn); v55sIsleFoam(VBn); const night = lightLevel() > .3; for(const b of V55S.buoys) if(v55sIn(VBn, b.x, b.y, 40)) v55sBuoyDraw(b, night); }
+  if(!V55S.on || !V46.on || V46.sky) return; const z = cam.z, [rNear, rFar] = v55sAnnulus(VBn); let n = 0;
+  if(z >= .2) v55sWaves(VBn, rFar);
+  if(z >= .2 && rFar >= V46L.ISLAND + 30){ v55sSurf(VBn); v55sIsleFoam(VBn); const night = lightLevel() > .3; for(const b of V55S.buoys) if(v55sIn(VBn, b.x, b.y, 40)) v55sBuoyDraw(b, night); }
   const vis = [];
-  for(const m of V55S.movers){ if(m.t === 'ship' && !m.s.v55 && !v47wBigShip(m.s)) continue; const P = m.t === 'ship' ? v55sShipAt(m) : v55sMovePos(m); m.P = P; if(v55sIn(VBn, P[0], P[1], 220)) vis.push(m); }
+  for(const m of V55S.movers){
+    if(m.t === 'ship' && !m.s.v55 && !v47wBigShip(m.s)) continue;
+    const l = m.l; if(l.hi + 240 < rNear || l.lo - 240 > rFar) continue;
+    const P = m.t === 'ship' ? v55sShipAt(m) : v55sMovePos(m); m.P = P; if(v55sIn(VBn, P[0], P[1], 220)) vis.push(m);
+  }
   vis.sort((a, b) => a.P[1] - b.P[1]);
   for(const m of vis){ try { if(m.t === 'ship') v55sDrawShip(m, m.P); else if(m.t === 'dol'){ if(z >= .2) v55sDolphins(m, m.P); } else v55sWhale(m, m.P); n++; } catch(e){} }
   V55S.drawn = n;
@@ -249,11 +261,24 @@ function v55sNight(VBn){
 }
 
 // ---------- 5. bản đồ nhỏ + bản đồ lớn: biển rộng + tàu thuyền ----------
-function v55sMapShips(g){ const tr = g.getTransform(), sc = Math.hypot(tr.a, tr.b) || 1, k = Math.min(2, window.devicePixelRatio || 1)*4/sc;
-  for(const m of V55S.movers){ if(m.t !== 'ship' || (!m.s.v55 && !v47wBigShip(m.s))) continue; const P = v55sMovePos(m), d = P[2] < 0 ? -1 : 1;
+function v55sMapShips(g, x0, y0, x1, y1){
+  const tr = g.getTransform(), sc = Math.hypot(tr.a, tr.b) || 1, k = Math.min(2, window.devicePixelRatio || 1)*4/sc;
+  const hasBox = x0 != null, [rNear, rFar] = hasBox ? v55sAnnulus({x0:x0 - 80, y0:y0 - 80, x1:x1 + 80, y1:y1 + 80}) : [0, 1e9];
+  for(const m of V55S.movers){
+    if(m.t !== 'ship' || (!m.s.v55 && !v47wBigShip(m.s))) continue;
+    if(m.l.hi + 80 < rNear || m.l.lo - 80 > rFar) continue;
+    const P = v55sMovePos(m); if(hasBox && (P[0] < x0 - 40 || P[0] > x1 + 40 || P[1] < y0 - 40 || P[1] > y1 + 40)) continue;
+    const d = P[2] < 0 ? -1 : 1;
     g.fillStyle = m.s.k === 'pirate2' ? '#3e2723' : m.s.k === 'cargo' ? '#ff8a2b' : m.s.k === 'navy' ? '#90a4ae' : '#ffffff';
-    g.beginPath(); g.moveTo(P[0] + 1.6*k*d, P[1]); g.lineTo(P[0] - 1.2*k*d, P[1] - .9*k); g.lineTo(P[0] - 1.2*k*d, P[1] + .9*k); g.closePath(); g.fill(); }
-  for(const m of V55S.movers){ if(m.t !== 'wha') continue; const P = v55sMovePos(m); g.fillStyle = 'rgba(15,40,60,.75)'; g.beginPath(); g.ellipse(P[0], P[1], 2*k, k, 0, 0, Math.PI*2); g.fill(); } }
+    g.beginPath(); g.moveTo(P[0] + 1.6*k*d, P[1]); g.lineTo(P[0] - 1.2*k*d, P[1] - .9*k); g.lineTo(P[0] - 1.2*k*d, P[1] + .9*k); g.closePath(); g.fill();
+  }
+  for(const m of V55S.movers){
+    if(m.t !== 'wha') continue;
+    if(m.l.hi + 80 < rNear || m.l.lo - 80 > rFar) continue;
+    const P = v55sMovePos(m); if(hasBox && (P[0] < x0 - 40 || P[0] > x1 + 40 || P[1] < y0 - 40 || P[1] > y1 + 40)) continue;
+    g.fillStyle = 'rgba(15,40,60,.75)'; g.beginPath(); g.ellipse(P[0], P[1], 2*k, k, 0, 0, Math.PI*2); g.fill();
+  }
+}
 
 // ---------- 6. thay hàm cũ ở cấp file (trước khi các phiên khác bọc lại lúc init) ----------
 const v55sPaint0 = v46Paint;
@@ -277,7 +302,7 @@ v46MapBg = function(g, x0, y0, x1, y1){ const ov = v46Overview(), s = V46T.OVS, 
   if(V55S.on){ const fv = v55sFar(), fs = fv.width/(X.X1 - X.X0), ax = Math.max(X.X0, x0), ay = Math.max(X.Y0, y0), bx = Math.min(X.X1, x1), by = Math.min(X.Y1, y1);
     if(bx > ax && by > ay) g.drawImage(fv, (ax - X.X0)*fs, (ay - X.Y0)*fs, (bx - ax)*fs, (by - ay)*fs, ax, ay, bx - ax, by - ay); }
   const ax = Math.max(0, x0), ay = Math.max(0, y0), bx = Math.min(V46L.W, x1), by = Math.min(V46L.H, y1); if(bx > ax && by > ay) g.drawImage(ov, ax*s, ay*s, (bx - ax)*s, (by - ay)*s, ax, ay, bx - ax, by - ay);
-  if(V55S.on) try { v55sMapShips(g); } catch(e){} };
+  if(V55S.on) try { v55sMapShips(g, x0, y0, x1, y1); } catch(e){} };
 // tàu lớn cũ: vẽ ở lớp biển của v55s (dưới người + thuyền người chơi), không vẽ vòng quanh đảo nữa
 v47wShips = function(){};
 const v55sShipPos0 = v47wShipPos;

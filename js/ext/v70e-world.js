@@ -46,12 +46,21 @@ function v70eStar(x, y, r, c, night){
   ctx.strokeStyle = 'rgba(60,30,10,.7)'; ctx.lineWidth = 1; ctx.stroke();
   if(night > .15){ ctx.fillStyle = `rgba(255,220,120,${Math.min(.45, night*.6)})`; ctx.beginPath(); ctx.arc(x, y, r*1.5, 0, 7); ctx.fill(); }
 }
-// cổng hoa: hoa dọc hai trụ + vòm hoa trên biển tên trường
+// cổng hoa: hoa dọc hai trụ + vòm hoa trên biển tên trường (cache tĩnh theo sự kiện)
 function v70eGate(G, ev, t){
   const T = ev.th, F = T.fl || ['#fff'], g = G.g; if(!F) return;
-  const dot = (x, y, c, k) => { rect(c, x - 2, y - 2, 5, 5); rect(k % 3 ? '#ffe082' : '#fff', x, y, 1, 1); };
-  for(let s = -1; s <= 1; s += 2){ const px = g[0] + s*119; for(let y = -168, k = 0; y < -6; y += 9, k++){ rect('#2e7d32', px - 22 + (k % 2)*41, g[1] + y - 2, 5, 7); dot(px - 21 + (k % 2)*41, g[1] + y, F[k % F.length], k); } }
-  if(T.arch){ for(let k = 0; k <= 26; k++){ const a = Math.PI + k/26*Math.PI, x = g[0] + Math.cos(a)*150, y = g[1] - 182 + Math.sin(a)*64; rect('#2e7d32', x - 4, y - 3, 9, 7); dot(x, y, F[k % F.length], k); dot(x + 4, y + 3, F[(k + 1) % F.length], k + 1); } }
+  const key = ev.k + '|' + g[0] + '|' + g[1] + '|' + (T.arch ? 1 : 0);
+  if(V70E.gateKey !== key || !V70E.gateCv){
+    const c = V70E.gateCv || (V70E.gateCv = document.createElement('canvas')), W = 360, H = 270, ox = g[0] - 180, oy = g[1] - 260;
+    c.width = W; c.height = H; const gc = c.getContext('2d'), prev = ctx; gc.imageSmoothingEnabled = false; gc.translate(-ox, -oy); ctx = gc;
+    try {
+      const dot = (x, y, col, k) => { rect(col, x - 2, y - 2, 5, 5); rect(k % 3 ? '#ffe082' : '#fff', x, y, 1, 1); };
+      for(let s = -1; s <= 1; s += 2){ const px = g[0] + s*119; for(let y = -168, k = 0; y < -6; y += 9, k++){ rect('#2e7d32', px - 22 + (k % 2)*41, g[1] + y - 2, 5, 7); dot(px - 21 + (k % 2)*41, g[1] + y, F[k % F.length], k); } }
+      if(T.arch){ for(let k = 0; k <= 26; k++){ const a = Math.PI + k/26*Math.PI, x = g[0] + Math.cos(a)*150, y = g[1] - 182 + Math.sin(a)*64; rect('#2e7d32', x - 4, y - 3, 9, 7); dot(x, y, F[k % F.length], k); dot(x + 4, y + 3, F[(k + 1) % F.length], k + 1); } }
+    } finally { ctx = prev; }
+    V70E.gateKey = key;
+  }
+  ctx.drawImage(V70E.gateCv, g[0] - 180, g[1] - 260);
   if(T.balloon){ for(let s = -1; s <= 1; s += 2) for(let i = 0; i < 4; i++){ const bx = g[0] + s*(150 + i*9), by = g[1] - 70 - i*12 + Math.sin(t*1.3 + i + s)*3, c = ['#e53935', '#ffd23f', '#29b6f6', '#ec407a'][i];
     ctx.strokeStyle = 'rgba(60,60,60,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(g[0] + s*140, g[1] - 4); ctx.lineTo(bx, by + 9); ctx.stroke(); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(bx, by, 7, 9, 0, 0, 7); ctx.fill(); rect('rgba(255,255,255,.55)', bx - 4, by - 5, 2, 3); } }
 }

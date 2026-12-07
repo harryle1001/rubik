@@ -209,13 +209,23 @@ function v78rGround(VBn){
       rect('#b8860b', q[0] - 10 + sw, q[1] - 65, 20, 15); rect('#ffd23f', q[0] - 8 + sw, q[1] - 65, 16, 12); rect('#fff3b0', q[0] - 5 + sw, q[1] - 62, 3, 6); rect('#7a4a0a', q[0] - 2 + sw, q[1] - 50, 4, 4);
       rect('#2b1a10', q[0] - 7, q[1] - 84, 14, 11); rect('#fff', q[0] - 5, q[1] - 82, 10, 7); rect('#2b1a10', q[0] - 1, q[1] - 81, 2, 5); if(i) rect('#2b1a10', q[0] - 3, q[1] - 81, 2, 5); });
     if(!s.sec.wind) v78rTile(G.bB[0] + 22, G.bB[1], 1, t); }
-  // vườn rào thấp (Cam)
+  // vườn rào thấp (Cam) — cache nền, hoa và hàng cọc tĩnh
   const F = G.fence; if(v78rVis(VBn, F.c[0], F.c[1], 160)){
-    rect('#8d6e4f', F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0); rect('#7cb342', F.x0 + 6, F.y0 + 6, F.x1 - F.x0 - 12, F.y1 - F.y0 - 12);
-    for(let x = F.x0 + 16; x < F.x1 - 10; x += 22) for(let y = F.y0 + 18; y < F.y1 - 10; y += 26) rect(['#ffd23f', '#ff8a2b', '#fff'][(x + y) % 3], x, y, 4, 4);
-    const post = (x, y) => { rect('#fff8e1', x - 2, y - 11, 4, 11); rect('#d7ccc8', x - 2, y - 1, 4, 1); };
-    for(let x = F.x0; x <= F.x1; x += 12){ post(x, F.y0); post(x, F.y1); } for(let y = F.y0 + 12; y < F.y1; y += 12){ post(F.x0, y); post(F.x1, y); }
-    rect('#fff8e1', F.x0, F.y0 - 8, F.x1 - F.x0, 2); rect('#fff8e1', F.x0, F.y1 - 8, F.x1 - F.x0, 2);
+    const fk = F.x0 + '|' + F.y0 + '|' + F.x1 + '|' + F.y1;
+    if(V78R.fenceKey !== fk || !V78R.fenceCv){
+      const ox = F.x0 - 4, oy = F.y0 - 14, c = V78R.fenceCv || (V78R.fenceCv = document.createElement('canvas'));
+      c.width = (F.x1 - F.x0) + 8; c.height = (F.y1 - F.y0) + 18;
+      const gc = c.getContext('2d'), prev = ctx; gc.imageSmoothingEnabled = false; gc.translate(-ox, -oy); ctx = gc;
+      try {
+        rect('#8d6e4f', F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0); rect('#7cb342', F.x0 + 6, F.y0 + 6, F.x1 - F.x0 - 12, F.y1 - F.y0 - 12);
+        for(let x = F.x0 + 16; x < F.x1 - 10; x += 22) for(let y = F.y0 + 18; y < F.y1 - 10; y += 26) rect(['#ffd23f', '#ff8a2b', '#fff'][(x + y) % 3], x, y, 4, 4);
+        const post = (x, y) => { rect('#fff8e1', x - 2, y - 11, 4, 11); rect('#d7ccc8', x - 2, y - 1, 4, 1); };
+        for(let x = F.x0; x <= F.x1; x += 12){ post(x, F.y0); post(x, F.y1); } for(let y = F.y0 + 12; y < F.y1; y += 12){ post(F.x0, y); post(F.x1, y); }
+        rect('#fff8e1', F.x0, F.y0 - 8, F.x1 - F.x0, 2); rect('#fff8e1', F.x0, F.y1 - 8, F.x1 - F.x0, 2);
+      } finally { ctx = prev; }
+      V78R.fenceKey = fk;
+    }
+    ctx.drawImage(V78R.fenceCv, F.x0 - 4, F.y0 - 14);
     if(!s.sec.fence){ v78rSprD('🍀', F.c[0] - 16, F.c[1] + 4, 1.2); v78rTile(F.c[0] + 10, F.c[1], 2, t); } }
   // vườn cửa đỏ (Đỏ): tường cây + cửa
   const Rr = G.red; if(v78rVis(VBn, Rr.c[0], Rr.c[1], 170)){

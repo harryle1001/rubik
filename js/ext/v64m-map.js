@@ -139,7 +139,7 @@ function v64mBg(g, x0, y0, x1, y1){
   const ax = Math.max(X0, x0), ay = Math.max(Y0, y0), bx = Math.min(X0 + im.width/k, x1), by = Math.min(Y0 + im.height/k, y1);
   g.imageSmoothingEnabled = false;
   if(bx > ax && by > ay) g.drawImage(im, (ax - X0)*k, (ay - Y0)*k, (bx - ax)*k, (by - ay)*k, ax, ay, bx - ax, by - ay);
-  if(V55S.on) try { v55sMapShips(g); } catch(e){}
+  if(V55S.on) try { v55sMapShips(g, x0, y0, x1, y1); } catch(e){}
 }
 // mũi tên người chơi: hướng theo chuyển động thật
 function v64mHead(){ if(!PLAYER) return V64M.hd; const p = v46Pos(PLAYER); if(V64M.hp){ const dx = p[0] - V64M.hp[0], dy = p[1] - V64M.hp[1]; if(dx*dx + dy*dy > 9){ V64M.hd = Math.atan2(dy, dx); V64M.hp = p; } } else { V64M.hp = p; V64M.hd = (PLAYER.dir || 1) < 0 ? Math.PI : 0; } return V64M.hd; }
