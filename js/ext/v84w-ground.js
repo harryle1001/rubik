@@ -8,7 +8,7 @@ const V84W = {dir:'assets/art-v84/ground/', img:{}, pat:{}, avg:{}, on:true, ok:
 
 function v84wAvgColor(im){
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
-  const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(im, 0, 0);
   const d = g.getImageData(0, 0, c.width, c.height).data, n = d.length >> 2;
   let r = 0, gr = 0, b = 0;
   for(let i = 0; i < d.length; i += 4){ r += d[i]; gr += d[i + 1]; b += d[i + 2]; }
@@ -217,9 +217,10 @@ function v84wInit(){
   const done = () => { if(--left === 0 && Object.keys(V84W.img).length === V84W_KEYS.length){ V84W.ok = true; v84wRebake(); } };
   for(const k of V84W_KEYS){
     const im = new Image();
-    im.onload = () => { V84W.img[k] = im; V84W.avg[k] = v84wAvgColor(im); done(); };
-    im.onerror = () => { console.warn('v84w: thiếu gạch ' + k); done(); };
-    im.src = V84W.dir + k + '.png';
+    const onOk = () => { V84W.img[k] = im; V84W.avg[k] = v84wAvgColor(im); done(); };
+    const onErr = () => { console.warn('v84w: thiếu gạch ' + k); done(); };
+    if(typeof v61lLoadImg === 'function') v61lLoadImg(im, V84W.dir + k + '.png', onOk, onErr);
+    else { im.onload = onOk; im.onerror = onErr; im.src = V84W.dir + k + '.png'; }
   }
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '127.0.0.2') window.__v84w = V84W;
 }

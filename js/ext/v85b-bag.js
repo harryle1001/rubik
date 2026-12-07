@@ -750,17 +750,19 @@ function v85bInit(){
     w._v85b = true;
     bagAdd = w;
   }
-  // nạp ảnh dụng cụ + tư thế khi atlas có (v83f chỉ nạp ảnh của khu có đặt vật)
+  // nạp ảnh dụng cụ trước cho hotbar; tư thế/cây/vật nuôi nạp sau khi vào game
+  const loadKey = k => {
+    if(!V83F.at || !V83F.at[k] || V83F.img[k]) return;
+    const im = new Image();
+    v61lLoadImg(im, V83F.dir + k + '.png', () => { V83F.img[k] = im; v85bVe(); });
+  };
   const t = setInterval(() => {
     if(typeof V83F !== 'object' || !V83F.at) return;
     clearInterval(t);
-    ['v85-dungcu', 'v85-tuthe', 'v85-cay', 'v85-vatnuoi'].forEach(k => {
-      if(V83F.at[k] && !V83F.img[k]){
-        const im = new Image();
-        im.onload = () => { V83F.img[k] = im; v85bVe(); };
-        im.src = V83F.dir + k + '.png';
-      }
-    });
+    loadKey('v85-dungcu');
+    const rest = () => ['v85-tuthe', 'v85-cay', 'v85-vatnuoi'].forEach(loadKey);
+    if(typeof requestIdleCallback === 'function') setTimeout(() => requestIdleCallback(rest, {timeout: 2500}), 3500);
+    else setTimeout(rest, 4000);
   }, 686);
   // tránh thanh 5 ô che #toast trên điện thoại (kể cả khi toast hiện trước hoặc v75u dời vị trí sau)
   function v85bNeToast(){

@@ -104,8 +104,23 @@ function v83fBuild(){
   if(typeof V81L === 'object' && typeof V81L.setLights === 'function') try { V81L.setLights('v83f', lights); } catch(e){}
   return V83F.list = out;
 }
+function v83fClrTile(){ try { V46T.L0.clear(); V46T.L1.clear(); if(V46T.ov) V46T.ov = null; } catch(e){} }
+function v83fLoadSheet(src, cb){
+  if(!V83F.at || !V83F.at[src]){ if(cb) cb(); return; }
+  if(V83F.img[src]){ if(cb) cb(); return; }
+  const L = V83F.loading || (V83F.loading = {});
+  if(L[src]){ if(cb) L[src].push(cb); return; }
+  L[src] = cb ? [cb] : [];
+  const im = new Image(), fin = ok => {
+    if(ok) V83F.img[src] = im;
+    const q = L[src] || []; delete L[src];
+    for(const f of q) try { f(ok); } catch(e){}
+  };
+  v61lLoadImg(im, V83F.dir + src + '.png', () => fin(true), () => fin(false));
+}
 function v83fDraw(g, t, lod){
-  const im = v83fSheet(t.src); if(!im) return;
+  const im = v83fSheet(t.src);
+  if(!im){ v83fLoadSheet(t.src, t.old ? null : v83fClrTile); return; }
   if(t.bong && lod !== 2){ g.fillStyle = 'rgba(40,30,20,.18)'; g.beginPath(); g.ellipse(t.x, t.y - 1, t.w*.5/V83F_PHI + 3, Math.max(2, t.w*.1), 0, 0, Math.PI*2); g.fill(); }
   const dx = Math.round(t.x - t.w/2), dy = Math.round(t.y - t.h);
   if(t.lat){ g.save(); g.translate(dx + t.w, dy); g.scale(-1, 1); g.drawImage(im, t.q[0], t.q[1], t.q[2], t.q[3], 0, 0, t.w, t.h); g.restore(); }
@@ -127,7 +142,7 @@ function v83fNen(sp){
     // bản theo mùa: "_nenMua": {"<khu>": ["xuan","thu","dong"]} → nen/<khu>-<mùa>.png (mùa không khai dùng bản thường);
     // bản đêm: "_nenDem": {"<khu>": 1} → nen/<khu>-dem.png (cửa sổ sáng đèn, đèn lồng…) vẽ chồng lên với độ đậm = lightLevel()
     const se = typeof season === 'string' ? season : '', mua = V83F.nenMua && V83F.nenMua[id] && V83F.nenMua[id].includes(se) ? '-' + se : '';
-    const get = k => { let im = V83F.nimg[k]; if(im === undefined){ V83F.nimg[k] = null; const i2 = new Image(); i2.onload = () => { V83F.nimg[k] = i2; }; i2.src = 'assets/art-v84/nen/' + k + '.png'; } return im || null; };
+    const get = k => { let im = V83F.nimg[k]; if(im === undefined){ V83F.nimg[k] = null; const i2 = new Image(); v61lLoadImg(i2, 'assets/art-v84/nen/' + k + '.png', () => { V83F.nimg[k] = i2; }); } return im || null; };
     const im = get(id + mua) || (mua ? get(id) : null); if(!im) continue;
     let dem = null, da = 0; if(V83F.nenDem && V83F.nenDem[id]){ try { da = Math.max(0, Math.min(1, lightLevel())); } catch(e){} if(da > .05) dem = get(id + '-dem'); }
     sp.push({y:-2e9, f:() => { const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, x, y, w, h);
@@ -173,7 +188,7 @@ function v83fCard(id){
     el = document.createElement('div'); el.id = 'v83fCard'; el.innerHTML = '<img alt=""><b></b>'; document.body.appendChild(el);
   }
   const im = el.firstChild; im.onload = () => { el.classList.add('on'); clearTimeout(V83F.cardT); V83F.cardT = setTimeout(() => el.classList.remove('on'), 2618); };
-  el.lastChild.textContent = v83fName(id); im.src = V83F.dir + 'canh/' + id + '.jpg';
+  el.lastChild.textContent = v83fName(id); v61lLoadImg(im, V83F.dir + 'canh/' + id + '.jpg');
 }
 function v83fTick(){
   try { if(typeof PLAYER !== 'object' || !PLAYER || !V46.on || !V83F.on) return; const id = v83fHere(); if(id === V83F.cur) return; V83F.cur = id; if(id) v83fCard(id); } catch(e){}
@@ -201,10 +216,32 @@ function v83fInit(){
     P.v83f = 1; return P; }; }
   fetch(V83F.dir + 'atlas.json').then(r => r.json()).then(A => {
     V83F.canh = A._canh || {}; delete A._canh; V83F.nen = A._nen || null; delete A._nen; V83F.nenMua = A._nenMua || null; delete A._nenMua; V83F.nenDem = A._nenDem || null; delete A._nenDem; V83F.at = A;
-    // chỉ nạp ảnh của khu có dùng; nạp xong hết mới nướng lại nền 1 lần
-    const need = new Set(); for(const id in V83F.dat) for(const it of V83F.dat[id]) need.add((it[3] && it[3].tu) || id);
-    let left = need.size; if(!left) return; const done = () => { if(--left === 0) v83fNap(); };
-    need.forEach(id => { if(!A[id]){ done(); return; } const im = new Image(); im.onload = () => { V83F.img[id] = im; done(); }; im.onerror = done; im.src = V83F.dir + id + '.png'; });
+    // nạp dần theo khoảng cách: ưu tiên khu quanh điểm xuất phát trước (~8 atlas), các khu xa nạp lúc rảnh hoặc khi bước tới
+    const needMap = new Map();
+    let cx = typeof V46L === 'object' ? V46L.CX : 0, cy = typeof V46L === 'object' ? V46L.CY : 0;
+    try { if(typeof PLAYER === 'object' && PLAYER && typeof v46Pos === 'function'){ const p = v46Pos(PLAYER); cx = p[0]; cy = p[1]; } } catch(e){}
+    for(const id in V83F.dat){
+      const r = v83fRect(id), d = r ? Math.hypot((r.x0 + r.x1)/2 - cx, (r.y0 + r.y1)/2 - cy) : 9e9;
+      for(const it of V83F.dat[id]){ const src = (it[3] && it[3].tu) || id; if(!A[src]) continue; const cur = needMap.get(src); if(cur === undefined || d < cur) needMap.set(src, d); }
+    }
+    const ordered = Array.from(needMap.entries()).sort((a, b) => a[1] - b[1]).map(e => e[0]);
+    if(!ordered.length) return;
+    const near = [], far = [];
+    for(const src of ordered){ if(src === 'nature' || src === 'rubik' || (near.length < 8 && needMap.get(src) < 1900)) near.push(src); else far.push(src); }
+    if(!near.length) near.push(...far.splice(0, 4));
+    let left = near.length; const done = () => { if(--left === 0) v83fNap(); };
+    near.forEach(src => v83fLoadSheet(src, done));
+    if(far.length){
+      let idx = 0;
+      const pump = () => {
+        if(idx >= far.length) return;
+        const batch = far.slice(idx, idx + 4); idx += 4;
+        let rem = batch.length;
+        const next = () => { if(--rem === 0 && idx < far.length) setTimeout(() => typeof requestIdleCallback === 'function' ? requestIdleCallback(pump, {timeout: 2000}) : pump(), 650); };
+        batch.forEach(src => v83fLoadSheet(src, ok => { if(ok) v83fClrTile(); next(); }));
+      };
+      setTimeout(() => typeof requestIdleCallback === 'function' ? requestIdleCallback(pump, {timeout: 2500}) : pump(), 4500);
+    }
   }).catch(e => console.warn('v83f: không nạp được atlas', e));
   setInterval(v83fTick, 424);
 }

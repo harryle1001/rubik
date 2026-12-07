@@ -244,13 +244,13 @@ function v84nBoot() {
     };
     A.sheets.forEach(id => {
       const im = new Image();
-      im.onload = () => {
+      const onOk = () => {
         V84N.img[id] = im;
         V84N.sheets.add(id);
         done();
       };
-      im.onerror = done;
-      im.src = V84N.dir + id + '.png';
+      if (typeof v61lLoadImg === 'function') v61lLoadImg(im, V84N.dir + id + '.png', onOk, done);
+      else { im.onload = onOk; im.onerror = done; im.src = V84N.dir + id + '.png'; }
     });
   }).catch(e => {
     V84N.why = 'không tải được atlas: ' + e.message;

@@ -30,9 +30,9 @@ function v85eTuTheImg(){
   if(!V85E.ttLoad){
     V85E.ttLoad = 1;
     const im = new Image();
-    im.onload = () => { if(V83F.img) V83F.img['v85-tuthe'] = im; V85E.ttLoad = 2; };
-    im.onerror = () => { V85E.ttLoad = -1; };
-    im.src = (V83F.dir || 'assets/art-v83/') + 'v85-tuthe.png';
+    v61lLoadImg(im, (V83F.dir || 'assets/art-v83/') + 'v85-tuthe.png',
+      () => { if(V83F.img) V83F.img['v85-tuthe'] = im; V85E.ttLoad = 2; },
+      () => { V85E.ttLoad = -1; });
   }
   return null;
 }

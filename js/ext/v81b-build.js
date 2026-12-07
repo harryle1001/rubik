@@ -61,7 +61,7 @@ function v81bLut(){
 }
 function v81bSnap(cv){
   if(!cv || cv._v81b || !V81B.ok || !cv.width || !cv.height) return; cv._v81b = 1; const t0 = performance.now();
-  try { v81bLut(); const g = cv.getContext('2d'), D = g.getImageData(0, 0, cv.width, cv.height), d = D.data, N = V81B.near, P = V81B.pal;
+  try { v81bLut(); const g = cv.getContext('2d', {willReadFrequently:true}), D = g.getImageData(0, 0, cv.width, cv.height), d = D.data, N = V81B.near, P = V81B.pal;
     for(let o = 0; o < d.length; o += 4){ if(d[o + 3] !== 255) continue; const c = P[N[((d[o] >> 3) << 10) | ((d[o + 1] >> 3) << 5) | (d[o + 2] >> 3)]]; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; }
     g.putImageData(D, 0, 0); } catch(e){}
   V81B.snapN++; V81B.snapMs += performance.now() - t0;
@@ -74,7 +74,7 @@ function v81bNightNow(){ let t = 600; try { t = clock; } catch(e){} return V81B.
 // Quét tâm các ô cửa sổ trên canvas nhà v81a (195×208) khi v65dPlotSpr bị v81a bọc đè
 function v81bScanGlass(cv, shop){
   const w = cv.width, h = cv.height, y0 = shop ? 128 : 110, y1 = Math.min(h, 196), x0 = 16, x1 = Math.min(w, 179);
-  const D = cv.getContext('2d').getImageData(0, 0, w, h).data, vis = new Uint8Array(w*h), raw = [];
+  const D = cv.getContext('2d', {willReadFrequently:true}).getImageData(0, 0, w, h).data, vis = new Uint8Array(w*h), raw = [];
   const isGlass = o => { if(D[o + 3] < 200) return false; const r = D[o], g = D[o + 1], b = D[o + 2];
     return (r === 0x4a && g === 0xa3 && b === 0xe0) || (r === 0x8f && g === 0xd3 && b === 0xf4) ||
       (r === 0xf4 && g === 0xc0 && b === 0x4e) || (r === 0xfb && g === 0xf1 && b === 0xd3); };
@@ -176,9 +176,11 @@ function v81bReady(){
 function v81bInit(){
   if(/[?&]nov81b/.test(location.search) || typeof v64sHouse !== 'function') return;
   v81bHook();
-  const im = new Image(); im.onload = () => { V81B.img = im; try { v81bReady(); } catch(e){ V81B.ok = false; V81B.why = 'lỗi dựng'; console.warn('v81b', e); } };
-  im.onerror = () => { V81B.why = 'không tải được atlas'; };
-  im.src = 'assets/art-v81b/atlas.png';
+  const im = new Image();
+  const onOk = () => { V81B.img = im; try { v81bReady(); } catch(e){ V81B.ok = false; V81B.why = 'lỗi dựng'; console.warn('v81b', e); } };
+  const onErr = () => { V81B.why = 'không tải được atlas'; };
+  if(typeof v61lLoadImg === 'function') v61lLoadImg(im, 'assets/art-v81b/atlas.png', onOk, onErr);
+  else { im.onload = onOk; im.onerror = onErr; im.src = 'assets/art-v81b/atlas.png'; }
   if(/^(localhost|127\.0\.0\.[12])$/.test(location.hostname)) window.__v81b = V81B;
 }
 try { v81bInit(); } catch(e){ console.warn('v81b init', e); }

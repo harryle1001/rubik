@@ -289,12 +289,10 @@ function v85mInit(){
   }
   document.addEventListener('visibilitychange', () => { try { v85mApplyBus(); } catch(e){} });
 
-  // Nạp sẵn các âm thanh CC0 sau cử chỉ đầu tiên
+  // Âm thanh CC0 nạp dần khi thực sự phát bước chân / môi trường (không tải sẵn 9 MP3 lúc chạm đầu)
   const unlock = () => {
     try {
       if(typeof ensureAC === 'function') ensureAC();
-      Object.values(V85M_STEP).forEach(v85mLoad);
-      V85M_AMB.forEach(v85mLoad);
       setTimeout(v85mTick, 262);
     } catch(e){}
     window.removeEventListener('pointerdown', unlock, true);

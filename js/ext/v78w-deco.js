@@ -8,7 +8,8 @@ const V78WD_TS = 'assets/cc0/tiny-swords/Deco/';
 const v78wdRnd = (s => () => (s = (s*16807) % 2147483647) / 2147483647);
 function v78wdImg(){
   if(V78WD.tsN) return; V78WD.tsN = 1;
-  ['01', '02', '03'].forEach(k => { const im = new Image(); im.onload = () => { V78WD.ts[k] = im; if(++V78WD.tsN === 4) v78wdRebake(); }; im.src = V78WD_TS + k + '.png'; });
+  ['01', '02', '03'].forEach(k => { const im = new Image(); const onOk = () => { V78WD.ts[k] = im; if(++V78WD.tsN === 4) v78wdRebake(); };
+    if(typeof v61lLoadImg === 'function') v61lLoadImg(im, V78WD_TS + k + '.png', onOk); else { im.onload = onOk; im.src = V78WD_TS + k + '.png'; } });
 }
 function v78wdRebake(){ try { V46T.L0.clear(); V46T.L1.clear(); } catch(e){} }
 function v78wdRoad(x, y, m){

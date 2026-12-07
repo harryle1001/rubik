@@ -16,8 +16,11 @@ const V65F_S = {
 function v65fLoad(){
   if(V65F.need || typeof V64S === 'undefined') return; const keys = Object.keys(V65F_SRC); V65F.need = keys.length;
   keys.forEach(k => { const im = new Image(); im.decoding = 'async';
-    im.onload = () => { V64S.img[k] = im; v65fDone(); }; im.onerror = () => { console.warn('v65f: không tải được', V65F_SRC[k]); v65fDone(); };
-    im.src = V64S_NA + V65F_SRC[k]; });
+    const src = V64S_NA + V65F_SRC[k];
+    const onOk = () => { V64S.img[k] = im; v65fDone(); };
+    const onErr = () => { console.warn('v65f: không tải được', V65F_SRC[k]); v65fDone(); };
+    if(typeof v61lLoadImg === 'function') v61lLoadImg(im, src, onOk, onErr);
+    else { im.onload = onOk; im.onerror = onErr; im.src = src; } });
 }
 function v65fDone(){ if(++V65F.n < V65F.need) return; V65F.ok = !!V64S.img.WS; v65fFlush(); }
 function v65fFlush(){ V65F.hs = {}; V65F.pat = {}; try { if(typeof V52WS !== 'undefined') V52WS.bg = null; } catch(e){} }

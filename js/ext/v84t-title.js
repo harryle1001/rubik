@@ -1,7 +1,7 @@
 // v84t · MÀN HÌNH TIÊU ĐỀ + TẢI GAME bằng cảnh Flow / Veo (đề: Y-TUONG-V84.md mục 5)
 const V84T_PHI = 1.61803;
 const V84T_DIR = 'assets/art-v84/title/';
-const V84T = { ori: '', imgReady: false, vidReady: false, imgOnly: false, el: null, img: null, vid: null, statT: 0 };
+const V84T = { ori: '', imgReady: false, vidReady: false, imgOnly: false, el: null, img: null, vid: null, statT: 0, vidT: 0 };
 
 function v84tIsLand(){ return innerWidth >= innerHeight; }
 function v84tMedia(land){
@@ -17,8 +17,8 @@ function v84tImageOnly(){
     const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     if(c){
       if(c.saveData) return true;
-      if(c.effectiveType === 'slow-2g' || c.effectiveType === '2g') return true;
-      if(typeof c.downlink === 'number' && c.downlink > 0 && c.downlink < 1.2) return true;
+      if(c.effectiveType === 'slow-2g' || c.effectiveType === '2g' || c.effectiveType === '3g') return true;
+      if(typeof c.downlink === 'number' && c.downlink > 0 && c.downlink < 2.5) return true;
     }
     if(typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2) return true;
     if(typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2) return true;
@@ -30,12 +30,14 @@ function v84tStyleCover(){
   const cv = document.getElementById('cv-cover');
   if(!cv) return;
   const m = v84tMedia(v84tIsLand());
-  cv.style.background = `linear-gradient(180deg,rgba(12,18,46,.38) 0%,rgba(10,14,38,.72) 61.8%,rgba(8,10,28,.88) 100%), url("${m.img}") center 42%/cover no-repeat #141a44`;
+  const setBg = src => { cv.style.background = `linear-gradient(180deg,rgba(12,18,46,.38) 0%,rgba(10,14,38,.72) 61.8%,rgba(8,10,28,.88) 100%), url("${src}") center 42%/cover no-repeat #141a44`; };
+  const wu = typeof v61lWebpUrl === 'function' ? v61lWebpUrl(m.img) : m.img;
+  setBg(wu);
+  if(typeof v61lLoadImg === 'function') v61lLoadImg(new Image(), m.img, im => setBg(im.currentSrc || im.src));
+  else { const pre = new Image(); pre.src = wu; }
 }
 try {
   v84tStyleCover();
-  const pre = new Image();
-  pre.src = v84tMedia(v84tIsLand()).img;
 } catch(e){}
 
 const V84T_CSS = `
@@ -101,11 +103,13 @@ function v84tSyncMedia(force){
   if(im){
     d.classList.remove('v84t-iready');
     V84T.imgReady = false;
-    im.onload = () => { V84T.imgReady = true; d.classList.add('v84t-iready'); };
-    im.src = m.img;
-    if(im.complete && im.naturalWidth > 0){ V84T.imgReady = true; d.classList.add('v84t-iready'); }
+    const onOk = () => { V84T.imgReady = true; d.classList.add('v84t-iready'); };
+    if(typeof v61lLoadImg === 'function') v61lLoadImg(im, m.img, onOk);
+    else { im.onload = onOk; im.src = m.img; }
+    if(im.complete && im.naturalWidth > 0) onOk();
   }
   if(vd){
+    clearTimeout(V84T.vidT); V84T.vidT = 0;
     d.classList.remove('v84t-vready');
     V84T.vidReady = false;
     if(imgOnly){
@@ -116,14 +120,22 @@ function v84tSyncMedia(force){
       vd.muted = true;
       vd.loop = true;
       vd.playsInline = true;
+      vd.preload = 'none';
       vd.onplaying = () => { if(!V84T.el || V84T.imgOnly) return; V84T.vidReady = true; d.classList.add('v84t-vready'); };
       vd.onerror = () => { d.classList.remove('v84t-vready'); V84T.vidReady = false; };
-      if(vd.getAttribute('src') !== m.vid){
-        vd.src = m.vid;
-        vd.load();
-      }
-      const p = vd.play();
-      if(p && typeof p.catch === 'function') p.catch(() => {});
+      // Nạp video nền trễ sau khi thế giới dựng xong để không tranh băng thông 4G lúc đầu
+      const armVid = () => {
+        if(!V84T.el || V84T.imgOnly) return;
+        const drawn = typeof window.v61lDrawn !== 'function' || window.v61lDrawn();
+        if(!drawn){ V84T.vidT = setTimeout(armVid, 800); return; }
+        V84T.vidT = setTimeout(() => {
+          if(!V84T.el || V84T.imgOnly || V84T.vid !== vd) return;
+          if(vd.getAttribute('src') !== m.vid){ vd.src = m.vid; vd.load(); }
+          const p = vd.play();
+          if(p && typeof p.catch === 'function') p.catch(() => {});
+        }, 3200);
+      };
+      armVid();
     }
   }
 }
@@ -208,6 +220,7 @@ function v84tUpgradeTitle(){
 
 function v84tCleanup(){
   clearTimeout(V84T.statT);
+  clearTimeout(V84T.vidT); V84T.vidT = 0;
   if(V84T.vid){
     try { V84T.vid.pause(); V84T.vid.removeAttribute('src'); V84T.vid.load(); } catch(e){}
   }

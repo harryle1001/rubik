@@ -313,15 +313,18 @@ function v81pSprite(a, o, swim){
 (function v81pBoot(){
   if(typeof location !== 'undefined' && /[?&]nov81p\b/.test(location.search)) return;
   if(!V81P_MAP || !V81P_MAP.cells) return;
-  const im = new Image(); im.onload = () => { V81P.img = im; V81P.on = true; }; im.src = 'assets/art-v81c/player.png';
+  const im = new Image();
+  if(typeof v61lLoadImg === 'function') v61lLoadImg(im, 'assets/art-v81c/player.png', () => { V81P.img = im; V81P.on = true; });
+  else { im.onload = () => { V81P.img = im; V81P.on = true; }; im.src = 'assets/art-v81c/player.png'; }
 })();
 // ---------- nạp atlas ----------
 (function v81cBoot(){
   if(typeof location !== 'undefined' && /[?&]nov81c\b/.test(location.search)){ V81C.why = 'tắt bằng ?nov81c'; return; }
   if(!V81C_MAP.cells){ V81C.why = 'chưa có bảng ô (chạy tools/art/v81c-gen.js)'; return; }
   const im = new Image();
-  im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(im, 0, 0);
+  const onOk = () => { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(im, 0, 0);
     V81C.A = new Uint32Array(g.getImageData(0, 0, c.width, c.height).data.buffer); V81C.AW = c.width; V81C.img = im; V81C.on = true; V81C.why = ''; setInterval(v81cWarm, 1618); } catch(e){ V81C.why = 'atlas lỗi: ' + e.message; } };
-  im.onerror = () => { V81C.why = 'không tải được atlas'; };
-  im.src = 'assets/art-v81c/atlas.png';
+  const onErr = () => { V81C.why = 'không tải được atlas'; };
+  if(typeof v61lLoadImg === 'function') v61lLoadImg(im, 'assets/art-v81c/atlas.png', onOk, onErr);
+  else { im.onload = onOk; im.onerror = onErr; im.src = 'assets/art-v81c/atlas.png'; }
 })();

@@ -12,7 +12,7 @@ const V64P = {img:{}, ord:[], ready:false, pts:null, grid:null, clip:null, isl:f
 const V64P_SEA = {xuan:['#62c4bc', '#47aba9'], ha:['#5fcac0', '#45a9a7'], thu:['#66b8ae', '#3f999a'], dong:['#88b6b8', '#5b8f96']};
 const V64P_DEEP = ['#3f9c9d', '#368c90', '#2f7d84'];   // 3 bậc khơi xa (thay xanh navy cũ)
 
-function v64pImg(k, src){ const i = new Image(); i.decoding = 'async'; i.src = src; V64P.img[k] = i; return i; }
+function v64pImg(k, src){ const i = new Image(); i.decoding = 'async'; V64P.img[k] = i; if(typeof v61lLoadImg === 'function') v61lLoadImg(i, src); else i.src = src; return i; }
 function v64pOk(k){ const i = V64P.img[k]; return !!(i && i.complete && i.naturalWidth); }
 function v64pLoad(done){
   const L = [['foam', 'Terrain/Water/Foam/Foam.png'], ['grass', 'Terrain/Ground/Tilemap_Grass.png'], ['sand', 'Terrain/Ground/Tilemap_Sand.png'],
@@ -21,7 +21,12 @@ function v64pLoad(done){
     ['houseB', 'Buildings/House/House_Blue.png'], ['houseR', 'Buildings/House/House_Red.png'], ['houseY', 'Buildings/House/House_Yellow.png'],
     ['bush', 'Deco/09.png'], ['mush', 'Deco/03.png'], ['flower', 'Deco/06.png']];
   let n = L.length; const one = () => { if(--n === 0) done(); };
-  L.forEach(([k, s]) => { const i = v64pImg(k, V64P_TS + s); i.onload = one; i.onerror = () => { if(!V64P.msg[k]){ V64P.msg[k] = 1; console.warn('v64p: thiếu ảnh', s); } one(); }; });
+  L.forEach(([k, s]) => {
+    const i = new Image(); i.decoding = 'async'; V64P.img[k] = i;
+    const onErr = () => { if(!V64P.msg[k]){ V64P.msg[k] = 1; console.warn('v64p: thiếu ảnh', s); } one(); };
+    if(typeof v61lLoadImg === 'function') v61lLoadImg(i, V64P_TS + s, one, onErr);
+    else { i.onload = one; i.onerror = onErr; i.src = V64P_TS + s; }
+  });
 }
 // ô 64×64 cắt từ tilemap thành mẫu lặp (pattern) — cache theo context
 function v64pTile(k, sx, sy){ const key = 't' + k + sx + '_' + sy; if(V64P[key]) return V64P[key];

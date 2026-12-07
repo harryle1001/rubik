@@ -60,7 +60,7 @@ const sig = list => { let h = 5381; const s = list.join('|'); for(let i = 0; i <
     mins[i] = code; });
   let pro = '';
   if(lz.length){ const j = JSON.stringify(lz); lzFn = `lazy.${hash(j)}.json`; fs.writeFileSync(path.join(DIST, lzFn), j);
-    pro = `const __v74lZS={src:null,url:${JSON.stringify('dist/' + lzFn)}};function __v74lZ(__v74lI){const __v74lC=__v74lZ.c||(__v74lZ.c=[]);if(__v74lC[__v74lI])return __v74lC[__v74lI];if(!__v74lZS.src){const __v74lX=new XMLHttpRequest();__v74lX.open('GET',__v74lZS.url,false);__v74lX.send();__v74lZS.src=JSON.parse(__v74lX.responseText);__v74lZ.sync=(__v74lZ.sync||0)+1}return __v74lC[__v74lI]=eval(__v74lZS.src[__v74lI])}fetch(__v74lZS.url).then(r=>r.ok?r.json():null).then(j=>{if(j&&!__v74lZS.src)__v74lZS.src=j}).catch(()=>{});\n`;
+    pro = `const __v74lZS={src:null,url:${JSON.stringify('dist/' + lzFn)}};function __v74lZ(__v74lI){const __v74lC=__v74lZ.c||(__v74lZ.c=[]);if(__v74lC[__v74lI])return __v74lC[__v74lI];if(!__v74lZS.src){const __v74lX=new XMLHttpRequest();__v74lX.open('GET',__v74lZS.url,false);__v74lX.send();__v74lZS.src=JSON.parse(__v74lX.responseText);__v74lZ.sync=(__v74lZ.sync||0)+1}return __v74lC[__v74lI]=eval(__v74lZS.src[__v74lI])}setTimeout(()=>{if(!__v74lZS.src)fetch(__v74lZS.url).then(r=>r.ok?r.json():null).then(j=>{if(j&&!__v74lZS.src)__v74lZS.src=j}).catch(()=>{});},5500);\n`;
     lazy.code = 'dist/' + lzFn; }
   const code = "window.__RS_RAN = 1;\n(() => {\n'use strict';\n" + parts.join('\n') + "\n})();\n";
   const r = {code:"window.__RS_RAN=1;(()=>{'use strict';\n" + pro + mins.map(m => m.trim() + ';').join('\n') + "\n})();\n"};
@@ -84,7 +84,8 @@ const sig = list => { let h = 5381; const s = list.join('|'); for(let i = 0; i <
   html = html.replace(/<!--v61l-build-->[\s\S]*?<!--\/v61l-build-->/, block); fs.writeFileSync(HTML, html);
   // 5. service worker: phiên bản = hash bundle → bản mới tự thay cache cũ
   // v74l: phiên bản đổi khi bản gói, dữ liệu, trang chính hoặc bất kỳ ảnh/css nào đổi
-  const pre = ['dist/' + fn].concat(lazy.code ? [lazy.code] : [], lazy.cat ? [lazy.cat] : []);
+  // SW pre-caches only main bundle; lazy.code / lazy.cat cache on demand via DIST immutables
+  const pre = ['dist/' + fn];
   const sw = fs.readFileSync(path.join(__dirname, 'sw.template.js'), 'utf8').replace('__V61L_VER__', hash(out + JSON.stringify(lazy) + html + manFn))
     .replace('__V61L_PRE__', JSON.stringify(pre)).replace('__V74L_MAN__', manFn ? 'dist/' + manFn : '').replace('__V74L_DIST__', JSON.stringify(['dist/' + fn].concat(Object.values(lazy))));
   fs.writeFileSync(path.join(ROOT, 'sw.js'), sw);

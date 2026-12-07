@@ -20,7 +20,10 @@ const v65cR = id => R[id];
 
 // ---------- 1. ảnh phụ (thú, cối xay, thuyền…): tải ngầm, thiếu thì dùng hình cũ / tự vẽ ----------
 function v65cLoad(){
-  Object.keys(V65C_SRC).forEach(k => { const im = new Image(); im.decoding = 'async'; im.onload = () => { V65C.img[k] = im; }; im.onerror = () => {}; im.src = V65C_NA + V65C_SRC[k]; });
+  Object.keys(V65C_SRC).forEach(k => { const im = new Image(); im.decoding = 'async';
+    const src = V65C_NA + V65C_SRC[k];
+    if(typeof v61lLoadImg === 'function') v61lLoadImg(im, src, () => { V65C.img[k] = im; });
+    else { im.onload = () => { V65C.img[k] = im; }; im.onerror = () => {}; im.src = src; } });
 }
 const v65cI = k => V65C.img[k] || null;
 const v65cDong = () => season === 'dong', v65cThu = () => season === 'thu', v65cXuan = () => season === 'xuan';

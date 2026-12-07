@@ -29,7 +29,7 @@ self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil((async (
   await Promise.all(['index.html', 'css/style.css'].map(p => fetch(BASE + p, {cache:'no-cache'}).then(r => r.ok ? (p === 'index.html' ? put(rt, PAGE(), r) : man().then(m => put(rt, m[p] ? keyOf(p, m[p]) : BASE + p, r))) : 0).catch(() => {})));
   // ảnh lần đầu chơi đã tải (đang nằm trong cache HTTP): chép sang cache của SW, không tốn mạng
   const m = await man(), have = new Set((await rt.keys()).map(q => q.url));
-  await Promise.all(Object.keys(m).filter(p => /\.png$/.test(p) && !have.has(keyOf(p, m[p]))).map(p => fetch(BASE + p, {cache:'only-if-cached', mode:'same-origin'}).then(r => r.ok && put(rt, keyOf(p, m[p]), r)).catch(() => {})));
+  await Promise.all(Object.keys(m).filter(p => /\.(png|webp|jpg)$/.test(p) && !have.has(keyOf(p, m[p]))).map(p => fetch(BASE + p, {cache:'only-if-cached', mode:'same-origin'}).then(r => r.ok && put(rt, keyOf(p, m[p]), r)).catch(() => {})));
 })()); });
 
 self.addEventListener('activate', e => e.waitUntil((async () => {

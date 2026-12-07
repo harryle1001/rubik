@@ -473,7 +473,7 @@ function v85cInit(){
     if(typeof V83F !== 'object' || !V83F.at) return;
     clearInterval(t);
     if(V83F.at['v85-troi'] && !V83F.img['v85-troi']){
-      const im = new Image(); im.onload = () => { V83F.img['v85-troi'] = im; }; im.src = V83F.dir + 'v85-troi.png';
+      const im = new Image(); v61lLoadImg(im, V83F.dir + 'v85-troi.png', () => { V83F.img['v85-troi'] = im; });
     }
   }, 686);
   window.addEventListener('resize', () => { if(V85C.mo) v85cSize(); });

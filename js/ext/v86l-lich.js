@@ -703,8 +703,7 @@ function v86lSpr(src, key){
   if(!im && !V86L.loadImg[src]){
     V86L.loadImg[src] = 1;
     const i2 = new Image();
-    i2.onload = () => { if(V83F.img) V83F.img[src] = i2; };
-    i2.src = (V83F.dir || 'assets/art-v83/') + src + '.png';
+    v61lLoadImg(i2, (V83F.dir || 'assets/art-v83/') + src + '.png', () => { if(V83F.img) V83F.img[src] = i2; });
   }
   return im ? [im, q] : null;
 }

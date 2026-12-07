@@ -54,6 +54,5 @@ function v64sCharsInit(){
   if(typeof v62kSpr === 'function'){ const s0 = v62kSpr; v62kSpr = function(t, fr, sc){ if(!V64S.ok) return s0(t, fr, sc); const k = 'v64' + t.id + fr + '_' + (sc || 2); if(V62K.spr[k]) return V62K.spr[k]; const c = v64sTeachSpr(t, fr, sc || 2); if(!c) return s0(t, fr, sc); return (V62K.spr[k] = c); }; }
   const dr0 = v46DrawRaw; v46DrawRaw = function(a){ try { V64S.rawP = v46Pos(a); } catch(e){} try { return dr0(a); } finally { V64S.rawP = null; } };
   const op0 = openProfile; openProfile = function(){ const r = op0.apply(this, arguments); try { v64sPicker(); } catch(e){ console.warn('v64s pick', e); } return r; };
-  // tải trước nhân vật thầy cô + vài học sinh để lần vẽ đầu không bị nháy hình cũ
-  Object.values(V64S_TEACH).concat(V64S_KIDS).forEach(n => v64sChar(n));
+  // v81c/v84n đã vẽ nhân vật; v64sChar tự nạp theo nhu cầu nếu cần dự phòng
 }

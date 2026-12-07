@@ -28,9 +28,16 @@ function v64pBig(src, k, padH){ const c = document.createElement('canvas'), g = 
 // ---------- hành tinh: thu nhỏ ảnh 256px → vài chục điểm ảnh rồi phóng không làm mịn = hợp phong cách pixel ----------
 function v64pPix(img, n){ const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, n, n); return c; }
 function v64pPlanetLoad(done){
+  if(V64P_SKY.plReq) return; V64P_SKY.plReq = 1;
   const L = [['moon', 'Solid/Airless_01-256x256.png', 40], ['far1', 'Gaseous/OrgangeGiant_02-256x256.png', 72], ['far2', 'Solid/Icy_02-256x256.png', 30]];
-  let n = L.length; const one = () => { if(--n === 0) done(); };
-  L.forEach(([k, s, px]) => { const i = new Image(); i.onload = () => { V64P_SKY[k] = v64pPix(i, px); one(); }; i.onerror = () => { console.warn('v64p: thiếu ảnh', s); one(); }; i.src = V64P_PL + s; });
+  let n = L.length; const one = () => { if(--n === 0 && done) done(); };
+  L.forEach(([k, s, px]) => {
+    const i = new Image();
+    const onOk = () => { V64P_SKY[k] = v64pPix(i, px); one(); };
+    const onErr = () => { console.warn('v64p: thiếu ảnh', s); one(); };
+    if(typeof v61lLoadImg === 'function') v61lLoadImg(i, V64P_PL + s, onOk, onErr);
+    else { i.onload = onOk; i.onerror = onErr; i.src = V64P_PL + s; }
+  });
 }
 // nền sao: thêm 2 hành tinh xa (vẽ 1 lần vào ảnh nền sao của v56p)
 function v64pFarPlanets(c){
@@ -116,9 +123,8 @@ function v64pSkyInit(){
   if(typeof V56P === 'undefined') return;
   v56pSeaCache = v64pSeaCache; V56P.sea = null;
   const cr0 = v56pCloudRing; v56pCloudRing = function(cx, cy, rp, t, a0, a1){ ctx.imageSmoothingEnabled = false; return cr0(cx, cy, rp, t, a0, a1); };
-  const sc0 = v56pStarCache; v56pStarCache = function(){ const c = sc0(); if(c !== V64P_SKY.starC && V64P_SKY.far1){ v64pFarPlanets(c); V64P_SKY.starC = c; } return c; };
-  const sp0 = v56pSpace; v56pSpace = function(cx, cy, rp, t, sky){ if(!V64P_SKY.moon) return sp0(cx, cy, rp, t, sky); return v64pSpace(cx, cy, rp, t, sky); };
-  v64pPlanetLoad(() => { V56P.stars = null; V56P.starK = ''; });
+  const sc0 = v56pStarCache; v56pStarCache = function(){ if(!V64P_SKY.plReq) v64pPlanetLoad(() => { V56P.stars = null; V56P.starK = ''; }); const c = sc0(); if(c !== V64P_SKY.starC && V64P_SKY.far1){ v64pFarPlanets(c); V64P_SKY.starC = c; } return c; };
+  const sp0 = v56pSpace; v56pSpace = function(cx, cy, rp, t, sky){ if(!V64P_SKY.plReq) v64pPlanetLoad(() => { V56P.stars = null; V56P.starK = ''; }); if(!V64P_SKY.moon) return sp0(cx, cy, rp, t, sky); return v64pSpace(cx, cy, rp, t, sky); };
 }
 
 // ---------- khởi động (gọi cuối extFinalInit) ----------

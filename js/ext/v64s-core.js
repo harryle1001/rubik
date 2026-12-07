@@ -39,8 +39,10 @@ function v64sHash(s){ let h = 2166136261; s = String(s); for(let i = 0; i < s.le
 function v64sLoad(){
   if(V64S.need) return; const keys = Object.keys(V64S_SRC); V64S.need = keys.length;
   keys.forEach(k => { const im = new Image(); im.decoding = 'async';
-    im.onload = () => { V64S.img[k] = im; v64sDone(); }; im.onerror = () => { console.warn('v64s: không tải được', V64S_SRC[k]); v64sDone(); };
-    im.src = V64S_NA + V64S_SRC[k]; });
+    const onOk = () => { V64S.img[k] = im; v64sDone(); };
+    const onErr = () => { console.warn('v64s: không tải được', V64S_SRC[k]); v64sDone(); };
+    if(typeof v61lLoadImg === 'function') v61lLoadImg(im, V64S_NA + V64S_SRC[k], onOk, onErr);
+    else { im.onload = onOk; im.onerror = onErr; im.src = V64S_NA + V64S_SRC[k]; } });
 }
 function v64sDone(){
   if(++V64S.n < V64S.need) return;
@@ -49,8 +51,11 @@ function v64sDone(){
 }
 function v64sChar(name){   // nhân vật: tải khi cần lần đầu
   let c = V64S.ch[name]; if(c) return c.ok ? c.im : null;
-  c = V64S.ch[name] = {ok:false, im:new Image()}; c.im.onload = () => { c.ok = true; }; c.im.onerror = () => { c.bad = true; };
-  c.im.src = V64S_NA + 'Actor/Characters/' + name + '/SpriteSheet.png'; return null;
+  c = V64S.ch[name] = {ok:false, im:new Image()};
+  const src = V64S_NA + 'Actor/Characters/' + name + '/SpriteSheet.png';
+  if(typeof v61lLoadImg === 'function') v61lLoadImg(c.im, src, () => { c.ok = true; }, () => { c.bad = true; });
+  else { c.im.onload = () => { c.ok = true; }; c.im.onerror = () => { c.bad = true; }; c.im.src = src; }
+  return null;
 }
 // vẽ một mảnh tile: sheet, cột, hàng (ô 16px), rộng/cao theo ô, tỉ lệ s
 function v64sT(g, k, c, r, x, y, w, h, s){

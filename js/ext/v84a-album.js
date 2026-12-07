@@ -384,7 +384,8 @@ function v84aRenderDetail(){
   const nm = v84aZoneName(id), idx = ids.indexOf(id) + 1;
   const desc = got ? v84aZoneDesc(id) : 'Bạn chưa đặt chân tới khu vực này. Hãy khám phá trên đảo để mở khóa bưu thiếp!';
   const dt = got ? 'Đã sưu tầm: ' + new Date(s.cards[id]).toLocaleString('vi-VN') : 'Chưa sưu tầm · Bưu thiếp #' + idx + '/' + ids.length;
-  const pic = got ? `<img src="assets/art-v83/canh/${v84aEsc(id)}.jpg" alt="${v84aEsc(nm)}">` : v84aSilSvg();
+  const rawPic = `assets/art-v83/canh/${v84aEsc(id)}.jpg`, wPic = typeof v61lWebpUrl === 'function' ? v61lWebpUrl(rawPic) : rawPic;
+  const pic = got ? `<img src="${wPic}" data-fb="${rawPic}" onerror="if(this.dataset.fb){var f=this.dataset.fb;this.dataset.fb='';this.src=f}" alt="${v84aEsc(nm)}">` : v84aSilSvg();
   box.innerHTML = `
     <div class="v84aSheet">
       <div class="v84aBigPic">${pic}</div>
@@ -468,7 +469,8 @@ function v84aRender(){
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'v84aCard' + (got ? ' got' : '');
-      b.innerHTML = `<div class="v84aThumb">${got ? `<img src="assets/art-v83/canh/${v84aEsc(id)}.jpg" loading="lazy" alt="${v84aEsc(nm)}"><span class="v84aTag">✓</span>` : v84aSilSvg()}</div><div class="v84aCap"><span>${v84aEsc(nm)}</span></div>`;
+      const rawPic = `assets/art-v83/canh/${v84aEsc(id)}.jpg`, wPic = typeof v61lWebpUrl === 'function' ? v61lWebpUrl(rawPic) : rawPic;
+      b.innerHTML = `<div class="v84aThumb">${got ? `<img src="${wPic}" data-fb="${rawPic}" onerror="if(this.dataset.fb){var f=this.dataset.fb;this.dataset.fb='';this.src=f}" loading="lazy" alt="${v84aEsc(nm)}"><span class="v84aTag">✓</span>` : v84aSilSvg()}</div><div class="v84aCap"><span>${v84aEsc(nm)}</span></div>`;
       b.onclick = () => {
         try { if(typeof v39Sfx === 'function') v39Sfx('press'); } catch(e){}
         V84A.detailId = id;

@@ -368,9 +368,9 @@ function v83nInit(){
       if(!V83N.req){
         V83N.req = 1;
         const im = new Image();
-        im.onload = () => { if(im.naturalWidth > 0){ V83F.img.nature = im; clearInterval(t); v83nLai(); } };
-        im.onerror = () => clearInterval(t);
-        im.src = V83F.dir + 'nature.png';
+        const onOk = () => { if(im.naturalWidth > 0){ V83F.img.nature = im; clearInterval(t); v83nLai(); } };
+        if(typeof v61lLoadImg === 'function') v61lLoadImg(im, V83F.dir + 'nature.png', onOk, () => clearInterval(t));
+        else { im.onload = onOk; im.onerror = () => clearInterval(t); im.src = V83F.dir + 'nature.png'; }
       }
       return;
     }

@@ -41,7 +41,7 @@
     const A = typeof V83F === 'object' && V83F.at && V83F.at['v85-dungcu'];
     const im = typeof V83F === 'object' && V83F.img && V83F.img['v85-dungcu'];
     const q = A && A.spr && A.spr[name];
-    return A && im && q ? {src:V83F.dir + 'v85-dungcu.png', w:A.w, h:A.h, q} : null;
+    return A && im && q ? {src:im.currentSrc || im.src || (V83F.dir + 'v85-dungcu.png'), w:A.w, h:A.h, q} : null;
   }
   function sprSpan(name, px, cls){
     const s = sprInfo(name);

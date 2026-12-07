@@ -17,19 +17,24 @@
   const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   const loadScript = src => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('load ' + src)); document.head.appendChild(s); });
 
-  let fs = null, auth = null;
-  const ready = (async () => {
-    await loadScript(SDK + 'firebase-app-compat.js');
-    await Promise.all([loadScript(SDK + 'firebase-auth-compat.js'), loadScript(SDK + 'firebase-firestore-compat.js')]);
-    firebase.initializeApp(CONFIG);
-    auth = firebase.auth(); fs = firebase.firestore();
-    // long polling: chạy được cả qua mạng trường học, proxy, phần mềm diệt virus chặn kết nối dạng stream
-    fs.settings({ experimentalForceLongPolling: true });
-    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
-    await new Promise(r => { const off = auth.onAuthStateChanged(() => { off(); r(); }); });
-    if (!auth.currentUser) await auth.signInAnonymously().catch(e => console.warn('Chưa bật đăng nhập ẩn danh:', e && e.code));
-    return true;
-  })().catch(e => { console.warn('Firebase chưa kết nối được:', e); return false; });
+  let fs = null, auth = null, readyP = null;
+  function ensureReady() {
+    if (readyP) return readyP;
+    readyP = (async () => {
+      await loadScript(SDK + 'firebase-app-compat.js');
+      await Promise.all([loadScript(SDK + 'firebase-auth-compat.js'), loadScript(SDK + 'firebase-firestore-compat.js')]);
+      firebase.initializeApp(CONFIG);
+      auth = firebase.auth(); fs = firebase.firestore();
+      // long polling: chạy được cả qua mạng trường học, proxy, phần mềm diệt virus chặn kết nối dạng stream
+      fs.settings({ experimentalForceLongPolling: true });
+      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+      await new Promise(r => { const off = auth.onAuthStateChanged(() => { off(); r(); }); });
+      if (!auth.currentUser) await auth.signInAnonymously().catch(e => console.warn('Chưa bật đăng nhập ẩn danh:', e && e.code));
+      return true;
+    })().catch(e => { console.warn('Firebase chưa kết nối được:', e); return false; });
+    return readyP;
+  }
+  const ready = { then(ok, no) { return ensureReady().then(ok, no); } };
 
   // ---------- tài khoản: tên đăng nhập + mật khẩu trong game → Email/Password của Firebase ----------
   const hex = s => Array.from(new TextEncoder().encode(s)).map(b => b.toString(16).padStart(2, '0')).join('');
