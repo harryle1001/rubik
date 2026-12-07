@@ -364,18 +364,22 @@ function drawBike(x, y, col, parked){
   if(!parked){ rect('#222', x+5, y-16, 2, 4); rect('#222', x+3, y-17, 6, 2); }
 }
 function drawBuildings(){
+  const vis = (x, y, w, h, p = 90) => !VB || (x + w + p >= VB.x0 && x - p <= VB.x1 && y + h + p >= VB.y0 && y - p <= VB.y1);
   ctx.textBaseline = 'alphabetic';
-  let r = R.rubik; floor(r, '#d7b98a', '#cdae7d', 20);
+  let r = R.rubik; if(vis(r.x, r.y, r.w, r.h)){
+  floor(r, '#d7b98a', '#cdae7d', 20);
   rect('#2e5b3a', r.x+40, r.y+18, 240, 34); rect('#6b4a2a', r.x+36, r.y+14, 248, 4);
   ctx.font = '20px VT323, monospace'; ctx.fillStyle = '#e9f5e9'; ctx.fillText("R U R' U'  ·  Tầng 1 → 2 → 3", r.x+60, r.y+38);
   miniCube(r.x+250, r.y+22, 8);
   desk(196, 116, 48, 14);
   for(let i=0;i<6;i++){ const [x,y] = SEAT_RUBIK(i); desk(x-24, y-32, 48, 16); miniCube(x-6, y-30, 4); }
-  walls(r, '#8c5a3c'); sign(r, 'LỚP RUBIK · CÔ HÀ', '#ffd23f');
-  r = R.chess; floor(r, '#e8dcc6', '#d9cbb1', 20);
+  walls(r, '#8c5a3c'); sign(r, 'LỚP RUBIK · CÔ HÀ', '#ffd23f'); }
+  r = R.chess; if(vis(r.x, r.y, r.w, r.h)){
+  floor(r, '#e8dcc6', '#d9cbb1', 20);
   CHESS_T.forEach(([x,y], i) => drawChessTable(i, x, y));
-  walls(r, '#6d5a4a'); sign(r, 'KHU CỜ VUA · 5 BÀN', '#f4f4f4');
-  r = R.music; floor(r, '#3f3a63', '#38345a', 20);
+  walls(r, '#6d5a4a'); sign(r, 'KHU CỜ VUA · 5 BÀN', '#f4f4f4'); }
+  r = R.music; if(vis(r.x, r.y, r.w, r.h)){
+  floor(r, '#3f3a63', '#38345a', 20);
   rect('#111', 780, 96, 96, 56); rect('#222', 784, 100, 88, 30);
   for(let i=0;i<14;i++) rect('#fafafa', 784 + i*6.2, 130, 5.4, 18);
   for(let i=0;i<13;i++) if(i%7!==2 && i%7!==6) rect('#111', 788 + i*6.2, 130, 3.4, 10);
@@ -385,8 +389,9 @@ function drawBuildings(){
   rect('#555', 1061, 120, 3, 40); rect('#333', 1056, 116, 13, 8); rect('#222', 1052, 158, 20, 4);
   rect('#2a2a2a', 930, 92, 40, 26); rect('#c33', 936, 98, 28, 14);
   rect('#151515', 1084, 92, 16, 36); rect('#444', 1088, 98, 8, 8); rect('#444', 1088, 112, 8, 8);
-  walls(r, '#2a2650'); sign(r, 'ÂM NHẠC · PIANO · ĐÀN HÁT', '#b06bff');
-  r = R.hall; floor(r, '#c99a62', '#be8f58', 24);
+  walls(r, '#2a2650'); sign(r, 'ÂM NHẠC · PIANO · ĐÀN HÁT', '#b06bff'); }
+  r = R.hall; if(vis(r.x, r.y, r.w, r.h)){
+  floor(r, '#c99a62', '#be8f58', 24);
   rect('#7a2a2a', r.x+20, r.y+14, r.w-40, 96); rect('#9c3434', r.x+20, r.y+14, r.w-40, 12);
   for(let x=r.x+24; x<r.x+r.w-24; x+=14) rect('#8a2e2e', x, r.y+26, 6, 84);
   rect('#d9b36a', r.x+20, r.y+108, r.w-40, 8);
@@ -402,21 +407,25 @@ function drawBuildings(){
   }
   walls(r, '#7a4a2e'); sign(r, 'HỘI TRƯỜNG LỚN', '#ff8a2b');
   if(!(typeof V46 !== 'undefined' && V46.on)){ ctx.font = '18px VT323, monospace'; ctx.fillStyle = '#f7e0b0'; ctx.fillText('Lớp học lớn nhất trường', r.x+30, r.y+r.h-18); } // v62f: trên đảo, chỗ này là căn tin → bỏ dòng chữ sàn bị cây/hàng rào che
-  r = R.rubikyard; floor(r, season==='dong' ? '#d5e0e4' : '#8fc27a', season==='dong' ? '#cad6db' : '#86b971', 20);
+  }
+  r = R.rubikyard; if(vis(r.x, r.y, r.w, r.h)){
+  floor(r, season==='dong' ? '#d5e0e4' : '#8fc27a', season==='dong' ? '#cad6db' : '#86b971', 20);
   const cx = 220, cy = 610; rect('#555', cx-34, cy-30, 68, 62);
   const cols = ['#ef4b4b','#ffd23f','#3d7bff','#2fbf71','#f4f4f4','#ff8a2b','#2fbf71','#ef4b4b','#ffd23f'];
   for(let i=0;i<9;i++) rect(cols[(i + Math.floor(realT*.35))%9], cx-30+(i%3)*20, cy-26+Math.floor(i/3)*18, 18, 16);
   RY_SPOTS.forEach(([x,y]) => { rect('#7a4b2a', x-16, y-24, 32, 10); });
-  walls(r); sign(r, 'KHU CHƠI RUBIK', '#2fbf71');
-  r = R.office; floor(r, '#d9d4c7', '#cfc9ba', 16);
+  walls(r); sign(r, 'KHU CHƠI RUBIK', '#2fbf71'); }
+  r = R.office; if(vis(r.x, r.y, r.w, r.h)){
+  floor(r, '#d9d4c7', '#cfc9ba', 16);
   desk(460, 586, 60, 22); desk(612, 586, 60, 22);
   const stack = Math.min(14, reports.length*2 + 2);
   for(let i=0;i<stack;i++) rect(i%2 ? '#ffffff' : '#ece6d6', 650, 590 - i*2, 18, 2);
   rect('#6b7a8a', 680, 500, 24, 60); for(let i=0;i<3;i++) rect('#4b5a6a', 683, 506+i*18, 18, 3);
   rect('#2fbf71', 432, 500, 14, 14); rect('#7a4b2a', 436, 514, 6, 10);
   walls(r, '#5c6475'); sign(r, 'VĂN PHÒNG BGH', '#3d7bff');
-  ctx.font = '16px VT323, monospace'; ctx.fillStyle = '#333'; ctx.fillText('Cô Ngọc', 470, 584); ctx.fillText('Cô Lai', 624, 584);
-  r = R.elec; floor(r, '#cfd8e3', '#c3cdd9', 20);
+  ctx.font = '16px VT323, monospace'; ctx.fillStyle = '#333'; ctx.fillText('Cô Ngọc', 470, 584); ctx.fillText('Cô Lai', 624, 584); }
+  r = R.elec; if(vis(r.x, r.y, r.w, r.h)){
+  floor(r, '#cfd8e3', '#c3cdd9', 20);
   const busy = students.some(s => s.visible && regionAt(s.x,s.y) === 'elec');
   rect('#1e2a3a', r.x+28, r.y+16, 210, 40); rect('#6b4a2a', r.x+24, r.y+12, 218, 4);
   ctx.strokeStyle = '#e8eef5'; ctx.lineWidth = 2; ctx.strokeRect(r.x+44, r.y+26, 120, 20);
@@ -430,9 +439,10 @@ function drawBuildings(){
     rect('#c62828', x-16, y-24, 10, 1); rect('#222', x+4, y-24, 10, 1);
   }
   const rx = 1960 + Math.sin(realT*1.2)*28; rect('#7a4b2a', 1925, 98, 80, 16); rect('#3d7bff', rx-8, 92, 16, 9); rect('#111', rx-7, 100, 4, 4); rect('#111', rx+3, 100, 4, 4); rect('#ffd23f', rx+(Math.cos(realT*1.2) > 0 ? 7 : -9), 94, 2, 2);
-  walls(r, '#3d4f66'); sign(r, 'LỚP LẮP RÁP ĐIỆN · CÔ XUÂN', '#26c6da');
-  rect('#1a1a1a', 1866, 352, 108, 24); ctx.font = '18px VT323, monospace'; ctx.fillStyle = '#ffd23f'; ctx.textAlign = 'center'; ctx.fillText(`ĐỎ ${score.L} – ${score.R} XANH`, 1920, 370); ctx.textAlign = 'left';
-  r = R.attend;
+  walls(r, '#3d4f66'); sign(r, 'LỚP LẮP RÁP ĐIỆN · CÔ XUÂN', '#26c6da'); }
+  if(vis(1866, 352, 108, 24, 30)){
+  rect('#1a1a1a', 1866, 352, 108, 24); ctx.font = '18px VT323, monospace'; ctx.fillStyle = '#ffd23f'; ctx.textAlign = 'center'; ctx.fillText(`ĐỎ ${score.L} – ${score.R} XANH`, 1920, 370); ctx.textAlign = 'left'; }
+  r = R.attend; if(vis(r.x, r.y, r.w, r.h, 50)){
   rect('rgba(255,255,255,.18)', r.x, r.y, r.w, r.h);
   rect('#2a1c10', r.x+12, r.y+4, 240, 22); rect('#ffd23f', r.x+14, r.y+6, 236, 18);
   ctx.font = '20px VT323, monospace'; ctx.fillStyle = '#1a1206'; ctx.textBaseline = 'middle'; ctx.fillText(`ĐIỂM DANH · ${DOWN[dow()].toUpperCase()}`, r.x+22, r.y+16);
@@ -446,16 +456,19 @@ function drawBuildings(){
     ctx.fillText(s.name, x, y+22);
     ctx.textAlign = 'left';
   });
-  ctx.textBaseline = 'alphabetic';
-  const [fx, fy] = FLAG; rect('#ddd', fx, fy-100, 4, 100); rect('#888', fx-6, fy-4, 16, 6);
+  ctx.textBaseline = 'alphabetic'; }
+  const [fx, fy] = FLAG; if(vis(fx - 10, fy - 110, 75, 115, 25)){
+  rect('#ddd', fx, fy-100, 4, 100); rect('#888', fx-6, fy-4, 16, 6);
   const wv = WEATHERS[weather].wind, top = fy - 98 + (1 - flagRaise)*64;
   ctx.fillStyle = '#da251d'; ctx.beginPath();
   for(let i=0;i<=10;i++){ const x = fx+4+i*5, y = top + Math.sin(i*.6 + realT*(3+wv*4))*(1+wv*2); i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); }
   for(let i=10;i>=0;i--){ const x = fx+4+i*5, y = top + 32 + Math.sin(i*.6 + realT*(3+wv*4))*(1+wv*2); ctx.lineTo(x,y); }
-  ctx.fill(); rect('#ffde00', fx+25, top+13, 7, 7);
-  LAMPS.forEach(([x,y]) => { rect('#333', x-2, y-34, 4, 34); rect('#ffe9a8', x-5, y-40, 10, 7); });
+  ctx.fill(); rect('#ffde00', fx+25, top+13, 7, 7); }
+  LAMPS.forEach(([x,y]) => { if(vis(x-5, y-40, 10, 40, 20)){ rect('#333', x-2, y-34, 4, 34); rect('#ffe9a8', x-5, y-40, 10, 7); } });
+  if(vis(1425, 720, 160, 60, 30)){
   const bikers = students.filter(s => s.bike && s.visible && side(s.x) === 'W');
-  bikers.slice(0,7).forEach((s,i) => drawBike(1440 + i*19, 752, s.bag, true));
+  bikers.slice(0,7).forEach((s,i) => drawBike(1440 + i*19, 752, s.bag, true)); }
+  if(truck.boxes && vis(1635, 560, 65, 95, 30))
   for(let i=0;i<truck.boxes;i++) rect(i%2 ? '#c8a46a' : '#b48c52', 1640 + (i%3)*16, 640 - Math.floor(i/3)*14, 14, 12);
 }
 function drawTree(t, i){

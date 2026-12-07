@@ -43,10 +43,21 @@ function v46ZoneContent(z, dt, withLife){
   if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
   sp.sort((p, q) => p.y - q.y); sp.forEach(s => { try { s.f(); } catch(e){} });
 }
-// refresh the cached zones in turns: close up ~8×/s, far away ~1×/s
+// refresh the cached zones in turns: max 1 zone/frame, selective TTL (static rooms rarely change)
 function v46ZoneCaches(){
-  const list = V46.seen, near = cam.z >= .8, age = near ? .12 : .9; let n = near ? 2 : 1;
-  list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => { if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); } });
+  const list = V46.seen; if(!list.length) return;
+  const near = cam.z >= .8;
+  const ageOf = id => {
+    if(id === 'elec' || (id === 'hall' && typeof concert !== 'undefined' && concert)) return near ? .35 : 1.2;
+    if(id === 'attend' || id === 'rubikyard' || id === 'field' || id === 'rubik') return near ? .9 : 2.5;
+    return near ? 4.0 : 8.0;
+  };
+  let best = null, bestAge = -1;
+  for(let i = 0; i < list.length; i++){
+    const z = list[i], el = realT - V46ZC[z.id].t;
+    if(el > ageOf(z.id) && el > bestAge){ bestAge = el; best = z; }
+  }
+  if(best) v46ZoneCache(best, true);
 }
 function v46ZonePass(z, VBn, dt){
   const vb = VB; ctx.save(); v46ClipZone(ctx, z, 0);
@@ -87,6 +98,11 @@ function v46DrawRaw(a){
 function v46Shore(VBn){
   const L = V46L, C = [L.CX, L.CY], w = WEATHERS[weather], amp = 6 + w.wind*8, R0 = L.ISLAND, z = V46.ZI.harbor.n;
   const cxA = Math.max(VBn.x0, C[0] - R0 - 40), cxB = Math.min(VBn.x1, C[0] + R0 + 40); if(cxA >= cxB) return;
+  const dxMax = Math.max(Math.abs(VBn.x0 - C[0]), Math.abs(VBn.x1 - C[0])), dyMax = Math.max(Math.abs(VBn.y0 - C[1]), Math.abs(VBn.y1 - C[1]));
+  if(dxMax*dxMax + dyMax*dyMax < (R0 - 20)*(R0 - 20)) return;
+  const dxMin = VBn.x0 > C[0] ? VBn.x0 - C[0] : VBn.x1 < C[0] ? C[0] - VBn.x1 : 0;
+  const dyMin = VBn.y0 > C[1] ? VBn.y0 - C[1] : VBn.y1 < C[1] ? C[1] - VBn.y1 : 0;
+  if(dxMin*dxMin + dyMin*dyMin > (R0 + 40)*(R0 + 40)) return;
   ctx.fillStyle = 'rgba(255,255,255,.7)';
   for(let i = 0; i < 720; i++){ const a = i/720*Math.PI*2, x = C[0] + Math.cos(a)*R0, y = C[1] + Math.sin(a)*R0;
     if(x < VBn.x0 || x > VBn.x1 || y < VBn.y0 || y > VBn.y1 || v46In(z, x, y)) continue;
