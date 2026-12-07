@@ -202,7 +202,7 @@ function v70eRows(cat){
 // online (claude.ai db có sẵn của game): ghi điểm của mình, đọc của các bạn
 async function v70eOnline(write){
   try { const db = await cloudInit(); if(!db || !CLOUD.uid) return;
-    const me = v70eMine(); if(write && me){ await db.doc('v70e/' + CLOUD.uid).set({u:String(me.u).slice(0, 20), rubik:me.rubik, chess:me.chess, fish:me.fish, week:me.week, wk:v70eWeek(), at:Date.now()}); }
+    const me = v70eMine(); if(write && me){ const nm = typeof v76oSafeNick === 'function' ? v76oSafeNick(me.u, 'Bạn nhỏ') : String(me.u).slice(0, 16); await db.doc('v70e/' + CLOUD.uid).set({u:nm, rubik:me.rubik, chess:me.chess, fish:me.fish, week:me.week, wk:v70eWeek(), at:Date.now()}); }
     if(!write || !V70E.online || Date.now() - V70E.onT > 120000){ const q = await db.collection('v70e').limit(80).get(), wk = v70eWeek(); V70E.onT = Date.now();
       V70E.online = q.docs.map(d => d.data() || {}).filter(o => o && o.u).map(o => ({u:String(o.u).slice(0, 20), rubik:+o.rubik || 0, chess:+o.chess || 0, fish:+o.fish || 0, week:o.wk === wk ? (+o.week || 0) : 0})); }
   } catch(e){}

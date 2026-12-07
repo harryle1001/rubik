@@ -19,8 +19,8 @@ async function v40LoadProf(){ const L = v40Local(); V40.prof = Object.assign(v40
   if(V40.db && V40.uid){ try { const s = await V40.db.doc('learn/' + V40.uid).get(); if(s.exists){ const d = s.data() || {}; if((d.updated || 0) > (V40.prof.updated || 0)) V40.prof = Object.assign(v40Blank(), d); } } catch(e){} } }
 let v40SaveT = null;
 function v40Save(){ V40.prof.updated = Date.now(); const L = v40Local(); L.prof = V40.prof; v40SaveLocal(L); clearTimeout(v40SaveT);
-  v40SaveT = setTimeout(async () => { if(!V40.db || !V40.uid) return; const p = V40.prof; try { await V40.db.doc('learn/' + V40.uid).set({grade:p.grade || 0, topics:p.topics, weak:p.weak.slice(0, 6), correct:p.correct, wrong:p.wrong, streak:p.streak, lastDay:p.lastDay, lessons:p.lessons, updated:p.updated, game:(PROF && PROF.name || '').slice(0, 20)}); } catch(e){}
-    try { await V40.db.doc('lb/' + V40.uid).set({stars:p.correct, streak:p.streak, name:(PROF && PROF.name || '').slice(0, 20), updated:p.updated}); } catch(e){} }, 1200); }
+  v40SaveT = setTimeout(async () => { if(!V40.db || !V40.uid) return; const p = V40.prof, nm = typeof v76oSafeNick === 'function' ? v76oSafeNick(PROF && PROF.name, 'Bạn nhỏ') : ((PROF && PROF.name || '').slice(0, 16) || 'Bạn nhỏ'); try { await V40.db.doc('learn/' + V40.uid).set({grade:p.grade || 0, topics:p.topics, weak:p.weak.slice(0, 6), correct:p.correct, wrong:p.wrong, streak:p.streak, lastDay:p.lastDay, lessons:p.lessons, updated:p.updated, game:nm}); } catch(e){}
+    try { await V40.db.doc('lb/' + V40.uid).set({stars:p.correct, streak:p.streak, name:nm, updated:p.updated}); } catch(e){} }, 1200); }
 function v40Progress(topic, result){
   const p = V40.prof, t = String(topic || 'chung').slice(0, 40), ok = /đúng|correct|right|pass|learned|xong|done/i.test(String(result));
   const T = p.topics[t] = p.topics[t] || {ok:0, bad:0, last:0}; if(ok){ T.ok++; p.correct++; } else { T.bad++; p.wrong++; } T.last = Date.now();

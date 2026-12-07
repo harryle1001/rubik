@@ -30,12 +30,15 @@ function saveProfile(){
   clearTimeout(cloudT); cloudT = setTimeout(async () => {
     const db = await cloudInit(); if(!db || !CLOUD.uid) return; const u = accLoad().users[ACC_NAME]; if(!u) return;
     try { await db.doc(`data/users/${CLOUD.uid}/acc-${ACC_NAME.toLowerCase()}`).set({salt:u.salt, hash:u.hash, profile:JSON.stringify(PROF), at:Date.now()}); } catch(e){}
-    try { await db.doc(`board/${CLOUD.uid}`).set({u:PROF.name, lvl:PROF.level, exp:PROF.exp, tot:totalExp(), money:PROF.money, look:JSON.stringify(PROF.look).slice(0, 600), at:Date.now()}); } catch(e){}
+    try { await db.doc(`board/${CLOUD.uid}`).set({u:typeof v76oSafeNick === 'function' ? v76oSafeNick(PROF.name, 'Bạn nhỏ') : PROF.name.slice(0, 16), lvl:PROF.level, exp:PROF.exp, tot:totalExp(), money:PROF.money, look:JSON.stringify(PROF.look).slice(0, 600), at:Date.now()}); } catch(e){}
   }, 2500);
 }
 const totalExp = () => { let t = PROF.exp; for(let l=1;l<PROF.level;l++) t += needExp(l); return t; };
 async function doRegister(name, pass){
-  name = name.trim(); if(!/^[\p{L}\p{N}_.\- ]{3,20}$/u.test(name)) return 'Tên đăng nhập cần 3–20 ký tự (chữ, số, dấu cách, _ . -).';
+  name = name.trim();
+  const nickErr = typeof v76oValidateNick === 'function' ? v76oValidateNick(name) : (window.HQ_SAFE ? window.HQ_SAFE.validateNick(name) : null);
+  if(nickErr) return nickErr;
+  if(!/^[\p{L}\p{N}_.\- ]{2,16}$/u.test(name)) return 'Biệt danh cần 2–16 ký tự (chữ, số, dấu cách, _ . -).';
   if(pass.length < 4) return 'Mật khẩu cần ít nhất 4 ký tự.';
   const all = accLoad(); all.users = all.users || {};
   if(all.users[name] || await cloudGetAccount(name)) return 'Tên này đã có người dùng trên máy này. Hãy chọn tên khác hoặc đăng nhập.';

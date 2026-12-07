@@ -8,8 +8,8 @@
 const V76G = {fol:null, folN:'', last:null, stuckT:0, wave:{}, sheet:null, chip:null, list:null, on:false};
 function v76gPeers(){ return ((typeof ONLINE !== 'undefined' && ONLINE.peers) || []).filter(p => p.presence && p.presence.n); }
 function v76gPeer(id){ return v76gPeers().find(p => p.peer === id) || null; }
-const v76gName = p => String((p && p.presence && p.presence.n) || 'Bạn').slice(0, 20);
-function v76gEmit(d){ try { if(ONLINE.room) ONLINE.room.emit('v76g', Object.assign({v:1, from:ONLINE.myPeer || '', n:PROF ? PROF.name : 'Bạn'}, d)).catch(() => {}); } catch(e){} }
+const v76gName = p => { const raw = (p && p.presence && p.presence.n) || 'Bạn'; return typeof v76oSafeNick === 'function' ? v76oSafeNick(raw, 'Bạn') : String(raw).slice(0, 16); };
+function v76gEmit(d){ try { const nm = typeof v76oSafeNick === 'function' ? v76oSafeNick(PROF ? PROF.name : 'Bạn', 'Bạn') : (PROF ? PROF.name : 'Bạn'); if(ONLINE.room) ONLINE.room.emit('v76g', Object.assign({v:1, from:ONLINE.myPeer || '', n:nm}, d)).catch(() => {}); } catch(e){} }
 function v76gBusy(){ return (typeof V50 !== 'undefined' && V50.open) || (typeof V51A !== 'undefined' && V51A.open) || !PLAYER || !PLAYER.visible; }
 function v76gStopKeys(){ try { keys.up = keys.down = keys.left = keys.right = false; } catch(e){} }
 

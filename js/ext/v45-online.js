@@ -19,7 +19,7 @@ const V45_GAMES = [
 ];
 const v45G = g => V45_GAMES.find(x => x.g === g) || V45_GAMES[0];
 const v45Max = g => { const G = v45G(g); return G.g === 'chess' && (!V45O.T || V45O.T.kind !== 'claude') ? 1 : G.max; };
-function v45Clean(s){ return String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\S*@\S*/g, '').replace(/\d{6,}/g, '').replace(V45_BAD, '***').trim().slice(0, 14) || 'Bạn nhỏ'; }
+function v45Clean(s){ if(window.HQ_SAFE) return window.HQ_SAFE.safeNick(s, 'Bạn nhỏ').slice(0, 14); return String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\S*@\S*/g, '').replace(/\d{6,}/g, '').replace(V45_BAD, '***').trim().slice(0, 14) || 'Bạn nhỏ'; }
 const v45Name = () => v45Clean(PROF && PROF.name);
 const v45Now = () => Date.now();
 

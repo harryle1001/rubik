@@ -6,7 +6,39 @@
 // 3. Cùng giờ: rsNow() = giờ máy chủ (fb-bridge đo độ lệch đồng hồ máy). Giờ trong ngày, mùa, thời tiết đều tính từ giờ đó
 //    bằng số ngẫu nhiên có hạt giống chung → mọi máy online cùng thấy một mùa, một thời tiết.
 // Tên toàn cục tiền tố v76o / V76O.
-const V76O = {st:{}, lastKey:'', lastSend:0, DELAY:1300, MAXGAP:3000, WMIN:15};   // WMIN: thời tiết đổi mỗi 15 phút thật
+const V76O = {st:{}, lastKey:'', lastSend:0, DELAY:1300, MAXGAP:3000, WMIN:15, wrappedRoom:null};   // WMIN: thời tiết đổi mỗi 15 phút thật
+const V76O_CHAT = (window.HQ_SAFE && window.HQ_SAFE.CHAT) || [
+  'Chào cả lớp! 👋', 'Cùng chơi nhé! 🎮', 'Chúc bạn học giỏi! 🌟', 'Hay quá! 👏',
+  'Cố lên nào! 💪', 'Cảm ơn bạn nhé! 🙏', 'Đợi mình một chút ⏳', 'Sẵn sàng rồi! ✅',
+  'Giải Rubik thôi! 🧩', 'Đấu cờ nào! ♟️', 'Tới lượt bạn đó! 👉', 'Ván này vui quá! 🎉',
+  'Tạm biệt nhé! 👋', 'Chúc mừng bạn! 🏆', 'Cùng cố gắng nhé! ✨', 'Chơi vui vẻ! 😊'
+];
+const V76O_GIFT_NOTES = (window.HQ_SAFE && window.HQ_SAFE.GIFT_NOTES) || [
+  'Chúc bạn học giỏi!', 'Tặng bạn món quà nhỏ!', 'Cùng cố gắng nhé!', 'Chúc mừng bạn!',
+  'Cảm ơn bạn nhiều!', 'Chơi vui vẻ nhé!', 'Bạn siêu lắm!', 'Ngày mới tốt lành!'
+];
+function v76oSafeNick(s, fb){ if(window.HQ_SAFE) return window.HQ_SAFE.safeNick(s, fb); return String(s || '').replace(/[\u0000-\u001f<>&"'`]/g, '').replace(/\S*@\S*/g, '').replace(/\d{6,}/g, '').trim().slice(0, 16) || fb || 'Bạn nhỏ'; }
+function v76oValidateNick(s){ if(window.HQ_SAFE) return window.HQ_SAFE.validateNick(s); const t = String(s || '').trim(); if(t.length < 2 || t.length > 16) return 'Biệt danh cần 2–16 ký tự.'; if(/@|\d{6,}/.test(t)) return 'Không nhập email hay số điện thoại!'; return null; }
+function v76oWrapRoom(r){
+  if(!r || r === V76O.wrappedRoom || typeof r.emit !== 'function') return r;
+  V76O.wrappedRoom = r;
+  const rawEmit = r.emit.bind(r), rawOn = typeof r.on === 'function' ? r.on.bind(r) : null, rawPres = typeof r.presence === 'function' ? r.presence.bind(r) : null;
+  r.emit = (topic, data) => {
+    try {
+      if(window.HQ_SAFE) return rawEmit(topic, window.HQ_SAFE.cleanEventOut(topic, data));
+      if(topic === 'chat'){ const d = data || {}; if(!Number.isInteger(d.c) || d.c < 0 || d.c >= V76O_CHAT.length) return Promise.reject(new Error('free_text_blocked')); return rawEmit('chat', {c:d.c, n:v76oSafeNick(d.n, 'Bạn nhỏ')}); }
+    } catch(e){ return Promise.reject(e); }
+    return rawEmit(topic, data);
+  };
+  if(rawOn) r.on = (topic, fn) => rawOn(topic, m => {
+    if(!m) return;
+    if(topic === 'chat'){ const d = m.data; if(!d || !Number.isInteger(d.c) || !V76O_CHAT[d.c]) return; fn(Object.assign({}, m, {data:{c:d.c, n:v76oSafeNick(d.n, 'Bạn nhỏ'), t:V76O_CHAT[d.c]}})); return; }
+    if(window.HQ_SAFE && m.data){ const cl = window.HQ_SAFE.cleanEventIn(topic, m.data); if(!cl) return; fn(Object.assign({}, m, {data:cl})); return; }
+    fn(m);
+  });
+  if(rawPres) r.presence = p => rawPres(window.HQ_SAFE ? window.HQ_SAFE.cleanPresence(p) : p);
+  return r;
+}
 function rsNow(){ try { if(window.HQFB && typeof window.HQFB.now === 'function') return window.HQFB.now(); } catch(e){} return Date.now(); }
 // số ngẫu nhiên có hạt giống (mọi máy ra cùng dãy số)
 function v76oRng(seed){ let a = (seed ^ 0x9e3779b9) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
@@ -37,7 +69,8 @@ posPresence = function(){
   const x = Math.round(PLAYER.x), y = Math.round(PLAYER.y), lk = v76oLook(), mt = PLAYER.mount && !PLAYER.flying ? PLAYER.mount : '';
   const key = `${x >> 2},${y >> 2},${PLAYER.cycling ? 1 : 0},${PLAYER.boat ? 1 : 0},${PLAYER.dir},${mt},${JSON.stringify(lk)}`, now = Date.now();
   if(key === V76O.lastKey && now - V76O.lastSend < 20000) return; V76O.lastKey = key; V76O.lastSend = now;
-  ONLINE.room.presence({x, y, t:now, rg:regionAt(x, y), cy:PLAYER.cycling ? 1 : 0, bt:PLAYER.boat ? 1 : 0, d:PLAYER.dir, mt, lk, n:PROF.name, l:PROF.level}).catch(() => {});
+  const cls = typeof V87C !== 'undefined' && V87C.joined && V87C.joined.code ? V87C.joined.code : '';
+  ONLINE.room.presence({x, y, t:now, rg:regionAt(x, y), cy:PLAYER.cycling ? 1 : 0, bt:PLAYER.boat ? 1 : 0, d:PLAYER.dir, mt, lk, n:v76oSafeNick(PROF.name, 'Khách'), l:PROF.level, cls}).catch(() => {});
 };
 
 // ---------- nhận: phát lại trễ + nội suy ----------
@@ -71,7 +104,7 @@ onlineSprites = function(sp){
     const S = fake ? {x:+pr.x, y:+pr.y, moving:false, walk:0, dir:pr.d} : v76oTrack(p.peer, pr);
     if(!inVB(S.x, S.y)) return;
     sp.push({y:S.y, f:() => { const lk = pr.lk || {}, f = lookFor(1); v76oApply(f, lk);
-      f.x = S.x; f.y = S.y; f.dir = S.moving ? (S.dir || 1) : (pr.d < 0 ? -1 : 1); f.moving = S.moving; f.walk = S.walk; f.name = String(pr.n || 'Bạn').slice(0, 20); f.idx = 77;
+      f.x = S.x; f.y = S.y; f.dir = S.moving ? (S.dir || 1) : (pr.d < 0 ? -1 : 1); f.moving = S.moving; f.walk = S.walk; f.name = v76oSafeNick(pr.n, 'Bạn'); f.idx = 77;
       const mt = pr.mt && typeof ANI !== 'undefined' && ANI[pr.mt] ? pr.mt : '';
       if(mt){ f.mount = mt; try { drawMountPerson(f); } catch(e){} }
       else { ctx.save(); ctx.translate(Math.round(S.x), Math.round(S.y)); if(pr.cy){ drawFancyBike(0, 0, ITEM.bike1, [], S.walk); ctx.translate(-1, -8); f.moving = false; } drawBody(f, !!pr.bt);
@@ -93,6 +126,6 @@ function v76oInit(){
   // khi vừa đo được giờ máy chủ: tính lại ngay
   setTimeout(() => { try { v76oWeather(true); } catch(e){} }, 4000);
   // vị trí: gửi mỗi 0,5 giây khi đang đi (đứng yên thì không gửi) → nội suy mịn hơn
-  setInterval(() => { try { if(PLAYER && PLAYER.moving) posPresence(); } catch(e){} }, 500);
-  if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v76o = {V76O, v76oTrack, v76oWeather, v76oLook, rsNow};
+  setInterval(() => { try { if(typeof ONLINE !== 'undefined' && ONLINE.room) v76oWrapRoom(ONLINE.room); if(PLAYER && PLAYER.moving) posPresence(); } catch(e){} }, 500);
+  if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v76o = {V76O, V76O_CHAT, V76O_GIFT_NOTES, v76oSafeNick, v76oValidateNick, v76oWrapRoom, v76oTrack, v76oWeather, v76oLook, rsNow};
 }
