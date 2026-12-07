@@ -313,7 +313,7 @@ a.link:focus-visible{outline:3px solid var(--cube-y);outline-offset:2px}
 .ambname{font-size:14px;color:var(--muted);align-self:center}
 .mentor{position:fixed;right:16px;top:16px;z-index:70;display:flex;gap:10px;align-items:flex-start;max-width:min(460px,calc(100% - 32px));background:linear-gradient(135deg,#1d2547,#2a1c4a);border:2px solid #ffe082;box-shadow:0 0 24px rgba(255,224,130,.35);padding:10px 12px;cursor:pointer}
 .mentor.show{animation:mtIn .6s cubic-bezier(.2,1.2,.3,1)}
-@keyframes mtIn{0%{opacity:0;transform:translateY(-30px) scale(.9)}100%{opacity:1;transform:none}}
+@keyframes mtIn{0%{opacity:0;transform:translateY(-20px)}100%{opacity:1;transform:none}}
 .mentor canvas{flex:0 0 64px;image-rendering:pixelated}
 .mtx b{font-family:var(--f-display);font-weight:400;font-size:13px;color:#ffe082}
 .mtx p{margin:2px 0 4px;font-size:17px;line-height:1.2}
