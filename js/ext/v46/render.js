@@ -46,7 +46,7 @@ function v46ZoneContent(z, dt, withLife){
 }
 // refresh the cached zones in turns: slow cadence when static, faster during concerts
 function v46ZoneCaches(){
-  const list = V46.seen, near = cam.z >= .8, age = near ? (typeof concert !== 'undefined' && concert ? .382 : 1.618) : 2.618; let n = 1;
+  const list = V46.seen, near = cam.z >= .8, age = near ? (typeof concert !== 'undefined' && concert ? .382 : 4.236) : 6.854; let n = 1;
   list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => { if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); } });
 }
 function v46ZonePass(z, VBn, dt){

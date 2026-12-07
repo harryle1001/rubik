@@ -176,7 +176,7 @@ function v78sRunWhenFree(fn){
   (V78S.afterFree = V78S.afterFree || []).push(fn);
 }
 function v78sFree(){
-  if(!v70sFree() || (V78S.ui.map && !V78S.ui.map.hidden) || (V78S.ui.card && !V78S.ui.card.hidden) || v78sUiBlocked(false)) return false;
+  if(!v70sFree() || (V78S.ui.map && !V78S.ui.map.hidden) || (V78S.ui.card && !V78S.ui.card.hidden)) return false;
   try { if(typeof V70E !== 'undefined' && V70E.panel && !V70E.panel.hidden) return false; } catch(e){}
   return true;
 }
@@ -213,8 +213,7 @@ function v78sDrawGray(VBn){
       if(a > 0){
         ctx.save();
         const q = pad*.5, qx0 = n.x0 - q, qy0 = n.y0 - q, qw = n.x1 - n.x0 + 2*q, qh = n.y1 - n.y0 + 2*q;
-        if(!phone){ ctx.globalAlpha = a*.68; ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(qx0, qy0, qw, qh); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a*.18; ctx.fillStyle = '#464c5c'; ctx.fillRect(qx0, qy0, qw, qh); }
-        else { ctx.globalAlpha = a*.68; ctx.fillStyle = 'rgba(120,126,140,.46)'; ctx.fillRect(qx0, qy0, qw, qh); }
+        ctx.globalAlpha = a*.68; ctx.fillStyle = phone ? 'rgba(120,126,140,.46)' : 'rgba(116,122,138,.44)'; ctx.fillRect(qx0, qy0, qw, qh);
         const fog = v78sFogSpr(), w = Math.min(520, (x1 - x0)*.7); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a*.75;
         const fx = x0 + (x1 - x0)*.5 + Math.sin(t*.21 + n.x0)*60, fy = y0 + (y1 - y0)*.5 + Math.cos(t*.17)*30;
         ctx.drawImage(fog, fx - w/2, fy - w*.31, w, w*.62);

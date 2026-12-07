@@ -363,8 +363,8 @@ function v85eMobileBtn(on){
   if(typeof document === 'undefined' || !document.body) return;
   v85eEnsureCss();
   const play = !!V85E.cur, show = !!on && (play || !!V85E.near);
-  document.body.classList.toggle('v85e-has', show);
-  document.body.classList.toggle('v85e-play', play);
+  if(document.body.classList.contains('v85e-has') !== show) document.body.classList.toggle('v85e-has', show);
+  if(document.body.classList.contains('v85e-play') !== play) document.body.classList.toggle('v85e-play', play);
   const be = document.getElementById('mBtnE');
   if(!be) return;
   if(play){ if(be.dataset.v85 !== 'stop'){ be.dataset.v85 = 'stop'; be.textContent = 'Thôi'; be.setAttribute('aria-label', 'Thôi hoạt động (E)'); } }
@@ -374,9 +374,9 @@ function v85eMobileBtn(on){
 }
 function v85ePill(q){
   v85eEnsureCss(); const el = V85E.pill;
-  if(!q){ el.classList.remove('on'); return; }
+  if(!q){ if(el.classList.contains('on')) el.classList.remove('on'); return; }
   const t = (q.a.ic || V85E_IC[q.k] || '✋') + ' ' + (q.a.nhan || 'Chơi'); if(el.dataset.t !== t){ el.dataset.t = t; el.innerHTML = '<b>E</b><span></span>'; el.lastChild.textContent = t; }
-  el.classList.add('on');
+  if(!el.classList.contains('on')) el.classList.add('on');
 }
 function v85eScan(){
   try {
