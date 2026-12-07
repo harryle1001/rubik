@@ -321,7 +321,7 @@ function v81pSprite(a, o, swim){
   if(!V81C_MAP.cells){ V81C.why = 'chưa có bảng ô (chạy tools/art/v81c-gen.js)'; return; }
   const im = new Image();
   im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(im, 0, 0);
-    V81C.A = new Uint32Array(g.getImageData(0, 0, c.width, c.height).data.buffer); V81C.AW = c.width; V81C.img = im; V81C.on = true; V81C.why = ''; setInterval(v81cWarm, 1618); } catch(e){ V81C.why = 'atlas lỗi: ' + e.message; } };
+    V81C.A = new Uint32Array(g.getImageData(0, 0, c.width, c.height).data.buffer); V81C.AW = c.width; c.width = c.height = 1; V81C.img = im; V81C.on = true; V81C.why = ''; setInterval(v81cWarm, 1618); } catch(e){ V81C.why = 'atlas lỗi: ' + e.message; } };
   im.onerror = () => { V81C.why = 'không tải được atlas'; };
   im.src = 'assets/art-v81c/atlas.png';
 })();

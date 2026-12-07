@@ -18,22 +18,22 @@ function v61lThree(){
 // Trong lúc dựng: trả tấm tạm (biển + vòng cát/cỏ); ô nền (tile) gần camera vẫn vẽ như cũ nên gần như không thấy khác.
 // Xong thì gán V46T.ov rồi gọi chuỗi hàm cũ (v57p…) để thêm phần của nó — kết quả giống hệt dựng một lần.
 function v61lOvTemp(){
-  const se = S(), k = season; if(V61L.tmp && V61L.tmpK === k) return V61L.tmp;
-  const c = V61L.tmp || document.createElement('canvas'); c.width = c.height = 2048; const g = c.getContext('2d'), s = V46T.OVS, L = V46L;
+  const se = S(), k = season, N = V46T.OVN || 2048; if(V61L.tmp && V61L.tmpK === k) return V61L.tmp;
+  const c = V61L.tmp || document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), s = V46T.OVS, L = V46L;
   g.setTransform(s, 0, 0, s, 0, 0); g.fillStyle = se.sea2; g.fillRect(0, 0, L.W, L.H);
   const ring = (r, col) => { g.fillStyle = col; g.beginPath(); g.arc(L.CX, L.CY, r, 0, Math.PI*2); g.fill(); };
   ring(L.ISLAND + 420, se.sea); ring(L.ISLAND, se.sand); ring(L.GRASS, se.grass);
   V61L.tmp = c; V61L.tmpK = k; return c;
 }
 function v61lOvBuild(ov0){
-  const N = 2048, s = V46T.OVS, L = V46L, gen = () => V46T.key + '|' + (V46T.gc ? 1 : 0) + (V46T.nc ? 1 : 0) + '|' + V46T.deco.length;
+  const N = V46T.OVN || 2048, s = V46T.OVS, L = V46L, gen = () => V46T.key + '|' + (V46T.gc ? 1 : 0) + (V46T.nc ? 1 : 0) + '|' + V46T.deco.length;
   let c = null, g = null, g0 = '', steps = [];
   // bước 1..n: nền từng khu (v47wPatch, có cache sẵn) · bước cuối: đúng thân hàm v46Overview gốc (bake.js), nay nhẹ vì nền khu đã có
   const plan = () => { c = document.createElement('canvas'); c.width = c.height = N; g = c.getContext('2d'); g0 = gen();
     const d = z => { try { return Math.hypot((z.n.x0 + z.n.x1)/2 - cam.x, (z.n.y0 + z.n.y1)/2 - cam.y); } catch(e){ return 0; } };   // khu gần camera trước
     steps = V46.Z.filter(z => !z.flip).sort((a, b) => d(a) - d(b)).map(z => () => v47wPatch(z));
     steps.push(() => { g.setTransform(s, 0, 0, s, 0, 0); v46Paint(g, 0, 0, L.W, L.H, 2); }, () => v46OverviewBuildings(g)); };   // 2 task riêng, cùng 1 context → y hệt gốc
-  const done = () => { V61L.warm = false; V61L.tmp = null; };
+  const done = () => { V61L.warm = false; if(V61L.tmp){ V61L.tmp.width = V61L.tmp.height = 1; V61L.tmp = null; } };
   const step = () => {
     if(!V61L.warm) return; if(V46T.ov){ done(); return; }
     if(!c || gen() !== g0) plan();

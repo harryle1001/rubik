@@ -13,7 +13,7 @@
 // Thử trên localhost: __dbg("v83fDi('rubik')") đưa nhân vật tới khu · __dbg("v83fNap()") nướng lại nền sau khi sửa dữ liệu
 // · __dbg("v83fTen('rubik')") liệt kê tên vật + cỡ · __dbg("v83fTrong(dx, dy, w, h)") đất đó có trống không · thêm ?nov83f vào địa chỉ để tắt cả lớp (so trước/sau).
 const V83F_PHI = 1.61803;
-const V83F = {dir:'assets/art-v83/', at:null, img:{}, timg:{}, winSpr:{}, winItems:null, lampItems:null, scanCv:null, dat:{}, khu:{}, list:null, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}};
+const V83F = {dir:'assets/art-v83/', at:null, img:{}, timg:{}, timgT:{}, winSpr:{}, winItems:null, lampItems:null, scanCv:null, dat:{}, khu:{}, list:null, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}, _baked:{}};
 const V83F_TINT = {thu:'rgba(220,136,40,.15)', dong:'rgba(202,226,252,.22)'};
 const V83F_BLD = /^(nha-|choi-|gian-hang-|leu-|chuong-|tram-cap-treo|cong-tam-quan|nha-kinh)/;
 const V83F_LAMP = /^(cot-den|den-|day-den-long|lua-trai|bep-bbq)/;
@@ -21,10 +21,12 @@ function v83fSheet(src){
   const im = V83F.img[src]; if(!im) return null;
   const se = typeof season === 'string' ? season : 'ha', col = V83F_TINT[se];
   if(!col) return im;
-  const k = src + '|' + se; if(V83F.timg[k]) return V83F.timg[k];
+  const k = src + '|' + se; if(V83F.timg[k]){ V83F.timgT[k] = typeof realT === 'number' ? realT : 0; return V83F.timg[k]; }
+  for(const old in V83F.timg) if(old.startsWith(src + '|') && old !== k){ const oc = V83F.timg[old]; if(oc) oc.width = oc.height = 1; delete V83F.timg[old]; delete V83F.timgT[old]; }
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
   const g = c.getContext('2d'); g.drawImage(im, 0, 0);
   g.globalCompositeOperation = 'source-atop'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height);
+  V83F.timgT[k] = typeof realT === 'number' ? realT : 0;
   return (V83F.timg[k] = c);
 }
 function v83fWinSpr(t){
@@ -61,9 +63,12 @@ function v83fNightPass(VBn){
   const da = typeof v25Ramp === 'function' ? v25Ramp(typeof clock === 'number' ? clock : 720, 1080, 330) : Math.min(1, dl*1.6);
   if(da <= .04) return;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-  const W = V83F.winItems, L = V83F.lampItems;
+  const W = V83F.winItems, L = V83F.lampItems; let built = 0;
   if(W) for(let i = 0; i < W.length; i++){ const t = W[i];
     if(t.wx + t.w/2 < VBn.x0 || t.wx - t.w/2 > VBn.x1 || t.wy < VBn.y0 || t.wy - t.h > VBn.y1) continue;
+    const key = t.src + '|' + t.k;
+    if(V83F.winSpr[key] === undefined && built >= 1) continue;
+    if(V83F.winSpr[key] === undefined) built++;
     const spr = v83fWinSpr(t); if(!spr) continue;
     ctx.globalAlpha = da*.8; const dx = Math.round(t.wx - t.w/2), dy = Math.round(t.wy - t.h);
     if(t.lat){ ctx.save(); ctx.translate(dx + t.w, dy); ctx.scale(-1, 1); ctx.drawImage(spr, 0, 0, t.w, t.h); ctx.restore(); }
@@ -120,26 +125,57 @@ function v83fPaint(g, x0, y0, w, h, lod){
 // vật trong khu cũ: thêm vào danh sách vẽ theo y của lượt vẽ khu (extSprites; VB + ctx đang ở toạ độ cũ)
 // TẤM NỀN KHU (v84): assets/art-v84/nen/<khu>.png — cả khu vẽ lại trong Flow đúng góc nhìn game, phủ kín hình chữ nhật thật của khu (z.o),
 // vẽ đè lên nền + đồ cũ, dưới mọi vật và người. Khai trong atlas.json: "_nen": {"<khu>": 1} (hoặc [lề trái, trên, phải, dưới] px nếu tấm rộng hơn khu).
+function v83fNenGet(id, k){
+  let im = V83F.nimg[k];
+  if(im === undefined){
+    V83F.nimg[k] = null;
+    const i2 = new Image();
+    i2.onload = () => {
+      V83F.nimg[k] = i2;
+      try { if(typeof V46ZC === 'object' && V46ZC[id]){ V46ZC[id].cv.width = V46ZC[id].cv.height = 1; delete V46ZC[id]; delete V83F._baked[id]; } } catch(e){}
+    };
+    i2.src = 'assets/art-v84/nen/' + k + '.png';
+  }
+  return im || null;
+}
+function v83fZoneStatic(z){
+  if(!V83F.on || !z) return;
+  const id = z.id, N = V83F.nen, se = typeof season === 'string' ? season : '';
+  let hasNen = false;
+  if(N && N[id]){
+    const m = Array.isArray(N[id]) ? N[id] : [0, 0, 0, 0], o = z.o, x = o.x - m[0], y = o.y - m[1], w = o.w + m[0] + m[2], h = o.h + m[1] + m[3];
+    const mua = V83F.nenMua && V83F.nenMua[id] && V83F.nenMua[id].includes(se) ? '-' + se : '';
+    const im = v83fNenGet(id, id + mua) || (mua ? v83fNenGet(id, id) : null);
+    if(im){ const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, x, y, w, h); ctx.imageSmoothingEnabled = ys; hasNen = true; }
+  }
+  if(v83fBuild() && V83F.zo){
+    const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+    for(const t of V83F.zo) if(t.khu === id && t.nen) v83fDraw(ctx, t, 0);
+    ctx.imageSmoothingEnabled = ys;
+  }
+  V83F._baked[id] = (hasNen ? 1 : 0) + '|' + se;
+}
 function v83fNen(sp){
   const N = V83F.nen; if(!N) return;
+  const se = typeof season === 'string' ? season : '';
   for(const id in N){ const z = v83fZone(id); if(!z) continue; const m = Array.isArray(N[id]) ? N[id] : [0, 0, 0, 0], o = z.o, x = o.x - m[0], y = o.y - m[1], w = o.w + m[0] + m[2], h = o.h + m[1] + m[3];
     if(x > VB.x1 || x + w < VB.x0 || y > VB.y1 || y + h < VB.y0) continue;
-    // bản theo mùa: "_nenMua": {"<khu>": ["xuan","thu","dong"]} → nen/<khu>-<mùa>.png (mùa không khai dùng bản thường);
-    // bản đêm: "_nenDem": {"<khu>": 1} → nen/<khu>-dem.png (cửa sổ sáng đèn, đèn lồng…) vẽ chồng lên với độ đậm = lightLevel()
-    const se = typeof season === 'string' ? season : '', mua = V83F.nenMua && V83F.nenMua[id] && V83F.nenMua[id].includes(se) ? '-' + se : '';
-    const get = k => { let im = V83F.nimg[k]; if(im === undefined){ V83F.nimg[k] = null; const i2 = new Image(); i2.onload = () => { V83F.nimg[k] = i2; }; i2.src = 'assets/art-v84/nen/' + k + '.png'; } return im || null; };
-    const im = get(id + mua) || (mua ? get(id) : null); if(!im) continue;
-    let dem = null, da = 0; if(V83F.nenDem && V83F.nenDem[id]){ try { da = Math.max(0, Math.min(1, lightLevel())); } catch(e){} if(da > .05) dem = get(id + '-dem'); }
-    sp.push({y:-2e9, f:() => { const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, x, y, w, h);
+    const baked = typeof V46ZC === 'object' && V46ZC[id] && V83F._baked[id];
+    const mua = V83F.nenMua && V83F.nenMua[id] && V83F.nenMua[id].includes(se) ? '-' + se : '';
+    const im = baked ? null : (v83fNenGet(id, id + mua) || (mua ? v83fNenGet(id, id) : null));
+    let dem = null, da = 0; if(V83F.nenDem && V83F.nenDem[id]){ try { da = Math.max(0, Math.min(1, lightLevel())); } catch(e){} if(da > .05) dem = v83fNenGet(id, id + '-dem'); }
+    if(!im && !dem) continue;
+    sp.push({y:-2e9, f:() => { const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; if(im) ctx.drawImage(im, x, y, w, h);
       if(dem){ const ga = ctx.globalAlpha; ctx.globalAlpha = ga*da; ctx.drawImage(dem, x, y, w, h); ctx.globalAlpha = ga; } ctx.imageSmoothingEnabled = ys; }}); }
 }
 function v83fSprites(sp){
   if(!V83F.on) return; try { v83fNen(sp); } catch(e){}
   if(!v83fBuild()) return; const Z = V83F.zo, ys = ctx.imageSmoothingEnabled;
-  for(const t of Z){ if(t.x + t.w/2 < VB.x0 || t.x - t.w/2 > VB.x1 || t.y < VB.y0 || t.y - t.h > VB.y1) continue;
+  for(const t of Z){ if(t.nen && typeof V46ZC === 'object' && V46ZC[t.khu] && V83F._baked[t.khu]) continue;
+    if(t.x + t.w/2 < VB.x0 || t.x - t.w/2 > VB.x1 || t.y < VB.y0 || t.y - t.h > VB.y1) continue;
     sp.push({y:t.nen ? -1e9 + t.y : t.y, f:() => { ctx.imageSmoothingEnabled = false; v83fDraw(ctx, t, 0); ctx.imageSmoothingEnabled = ys; }}); }
 }
-function v83fNap(){ V83F.list = null; try { V46T.L0.clear(); V46T.L1.clear(); if(V46T.ov) V46T.ov = null; } catch(e){} return v83fBuild() ? V83F.list.length : 0; }
+function v83fNap(){ V83F.list = null; V83F._baked = {}; try { V46T.L0.clear(); V46T.L1.clear(); if(V46T.ov){ V46T.ov.width = V46T.ov.height = 1; V46T.ov = null; } if(typeof V46ZC === 'object') for(const k in V46ZC){ V46ZC[k].cv.width = V46ZC[k].cv.height = 1; delete V46ZC[k]; } } catch(e){} return v83fBuild() ? V83F.list.length : 0; }
 // đất trống? hình chữ nhật tâm (dx, dy) tính từ tâm đảo, rộng w cao h: nằm trong vùng cỏ, không đè khu nào, không đè đường
 function v83fTrong(dx, dy, w, h){
   const L = V46L, cx = L.CX + dx, cy = L.CY + dy;

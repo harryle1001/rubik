@@ -10,6 +10,7 @@ function v84wAvgColor(im){
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
   const g = c.getContext('2d'); g.drawImage(im, 0, 0);
   const d = g.getImageData(0, 0, c.width, c.height).data, n = d.length >> 2;
+  c.width = c.height = 1;
   let r = 0, gr = 0, b = 0;
   for(let i = 0; i < d.length; i += 4){ r += d[i]; gr += d[i + 1]; b += d[i + 2]; }
   const h = v => Math.round(v / n).toString(16).padStart(2, '0');
