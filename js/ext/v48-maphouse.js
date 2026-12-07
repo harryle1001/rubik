@@ -15,6 +15,7 @@ function v48mRebuild(){
   V46.Z = []; V46.ZI = {}; v46Build(); v46Roads(); V46RC.clear(); v46Deco();
   V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; for(const k in V46ZC) delete V46ZC[k];
   V47W.pc = {}; V47W.band = null; MAP.places46 = null; V46G.key = ''; V46G.from = null;
+  if(typeof V64M === 'object' && V64M){ V64M.key = ''; if(typeof v64mBuild === 'function') setTimeout(v64mBuild, 50); }
   agents.forEach(a => { a.v46t = null; a._lx = null; }); try { v46NormAll(); } catch(e){}
 }
 
@@ -38,9 +39,10 @@ function v48mOpen(){
   const F = v48mFoot(); E.F = F; E.T = v48mThumbs(F); E.pos = {}; for(const id in F) E.pos[id] = [V46L.zones[id].x, V46L.zones[id].y];
   E.sel = null; E.drag = null; E.pins.clear(); E.pinch = 0; E.bad = null; E.dirty = true; E.changed = false;
   const cv = E.cv; E.z = Math.min(cv.clientWidth || innerWidth, cv.clientHeight || innerHeight)/(V46L.ISLAND*2.15); E.cx = 0; E.cy = 0;
-  E.root.hidden = false; E.open = true; v48mInfo(); cancelAnimationFrame(E.raf); E.raf = requestAnimationFrame(v48mDraw);
+  clearTimeout(E._ct); E.root.hidden = false; E.open = true; v48mInfo(); cancelAnimationFrame(E.raf); E.raf = requestAnimationFrame(v48mDraw);
+  requestAnimationFrame(() => E.root.classList.add('v48m-on'));
 }
-function v48mClose(){ const E = V48M.ed; if(!E) return; E.root.hidden = true; E.open = false; cancelAnimationFrame(E.raf); E.T = null; }
+function v48mClose(){ const E = V48M.ed; if(!E) return; E.open = false; cancelAnimationFrame(E.raf); E.T = null; E.root.classList.remove('v48m-on'); clearTimeout(E._ct); E._ct = setTimeout(() => { if(!E.open) E.root.hidden = true; }, 262); }
 function v48mRect(E, id, p, k){ const f = E.F[id][k || 'r'], q = p || E.pos[id]; return [f[0] + q[0], f[1] + q[1], f[2] + q[0], f[3] + q[1]]; }
 // hợp lệ: nằm trong vòng cỏ, không đè khu khác, không lấn quảng trường cổng trường và bến tàu
 function v48mOk(E, id, p){
@@ -71,37 +73,69 @@ function v48mDraw(){
   const cv = E.cv, g = E.g, dpr = Math.min(2, window.devicePixelRatio || 1), Wc = cv.clientWidth, Hc = cv.clientHeight, L = V46L, se = S(), tau = Math.PI*2;
   if(cv.width !== Math.round(Wc*dpr) || cv.height !== Math.round(Hc*dpr)){ cv.width = Math.round(Wc*dpr); cv.height = Math.round(Hc*dpr); }
   E.z = Math.max(Math.min(Wc, Hc)/(L.ISLAND*2.6), Math.min(.6, E.z)); E.cx = Math.max(-L.ISLAND, Math.min(L.ISLAND, E.cx)); E.cy = Math.max(-L.ISLAND, Math.min(L.ISLAND, E.cy));
-  const z = E.z; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = se.sea2; g.fillRect(0, 0, Wc, Hc);
+  const z = E.z; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pal = typeof v64mPalette === 'function' ? v64mPalette() : {seaDeep:'#3d8d94', sea:'#58b7b5', sand:se.sand, grass:se.grass, road:'#efe0b9', ink:'#5a3a1e'};
+  g.fillStyle = pal.seaDeep; g.fillRect(0, 0, Wc, Hc);
   g.setTransform(dpr*z, 0, 0, dpr*z, dpr*(Wc/2 - E.cx*z), dpr*(Hc/2 - E.cy*z));
-  const ring = (r, c) => { g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, tau); g.fill(); };
-  ring(L.ISLAND + 420, se.sea); ring(L.ISLAND, se.sand); ring(L.GRASS, se.grass);
-  // lưới φ (mờ) + các vòng đường tỷ lệ vàng
+  const ring = (r, c, bd) => { g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, tau); g.fill(); if(bd){ g.strokeStyle = bd; g.lineWidth = Math.max(1/z, 8); g.stroke(); } };
+  ring(L.ISLAND + 420, pal.sea); ring(L.ISLAND, pal.sand, pal.ink); ring(L.GRASS, pal.grass, '#7a5833');
+  // lưới φ (mờ) + 8 đường hướng tâm + các vòng đường tỷ lệ vàng
   g.save(); g.beginPath(); g.arc(0, 0, L.GRASS, 0, tau); g.clip();
-  if(E.snap && V48M_G*z > 9){ g.strokeStyle = 'rgba(255,255,255,.13)'; g.lineWidth = 1/z; g.beginPath(); for(let v = -Math.ceil(L.GRASS/V48M_G)*V48M_G; v <= L.GRASS; v += V48M_G){ g.moveTo(v, -L.GRASS); g.lineTo(v, L.GRASS); g.moveTo(-L.GRASS, v); g.lineTo(L.GRASS, v); } g.stroke(); }
+  if(E.snap && V48M_G*z > 9){ g.strokeStyle = 'rgba(90,58,30,.12)'; g.lineWidth = 1/z; g.beginPath(); for(let v = -Math.ceil(L.GRASS/V48M_G)*V48M_G; v <= L.GRASS; v += V48M_G){ g.moveTo(v, -L.GRASS); g.lineTo(v, L.GRASS); g.moveTo(-L.GRASS, v); g.lineTo(L.GRASS, v); } g.stroke(); }
+  const R1 = L.roads.rings[L.roads.rings.length - 1];
+  g.strokeStyle = 'rgba(239,224,185,.78)'; g.lineWidth = Math.max(2/z, L.roads.width*.72);
+  for(let k = 0; k < L.roads.radials; k++){ const a = -Math.PI/2 + k*2.39996; g.beginPath(); g.moveTo(Math.cos(a)*260, Math.sin(a)*260); g.lineTo(Math.cos(a)*R1, Math.sin(a)*R1); g.stroke(); }
   g.restore();
-  g.strokeStyle = 'rgba(255,210,63,.75)'; g.lineWidth = 3/z; g.setLineDash([12/z, 8/z]); L.roads.rings.forEach(r => { g.beginPath(); g.arc(0, 0, r, 0, tau); g.stroke(); }); g.setLineDash([]);
-  // quảng trường + cổng trường, bến tàu (cố định)
-  ring(300, '#d9d2c3'); ring(300/V48M_PHI, '#cfc7b6');
-  const hb = V46.ZI.harbor.n; g.fillStyle = 'rgba(30,60,110,.55)'; g.fillRect(hb.x0 - L.CX, hb.y0 - L.CY, hb.x1 - hb.x0, hb.y1 - hb.y0);
+  g.strokeStyle = pal.ink; g.lineWidth = Math.max(1/z, L.roads.width + 10); g.setLineDash([12/z, 8/z]); L.roads.rings.forEach(r => { g.beginPath(); g.arc(0, 0, r, 0, tau); g.stroke(); });
+  g.strokeStyle = pal.road; g.lineWidth = Math.max(1/z, L.roads.width); L.roads.rings.forEach(r => { g.beginPath(); g.arc(0, 0, r, 0, tau); g.stroke(); }); g.setLineDash([]);
+  // quảng trường + cổng trường, bến tàu (vẽ vịnh nối liền vào biển ngoài, cầu tàu nằm gọn trong vịnh)
+  ring(300, '#efe0b9', pal.ink); ring(300/V48M_PHI, '#e4cea0');
+  const hb = V46.ZI.harbor.n;
+  g.save(); g.beginPath(); g.arc(0, 0, L.ISLAND, 0, tau); g.clip();
+  g.fillStyle = pal.sea; g.fillRect(hb.x0 - L.CX, hb.y0 - L.CY, hb.x1 - hb.x0, hb.y1 - hb.y0);
+  g.strokeStyle = pal.ink; g.lineWidth = 1/z; g.strokeRect(hb.x0 - L.CX, hb.y0 - L.CY, hb.x1 - hb.x0, hb.y1 - hb.y0);
+  g.fillStyle = '#c4864b'; g.fillRect(hb.x0 - L.CX + (hb.x1 - hb.x0)*0.34, hb.y0 - L.CY + 40, 60, (hb.y1 - hb.y0)*0.45);
+  g.restore();
   // các khu
   const ids = Object.keys(E.pos).sort((a, b) => (a === E.sel) - (b === E.sel));
   ids.forEach(id => { const e = v48mRect(E, id, null, 'e'), t = E.T && E.T[id];
-    if(t){ g.imageSmoothingEnabled = true; g.drawImage(t, e[0], e[1], e[2] - e[0], e[3] - e[1]); } else { g.fillStyle = '#c9b98f'; g.fillRect(e[0], e[1], e[2] - e[0], e[3] - e[1]); }
+    if(t){ g.imageSmoothingEnabled = false; g.drawImage(t, e[0], e[1], e[2] - e[0], e[3] - e[1]); } else { g.fillStyle = '#e7d5a8'; g.fillRect(e[0], e[1], e[2] - e[0], e[3] - e[1]); }
     const sel = id === E.sel, lk = V48M.LOCK[id];
-    g.lineWidth = (sel ? 4 : 2)/z; g.strokeStyle = sel ? (E.bad ? '#ff4d4d' : '#ffd23f') : lk ? 'rgba(255,255,255,.45)' : 'rgba(255,255,255,.85)';
+    g.lineWidth = (sel ? 3 : 1.5)/z; g.strokeStyle = sel ? (E.bad ? '#d9483b' : '#f0a830') : lk ? 'rgba(90,58,30,.45)' : '#5a3a1e';
     if(lk) g.setLineDash([8/z, 6/z]); g.strokeRect(e[0], e[1], e[2] - e[0], e[3] - e[1]); g.setLineDash([]);
-    if(sel && E.bad){ g.fillStyle = 'rgba(255,60,60,.28)'; g.fillRect(e[0], e[1], e[2] - e[0], e[3] - e[1]); } });
-  // nhãn (toạ độ màn hình, chữ ≥ 14px)
+    if(sel && E.bad){ g.fillStyle = 'rgba(217,72,59,.28)'; g.fillRect(e[0], e[1], e[2] - e[0], e[3] - e[1]); } });
+  // nhãn (toạ độ màn hình, chữ ≥ 14px, giấy ấm)
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle';
   const sGate = v48mW2S(E, 0, 0); g.font = '20px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText('🏫', sGate[0], sGate[1]);
   ids.forEach(id => { const e = v48mRect(E, id, null, 'e'), a = v48mW2S(E, (e[0] + e[2])/2, (e[1] + e[3])/2), [ic, nm] = v48mName(id), sel = id === E.sel, wpx = (e[2] - e[0])*z;
     if(a[0] < -80 || a[0] > Wc + 80 || a[1] < -40 || a[1] > Hc + 40) return;
     const showName = sel || wpx > 74 || z > .09; g.font = '16px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText((V48M.LOCK[id] ? '🔒' : '') + ic, a[0], a[1] - (showName ? 11 : 0));
-    if(!showName) return; g.font = "700 14px 'Be Vietnam Pro', Nunito, sans-serif"; const tw = g.measureText(nm).width + 10;
-    const lx = Math.max(tw/2 + 4, Math.min(Wc - tw/2 - 4, a[0])); g.fillStyle = sel ? '#ffd23f' : 'rgba(10,15,34,.82)'; g.fillRect(lx - tw/2, a[1] + 1, tw, 20); g.fillStyle = sel ? '#1a1206' : '#fff'; g.fillText(nm, lx, a[1] + 11); });
+    if(!showName) return; g.font = "700 14px 'Be Vietnam Pro', Nunito, sans-serif"; const tw = g.measureText(nm).width + 12;
+    const lx = Math.max(tw/2 + 4, Math.min(Wc - tw/2 - 4, a[0]));
+    g.fillStyle = sel ? '#ffd23f' : 'rgba(255,248,230,.94)'; g.fillRect(lx - tw/2, a[1] + 1, tw, 20);
+    g.strokeStyle = '#6b4a2a'; g.lineWidth = 1; g.strokeRect(lx - tw/2 + .5, a[1] + 1.5, tw - 1, 19);
+    g.fillStyle = '#3b2410'; g.fillText(nm, lx, a[1] + 11); });
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
 }
+function v48mCss(){
+  if(document.getElementById('v48mCss')) return;
+  const st = document.createElement('style'); st.id = 'v48mCss';
+  st.textContent =
+    'body:has(#v48mEd.v48m-on) #v70sDlg{display:none!important}' +
+    '#v48mEd{background:#468f94!important;opacity:0;transition:opacity 262ms ease!important;max-width:100vw;overflow:hidden}' +
+    '#v48mEd.v48m-on{opacity:1}' +
+    '#v48mEd .v48m-top b{background:#fff8e6!important;border:2px solid #6b4a2a!important;color:#3b2410!important;box-shadow:0 3px 0 rgba(74,47,20,.3)}' +
+    '#v48mEd .v48m-top button{background:#fff8e6!important;border:2px solid #6b4a2a!important;color:#3b2410!important}' +
+    '#v48mInfo{background:#fff8e6!important;border:2px solid #6b4a2a!important;color:#3b2410!important;box-shadow:0 3px 0 rgba(74,47,20,.25)}' +
+    '#v48mInfo.bad{background:#ffe8e3!important;border-color:#c62828!important;color:#7a1c1c!important}' +
+    '#v48mEd .v48m-bar button{background:#fff8e6!important;border:2px solid #6b4a2a!important;color:#3b2410!important;min-height:44px!important;box-shadow:0 2px 0 rgba(74,47,20,.25)}' +
+    '#v48mEd .v48m-bar button.primary{background:#ffd23f!important;border-color:#6b4a2a!important;color:#3b2410!important}' +
+    '#v48mEd .v48m-bar button[aria-pressed="true"]{background:#f6ecd2!important;border-color:#b86518!important;color:#8c4b10!important}' +
+    '#v48mOut{background:#fff8e6!important;color:#3b2410!important;border:2px solid #6b4a2a!important}';
+  document.head.appendChild(st);
+}
 function v48mUi(){
+  v48mCss();
   const m = document.createElement('div'); m.id = 'v48mEd'; m.hidden = true; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Sắp xếp bản đồ đảo');
   m.innerHTML = '<canvas id="v48mCv" aria-label="Kéo khu để dời, chụm hai ngón để phóng to"></canvas>'
     + '<div class="v48m-top"><b>🧩 Sắp xếp đảo</b><button type="button" id="v48mClose" aria-label="Đóng, không lưu">✕</button></div>'
