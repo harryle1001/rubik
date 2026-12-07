@@ -69,6 +69,7 @@ function v80aBuildTex(){
         const k = ramp.indexOf(hx); t[y*32 + x] = k < 0 ? 0 : k - base; }
       return t; }); });
   v80aBuildProf(D, c.width);
+  c.width = c.height = 1;
 }
 // độ rủ (0–3px) của mép cỏ theo từng cột, đọc từ ô chuyển tiếp "N" của atlas (cỏ↔đất/cát/nước/đá)
 function v80aBuildProf(D, cw){

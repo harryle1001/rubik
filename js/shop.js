@@ -410,7 +410,7 @@ function openProfile(){
 }
 async function loadBoard(){
   const box = $('#pfBoard'); box.textContent = 'Đang tải bảng xếp hạng…';
-  const db = await cloudInit(); if(!db){ box.textContent = 'Bảng xếp hạng online cần mở trang trên claude.ai.'; return; }
+  const db = await cloudInit(); if(!db){ box.textContent = 'Bảng xếp hạng online cần kết nối mạng để tải dữ liệu.'; return; }
   try { const q = await db.collection('board').orderBy('tot', 'desc').limit(20).get(); box.innerHTML = ''; const ol = el('ol', {className:'board'}); q.docs.forEach(d => { const v = d.data() || {}; const li = el('li'); li.textContent = `${v.u || '?'} · Level ${v.lvl || 1} · ${v.tot || 0} EXP`; ol.appendChild(li); }); box.appendChild(ol); if(!q.docs.length) box.textContent = 'Chưa có ai trên bảng xếp hạng.'; }
   catch(e){ box.textContent = 'Chưa tải được bảng xếp hạng.'; }
 }

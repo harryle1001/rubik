@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<!--v61l-build--><script>window.V61L_BUILD={"js":"dist/game.39bf038701.js","sig":"8e2c7cf9","kb":742,"lazy":{"piano":"dist/piano.666dfec6ba.json","cat":"dist/cat.3e417e9e52.json","books":"dist/books.ac53496e42.json","code":"dist/lazy.064f4f386b.json"}};</script><!--/v61l-build-->
+<!--v61l-build--><script>window.V61L_BUILD={"js":"dist/game.3718dc38c2.js","sig":"8e2c7cf9","kb":744,"lazy":{"piano":"dist/piano.666dfec6ba.json","cat":"dist/cat.3e417e9e52.json","books":"dist/books.ac53496e42.json","code":"dist/lazy.cc9ac356e8.json"}};</script><!--/v61l-build-->
 
 <script>(function(){var B=window.V61L_BUILD;if(!B)return;var q=location.search,d=location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);if(/nobundle/.test(q)||(d&&!/[?&]bundle/.test(q)))return;var l=document.createElement('link');l.rel='preload';l.as='script';l.href=B.js;document.head.appendChild(l);})();</script>
 <meta name="description" content="HA QUAN RUBIK SCHOOL 2D – thế giới trường học Rubik cho học sinh: vừa học vừa chơi. Giải Rubik 3D, cờ vua, cờ vây, thư viện sách, toán nhanh, piano, câu cá, nông trại, đấu online với bạn bè. Miễn phí, chơi ngay trên điện thoại và máy tính.">
@@ -421,7 +421,7 @@ body.touchdev #quick > button, body.touchdev #quick > select { min-height: 44px;
       <label class="fld">Mật khẩu<input id="lgPass" type="password" maxlength="40" autocomplete="current-password"></label>
       <div class="row"><button id="lgGo" class="primary">Đăng nhập</button><button id="lgNew">Tạo tài khoản mới</button><button id="lgGuest">Chỉ xem, chưa chơi</button></div>
       <p class="now" id="lgMsg" aria-live="polite"></p>
-      <p class="legend">Tài khoản được lưu trên trình duyệt này; khi mở trên claude.ai còn được lưu online riêng tư để đăng nhập ở máy khác. Mật khẩu được mã hóa (PBKDF2) trước khi lưu.</p>
+      <p class="legend">Tài khoản được lưu trên trình duyệt này và đồng bộ online khi có kết nối mạng để đăng nhập ở máy khác. Mật khẩu được mã hóa (PBKDF2) trước khi lưu.</p>
     </div>
   </div>
 </div>
@@ -536,7 +536,7 @@ body.touchdev #quick > button, body.touchdev #quick > select { min-height: 44px;
     <div class="farmgrid"><div><h2>Tìm trận nhanh</h2><div class="seg" id="lbSeek"><button data-g="caro">Cờ caro</button><button data-g="c4">Cờ thả 4</button><button data-g="math">Đấu toán</button><button data-g="chess">Cờ vua</button></div>
       <div id="lbInv"></div><h2>Người đang online <span class="now" id="lbCount"></span></h2><div id="lbList"></div></div>
     <div><h2>Trò chuyện</h2><div class="lbchat" id="lbChat"></div><div class="mrow"><input type="text" id="lbText" maxlength="140" placeholder="Nhắn cho mọi người…" aria-label="Tin nhắn"><button id="lbSend">Gửi</button></div>
-      <p class="legend">Người chơi cùng phải mở trang này trên claude.ai và có quyền Contributor trở lên mới gửi lời mời, nước đi và tin nhắn được.</p></div></div>
+      <p class="legend">Người chơi cùng cần kết nối mạng và đăng nhập cùng máy chủ để gửi lời mời, nước đi và tin nhắn.</p></div></div>
   </div>
 </div>
 <div class="modal" id="mC4" role="dialog" aria-modal="true" aria-labelledby="mC4T" hidden>
