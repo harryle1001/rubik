@@ -99,7 +99,9 @@ function v78pClearTiles(){
     M.clear();
   }
 }
-function v78pIsPhone(){ return typeof innerWidth === 'number' && Math.min(innerWidth, innerHeight) < 700; }
+let V78P_PHONE = typeof innerWidth === 'number' && Math.min(innerWidth, innerHeight) < 700;
+if(typeof addEventListener === 'function') addEventListener('resize', () => { V78P_PHONE = Math.min(innerWidth, innerHeight) < 700; }, {passive:true});
+function v78pIsPhone(){ return V78P_PHONE; }
 
 function v78pTrim(){
   if(typeof V46 !== 'object' || !V46.on) return;
@@ -179,7 +181,8 @@ function v78pTrim(){
   if(phone && typeof V46T === 'object' && typeof cam === 'object' && cam.z >= .45 && typeof v74lTrim === 'function'){
     if(V46T.L1 && V46T.L1.size) v74lTrim(V46T.L1, 0);
     if(typeof V74L === 'object' && V74L.tier){
-      if(V46T.L0 && V46T.L0.size > V74L.tier.cap[0]) v74lTrim(V46T.L0, V74L.tier.cap[0]);
+      const keep0 = Math.max(V74L.tier.cap[0], typeof V72P === 'object' && V72P.cap ? V72P.cap[0] : 0);
+      if(V46T.L0 && V46T.L0.size > keep0) v74lTrim(V46T.L0, keep0);
       if(typeof V72P === 'object' && V72P.pool) while(V72P.pool.length > V74L.tier.pool) v78pCvFree(V72P.pool.pop());
     }
   }
@@ -240,9 +243,52 @@ function v78pGuardHidden(el){
   });
 }
 
+function v78pGuardAttr(el, attr){
+  if(!el) return;
+  const orig = el.setAttribute.bind(el);
+  let cur = el.getAttribute(attr);
+  el.setAttribute = function(k, v){
+    const s = String(v);
+    if(k === attr){ if(cur === s) return; cur = s; }
+    return orig(k, v);
+  };
+}
+function v78pGuardProp(el, prop){
+  if(!el) return;
+  const d = Object.getOwnPropertyDescriptor(Node.prototype, prop) || Object.getOwnPropertyDescriptor(Element.prototype, prop);
+  if(!d || !d.get || !d.set) return;
+  let cur = d.get.call(el);
+  Object.defineProperty(el, prop, {
+    configurable:true,
+    get(){ return d.get.call(el); },
+    set(v){ const s = String(v); if(s === cur) return; cur = s; d.set.call(el, v); }
+  });
+}
+
 function v78pFrameInit(){
-  // 0) chống ghi trùng .hidden trên #hudFF (loop.js ghi mỗi khung hình)
-  try { v78pGuardHidden(document.getElementById('hudFF')); } catch(e){}
+  // 0) chống ghi DOM trùng lặp trên các nút HUD & danh sách nhiệm vụ
+  try {
+    v78pGuardHidden(document.getElementById('hudFF'));
+    ['v48cWand', 'v70eGo', 'v41Fly', 'v41Boat', 'v51pBtn', 'v35Fly', 'v35Bike'].forEach(id => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      v78pGuardHidden(el);
+      v78pGuardAttr(el, 'aria-pressed');
+      const sm = el.querySelector('small');
+      if(sm) v78pGuardProp(sm, 'textContent');
+    });
+    const mt = document.getElementById('mtrackList'), mn = document.getElementById('mtrackN');
+    if(mt) v78pGuardProp(mt, 'innerHTML');
+    if(mn) v78pGuardProp(mn, 'textContent');
+  } catch(e){}
+  // 0a) khi đứng yên và đã đủ ô nền gần, không nướng thêm ô xa gây giật khung lúc đứng yên
+  if(typeof v72pStep === 'function'){
+    const vp0 = v72pStep;
+    v72pStep = function(VBn, dt){
+      if(typeof V72P === 'object' && V72P.pre && typeof V46T === 'object' && V46T.L0.size >= 9 && (V72P.vx*V72P.vx + V72P.vy*V72P.vy) < 9 && (!V72P.warm || !V72P.warm.length)) return;
+      return vp0.apply(this, arguments);
+    };
+  }
   // 0b) tối ưu v61fOvSteps (dùng cỡ V46T.OVN trên điện thoại) + bỏ v81bSnap getImageData khi dựng ảnh toàn cảnh
   if(typeof v61fOvSteps === 'function'){
     v61fOvSteps = function*(out){
