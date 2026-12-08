@@ -212,7 +212,7 @@ function v78rSpr(ic){
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '15px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.fillText(ic, 10, 11); V78R_SPR[ic] = c; return c;
 }
 function v78rSprD(ic, x, y, sc, dir){ const c = v78rSpr(ic), w = 20*sc;
-  if(dir && dir < 0){ ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(-1, 1); ctx.drawImage(c, Math.round(-w/2), Math.round(-w), w, w); ctx.restore(); return; }
+  if(dir && dir > 0){ ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(-1, 1); ctx.drawImage(c, Math.round(-w/2), Math.round(-w), w, w); ctx.restore(); return; }
   ctx.drawImage(c, Math.round(x - w/2), Math.round(y - w), w, w); }
 function v78rShelterD(sx, sy, kind, sheltered){
   const x = Math.round(sx), y = Math.round(sy);
@@ -273,7 +273,8 @@ function v78rGround(VBn){
   const storm = v78rAniStorm();
   G.ani.forEach((it, i) => {
     const a = it.a, q = v78rAniStep(it, t, storm, RM.matches);
-    if(!v78rVis(VBn, it.p[0], it.p[1], 110)) return;
+    const pad = Math.max(110, (a.patrol ? a.patrol.rx : 40) + 60);
+    if(!v78rVis(VBn, it.p[0], it.p[1], pad) && !v78rVis(VBn, it.sh[0], it.sh[1], 50)) return;
     v78rShelterD(it.sh[0], it.sh[1], a.shKind, it.sheltered);
     if(it.sheltered){
       ctx.save(); ctx.globalAlpha = .72; v78rSprD(a.ic, q[0], q[1] + 2, 1.05, it.dir); ctx.restore();

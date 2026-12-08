@@ -130,7 +130,7 @@ const V78WD_FCOL = ['#ffd23f', '#ff9fc0', '#8fd3f4', '#ffffff', '#ff8a2b', '#b06
 const V78WD_KCOL = ['#ff7043', '#e53935', '#ffd23f', '#ffffff'];
 const V78WD_ECO = {
   birds: Array.from({length:6}, () => ({on:false, x:0, y:0, vx:0, vy:0, s:3.5, ph:0})),
-  waters: null, flowers: null, koiT: 0
+  waters: null, flowers: null, koiT: 0, birdT: 0
 };
 V78WD.eco = V78WD_ECO;
 function v78wdEcoZones(){
@@ -144,6 +144,7 @@ function v78wdEcoZones(){
   if(typeof LAKE === 'object') addW('lake', LAKE, .78, .7, true);
   if(typeof LOTUS === 'object') addW('lotus', LOTUS, .72, .7, false);
   if(typeof POND === 'object') addW('pond', POND, .72, .7, false);
+  if(typeof v78rGeo === 'function'){ try { const lg = v78rGeo().lag; if(lg) W.push({x:lg[0], y:lg[1], rx:110, ry:68, ri:52, bridge:false}); } catch(e){} }
   ['flowerfield', 'garden', 'botanic', 'picnic'].forEach(id => { const z = V46.ZI[id]; if(z && z.nr) F.push(z.nr); });
   V78WD_ECO.waters = W; V78WD_ECO.flowers = F;
 }
@@ -178,12 +179,13 @@ function v78wdEcoState(){
 }
 function v78wdEcoStep(V, dt){
   if(!dt || dt <= 0 || (typeof paused !== 'undefined' && paused)) return;
+  dt = Math.min(.1, dt);
   v78wdEcoZones();
   const st = v78wdEcoState(), q = typeof V70F === 'object' && V70F ? (V70F.q|0) : 1, rt = typeof realT === 'number' ? realT : 0;
   const ww = Math.max(100, V.x1 - V.x0), hh = Math.max(100, V.y1 - V.y0), zOk = typeof cam === 'object' ? cam.z >= .32 : true;
   // 1. đàn chim bay (ngày, không mưa bão/sương mù)
   const B = V78WD_ECO.birds, birdOn = !st.rm && st.day > .55 && !st.wet && !st.fog && zOk;
-  if(!birdOn){ for(let i = 0; i < B.length; i++) B[i].on = false; }
+  if(!birdOn){ for(let i = 0; i < B.length; i++) B[i].on = false; V78WD_ECO.birdT = 0; }
   else {
     let active = 0;
     for(let i = 0; i < B.length; i++){
@@ -192,7 +194,9 @@ function v78wdEcoStep(V, dt){
       if(b.x < V.x0 - 200 || b.x > V.x1 + 200 || b.y < V.y0 - 200 || b.y > V.y1 + 200) b.on = false;
       else active++;
     }
-    if(active < 4 && Math.random() < dt*.45){
+    V78WD_ECO.birdT -= dt;
+    if(active === 0 && V78WD_ECO.birdT > .5) V78WD_ECO.birdT = .35;
+    if(active < 4 && V78WD_ECO.birdT <= 0){
       const left = Math.random() < .5, n = 1 + Math.floor(Math.random()*3), y0 = V.y0 + 100 + Math.random()*Math.max(80, hh - 240);
       const sp = (left ? 1 : -1)*(72 + Math.random()*38), vy0 = (Math.random() - .5)*10;
       let spawned = 0;
@@ -202,6 +206,7 @@ function v78wdEcoStep(V, dt){
         b.y = y0 + spawned*14 - (spawned ? 7 : 0); b.vx = sp; b.vy = vy0; b.s = 3.2 + Math.random()*1.4; b.ph = i*2.1;
         spawned++;
       }
+      V78WD_ECO.birdT = 2 + Math.random()*1.8;
     }
   }
   if(typeof V81L !== 'object' || !V81L.P) return;
@@ -260,6 +265,7 @@ function v78wdEcoStep(V, dt){
         const ang = Math.random()*Math.PI*2, rr = .15 + Math.random()*.75;
         const kx = w.x + Math.cos(ang)*w.rx*rr, ky = w.y + Math.sin(ang)*w.ry*rr;
         if(w.bridge && Math.abs(ky - w.y) < 18) continue;
+        if(w.ri && Math.hypot(kx - w.x, (ky - w.y)/.62) < w.ri) continue;
         if(kx < V.x0 + 20 || kx > V.x1 - 20 || ky < V.y0 + 20 || ky > V.y1 - 20) continue;
         const dur = .95, dir = Math.random() < .5 ? -1 : 1;
         spawned = v78wdPoolAdd(V78WD_K.KOI, kx, ky, dir*(20 + Math.random()*10), 14 + Math.random()*8, dur, dur, Math.floor(Math.random()*4));
@@ -289,14 +295,17 @@ function v78wdEcoDraw(V){
   for(let i = 0; i < B.length; i++){
     const b = B[i]; if(!b.on || b.x < V.x0 - 80 || b.x > V.x1 + 80 || b.y < V.y0 - 80 || b.y > V.y1 + 80) continue;
     const fl = Math.sin(rt*9 + b.ph)*b.s*.8, w = Math.round(b.s*1.6), x = Math.round(b.x), y = Math.round(b.y);
+    const wy = y + Math.round(fl), wy2 = y + Math.round(fl*.5), hw = Math.max(2, Math.ceil(w*.55));
     const sea = (b.x - L.CX)**2 + (b.y - L.CY)**2 > L.GRASS*L.GRASS;
     g.fillStyle = 'rgba(0,0,0,.22)';
-    g.fillRect(x + 46 - w, y + 92 + Math.round(fl*.5), w, 2);
-    g.fillRect(x + 47, y + 92 - Math.round(fl*.5), w, 2);
+    g.fillRect(x + 45 - w, y + 92 + Math.round(fl*.45), w, 2);
+    g.fillRect(x + 47, y + 92 + Math.round(fl*.45), w, 2);
     g.fillStyle = sea ? '#f4f8fb' : '#252a38';
     g.fillRect(x - 1, y, 3, 2);
-    g.fillRect(x - w, y + Math.round(fl), w, 2);
-    g.fillRect(x + 2, y - Math.round(fl), w, 2);
+    g.fillRect(x - hw, wy2, hw, 2);
+    g.fillRect(x + 1, wy2, hw, 2);
+    g.fillRect(x - w, wy, hw, 2);
+    g.fillRect(x + w - hw + 1, wy, hw, 2);
   }
   if(typeof V81L !== 'object' || !V81L.P || !V81L.cnt) return;
   const P = V81L.P;

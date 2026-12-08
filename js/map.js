@@ -304,7 +304,7 @@ function drawSea(){
   if(!FEED && !paused && Math.random() < .01 && fish.length < 3) fish.push({x:rnd(100,W-100), y:rnd(930,1200), t:0});
   for(let i = fish.length - 1; i >= 0; i--){ const f = fish[i]; if(!FEED) f.t += .02; if(f.t >= 1){ fish[i] = fish[fish.length - 1]; fish.pop(); continue; }
     const yy = f.y - Math.sin(f.t*Math.PI)*28; rect('#f2a33a', f.x + f.t*40, yy, 10, 5); rect('#f2a33a', f.x + f.t*40 - 4, yy-1, 4, 7); }
-  if(!(typeof isStorm === 'function' && isStorm())) gulls.forEach(gl => { if(!paused && !FEED) gl.x += gl.v*.016*(1+w.wind); if(gl.x>W+40) gl.x=-40; if(gl.x<-40) gl.x=W+40; const fl = Math.sin(realT*8+gl.y)*4; ctx.fillStyle='#fff'; ctx.fillRect(gl.x-8, gl.y+fl, 8, 3); ctx.fillRect(gl.x, gl.y-fl, 8, 3); ctx.fillRect(gl.x-1, gl.y, 3, 3); });
+  if(!(typeof isStorm === 'function' && isStorm())) gulls.forEach(gl => { if(!paused && !FEED) gl.x += gl.v*.016*(1+w.wind); if(gl.x>W+40) gl.x=-40; if(gl.x<-40) gl.x=W+40; const fl = Math.sin(realT*8+gl.y)*4; ctx.fillStyle='#fff'; ctx.fillRect(gl.x-8, gl.y+fl, 8, 3); ctx.fillRect(gl.x+1, gl.y+fl, 8, 3); ctx.fillRect(gl.x-1, gl.y, 3, 3); });
   rect('#e8e2d0', 772, 806, 4, 26); rect('#e8e2d0', 792, 806, 4, 26); rect('#ef4b4b', 768, 800, 32, 8); rect('#ffd23f', 770, 790, 28, 10);
   drawFlagPlaza();
 }
