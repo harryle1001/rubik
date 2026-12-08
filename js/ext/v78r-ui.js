@@ -10,8 +10,15 @@ function v78rCss(){
 .v78rHead{background:linear-gradient(110deg,#3a2414,#6b3f1f 61.8%,#3a2414);color:#fff3d6;padding:10px 10px 0 16px}
 .v78rTop{display:flex;align-items:center;gap:10px}.v78rTop .ic{font-size:26px}.v78rTop div{flex:1;min-width:0}.v78rTop b{display:block;font-size:22px;font-weight:900;line-height:1.2}.v78rTop span{display:block;font-size:16px;color:#f3d9a8}
 .v78rX{width:44px;height:44px;border-radius:50%;border:2px solid #fff3d6;background:transparent;color:#fff3d6;font:900 20px Nunito,sans-serif;cursor:pointer}
-.v78rTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.v78rTabs button{min-height:48px;border:0;border-radius:16px 16px 0 0;background:#8a5a2f;color:#ffe9c8;font:900 16px Nunito,sans-serif;cursor:pointer}.v78rTabs button.on{background:#fff8ec;color:#2b1a10}
+.v78rTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.v78rTabs button{min-height:48px;padding:4px 6px;border:0;border-radius:16px 16px 0 0;background:#8a5a2f;color:#ffe9c8;font:900 16px Nunito,sans-serif;cursor:pointer}.v78rTabs button.on{background:#fff8ec;color:#2b1a10}
+.v78rRepBox{padding:14px 16px;border-radius:16px;border:3px solid #2b1a10;background:#fff;box-shadow:0 4px 0 #2b1a10;display:flex;flex-direction:column;gap:10px}
+.v78rRepGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.v78rStat{padding:8px 10px;border-radius:12px;border:2px solid #dcb98a;background:#fff8ec;font:800 16px/1.35 Nunito,sans-serif;color:#3a2414}
+.v78rStat b{display:block;font-size:18px;color:#5a3418}
+.v78rLog{margin:0;padding:0 0 0 18px;font:700 16px/1.45 Nunito,sans-serif;color:#5a3418}
+.v78rQuote{margin:4px 0 0;padding:6px 10px;border-radius:10px;background:#fff8ec;border-left:4px solid #e0a21a;font:700 16px/1.4 Nunito,sans-serif;color:#4a3220}
+@media (max-width:520px){.v78rTabs{grid-template-columns:repeat(2,1fr);padding-bottom:8px}.v78rTabs button{border-radius:12px}.v78rRepGrid{grid-template-columns:1fr}}
 .v78rBody{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px;-webkit-overflow-scrolling:touch}
 .v78rBody h3{margin:0 0 6px;font-size:18px;font-weight:900}.v78rBody p{margin:0;font-size:16px;line-height:1.5}
 .v78rBar{height:14px;border-radius:8px;background:#efe2c8;overflow:hidden}.v78rBar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#43a047,#ffd23f 61.8%,#e0a21a)}
@@ -61,10 +68,10 @@ function v78rOpen(tab){
 function v78rClose(){ if(V78R.panel) V78R.panel.hidden = true; }
 function v78rRender(){
   const p = V78R.panel; if(!p) return; const tab = V78R.tab, s = v78rS();
-  const tabs = [['dex', '📒 Sổ sưu tập'], ['ab', '✨ Năng lực'], ['fr', '💞 Bạn bè']].map(([k, n]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('');
-  const nCh = Object.keys(s.ch).length;
-  let body = ''; try { body = tab === 'ab' ? v78rAbHtml(s) : tab === 'fr' ? v78rFrHtml(s) : v78rDexHtml(s); } catch(e){ console.warn('v78r render', e); body = '<p>Có lỗi nhỏ, thử lại nhé.</p>'; }
-  p.innerHTML = `<div class="v78rCard" role="dialog" aria-label="Sổ tay hành trình"><div class="v78rHead"><div class="v78rTop"><span class="ic" aria-hidden="true">📒</span><div><b>Sổ tay hành trình</b><span>${nCh}/6 chương · ${v78rDexPct()}% sổ sưu tập</span></div><button type="button" class="v78rX" aria-label="Đóng">✕</button></div><div class="v78rTabs">${tabs}</div></div><div class="v78rBody">${body}</div></div>`;
+  const tabs = [['dex', '📒 Sổ sưu tập'], ['ab', '✨ Năng lực'], ['fr', '💞 Bạn bè'], ['rep', '🏫 Danh tiếng']].map(([k, n]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('');
+  const nCh = Object.keys(s.ch).length, repSc = s.rep ? s.rep.score : 50;
+  let body = ''; try { body = tab === 'ab' ? v78rAbHtml(s) : tab === 'fr' ? v78rFrHtml(s) : tab === 'rep' ? v78rRepHtml(s) : v78rDexHtml(s); } catch(e){ console.warn('v78r render', e); body = '<p>Có lỗi nhỏ, thử lại nhé.</p>'; }
+  p.innerHTML = `<div class="v78rCard" role="dialog" aria-label="Sổ tay hành trình"><div class="v78rHead"><div class="v78rTop"><span class="ic" aria-hidden="true">📒</span><div><b>Sổ tay hành trình</b><span>${nCh}/6 chương · ${v78rDexPct()}% sổ · 🏫 ${repSc}/100</span></div><button type="button" class="v78rX" aria-label="Đóng">✕</button></div><div class="v78rTabs">${tabs}</div></div><div class="v78rBody">${body}</div></div>`;
   p.querySelector('.v78rX').onclick = v78rClose;
   p.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { V78R.tab = b.dataset.tab; V78R.sel = ''; v78rRender(); });
   p.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { V78R.cat = b.dataset.cat; V78R.sel = ''; v78rRender(); });
@@ -73,8 +80,10 @@ function v78rRender(){
   p.querySelectorAll('[data-dash]').forEach(b => b.onclick = () => { s.dashOff = s.dashOff ? 0 : 1; v78rSave(); v78rRender(); });
   p.querySelectorAll('[data-talk]').forEach(b => b.onclick = () => { v78rTalk(b.dataset.talk); v78rRender(); });
   p.querySelectorAll('[data-gift]').forEach(b => b.onclick = () => { const m = v78rGift(b.dataset.gift); if(m) toast(m); v78rRender(); });
-  p.querySelectorAll('[data-find]').forEach(b => b.onclick = () => { const a = typeof A !== 'undefined' && A[b.dataset.find], F = V78R_FR.find(f => f.id === b.dataset.find);
-    if(!a || !a.visible){ toast(`${F.n} không ở trên đảo lúc này. Ghé lại sau nhé!`); return; } v78rClose(); try { const q = v46Pos(a), o = v46ToOld(q[0], q[1]); v32Nav(o[0], o[1], F.n, true); toast(`🧭 Đang dẫn đường tới ${F.n}`); } catch(e){ toast('Chưa tìm được đường.'); } });
+  p.querySelectorAll('[data-find]').forEach(b => b.onclick = () => { const a = typeof A !== 'undefined' && A[b.dataset.find], F = v78rNpc(b.dataset.find);
+    if(!a || !a.visible){ toast(`${F ? F.n : 'Người này'} không ở trường lúc này. Ghé lại sau nhé!`); return; } v78rClose(); try { const q = v46Pos(a), o = v46ToOld(q[0], q[1]); v32Nav(o[0], o[1], F ? F.n : a.name, true); toast(`🧭 Đang dẫn đường tới ${F ? F.n : a.name}`); } catch(e){ toast('Chưa tìm được đường.'); } });
+  p.querySelectorAll('[data-find-t]').forEach(b => b.onclick = () => { const tid = b.dataset.findT, t = typeof V62K !== 'undefined' && V62K.T && V62K.T.find(x => x.id === tid);
+    if(!t){ toast('Thầy/cô đang chuẩn bị bài trên đảo, ghé lại sau nhé!'); return; } v78rClose(); try { const o = v46ToOld(t.p[0], t.p[1]); v32Nav(o[0], o[1], t.def.n, true); toast(`🧭 Đang dẫn đường tới ${t.def.n}`); } catch(e){ toast('Chưa tìm được đường.'); } });
 }
 // ---- 📒 sổ sưu tập ----
 function v78rDexHtml(s){
@@ -107,6 +116,46 @@ function v78rFrHtml(s){
   return `<div><h3>Tình bạn</h3><p>Trò chuyện (+1 tim, mỗi ngày), tặng quà nhỏ bằng tiền game (+2 tim, mỗi ngày), giúp bạn qua chương cốt truyện (+2 tim). Đủ 3 · 6 · 10 tim, bạn sẽ kể em nghe chuyện riêng và tặng quà.</p></div>${rows}`;
 }
 
+// ---- 🏫 danh tiếng & quan hệ nhân sự ----
+function v78rRepHtml(s){
+  const r = s.rep || v78rDefRep(), rk = v78rRepRank(r.score), d = v78rDay();
+  const logs = (r.log || []).slice(0, 5).map(x => `<li>${x.delta > 0 ? '+' + x.delta : x.delta} · ${v78rEsc(x.why)}${x.d ? ` <span class="v78rNote">(Ngày ${x.d})</span>` : ''}</li>`).join('');
+  const staffRows = (typeof V78R_STAFF !== 'undefined' ? V78R_STAFF : []).map(F => {
+    const f = s.fr[F.id] || {h:0}, h = f.h || 0, nx = V78R_MILE.find(m => m > h);
+    const hearts = '❤'.repeat(h) + `<i>${'❤'.repeat(10 - h)}</i>`;
+    const near = (() => { try { const a = A[F.id]; return a && a.visible && PLAYER && Math.hypot(v46Pos(a)[0] - v46Pos(PLAYER)[0], v46Pos(a)[1] - v46Pos(PLAYER)[1]) < 120; } catch(e){ return false; } })();
+    const talk = near ? `<button type="button" data-talk="${F.id}" ${f.t === d ? 'disabled' : ''}>💬 ${f.t === d ? 'Đã trò chuyện' : 'Trò chuyện'}</button>` : `<button type="button" class="w" data-find="${F.id}">🧭 Đi gặp</button>`;
+    return `<div class="v78rRow"><span class="ab" style="background:#fff3d6">${F.ic}</span><div><b>${v78rEsc(F.n)}</b> <span class="v78rNote">· ${v78rEsc(F.role)}</span><div class="v78rHearts" aria-label="${h}/10 điểm thân thiết">${hearts}</div>
+      <small>${nx ? `Còn ${nx - h} điểm nữa mở lời khen tiếp theo.` : 'Thân thiết nhất! Đã mở hết câu thoại.'}</small><div class="v78rAct">${talk}<button type="button" data-gift="${F.id}" ${f.g === d ? 'disabled' : ''}>🎁 ${f.g === d ? 'Đã tặng hôm nay' : 'Tặng quà $' + V78R_GIFT}</button></div></div></div>`;
+  }).join('');
+  const tRows = (typeof V78R_T !== 'undefined' ? V78R_T : []).map(T => {
+    const f = s.fr[T.id] || {h:0, help:0}, h = f.h || 0, help = f.help || 0, line = v78rTeacherLine(T.id);
+    const hearts = '❤'.repeat(h) + `<i>${'❤'.repeat(10 - h)}</i>`;
+    return `<div class="v78rRow"><span class="ab" style="background:#e8f5e9">${T.ic}</span><div><b>${v78rEsc(T.n)}</b> <span class="v78rNote">· ${v78rEsc(T.s)}</span><div class="v78rHearts" aria-label="${h}/10 điểm thân thiết">${hearts}</div>
+      <small>${help ? `🤝 Đã giúp thầy/cô ${help} lần` : 'Chạm thầy/cô có bong bóng 📦 để giúp mang đồ (+2 điểm & câu thoại riêng).'}</small>${line ? `<p class="v78rQuote">“${v78rEsc(line)}”</p>` : ''}
+      <div class="v78rAct"><button type="button" class="w" data-find-t="${T.id}">🧭 Đi gặp</button><button type="button" data-gift="${T.id}" ${f.g === d ? 'disabled' : ''}>🎁 ${f.g === d ? 'Đã tặng hôm nay' : 'Tặng quà $' + V78R_GIFT}</button></div></div></div>`;
+  }).join('');
+  const v38 = s.v38 || {visits:{}, names:{}, total:0};
+  const vEntries = Object.keys(v38.visits || {}).map(k => ({k, n:v38.names[k] || k.split('|')[0], c:v38.visits[k]})).sort((a, b) => b.c - a.c);
+  const vHtml = vEntries.length ? vEntries.slice(0, 6).map(x => {
+    const lv = x.c >= 7 ? 'Như người nhà' : x.c >= 4 ? 'Thân quen' : x.c >= 2 ? 'Quen mặt' : 'Mới ghé';
+    return `<span class="v78rStat"><b>🏡 ${v78rEsc(x.n)}</b>${x.c} lần · ${lv}</span>`;
+  }).join('') : '<p class="v78rNote">Chưa ghé thăm nhà dân đảo nào. Thử vào một ngôi nhà trên phố nhà ở để làm quen chủ nhà nhé!</p>';
+  return `<div class="v78rRepBox">
+    <div class="v78rPct"><div><h3>${rk.ic} Danh tiếng học đường · ${v78rEsc(rk.n)}</h3><div class="v78rBar"><i style="width:${r.score}%"></i></div><small>${v78rEsc(rk.d)}</small></div><b>${r.score}</b></div>
+    <div class="v78rRepGrid">
+      <div class="v78rStat"><b>⏰ ${r.onTime || 0} ngày</b>Đi học đúng giờ (+4)</div>
+      <div class="v78rStat"><b>🤝 ${r.help || 0} lần</b>Giúp thầy cô (+3~5)</div>
+      <div class="v78rStat"><b>🚲 ${r.cleanDays || 0} ngày</b>Không vi phạm xe (+2)</div>
+      <div class="v78rStat"><b>🚩 ${r.viol || 0} lần</b>Sao Đỏ nhắc xe đạp (-3)</div>
+    </div>
+    ${logs ? `<div><h3>Nhật ký danh tiếng gần đây</h3><ul class="v78rLog">${logs}</ul></div>` : ''}
+  </div>
+  <div><h3>Nhân sự trường học (${typeof V78R_STAFF !== 'undefined' ? V78R_STAFF.length : 8} người)</h3><p>Trò chuyện mỗi ngày, tặng quà hoặc đi học đúng giờ và giúp thầy cô để tăng điểm thân thiết với nhân sự toàn trường.</p></div>${staffRows}
+  <div><h3>Thầy cô giáo sư (${typeof V78R_T !== 'undefined' ? V78R_T.length : 10} người)</h3><p>Làm việc giúp thầy cô mang đồ hoặc sửa máy phòng Tin học để tăng thân thiết và mở câu thoại riêng.</p></div>${tRows}
+  <div class="v78rRepBox"><h3>🏡 Dân đảo đã ghé thăm (${v38.total || 0} lượt)</h3><p>Chủ nhà nhớ từng lần em ghé chơi và mở lời chào thân thiết hơn.</p><div class="v78rRepGrid">${vHtml}</div></div>`;
+}
+
 // ---------- hộp thoại ----------
 function v78rPop(o){
   let p = document.getElementById('v78rPop'); if(!p){ p = document.createElement('div'); p.id = 'v78rPop'; document.body.appendChild(p); }
@@ -123,7 +172,7 @@ function v78rAbPop(i){
   v78rPop({cls:'ab', col:V78R_COL[i], tag:`✨ Năng lực mới · Chương ${i + 1}`, ic:a.ic, h:a.n, t:a.d, s:`Mở đường tới chỗ bí mật: ${S.ic} ${S.n}`, go:'🧭 Đi thử ngay', onGo:() => v78rNav(a.sec)});
 }
 function v78rProfBtn(){
-  const box = document.getElementById('pfInfo'); if(!box || box.querySelector('.v78rPfB')) return; const s = v78rS();
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'v78rPfB'; b.innerHTML = `📒 Sổ tay hành trình <small>${Object.keys(s.ch).length}/6 chương · ${v78rDexPct()}% sổ sưu tập</small>`;
-  b.onclick = () => { try { closeModal('mProfile'); } catch(e){} try { hideModal(); } catch(e){} v78rOpen('dex'); }; box.appendChild(b);
+  const box = document.getElementById('pfInfo'); if(!box || box.querySelector('.v78rPfB')) return; const s = v78rS(), rep = s.rep ? s.rep.score : 50;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'v78rPfB'; b.innerHTML = `📒 Sổ tay & 🏫 Danh tiếng <small>${Object.keys(s.ch).length}/6 chương · ${v78rDexPct()}% sổ · Danh tiếng ${rep}/100</small>`;
+  b.onclick = () => { try { closeModal('mProfile'); } catch(e){} try { hideModal(); } catch(e){} v78rOpen('rep'); }; box.appendChild(b);
 }

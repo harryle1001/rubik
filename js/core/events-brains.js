@@ -580,7 +580,8 @@ function ngocBrain(a, p){
     setPlan(a, 'chaoco', [{r:'yard', p:[712,452], task:'Phát biểu chào cờ đầu tuần', thought:'Nhận xét tuần qua, dặn dò tuần mới', say:'Chúc các em một tuần học tốt!', onArrive: () => {
       if(dayStats.chaocoDone) return; dayStats.chaocoDone = true;
       const uy = A.uyen.visible ? A.uyen : SAO.find(x => x.visible);
-      log('ngoc', `Chào cờ đầu tuần: Cô Ngọc nhận xét tuần qua và dặn các em giữ trật tự, an toàn khi đạp xe.${uy ? ` Sao đỏ ${uy.name} báo cáo: tuần trước có ${weekViol} vụ vi phạm.` : ''}`, 'ngoc');
+      let repNote = ''; try { if(typeof v78rS === 'function' && typeof PROF !== 'undefined' && PROF){ const rs = v78rS().rep; repNote = ` Danh tiếng học đường của ${PROF.name}: ${rs.score}/100 (${v78rRepRank(rs.score).n}).`; } } catch(e){}
+      log('ngoc', `Chào cờ đầu tuần: Cô Ngọc nhận xét tuần qua và dặn các em giữ trật tự, an toàn khi đạp xe.${uy ? ` Sao đỏ ${uy.name} báo cáo: tuần trước có ${weekViol} vụ vi phạm.` : ''}${repNote}`, 'ngoc');
       weekViol = 0;
     }}]);
     return;
@@ -720,6 +721,8 @@ function runBrains(){
       f.alertUntil = realT + 8;
     });
   });
+  if(typeof v78rCheckBikeRule === 'function') try { v78rCheckBikeRule(); } catch(e){}
+  if(clock >= 960 && d < 6 && typeof v78rCheckCleanDay === 'function') try { v78rCheckCleanDay(day); } catch(e){}
 }
 
 function writeReport(kind){

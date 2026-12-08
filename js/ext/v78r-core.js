@@ -1,16 +1,23 @@
 // ================= v78r · TIẾN TRÌNH & SƯU TẬP 2/3: lõi — lưu, nghe v78:progress, thưởng ×φ, năng lực, chỗ bí mật trên đảo, tình bạn, thành tựu =================
 // Lưu: PROF.v78r (khách: localStorage truong-v78r-guest). Thử trên localhost: __dbg("v78rGrant('chapter', 3)"), __dbg("v78rGrant('upto', 6)"),
 // __dbg("v78rGrant('level', 'c2-1', 3)"), __dbg("v78rTp('red')") (đưa nhân vật tới chỗ bí mật).
-const V78R = {on:false, G:null, Gs:null, btn:'', run:null, hintT:{}, q:[], popOn:false, hopT:0, plT:0, panel:null, tab:'dex', cat:'all', sel:''};
+const V78R = {on:false, G:null, Gs:null, btn:'', run:null, hintT:{}, q:[], popOn:false, hopT:0, plT:0, panel:null, tab:'dex', cat:'all', sel:'', bikeCdT:-60000, bikeDay:-1, bikeN:0};
 
 // ---------- 1. lưu ----------
-function v78rDef(){ return {lv:{}, ch:{}, dex:{}, fr:{}, sec:{}, nut:{on:0, got:{}}, dashOff:0}; }
+function v78rDefRep(){ return {score:50, onTime:0, help:0, cleanDays:0, viol:0, lastAttDay:-1, lastCleanDay:-1, violDay:-1, log:[]}; }
+function v78rDef(){ return {lv:{}, ch:{}, dex:{}, fr:{}, sec:{}, nut:{on:0, got:{}}, dashOff:0, rep:v78rDefRep(), v38:{visits:{}, names:{}, total:0, chatDay:{}}}; }
 const v78rLogged = () => typeof PROF !== 'undefined' && !!PROF;
 function v78rS(){
   let s;
   if(v78rLogged()){ if(!PROF.v78r) PROF.v78r = v78rDef(); s = PROF.v78r; }
   else { if(!V78R.Gs){ let g = null; try { g = JSON.parse(localStorage.getItem('truong-v78r-guest') || 'null'); } catch(e){} V78R.Gs = Object.assign(v78rDef(), g || {}); } s = V78R.Gs; }
   const D = v78rDef(); for(const k in D) if(s[k] == null) s[k] = D[k];
+  const R0 = v78rDefRep(); if(!s.rep || typeof s.rep !== 'object') s.rep = R0;
+  for(const k in R0) if(s.rep[k] == null) s.rep[k] = R0[k];
+  if(!Array.isArray(s.rep.log)) s.rep.log = [];
+  if(!s.v38 || typeof s.v38 !== 'object') s.v38 = {visits:{}, names:{}, total:0, chatDay:{}};
+  if(!s.v38.visits) s.v38.visits = {}; if(!s.v38.names) s.v38.names = {}; if(!s.v38.chatDay) s.v38.chatDay = {};
+  if(!(s.v38.total >= 0)) s.v38.total = Object.values(s.v38.visits).reduce((a, b) => a + (+b || 0), 0);
   return s;
 }
 function v78rSave(){ try { if(v78rLogged()) saveProfile(); else localStorage.setItem('truong-v78r-guest', JSON.stringify(v78rS())); } catch(e){} try { if(typeof v70eCheck === 'function') v70eCheck(); } catch(e){} }
@@ -67,34 +74,175 @@ function v78rGrant(type, id, stars){
   fire(type === 'level' ? {type, id, stars:stars == null ? 3 : stars} : {type:'chapter', id}); return 'ok';
 }
 
-// ---------- 4. tình bạn ----------
-function v78rFr(id){ const s = v78rS(); if(!s.fr[id]) s.fr[id] = {h:0, t:'', g:'', m:0}; return s.fr[id]; }
+// ---------- 4. tình bạn · quan hệ nhân sự & thầy cô ----------
+function v78rNpc(id){
+  return V78R_FR.find(f => f.id === id)
+    || (typeof V78R_STAFF !== 'undefined' && V78R_STAFF.find(f => f.id === id))
+    || (typeof V78R_T !== 'undefined' && V78R_T.find(f => f.id === id))
+    || null;
+}
+function v78rFr(id){ const s = v78rS(); if(!s.fr[id]) s.fr[id] = {h:0, t:'', g:'', m:0, help:0}; if(s.fr[id].help == null) s.fr[id].help = 0; return s.fr[id]; }
 function v78rHeart(id, n, quiet){
-  const F = V78R_FR.find(f => f.id === id); if(!F) return; const f = v78rFr(id), h0 = f.h; f.h = Math.min(10, f.h + n);
+  const F = v78rNpc(id); if(!F) return; const f = v78rFr(id), h0 = f.h; f.h = Math.min(10, Math.max(0, (f.h || 0) + n));
   if(f.h > h0 && !quiet) try { floatText(`💞 +${f.h - h0} ${F.n}`, '#ff8fb1'); } catch(e){}
-  while(f.m < V78R_MILE.length && f.h >= V78R_MILE[f.m]){ const m = f.m; f.m++; V78R.q.push({fr:id, m}); }
+  while(F.m && f.m < V78R_MILE.length && f.h >= V78R_MILE[f.m]){ const m = f.m; f.m++; V78R.q.push({fr:id, m}); }
   v78rSaveSoon(); setTimeout(v78rQueue, quiet ? 2600 : 500);
 }
 const v78rFrOk = F => F.id !== 'bong' || v78rHas(5);
 function v78rTalk(id){
-  const F = V78R_FR.find(f => f.id === id), f = v78rFr(id), d = v78rDay(); if(!F) return;
-  const line = F.talk[Math.floor(Math.random()*F.talk.length)];
-  if(f.t === d){ v78rPop({ic:F.ic, h:F.n, t:`“${line}”`, s:'Hôm nay hai bạn đã trò chuyện rồi. Mai gặp lại nhé!'}); return; }
-  f.t = d; v78rPop({ic:F.ic, h:F.n, t:`“${line}”`, s:'💞 +1 tim tình bạn'}); v78rHeart(id, 1);
+  const F = v78rNpc(id), f = v78rFr(id), d = v78rDay(); if(!F) return;
+  const pool = F.talk || F.hiHelp || F.m || ['Chào em!'];
+  const line = (f.help > 0 && F.hiHelp && F.hiHelp.length) ? F.hiHelp[Math.min(F.hiHelp.length - 1, Math.floor((f.h || 0)/4))] : pool[Math.floor(Math.random()*pool.length)];
+  if(f.t === d){ v78rPop({ic:F.ic, h:F.n, t:`“${line}”`, s:'Hôm nay đã trò chuyện rồi. Mai gặp lại nhé!'}); return; }
+  f.t = d; v78rPop({ic:F.ic, h:F.n, t:`“${line}”`, s:'💞 +1 điểm thân thiết'}); v78rHeart(id, 1);
 }
 const V78R_GIFT = 8;   // $ một món quà nhỏ (hoa, bánh) — tiền trong game
 function v78rGift(id){
-  const F = V78R_FR.find(f => f.id === id), f = v78rFr(id), d = v78rDay(); if(!F) return 'Không có bạn này.';
-  if(!v78rLogged()) return 'Đăng nhập để tặng quà cho bạn nhé!';
+  const F = v78rNpc(id), f = v78rFr(id), d = v78rDay(); if(!F) return 'Không có người này.';
+  if(!v78rLogged()) return 'Đăng nhập để tặng quà nhé!';
   if(f.g === d) return `Hôm nay em đã tặng quà cho ${F.n} rồi. Mai tặng tiếp nhé!`;
   if((PROF.money || 0) < V78R_GIFT) return `Cần $${V78R_GIFT} tiền game để mua quà. Làm việc nhận lương nhé!`;
   PROF.money -= V78R_GIFT; f.g = d; try { renderProfHud(); } catch(e){} try { cheerSfx(); } catch(e){}
   v78rHeart(id, 2); return '';
 }
 function v78rQueue(){
-  if(V78R.popOn || !V78R.q.length) return; const o = V78R.q.shift(), F = V78R_FR.find(f => f.id === o.fr); if(!F) return v78rQueue();
+  if(V78R.popOn || !V78R.q.length) return; const o = V78R.q.shift(), F = v78rNpc(o.fr); if(!F || !F.m) return v78rQueue();
   const k = Math.pow(V78R_PHI, 2*o.m), exp = Math.round(20*k), money = Math.round(10*k);
-  v78rPop({ic:F.ic, h:`${F.n} · ${V78R_MILE[o.m]} tim 💞`, t:`“${F.m[o.m]}”`, s:`🎁 Quà của ${F.n}: +${exp} EXP, +$${money}`, onOk:() => { try { reward(exp, money, `Quà tình bạn của ${F.n}`); } catch(e){} }});
+  v78rPop({ic:F.ic, h:`${F.n} · ${V78R_MILE[o.m]} tim 💞`, t:`“${F.m[o.m]}”`, s:`🎁 Quà của ${F.n}: +${exp} EXP, +$${money}`, onOk:() => { try { reward(exp, money, `Quà thân thiết của ${F.n}`); } catch(e){} }});
+}
+
+// ---------- 4b. danh tiếng học đường · quan hệ thầy cô v67l · dân đảo v38 ----------
+function v78rRepRank(sc){
+  const L = typeof V78R_REP_LV !== 'undefined' ? V78R_REP_LV : [{min:0, ic:'📘', n:'Học sinh', d:''}];
+  let cur = L[0]; for(const r of L) if(sc >= r.min) cur = r; return cur;
+}
+function v78rRepAdd(delta, why, quiet){
+  const s = v78rS(), r = s.rep, prev = r.score;
+  r.score = Math.max(0, Math.min(100, Math.round(r.score + delta)));
+  const d = typeof day === 'number' ? day : 0;
+  r.log.unshift({d, delta, why:String(why || '')}); if(r.log.length > 15) r.log.length = 15;
+  if(!quiet && delta){ try { floatText(`${delta > 0 ? '🏫 +' : '🚩 '}${delta} Danh tiếng`, delta > 0 ? '#7cf29c' : '#ff8a65'); } catch(e){} }
+  v78rSaveSoon();
+  try { window.dispatchEvent(new CustomEvent('v78:rep', {detail:{score:r.score, prev, delta, why}})); } catch(e){}
+  try { if(V78R.panel && !V78R.panel.hidden && V78R.tab === 'rep') v78rRender(); } catch(e){}
+  return r.score;
+}
+function v78rCheckAttendance(){
+  const s = v78rS(), r = s.rep, d = typeof day === 'number' ? day : 0;
+  if(r.lastAttDay === d) return; r.lastAttDay = d;
+  const clk = typeof clock === 'number' ? clock : 435;
+  if(clk <= 460){
+    r.onTime++;
+    v78rRepAdd(4, 'Đi học đúng giờ (' + (typeof fmt === 'function' ? fmt(clk) : 'sáng') + ')');
+    v78rHeart('mic', 1, true);
+  } else {
+    v78rRepAdd(1, 'Đi học (hơi muộn giờ)');
+  }
+}
+function v78rTeacherLine(tid){
+  const F = typeof V78R_T !== 'undefined' && V78R_T.find(x => x.id === tid); if(!F) return '';
+  const f = v78rFr(tid);
+  if(!f.help && !f.h) return '';
+  if(f.h >= 6 && F.hiHelp[2]) return F.hiHelp[2];
+  if(f.help >= 2 && F.hiHelp[1]) return F.hiHelp[1];
+  return F.hiHelp[0] || '';
+}
+function v78rOnHelpTeacher(tid, kind){
+  const s = v78rS(), r = s.rep; r.help++;
+  const id = v78rNpc(tid) ? tid : 'tin';
+  const f = v78rFr(id); f.help = (f.help || 0) + 1;
+  const F = v78rNpc(id);
+  if(kind === 'it'){
+    v78rHeart(id, 1); v78rHeart('lai', 1, true);
+    v78rRepAdd(3, 'Sửa máy giúp phòng Tin học');
+  } else if(kind === 'lam'){
+    v78rHeart(id, 1, true);
+    v78rRepAdd(2, 'Kiểm tra phòng Tin học cùng cô Lam');
+  } else {
+    v78rHeart(id, 2);
+    if(r.help % 2 === 1) v78rHeart('ngoc', 1, true);
+    v78rRepAdd(5, 'Giúp ' + (F ? F.n : 'thầy cô') + ' mang đồ');
+    const line = v78rTeacherLine(id);
+    if(line) setTimeout(() => { try { toast(`💬 ${F ? F.n : 'Thầy cô'}: “${line}”`); } catch(e){} }, 1200);
+  }
+  v78rSaveSoon();
+}
+function v78rDecorateTeacher(t){
+  if(!t || !t.id || typeof V62K === 'undefined' || !V62K.dlg) return;
+  const f = v78rFr(t.id), line = v78rTeacherLine(t.id);
+  const sub = V62K.dlg.querySelector('#v62kSub');
+  if(sub && f.h > 0 && !/💞/.test(sub.textContent)) sub.textContent += ` · 💞 ${f.h}/10`;
+  const hi = V62K.dlg.querySelector('#v62kBody .v62kHi');
+  if(hi && (f.help > 0 || f.h > 0)){
+    const tag = `<p class="v78rTNote" style="margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fff3d6;border:2px solid #dcb98a;font:800 16px/1.4 Nunito,sans-serif;color:#5a3418">💞 Thân thiết ${f.h}/10${f.help ? ` · Đã giúp ${f.help} lần` : ''}</p>`;
+    if(line) hi.innerHTML = `💛 ${v78rEsc ? v78rEsc(line) : line}`;
+    if(!V62K.dlg.querySelector('.v78rTNote')) hi.insertAdjacentHTML('beforebegin', tag);
+  }
+}
+function v78rWhereBike(P){
+  try {
+    if(typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof v46Raw === 'function' && v46Raw(P.x)){
+      const z = v46ZoneNew(P.x - V46E, P.y); return z ? z.id : 'road';
+    }
+    return typeof regionAt === 'function' ? regionAt(P.x, P.y) : '';
+  } catch(e){ return ''; }
+}
+function v78rCheckBikeRule(){
+  const P = typeof PLAYER !== 'undefined' ? PLAYER : null;
+  if(!P || !P.visible || !P.cycling || !P.moving || P.v16fly || P.boat) return;
+  const now = performance.now(), d = typeof day === 'number' ? day : 0;
+  if(V78R.bikeDay !== d){ V78R.bikeDay = d; V78R.bikeN = 0; }
+  if(V78R.bikeN >= 2 || (V78R.bikeCdT > 0 && now - V78R.bikeCdT < 60000)) return;
+  const rg = v78rWhereBike(P);
+  const inRoom = ['rubik','chess','music','hall','office','elec'].includes(rg);
+  const p = typeof period === 'function' && typeof clock === 'number' ? period(clock) : '';
+  const inClassYard = ['yard','attend','rubikyard'].includes(rg) && ['diemdanh','chaoco','tiet1','tiet2'].includes(p);
+  if(!inRoom && !inClassYard) return;
+  if(typeof SAO === 'undefined' || !SAO.length) return;
+  const pp = typeof v46Pos === 'function' ? v46Pos(P) : [P.x, P.y];
+  let spotter = null, bd = 240;
+  for(const st of SAO){
+    if(!st.visible || st.inSub || (typeof down === 'function' && down(st))) continue;
+    const sp = typeof v46Pos === 'function' ? v46Pos(st) : [st.x, st.y];
+    const dd = Math.hypot(sp[0] - pp[0], sp[1] - pp[1]);
+    if(dd < bd){ bd = dd; spotter = st; }
+  }
+  if(!spotter) return;
+  V78R.bikeCdT = now; V78R.bikeN++;
+  const whereTxt = inRoom ? ('trong ' + (typeof R !== 'undefined' && R[rg] ? R[rg].name : 'phòng học')) : ('ở ' + (typeof R !== 'undefined' && R[rg] ? R[rg].name : 'sân trường') + ' trong giờ học');
+  try { if(typeof say === 'function') say(spotter, 'Bạn ơi, xuống dắt xe nhé!'); } catch(e){}
+  try { if(typeof weekViol === 'number') weekViol++; } catch(e){}
+  try { if(typeof attDirty !== 'undefined') attDirty = true; } catch(e){}
+  const pName = P.name || (typeof PROF !== 'undefined' && PROF && PROF.name) || 'Học sinh';
+  try { if(typeof log === 'function') log('sao', `Sao đỏ ${spotter.name} nhắc nhở ${pName} không đạp xe ${whereTxt} và ghi sổ.`, spotter.id); } catch(e){}
+  const s = v78rS(); s.rep.viol++; s.rep.violDay = d;
+  v78rRepAdd(-3, `Sao đỏ ${spotter.name} nhắc luật xe đạp`);
+  try { toast(`🚩 Sao đỏ ${spotter.name} nhắc: xuống dắt xe ${whereTxt}! (-3 Danh tiếng)`); } catch(e){}
+}
+function v78rCheckCleanDay(forDay){
+  const s = v78rS(), r = s.rep;
+  if(forDay == null || forDay <= 0 || r.lastCleanDay === forDay || r.violDay === forDay) return;
+  const active = (typeof PROF !== 'undefined' && PROF && PROF.attDay === forDay) || r.lastAttDay === forDay || (typeof day === 'number' && forDay === day && typeof clock === 'number' && clock >= 960);
+  if(!active) return;
+  r.lastCleanDay = forDay; r.cleanDays++;
+  v78rRepAdd(2, 'Không vi phạm luật xe đạp ngày ' + forDay, true);
+}
+function v78rVisitHost(key, name){
+  if(!key) return 1;
+  const s = v78rS();
+  s.v38.visits[key] = (s.v38.visits[key] || 0) + 1;
+  s.v38.total = (s.v38.total || 0) + 1;
+  if(name) s.v38.names[key] = name;
+  v78rSaveSoon();
+  return s.v38.visits[key];
+}
+function v78rHostChat(key, name, visits){
+  if(!key) return;
+  const s = v78rS(), d = v78rDay();
+  if(visits >= 3 && s.v38.chatDay[key] !== d){
+    s.v38.chatDay[key] = d;
+    v78rRepAdd(1, `Thân thiết với chủ nhà ${name || 'dân đảo'}`, true);
+  }
 }
 
 // ---------- 5. hình học chỗ bí mật (toạ độ đảo mới) ----------
@@ -163,6 +311,11 @@ function v78rTick(){
   // bạn bè (NPC có sẵn)
   if(!btn) for(const F of V78R_FR){ if(F.npc === false) continue; const a = typeof A !== 'undefined' && A[F.id]; if(!a || !a.visible) continue;
     let q; try { q = v46Pos(a); } catch(e){ continue; } if(v78rD(p, q) < 80){ btn = ['fr:' + F.id, `💬 Trò chuyện với ${F.n}`]; break; } }
+  // nhân sự trường (STAFF_DEF)
+  if(!btn && typeof V78R_STAFF !== 'undefined') for(const F of V78R_STAFF){ if(F.id === 'ha') continue; const a = typeof A !== 'undefined' && A[F.id]; if(!a || !a.visible) continue;
+    let q; try { q = v46Pos(a); } catch(e){ continue; } if(v78rD(p, q) < 80){ btn = ['fr:' + F.id, `💬 Trò chuyện với ${F.n}`]; break; } }
+  v78rCheckBikeRule();
+  if(typeof clock === 'number' && clock >= 960 && typeof dow === 'function' && dow() < 6) v78rCheckCleanDay(day);
   v78rBtn(btn);
 }
 function v78rBtn(b){
@@ -278,6 +431,14 @@ function v78rWorldInit(){
   };
   // Bước Chân Nắng: đi bộ nhanh hơn ×√φ
   if(typeof v35Sp === 'function'){ const sp0 = v35Sp; v35Sp = function(c){ const r = sp0.apply(this, arguments); try { if(typeof PLAYER !== 'undefined' && c === PLAYER && !c.mount && !c.cycling && v78rHas(1) && !v78rS().dashOff) return r*Math.sqrt(V78R_PHI); } catch(e){} return r; }; }
+  // nối điểm danh đúng giờ · làm việc v67l · hộp thoại thầy cô v62k · qua ngày
+  if(typeof reward === 'function'){ const rw0 = reward; reward = function(exp, money, why){ const r = rw0.apply(this, arguments); try { if(typeof why === 'string' && /Đi học, được cô Mic điểm danh/.test(why)) v78rCheckAttendance(); } catch(e){} return r; }; }
+  if(typeof v67lCarryDone === 'function'){ const cd0 = v67lCarryDone; v67lCarryDone = function(){ const J = typeof V67J !== 'undefined' && V67J.job ? Object.assign({}, V67J.job) : null; const r = cd0.apply(this, arguments); try { if(J && J.tid) v78rOnHelpTeacher(J.tid, 'carry'); } catch(e){} return r; }; }
+  if(typeof v67lFixWin === 'function'){ const fw0 = v67lFixWin; v67lFixWin = function(){ const F = typeof V67J !== 'undefined' && V67J.fix ? V67J.fix : null; const wasOk = F && F.P && F.P.ok; const r = fw0.apply(this, arguments); try { if(F && F.P && !wasOk && F.P.ok) v78rOnHelpTeacher('tin', 'it'); } catch(e){} return r; }; }
+  if(typeof v67lLam === 'function'){ const lm0 = v67lLam; v67lLam = function(){ const s = typeof v67lState === 'function' ? v67lState() : null; const prev = s && s.lam; const r = lm0.apply(this, arguments); try { if(s && s.lam && s.lam !== prev) v78rOnHelpTeacher('tin', 'lam'); } catch(e){} return r; }; }
+  if(typeof v62kHead === 'function'){ const kh0 = v62kHead; v62kHead = function(){ const r = kh0.apply(this, arguments); try { const t = typeof V62K !== 'undefined' && V62K.cur; if(t && t.id && V62K.dlg){ const f = v78rFr(t.id), sub = V62K.dlg.querySelector('#v62kSub'); if(sub && f.h > 0 && !/💞/.test(sub.textContent)) sub.textContent += ` · 💞 ${f.h}/10`; } } catch(e){} return r; }; }
+  if(typeof v62kOpen === 'function'){ const ko0 = v62kOpen; v62kOpen = async function(t){ const p = ko0.apply(this, arguments); try { if(t && t.id) v78rDecorateTeacher(t); } catch(e){} try { await p; if(t && t.id && typeof V62K !== 'undefined' && V62K.cur === t && V62K.dlg && !V62K.dlg.hidden && V62K.view === 'hi') v78rDecorateTeacher(t); } catch(e){} return p; }; }
+  if(typeof newDay === 'function'){ const nd0 = newDay; newDay = function(first){ const pd = typeof day === 'number' ? day : -1, pw = typeof dow === 'function' ? dow() : 0; const r = nd0.apply(this, arguments); try { if(!first && pd > 0 && pw < 6) v78rCheckCleanDay(pd); } catch(e){} return r; }; }
   setInterval(() => { try { v78rTick(); } catch(e){ console.warn('v78r tick', e); } }, 250);
 }
 // thành tựu: mở rộng 20 hạng mục của v70e thêm 5 hạng mục cốt truyện (không làm trùng hệ thống)
@@ -301,6 +462,6 @@ function v78rInit(){
   try { v78rCss(); } catch(e){ console.warn('v78r css', e); }
   try { v78rAch(); } catch(e){ console.warn('v78r ach', e); }
   try { v78rWorldInit(); } catch(e){ console.warn('v78r world', e); }
-  if(typeof v32Items === 'function'){ const mi = v32Items; v32Items = function(){ const L = mi(); L.push({ic:'star', en:'Collection & Powers', vi:'📒 Sổ sưu tập & Năng lực', grp:'life', f:() => v78rOpen('dex')}); return L; }; }
+  if(typeof v32Items === 'function'){ const mi = v32Items; v32Items = function(){ const L = mi(); L.push({ic:'star', en:'Collection & Powers', vi:'📒 Sổ sưu tập & Năng lực', grp:'life', f:() => v78rOpen('dex')}); L.push({ic:'trophy', en:'Reputation', vi:'🏫 Danh tiếng & Nhân sự', grp:'life', f:() => v78rOpen('rep')}); return L; }; }
   if(typeof openProfile === 'function'){ const op = openProfile; openProfile = function(){ const r = op.apply(this, arguments); try { v78rProfBtn(); } catch(e){} return r; }; }
 }

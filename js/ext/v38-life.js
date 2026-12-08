@@ -116,9 +116,20 @@ function v38Sheet(){ const base = v32Sheet; v32Sheet = function(which){ base(whi
 // ---------- inside houses: a host who chats, pets, chests and pick-ups, tap to walk ----------
 const V38_NAMES = ['Bà Hoa', 'Chú Tâm', 'Cô Liên', 'Ông Bảy', 'Chị Thảo', 'Anh Việt', 'Bác Sáu', 'Cô Ngân', 'Chú Lộc', 'Bà Tư'];
 const V38_TALK = ['Chào cháu! Vào chơi nhà bác à? Cứ tự nhiên như ở nhà nhé.', 'Dạo này cháu học hành thế nào rồi? Nhớ ăn uống đầy đủ nha.', 'Hôm nay trời {w}, ra ngoài nhớ giữ sức khỏe đó!', 'Cháu có muốn uống trà không? Trà sen thơm lắm.', 'Mấy bé thú cưng nhà bác quậy lắm, cháu chơi với tụi nó đi.', 'Ông bà xưa dạy: "Một điều nhịn, chín điều lành" đó cháu.', 'Ở góc nhà có gì lấp lánh kìa, cháu ra xem thử đi!', 'Hôm nào rảnh ghé lại chơi nữa nghe cháu.', 'Bố mẹ cháu dạo này khỏe không? Gửi lời hỏi thăm giúp bác.', 'Cháu thích món gì? Lần sau bác nấu cho ăn.'];
+const V38_WARM_TALK = ['Cháu qua chơi nhiều nên mấy bé thú cưng ở nhà nhớ mặt cháu luôn rồi đó!', 'Lần nào cháu ghé nhà cũng rộn ràng tiếng cười, quý quá đi mất!', 'Nhà có hộp bánh mới, lát cháu ăn một miếng rồi hãy đi tiếp nha.', 'Cứ coi đây như nhà của cháu, lúc nào mệt thì ghé nghỉ chân nhé!'];
 const V38_PETS = [['mèo', 'Meo meo~', '#ffb74d'], ['chó', 'Gâu gâu!', '#a1887f'], ['thỏ', '*nhảy tưng tưng*', '#eceff1'], ['mèo mướp', 'Meo~ grừ grừ', '#9e9e9e'], ['cún', 'Gâu! Gâu!', '#ffe0b2']];
 const V38_ITEMS = [['Đồng xu vàng', 8, '#ffd23f'], ['Viên ngọc xanh', 15, '#4fc3f7'], ['Cuốn sách cũ', 6, '#8d6e63'], ['Vỏ ốc đẹp', 5, '#f8bbd0'], ['Lá thư bí ẩn', 10, '#fff8e1']];
-const V38H = {key:'', npc:null, pets:[], loot:[], talk:0, bub:null, tgt:null, act:null};
+const V38H = {key:'', npc:null, pets:[], loot:[], talk:0, bub:null, tgt:null, act:null, visits:1};
+function v38VisitInc(key, name){
+  try { if(typeof v78rVisitHost === 'function') return v78rVisitHost(key, name); } catch(e){}
+  try { const g = JSON.parse(localStorage.getItem('truong-v38-visits') || '{}') || {}; g[key] = (g[key] || 0) + 1; localStorage.setItem('truong-v38-visits', JSON.stringify(g)); return g[key]; } catch(e){ return 1; }
+}
+function v38GreetText(name, n){
+  if(n >= 7) return `Người nhà thân thiết ghé lần thứ ${n} rồi đây! Cứ coi nhà ${name} như nhà của cháu nhé, có bánh trái trong bếp đấy!`;
+  if(n >= 4) return `Cháu quý đến chơi lần thứ ${n}! ${name} mới pha ấm trà sen thơm lắm, vào chơi với mấy bé thú cưng nhé!`;
+  if(n >= 2) return `Ô, cháu lại sang chơi đấy à! Lần thứ ${n} ghé nhà ${name} rồi, ngồi uống nước đi cháu!`;
+  return `Chào cháu! Lần đầu ghé nhà ${name} à? Cứ tự nhiên như ở nhà nhé.`;
+}
 const v38Hash = s => { let h = 7; for(const c of String(s)) h = (h*31 + c.charCodeAt(0)) >>> 0; return h; };
 function v38FreeSpot(r, tries){ for(let i=0;i<(tries || 40);i++){ const x = 80 + r()*800, y = 260 + r()*260; if(!hsBlocked(x, y) && Math.hypot(x - 480, y - 500) > 70) return [x, y]; } return [200 + r()*500, 500]; }
 function v38HouseSetup(){
@@ -129,12 +140,13 @@ function v38HouseSetup(){
   const today = new Date().toDateString(), got = (PROF && PROF.v38loot) || {}; V38H.loot = [];
   if(hs % 3 === 0){ const [x, y] = v38FreeSpot(r); V38H.loot.push({k:'chest', x, y, id:key + '#c', got:got[key + '#c'] === today}); }
   const ni = 1 + (hs >> 3) % 2; for(let i=0;i<ni;i++){ const [x, y] = v38FreeSpot(r), it = V38_ITEMS[Math.floor(r()*V38_ITEMS.length)]; V38H.loot.push({k:'item', it, x, y, id:key + '#i' + i, got:got[key + '#i' + i] === today}); }
-  V38H.talk = hs % V38_TALK.length; V38H.bub = {who:'npc', t:performance.now() + 4500, text:V38_TALK[V38H.talk].replace('{w}', WEATHERS[weather].name.toLowerCase())}; V38H.tgt = null; V38H.act = null;
+  V38H.visits = v38VisitInc(key, npc.name);
+  V38H.talk = hs % V38_TALK.length; V38H.bub = {who:'npc', t:performance.now() + 5200, text:v38GreetText(npc.name, V38H.visits)}; V38H.tgt = null; V38H.act = null;
 }
 function v38Near(){ const L = [], n = V38H.npc; if(n) L.push(['npc', n.hx, n.hy, 'Nói chuyện với ' + n.name]); V38H.pets.forEach((p, i) => L.push(['pet' + i, p.x, p.y, 'Vuốt ve bé ' + p.t[0]])); V38H.loot.forEach((o, i) => { if(!o.got) L.push(['loot' + i, o.x, o.y, o.k === 'chest' ? 'Mở rương kho báu' : 'Nhặt ' + o.it[0]]); }); let best = null, bd = 70; L.forEach(t => { const d = Math.hypot(t[1] - HS.x, t[2] - HS.y); if(d < bd){ bd = d; best = t; } }); return best; }
 function v38Act(t){
   if(!t) return false; const now = performance.now();
-  if(t[0] === 'npc'){ V38H.talk = (V38H.talk + 1) % V38_TALK.length; V38H.bub = {who:'npc', t:now + 4500, text:V38_TALK[V38H.talk].replace('{w}', WEATHERS[weather].name.toLowerCase())}; try { blipSfx(1300); } catch(e){} return true; }
+  if(t[0] === 'npc'){ const pool = V38H.visits >= 2 ? V38_TALK.concat(V38_WARM_TALK) : V38_TALK; V38H.talk = (V38H.talk + 1) % pool.length; V38H.bub = {who:'npc', t:now + 4500, text:pool[V38H.talk].replace('{w}', WEATHERS[weather].name.toLowerCase())}; try { if(typeof v78rHostChat === 'function') v78rHostChat(V38H.key, V38H.npc && V38H.npc.name, V38H.visits); } catch(e){} try { blipSfx(1300); } catch(e){} return true; }
   if(t[0].startsWith('pet')){ const p = V38H.pets[+t[0].slice(3)]; p.bub = now + 2200; V38H.bub = {who:'pet', p, t:now + 2200, text:p.t[1]}; try { blipSfx(1700); } catch(e){} return true; }
   if(t[0].startsWith('loot')){ const o = V38H.loot[+t[0].slice(4)]; if(o.got) return false; o.got = true; if(PROF){ PROF.v38loot = PROF.v38loot || {}; PROF.v38loot[o.id] = new Date().toDateString(); }
     if(o.k === 'chest'){ const m = 20 + Math.floor(Math.random()*5)*10; reward(25, m, 'Mở rương kho báu trong nhà'); toast(`Rương kho báu! Bạn nhận được $${m}.`); } else { reward(5, o.it[1], 'Nhặt được ' + o.it[0]); toast(`Bạn nhặt được ${o.it[0]} (+$${o.it[1]}).`); }
@@ -160,7 +172,7 @@ function v38HouseHooks(){
         if(p.t[0] === 'thỏ'){ rect(col, x + p.dir*10 - 5, y - 38 - hop, 3, 10); rect(col, x + p.dir*10 + 2, y - 38 - hop, 3, 10); } rect('#212121', x + p.dir*13 - 1, y - 22 - hop, 2, 2); rect(col, x - p.dir*16 - 2, y - 18 - hop - Math.abs(Math.sin(p.ph*8))*4, 4, 8);
         for(const lx of [-10, -3, 4, 10]) rect(shade(col, -.2), x + lx, y - 4 - hop, 3, 4); });
       const n = V38H.npc; ctx.save(); ctx.translate(n.hx, n.hy); ctx.scale(2.2, 2.2); n.x = 0; n.y = 0; n.moving = false; try { drawBody(n, false); } catch(e){ rect(n.shirt || '#c62828', -6, -20, 12, 18); circ(0, -26, 6, '#f2c9a0'); } ctx.restore();
-      ctx.font = '16px VT323, monospace'; ctx.textAlign = 'center'; const nw = ctx.measureText(n.name).width + 12; ctx.fillStyle = 'rgba(120,40,10,.9)'; ctx.fillRect(n.hx - nw/2, n.hy - 104, nw, 18); ctx.fillStyle = '#fff'; ctx.fillText(n.name, n.hx, n.hy - 90);
+      ctx.font = '16px VT323, monospace'; ctx.textAlign = 'center'; const tag = V38H.visits >= 7 ? ` · Người nhà (${V38H.visits})` : V38H.visits >= 4 ? ` · Thân quen (${V38H.visits})` : V38H.visits >= 2 ? ` · Quen (${V38H.visits})` : ''; const lbl = n.name + tag; const nw = ctx.measureText(lbl).width + 12; ctx.fillStyle = V38H.visits >= 4 ? 'rgba(46,107,48,.92)' : 'rgba(120,40,10,.9)'; ctx.fillRect(n.hx - nw/2, n.hy - 104, nw, 18); ctx.fillStyle = '#fff'; ctx.fillText(lbl, n.hx, n.hy - 90);
       const B = V38H.bub; if(B && now < B.t){ const bx = B.who === 'pet' ? B.p.x : n.hx, by = B.who === 'pet' ? B.p.y - 48 : n.hy - 118; ctx.font = '18px VT323, monospace'; const words = B.text.split(' '), lines = []; let cur = ''; words.forEach(w => { if(ctx.measureText(cur + ' ' + w).width > 300){ lines.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; }); lines.push(cur);
         const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 20, h = lines.length*20 + 10, x0 = Math.max(6, Math.min(954 - w, bx - w/2)), y0 = by - h; ctx.fillStyle = '#fffdf5'; ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y0, w, h, 10) : ctx.rect(x0, y0, w, h); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(bx - 6, y0 + h); ctx.lineTo(bx + 6, y0 + h); ctx.lineTo(bx, y0 + h + 8); ctx.fill(); ctx.fillStyle = '#3e2723'; lines.forEach((l, i) => ctx.fillText(l, x0 + w/2, y0 + 22 + i*20)); }

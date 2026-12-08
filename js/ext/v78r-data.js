@@ -142,3 +142,65 @@ const V78R_FR = [
     m:['Hồi trước chẳng ai nói chuyện với tớ. Cảm ơn em đã ghé thăm.', 'Hôm nay tớ thấy mình hơi… xanh xanh? Chắc là vì vui!', 'Em là người bạn đầu tiên của tớ. Mãi mãi luôn nhé!']}
 ];
 const V78R_MILE = [3, 6, 10];
+
+// ---------- nhân sự trường (8 người STAFF_DEF; Cô Hà dùng chung id 'ha' với V78R_FR) ----------
+const V78R_STAFF = [
+  {id:'ha', ic:'👩‍🏫', n:'Cô Hà', role:'Giáo viên dạy Rubik', talk:['Mỗi ngày tiến bộ một chút là giỏi lắm rồi.', 'Em giải Rubik được mấy tầng rồi?', 'Đừng sợ sai, sai là để học.'],
+    m:['Cô rất vui khi thấy em chăm chỉ mỗi ngày.', 'Em biết giúp đỡ bạn bè, đó là điều cô quý nhất.', 'Cô tin em sẽ còn tiến xa. Cô luôn ở đây khi em cần!']},
+  {id:'xuan', ic:'🔌', n:'Cô Xuân', role:'Giáo viên dạy lắp ráp điện', talk:['Nhớ kiểm tra cực dương cực âm trước khi bật đèn nhé!', 'Mỗi mạch điện đều cần kiên nhẫn từng mối nối.', 'Hôm nay lớp lắp ráp có thêm đèn LED mới đấy.'],
+    m:['Em rất khéo tay và cẩn thận khi làm thí nghiệm!', 'Cô thích cách em đặt câu hỏi vì sao bóng đèn lại sáng.', 'Em có tố chất kỹ sư nhí đấy, tiếp tục phát huy nhé!']},
+  {id:'nam', ic:'🛡️', n:'Nam', role:'Bảo vệ, canh từng lớp học', talk:['Cổng trường luôn an toàn, em cứ yên tâm học nhé!', 'Đi xe đạp trong sân nhớ chú ý nhường đường nha.', 'Trời sắp chuyển mùa rồi, nhớ giữ ấm!'],
+    m:['Chú thấy em đi học rất đúng giờ và lễ phép!', 'Có em nhắc các bạn giữ trật tự, chú đỡ vất vả hẳn.', 'Em là học sinh đáng tin cậy nhất trường Rubik đấy!']},
+  {id:'mic', ic:'📋', n:'Mic', role:'Điểm danh, canh người đi thiếu', talk:['Sáng nay điểm danh đủ lớp chưa nào?', 'Đi học đúng giờ là thói quen tuyệt vời nhất!', 'Nếu bạn nào đi lạc, nhớ báo cô ngay nhé.'],
+    m:['Sổ điểm danh của em lúc nào cũng xanh mướt chữ "Có mặt"!', 'Cô rất yên tâm mỗi khi giao sổ trực nhật cho em.', 'Em đúng là tấm gương chuyên cần cho cả trường noi theo!']},
+  {id:'ngoc', ic:'👩‍💼', n:'Cô Ngọc', role:'Ban giám hiệu, dự giờ từng lớp', talk:['Hôm nay lớp học sôi nổi và trật tự lắm!', 'Giờ ra chơi nhớ vui chơi hòa đồng, không xô xát nhé.', 'Cô luôn theo dõi sự tiến bộ của từng em.'],
+    m:['Cô đã ghi tên em vào sổ khen ngợi của Ban giám hiệu!', 'Sự lễ phép và tinh thần giúp đỡ thầy cô của em rất đáng khen.', 'Cô tự hào khi Trường Rubik có một học sinh gương mẫu như em!']},
+  {id:'lai', ic:'📝', n:'Cô Lai', role:'Văn thư, ghi giấy tờ & báo cáo', talk:['Mọi báo cáo trong ngày đều phải rõ ràng, chính xác.', 'Em đọc xong sách thư viện nhớ ghi lại cảm nhận nhé.', 'Văn phòng lúc nào cũng chào đón các em ngoan.'],
+    m:['Chữ viết và báo cáo thực hành của em gọn gàng lắm!', 'Nhờ em hay giúp việc lặt vặt, văn phòng vui hẳn lên.', 'Cô dành cho em một vị trí đặc biệt trong bảng vàng của trường!']},
+  {id:'haquan', ic:'🎥', n:'Hà Quân', role:'Quay video toàn trường & đường về', talk:['Máy quay đang ghi lại những khoảnh khắc đẹp nhất sân trường!', 'Em cười tươi lên nào, hôm nay có cảnh quay mới đấy!', 'Đường về nhà mùa này lên hình đẹp lắm!'],
+    m:['Góc nào có em xuất hiện cũng tràn đầy năng lượng tích cực!', 'Mai mốt anh làm một thước phim riêng về hành trình của em nhé!', 'Em chính là nhân vật truyền cảm hứng nhất trong ống kính của anh!']},
+  {id:'hung', ic:'⚓', n:'Chú Hưng', role:'Lái tàu ngầm, an toàn trên biển', talk:['Ra bến tàu nhớ mặc áo phao cẩn thận nhé cháu!', 'Dưới đáy biển hôm nay đàn cá bơi đẹp lắm.', 'Tàu ngầm lúc nào cũng sẵn sàng đón các bạn ngoan.'],
+    m:['Cháu có đôi mắt tinh tường của một thủy thủ thực thụ đấy!', 'Chú rất thích chở cháu đi ngắm rùa biển và rạn san hô.', 'Biển cả luôn chào đón người bạn nhỏ dũng cảm như cháu!']}
+];
+
+// ---------- 10 thầy cô giáo sư (v62k · liên kết làm việc v67l) ----------
+const V78R_T = [
+  {id:'toan', ic:'📐', n:'Cô Phi Lam', s:'Toán học',
+    hiHelp:['Cảm ơn em hôm trước đã mang giúp cô bộ thước kẻ nhé! Cô thấy em rất tinh ý với những con số.', 'Cô luôn giữ một bài toán đố φ thật hay dành riêng cho trợ lý nhỏ của cô!', 'Nhờ em phụ giúp, tiết Toán lúc nào cũng suôn sẻ. Cô rất quý sự chu đáo của em!'],
+    m:['Em bắt đầu yêu thích vẻ đẹp của tỷ lệ vàng φ rồi đấy!', 'Em là trợ lý Toán học đáng tin cậy nhất của cô Phi Lam.', 'Cô tin em sẽ giải được mọi bài toán khó bằng sự kiên trì!']},
+  {id:'ly', ic:'🧲', n:'Thầy Lực Quang', s:'Vật lý',
+    hiHelp:['Hộp nam châm em mang tới hôm nọ giúp thí nghiệm thành công mỹ mãn!', 'Mỗi lần thấy em ghé lớp Vật lý, thầy lại muốn bày thêm mô hình mới.', 'Trợ lý thí nghiệm số một của thầy đây rồi! Hôm nay ta khám phá lực gì nào?'],
+    m:['Em có tinh thần tò mò khoa học rất đáng quý!', 'Thí nghiệm nào có em phụ cũng an toàn và chính xác.', 'Sau này em hoàn toàn có thể chế tạo máy bay và tàu vũ trụ đấy!']},
+  {id:'hoa', ic:'⚗️', n:'Cô Ngọc Tố', s:'Hoá học',
+    hiHelp:['Khay ống nghiệm em mang giúp cô còn nguyên vẹn không sứt mẻ gì — giỏi lắm!', 'Cô vừa pha màu tự nhiên từ hoa đậu biếc, em vào xem cùng cô nhé!', 'Có em phụ phòng thí nghiệm, cô chẳng lo thiếu dụng cụ nữa!'],
+    m:['Em rất cẩn thận với từng giọt dung dịch — phẩm chất của nhà hoá học!', 'Cô tin tưởng giao cho em trông coi góc thí nghiệm màu sắc.', 'Sự tỉ mỉ của em sẽ tạo nên những phát minh tuyệt vời!']},
+  {id:'sinh', ic:'🌿', n:'Cô Lục Diệp', s:'Sinh học',
+    hiHelp:['Mấy chậu cây giống em bưng hộ hôm trước đã nảy mầm xanh rì rồi kìa!', 'Cây cối và muông thú quanh vườn đều nhận ra bước chân nhẹ nhàng của em.', 'Chào người bạn nhỏ yêu thiên nhiên của cô Lục Diệp!'],
+    m:['Cây xanh quanh trường tươi tốt hơn nhờ bàn tay chăm chỉ của em.', 'Em biết lắng nghe thiên nhiên như một nhà sinh học thực thụ!', 'Khu vườn bí mật luôn mở rộng cửa đón em!']},
+  {id:'su', ic:'📜', n:'Thầy Đăng Sử', s:'Lịch sử',
+    hiHelp:['Cuộn tranh lịch sử em mang tới hội trường đã giúp cả lớp hiểu rõ về ngôi trường!', 'Thầy vừa tìm thấy thêm một trang sử cũ của Trường Rubik để kể em nghe.', 'Chào người giữ ký ức trẻ tuổi của thầy Đăng Sử!'],
+    m:['Em biết trân trọng những câu chuyện xưa — điều rất quý giá.', 'Thầy thích cách em lắng nghe từng mốc lịch sử.', 'Em sẽ viết tiếp trang sử rực rỡ của Trường Rubik!']},
+  {id:'dia', ic:'🌏', n:'Cô Hải Đồ', s:'Địa lý',
+    hiHelp:['Quả địa cầu em mang giúp cô đặt ngay ngắn giữa thư viện rồi đấy!', 'Đi khắp đảo và đất liền, em đã khám phá thêm vùng đất nào mới chưa?', 'Chào nhà thám hiểm nhí của cô Hải Đồ!'],
+    m:['Em nhớ đường trên bản đồ nhanh chẳng kém gì la bàn!', 'Cô rất vui khi thấy em yêu từng ngọn đồi, bờ biển quê hương.', 'Thế giới rộng lớn đang chờ dấu chân của em!']},
+  {id:'van', ic:'🖋️', n:'Thầy Nghiên Văn', s:'Văn học',
+    hiHelp:['Chồng sách văn học em khiêng giúp không rơi một quyển nào, thầy cảm ơn lắm!', 'Mỗi câu chuyện hay đều bắt đầu từ một tấm lòng biết sẻ chia như em.', 'Chào độc giả nhỏ thân thiết nhất của thầy Nghiên Văn!'],
+    m:['Cách em nói năng lễ phép làm ai nghe cũng thấy ấm lòng.', 'Thầy luôn giữ những cuốn truyện hay nhất cho em mượn trước.', 'Tâm hồn giàu cảm xúc của em sẽ viết nên nhiều điều đẹp đẽ!']},
+  {id:'anh', ic:'🔤', n:'Cô Linh Ngữ', s:'Tiếng Anh',
+    hiHelp:['Thanks a lot! Hộp thẻ từ vựng em mang tới giúp các bạn ôn bài vui hẳn lên!', 'You are such a helpful student! Hôm nay mình học thêm vài câu giao tiếp nhé?', 'So glad to see my best helper again!'],
+    m:['Practice makes perfect — em tiến bộ mỗi ngày rõ rệt luôn!', 'Cô thích sự tự tin của em khi nói tiếng Anh cùng bạn bè.', 'You can talk with friends around the world soon!']},
+  {id:'tin', ic:'💻', n:'Thầy Minh Bit', s:'Tin học',
+    hiHelp:['Chiếc laptop và những máy em sửa ở phòng Tin học chạy mượt như mới luôn!', 'Nhờ em hỗ trợ cô Lam và thầy, hệ thống máy trường ổn định suốt tuần!', 'Chào kỹ sư phần cứng & lập trình nhí của thầy Minh Bit!'],
+    m:['Tư duy logic của em rất sắc bén — sửa lỗi đâu trúng đó!', 'Thầy và cô Lam luôn yên tâm khi có em phụ trách phòng máy.', 'Em có đủ bản lĩnh để tự viết ra thế giới game của riêng mình đấy!']},
+  {id:'nghe', ic:'🎨', n:'Cô Cầm Hoạ', s:'Nghệ thuật & Âm nhạc',
+    hiHelp:['Hộp màu và giá vẽ em mang giúp cô giữ sạch tinh tươm, cảm ơn em nhé!', 'Sân trường hôm nay có gam màu rực rỡ như nụ cười của em vậy!', 'Chào nghệ sĩ nhí thân thiết của cô Cầm Hoạ!'],
+    m:['Em có đôi mắt cảm nhận cái đẹp thật tinh tế!', 'Cô rất vui mỗi khi thấy em ghé góc hoạ sĩ hoặc phòng nhạc.', 'Hãy luôn giữ trái tim nhiều màu sắc và giai điệu em nhé!']}
+];
+
+// ---------- bậc danh tiếng học đường (ngưỡng theo φ = 1.61803) ----------
+const V78R_REP_LV = [
+  {min:0,  ic:'🌱', n:'Cần cố gắng',         d:'Nhớ đi học đúng giờ và dắt xe gọn gàng trong sân trường nhé.'},
+  {min:38, ic:'📘', n:'Học sinh chăm ngoan', d:'Em đang giữ nề nếp tốt. Hãy giúp thầy cô để tăng danh tiếng!'},
+  {min:62, ic:'🌟', n:'Học sinh gương mẫu',  d:'Thầy cô và bạn bè đều quý mến sự chu đáo và lễ phép của em!'},
+  {min:85, ic:'🏆', n:'Ngôi sao học đường',  d:'Tấm gương sáng toàn trường về đúng giờ, luật lệ và giúp đỡ mọi người!'}
+];
