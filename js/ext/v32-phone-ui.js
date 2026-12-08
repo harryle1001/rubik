@@ -77,8 +77,42 @@ function v32NavTick(){
   else ar.hidden = true;
 }
 // ---------- 2. tap the map: walk there, or walk to a building's door and go in ----------
+// P2 #18: lưới tĩnh 512² (shPut/shQuery ở state-agents.js) cho cửa DOORS() và điểm chạm HOTSPOTS + XHOT.
+// DOORS() tạo mảng mới mỗi lần gọi → giữ bản dựng sẵn tối đa 262 ms; cửa gắn NPC đi lại (d.host) nằm ở danh sách tràn (luôn xét).
+// HOTSPOTS/XHOT dựng lại khi số phần tử đổi hoặc sau 1,618 s; vùng chạm rộng > 64 ô vào danh sách tràn. ?nosh → duyệt tuyến tính như cũ.
+const V32SH = {doors:null, dg:null, dT:-1e9, hot:null, hg:null, hT:-1e9, hSig:''};
+function v32Doors(){
+  const now = performance.now(); if(V32SH.doors && now - V32SH.dT < 262) return V32SH.doors;
+  const list = DOORS(), G = {m:new Map(), over:[]}; list.forEach((d, i) => shPut(G, d.host ? -1 : shKey(d.x, d.y), i));
+  V32SH.doors = list; V32SH.dg = G; V32SH.dT = now; return list;
+}
+// cửa gần nhất trong bán kính r (hòa thì lấy cửa đứng trước trong DOORS(), giống vòng cũ)
+function v32NearDoor(wx, wy, r){
+  let best = null, bd = r;
+  if(SH.off){ DOORS().forEach(d => { const dd = Math.hypot(d.x - wx, d.y - wy); if(dd < bd){ bd = dd; best = d; } }); return best; }
+  const doors = v32Doors(), n = shQuery(V32SH.dg, {x0:wx - r, x1:wx + r, y0:wy - r, y1:wy + r});
+  if(n < 0){ doors.forEach(d => { const dd = Math.hypot(d.x - wx, d.y - wy); if(dd < bd){ bd = dd; best = d; } }); return best; }
+  for(let k = 0; k < n; k++){ const d = doors[SH.buf[k]], dd = Math.hypot(d.x - wx, d.y - wy); if(dd < bd){ bd = dd; best = d; } }
+  return best;
+}
+// điểm chạm đầu tiên (theo thứ tự HOTSPOTS rồi XHOT) chứa (wx, wy)
+function v32HotAt(wx, wy){
+  if(SH.off) return HOTSPOTS.concat(XHOT).find(h => inside(h.r, wx, wy));
+  const now = performance.now(), sig = HOTSPOTS.length + ',' + XHOT.length;
+  if(!V32SH.hot || V32SH.hSig !== sig || now - V32SH.hT > 1618){
+    const list = HOTSPOTS.concat(XHOT), G = {m:new Map(), over:[]};
+    list.forEach((h, i) => { const r = h.r; if(!r){ G.over.push(i); return; }
+      const gx0 = Math.floor(r.x/SH_C), gx1 = Math.floor((r.x + r.w)/SH_C), gy0 = Math.floor(r.y/SH_C), gy1 = Math.floor((r.y + r.h)/SH_C);
+      if(!(gx1 >= gx0 && gy1 >= gy0) || (gx1 - gx0 + 1)*(gy1 - gy0 + 1) > 64){ G.over.push(i); return; }
+      for(let gx = gx0; gx <= gx1; gx++) for(let gy = gy0; gy <= gy1; gy++) shPut(G, shKey(gx*SH_C, gy*SH_C), i); });
+    V32SH.hot = list; V32SH.hg = G; V32SH.hSig = sig; V32SH.hT = now; }
+  const list = V32SH.hot, n = shQuery(V32SH.hg, {x0:wx, x1:wx, y0:wy, y1:wy});
+  if(n < 0) return list.find(h => inside(h.r, wx, wy));
+  for(let k = 0; k < n; k++){ const h = list[SH.buf[k]]; if(h.r && inside(h.r, wx, wy)) return h; }
+  return undefined;
+}
 function v32Target(wx, wy){
-  const doors = DOORS(); let best = null, bd = 80; doors.forEach(d => { const dd = Math.hypot(d.x - wx, d.y - wy); if(dd < bd){ bd = dd; best = d; } }); if(best) return best;
+  const best = v32NearDoor(wx, wy, 80); if(best) return best; const doors = SH.off ? DOORS() : v32Doors();
   for(const h of HOUSES) if(wx >= h.x && wx <= h.x + h.w && wy >= h.y && wy <= h.y + h.h){ const d = doors.find(q => Math.abs(q.x - (h.x + h.w/2)) < 4 && Math.abs(q.y - (h.y + h.h + 6)) < 8); if(d) return d; }
   for(const k in R){ const r = R[k]; if(!r || !r.w || r.w*r.h > 1.6e6 || wx < r.x || wx > r.x + r.w || wy < r.y || wy > r.y + r.h) continue; const ref = r.dout || [r.x + r.w/2, r.y + r.h]; let bb = null, b2 = 260; doors.forEach(d => { const dd = Math.hypot(d.x - ref[0], d.y - ref[1]); if(dd < b2){ b2 = dd; bb = d; } }); if(bb) return bb; }
   return null;
@@ -93,7 +127,7 @@ function v32TapInit(){
   let st = null; cvs.addEventListener('pointerdown', e => { if(!V32.phone || e.pointerType === 'mouse') return; st = {x:e.clientX, y:e.clientY, t:performance.now(), id:e.pointerId}; v32Wake(); }, true);
   cvs.addEventListener('pointermove', e => { if(st && e.pointerId === st.id && Math.hypot(e.clientX - st.x, e.clientY - st.y) > 10) st = null; }, true);
   cvs.addEventListener('pointerup', e => { if(!st || e.pointerId !== st.id) return; const ok = performance.now() - st.t < 250; st = null; if(!ok || MOB.pins.size > 1) return; const r = cvs.getBoundingClientRect(), [wx, wy] = toWorld(e.clientX - r.left, e.clientY - r.top);
-    const hot = HOTSPOTS.concat(XHOT).find(h => inside(h.r, wx, wy)); if(hot){ if(!PLAYER || !PLAYER.visible){ hot.f(wx, wy); return; } V32.door = {x:wx, y:wy, n:placeName(wx, wy)}; v32Nav(wx, wy, V32.door.n, true, () => { V32.door = null; hot.f(wx, wy); }); return; } v32Tap(wx, wy); }, true);
+    const hot = v32HotAt(wx, wy); if(hot){ if(!PLAYER || !PLAYER.visible){ hot.f(wx, wy); return; } V32.door = {x:wx, y:wy, n:placeName(wx, wy)}; v32Nav(wx, wy, V32.door.n, true, () => { V32.door = null; hot.f(wx, wy); }); return; } v32Tap(wx, wy); }, true);
 }
 // world labels: destination building + "Chạm để vào" over a nearby door
 function v32Sprites(sp){

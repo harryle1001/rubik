@@ -19,6 +19,61 @@ let ships = [
 let gulls = [{x:200,y:960,v:22},{x:900,y:1030,v:-18},{x:1700,y:950,v:15},{x:2300,y:1050,v:-20},{x:3100,y:980,v:18},{x:3900,y:1100,v:-16},{x:4700,y:990,v:20},{x:2800,y:1300,v:-14}], fish = [];
 let VB = {x0:0, y0:0, x1:5200, y1:1780};
 const inVB = (x, y) => x > VB.x0 && x < VB.x1 && y > VB.y0 && y < VB.y1;
+// ================= P2 #18 · SPATIAL HASH ô 512×512 (toạ độ cũ của logic game) =================
+// Lưới tĩnh SH.st: TREES + FOREST_TREES (dựng lười 1 lần, dựng lại nếu số cây đổi). Mã: TREES[i] → i, FOREST_TREES[j] → nT + j.
+// Lưới động SH.dy: agents + npcs, cập nhật TĂNG DẦN mỗi khung (shSync): chỉ dời phần tử khi nó đổi ô. Mã: agents[i] → i, npcs[j] → nA + j.
+// shQuery(G, V) trả số ứng viên trong SH.buf[0..n) đã SẮP TĂNG theo mã → người gọi lọc lại đúng điều kiện cũ (inVB …) nên thứ tự vẽ
+// (sort ổn định theo y) y hệt vòng duyệt tuyến tính cũ. Điểm có toạ độ ngoài ±2 triệu px hoặc không hữu hạn nằm ở danh sách "tràn" luôn được trả về.
+// Tắt thử (quay về vòng O(N) cũ): ?nosh hoặc SH.off = true. Thống kê: SH.stat.
+const SH_C = 512, SH_LIM = 4096, SH_MAXC = 400;
+const SH = {off:(() => { try { return /[?&]nosh\b/.test(location.search); } catch(e){ return false; } })(),
+  st:{m:new Map(), over:[], n0:-1, n1:-1}, dy:{m:new Map(), over:[], k:[], n0:-1, n1:-1, t:-1}, buf:new Int32Array(1024),
+  stat:{q:0, cand:0, lin:0, moves:0, rebuild:0}};
+// khoá ô (số nguyên, không tạo chuỗi) · -1 = tràn
+function shKey(x, y){
+  if(!(x === x && y === y)) return -1; const gx = Math.floor(x/SH_C), gy = Math.floor(y/SH_C);
+  if(gx < -SH_LIM || gx >= SH_LIM || gy < -SH_LIM || gy >= SH_LIM) return -1;
+  return (gx + SH_LIM)*(2*SH_LIM) + gy + SH_LIM;
+}
+function shPut(G, k, v){ if(k < 0){ G.over.push(v); return; } let a = G.m.get(k); if(!a) G.m.set(k, a = []); a.push(v); }
+function shDrop(G, k, v){ const a = k < 0 ? G.over : G.m.get(k); if(!a) return; const j = a.indexOf(v); if(j < 0) return; a[j] = a[a.length - 1]; a.pop(); }
+function shClear(G){ G.m.clear(); G.over.length = 0; }
+// lưới tĩnh cây: chỉ dựng lại khi số cây đổi
+function shStatic(){
+  const G = SH.st, A = typeof TREES !== 'undefined' ? TREES : [], B = typeof FOREST_TREES !== 'undefined' ? FOREST_TREES : [];
+  if(G.n0 === A.length && G.n1 === B.length) return G;
+  shClear(G); G.n0 = A.length; G.n1 = B.length; SH.stat.rebuild++;
+  for(let i = 0; i < A.length; i++) shPut(G, shKey(A[i][0], A[i][1]), i);
+  for(let j = 0; j < B.length; j++) shPut(G, shKey(B[j][0], B[j][1]), A.length + j);
+  return G;
+}
+// lưới động agents + npcs: gọi mỗi khung trước khi vẽ (v46Render); gọi lại trong cùng khung thì bỏ qua
+function shSync(force){
+  const G = SH.dy, t = typeof realT === 'number' ? realT : 0; if(!force && G.t === t) return G; G.t = t;
+  const A = typeof agents !== 'undefined' ? agents : [], B = typeof npcs !== 'undefined' ? npcs : [], nA = A.length, n = nA + B.length;
+  if(G.n0 !== nA || G.n1 !== B.length){ shClear(G); G.n0 = nA; G.n1 = B.length; G.k = new Array(n); SH.stat.rebuild++;
+    for(let i = 0; i < n; i++){ const e = i < nA ? A[i] : B[i - nA], k = e ? shKey(e.x, e.y) : -1; G.k[i] = k; shPut(G, k, i); }
+    return G; }
+  const K = G.k;
+  for(let i = 0; i < n; i++){ const e = i < nA ? A[i] : B[i - nA], k = e ? shKey(e.x, e.y) : -1;
+    if(k !== K[i]){ shDrop(G, K[i], i); shPut(G, k, i); K[i] = k; SH.stat.moves++; } }
+  return G;
+}
+// ứng viên trong khung V (mã đã sắp tăng trong SH.buf) · -1 = khung quá rộng → người gọi duyệt tuyến tính như cũ
+function shQuery(G, V){
+  const gx0 = Math.floor(V.x0/SH_C), gx1 = Math.floor(V.x1/SH_C), gy0 = Math.floor(V.y0/SH_C), gy1 = Math.floor(V.y1/SH_C);
+  if(!(gx1 >= gx0 && gy1 >= gy0) || (gx1 - gx0 + 1)*(gy1 - gy0 + 1) > SH_MAXC){ SH.stat.lin++; return -1; }
+  let n = 0, buf = SH.buf;
+  const ax = Math.max(gx0, -SH_LIM), bx = Math.min(gx1, SH_LIM - 1), ay = Math.max(gy0, -SH_LIM), by = Math.min(gy1, SH_LIM - 1);
+  for(let gx = ax; gx <= bx; gx++){ const base = (gx + SH_LIM)*(2*SH_LIM) + SH_LIM;
+    for(let gy = ay; gy <= by; gy++){ const a = G.m.get(base + gy); if(!a || !a.length) continue; if(n + a.length > buf.length) buf = shGrow(n + a.length);
+      for(let j = 0; j < a.length; j++) buf[n++] = a[j]; } }
+  const o = G.over; if(o.length){ if(n + o.length > buf.length) buf = shGrow(n + o.length); for(let j = 0; j < o.length; j++) buf[n++] = o[j]; }
+  if(n > 1) buf.subarray(0, n).sort();
+  SH.stat.q++; SH.stat.cand += n; return n;
+}
+function shGrow(need){ let L = SH.buf.length; while(L < need) L *= 2; const nb = new Int32Array(L); nb.set(SH.buf); return (SH.buf = nb); }
+try { window.SH = SH; } catch(e){}
 let parts = [], bolts = [], cracks = [], musicOn = false, concert = null, festival = null, fight = null, pirate = null, weekViol = 0;
 let tPrev = performance.now(), realT = 0, lastFlash = -9, lhAng = 0, flagRaise = 1, tsu = null;
 const RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};

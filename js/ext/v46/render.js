@@ -24,6 +24,33 @@ function v46ZoneCache(z, force){
   ctx = g; VB = {x0:e.x0, y0:e.y0, x1:e.x1, y1:e.y1}; try { v46ZoneStatic(z); } catch(e){} ctx = prev; VB = vb; c.t = realT;
   return c;
 }
+// P2 #18: lọc sprite sống qua spatial hash 512² (state-agents.js: SH, shStatic, shSync, shQuery) thay vì duyệt cả mảng ở MỖI khu.
+// Ứng viên được lọc lại đúng điều kiện cũ và giữ thứ tự gốc (cây → cây rừng → người → NPC) nên ảnh vẽ y hệt bản tuyến tính.
+function v46TreeLin(sp){
+  TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i), o:t}); });
+  FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i), o:t}); });
+}
+function v46TreeSprites(sp){
+  if(SH.off) return v46TreeLin(sp);
+  const G = shStatic(), n = shQuery(G, VB); if(n < 0) return v46TreeLin(sp);
+  const B = SH.buf, nT = TREES.length;
+  for(let k = 0; k < n; k++){ const c = B[k];
+    if(c < nT){ const t = TREES[c], i = c; if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i), o:t}); }
+    else { const i = c - nT, t = FOREST_TREES[i]; if(t && inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i), o:t}); } }
+}
+function v46PeopleLin(z, sp){
+  const id = z.id;
+  agents.forEach(a => { if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a), o:a}); });
+  npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n), o:n}); });
+}
+function v46PeopleSprites(z, sp){
+  if(SH.off) return v46PeopleLin(z, sp);
+  const G = shSync(), n = shQuery(G, VB); if(n < 0) return v46PeopleLin(z, sp);
+  const B = SH.buf, nA = agents.length, id = z.id;
+  for(let k = 0; k < n; k++){ const c = B[k];
+    if(c < nA){ const a = agents[c]; if(a && a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a), o:a}); }
+    else { const nn = npcs[c - nA]; if(nn && npcShown(nn) && inVB(nn.x, nn.y) && v46ZoneOld(nn.x, nn.y) === z) sp.push({y:nn.y, f:() => drawNpc(nn), o:nn}); } }
+}
 // draw the content of one zone in OLD coordinates (caller has set the transform and VB)
 function v46ZoneContent(z, dt, withLife){
   const id = z.id;
@@ -34,10 +61,7 @@ function v46ZoneContent(z, dt, withLife){
   if(z.o.x >= 2636 && z.o.y >= 0){ try { drawForestDyn(); } catch(e){} }
   if(!withLife) return;
   const sp = [], far = cam.z < .3;
-  TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); });
-  FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
-  agents.forEach(a => { if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
-  npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); });
+  v46TreeSprites(sp); v46PeopleSprites(z, sp);
   if(id === 'attend' && season === 'dong') sp.push({y:452, f:drawXmasTree});
   if(inVB(truck.x, truck.y)) sp.push({y:truck.y + 6, f:drawTruck});
   if(inVB(ball.x, ball.y)) sp.push({y:ball.y, f:drawBall});
@@ -74,8 +98,7 @@ function v46HarborPass(z, dt){
   const sp = [];
   ships.forEach(s => { if(v47wBigShip(s)) return; const sx = v46ShipX(s); if(sx > VB.x0 - 200 && sx < VB.x1 + 200 && s.y > VB.y0 - 60 && s.y < VB.y1 + 200) sp.push({y:s.y, f:() => { ctx.translate(sx - s.x, 0); drawShip(s); }}); });
   sp.push({y:sub.y, f:drawSub}); sp.push({y:LIGHTHOUSE[1], f:drawLighthouse});
-  agents.forEach(a => { if(a.visible && !a.inSub && a._z === 'harbor' && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
-  npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); });
+  v46PeopleSprites(z, sp);
   const ext = []; try { extSprites(ext); } catch(e){}
   ext.forEach(s => { if(s.y < 1e8 && s.y > VB.y0 - 100 && s.y < VB.y1 + 100) sp.push(s); });
   sp.sort((p, q) => q.y - p.y); sp.forEach(s => v46Up(z, s.y, s.f));
@@ -129,6 +152,7 @@ function v46Render(dt){
   ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), Math.round(DPR*(ch/2 - cam.y*cam.z + oy)));
   ctx.imageSmoothingEnabled = false;
   const VBn = v46View(); VB = VBn; V46.VBn = VBn;
+  if(!SH.off){ try { shSync(true); } catch(e){ SH.off = true; console.warn('v46 spatial hash → tắt', e); } }   // P2 #18: cập nhật lưới động mỗi khung
   v46DrawGround(VBn); v46Shore(VBn);
   const far = cam.z < .2; V46.seen = [];
   if(!far) V46.Z.filter(z => z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1).sort((a, b) => a.n.y0 - b.n.y0).forEach(z => v46ZonePass(z, VBn, dt));
