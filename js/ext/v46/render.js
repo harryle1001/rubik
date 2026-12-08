@@ -21,7 +21,8 @@ function v46ZoneCache(z, force){
   if(!c){ c = V46ZC[z.id] = {cv:document.createElement('canvas'), t:0}; c.cv.width = w; c.cv.height = h; }
   const g = c.cv.getContext('2d'), prev = ctx, vb = VB; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false;
   g.translate(-e.x0, -e.y0); g.beginPath(); g.rect(e.x0, e.y0, w, h); z.holes.forEach(o => { const x0 = Math.max(o.x, e.x0), y0 = Math.max(o.y, e.y0), x1 = Math.min(o.x + o.w, e.x1), y1 = Math.min(o.y + o.h, e.y1); if(x1 > x0 && y1 > y0) g.rect(x0, y0, x1 - x0, y1 - y0); }); g.clip('evenodd');
-  ctx = g; VB = {x0:e.x0, y0:e.y0, x1:e.x1, y1:e.y1}; try { v46ZoneStatic(z); } catch(e){} ctx = prev; VB = vb; c.t = realT;
+  ctx = g; VB = {x0:e.x0, y0:e.y0, x1:e.x1, y1:e.y1}; try { v46ZoneStatic(z); } catch(e){} ctx = prev; VB = vb;
+  c.t = realT; c._se = typeof season === 'string' ? season : ''; c._night = typeof isNight === 'function' ? !!isNight() : false; c._dirty = false;
   return c;
 }
 // draw the content of one zone in OLD coordinates (caller has set the transform and VB)
@@ -33,7 +34,7 @@ function v46ZoneContent(z, dt, withLife){
   if(z.o.y < 0){ try { drawNorthDyn(); } catch(e){} }
   if(z.o.x >= 2636 && z.o.y >= 0){ try { drawForestDyn(); } catch(e){} }
   if(!withLife) return;
-  const sp = [], far = cam.z < .3;
+  const sp = V46._sp || (V46._sp = []); sp.length = 0; const far = cam.z < .3;
   TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); });
   FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
   agents.forEach(a => { if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
@@ -44,10 +45,18 @@ function v46ZoneContent(z, dt, withLife){
   if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
   sp.sort((p, q) => p.y - q.y); sp.forEach(s => { try { s.f(); } catch(e){} });
 }
-// refresh the cached zones in turns: slow cadence when static, faster during concerts
+// refresh the cached zones only when dirty, season/night changed, or concert animations run
 function v46ZoneCaches(){
-  const list = V46.seen, near = cam.z >= .8, age = near ? (typeof concert !== 'undefined' && concert ? .382 : 4.236) : 6.854; let n = 1;
-  list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => { if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); } });
+  const list = V46.seen; if(!list || !list.length) return;
+  const se = typeof season === 'string' ? season : '', isN = typeof isNight === 'function' ? !!isNight() : false;
+  const isCon = typeof concert !== 'undefined' && !!concert, conAge = cam.z >= .8 ? .686 : 1.618;
+  let best = null, oldest = 1e18;
+  for(let i = 0; i < list.length; i++){
+    const z = list[i], c = V46ZC[z.id]; if(!c) continue;
+    const need = c._dirty || c._se !== se || c._night !== isN || (isCon && realT - c.t > conAge);
+    if(need && c.t < oldest){ oldest = c.t; best = z; }
+  }
+  if(best) v46ZoneCache(best, true);
 }
 function v46ZonePass(z, VBn, dt){
   const vb = VB; ctx.save(); v46ClipZone(ctx, z, 0);
@@ -95,10 +104,13 @@ function v46Shore(VBn){
 }
 function v46Lighting(VBn){
   const d = lightLevel(), x0 = VBn.x0, y0 = VBn.y0, w = VBn.x1 - VBn.x0, h = VBn.y1 - VBn.y0;
+  const gpuLit = typeof v78wHandlesLighting === 'function' && v78wHandlesLighting();
   // v78p: màu mùa + màu thời tiết gộp thành 1 lớp phủ (cùng kết quả) → bớt 1 lượt tô cả màn hình khi nắng gắt / tuyết / sương mù
-  ctx.fillStyle = v78pTint(S().tint, weather === 'nangnong' ? 'rgba(255,140,40,.12)' : weather === 'tuyet' || weather === 'baotuyet' ? 'rgba(255,255,255,.18)' : weather === 'suongmu' ? 'rgba(225,230,238,.5)' : null);
-  ctx.fillRect(x0, y0, w, h);
-  if(d > 0 && !v25Dark(d)){ ctx.fillStyle = `rgba(12,18,48,${d})`; ctx.fillRect(x0, y0, w, h); }
+  if(!gpuLit){
+    ctx.fillStyle = v78pTint(S().tint, weather === 'nangnong' ? 'rgba(255,140,40,.12)' : weather === 'tuyet' || weather === 'baotuyet' ? 'rgba(255,255,255,.18)' : weather === 'suongmu' ? 'rgba(225,230,238,.5)' : null);
+    ctx.fillRect(x0, y0, w, h);
+    if(d > 0 && !v25Dark(d)){ ctx.fillStyle = `rgba(12,18,48,${d})`; ctx.fillRect(x0, y0, w, h); }
+  }
   const z = V46.ZI.harbor, beamA = Math.max(.07, d*.9, weather === 'suongmu' ? .5 : 0, isStorm() ? .35 : 0);
   if(v26Beam(beamA)){ const lx = LIGHTHOUSE[0] + z.d[0], ly = z.d[1] - LIGHTHOUSE[1] - 206; ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const la = v47wLhAng(); [la, la + Math.PI].forEach((ang, k) => { if(k === 1 && pirate) return; const L = 2600, sp = .2, g = ctx.createRadialGradient(lx, ly, 10, lx, ly, L);
@@ -139,6 +151,7 @@ function v46Render(dt){
   v47wWorld(VBn);   // v47: tàu vòng quanh đảo + chợ phố người chơi
   try { v46DrawGuide(); } catch(e){}
   try { drawParticles(dt); } catch(e){} try { drawMapClouds(); } catch(e){}
+  if(typeof v78wMidPass === 'function'){ try { v78wMidPass(VBn, dt); } catch(e){ console.warn('v78w mid', e); } }
   try { v46Lighting(VBn); } catch(e){ console.warn('v46 light', e); }
   try { v46WithNew(drawLabels); } catch(e){ console.warn('v46 labels', e); }
 }
