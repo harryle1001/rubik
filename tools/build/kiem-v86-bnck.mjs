@@ -200,15 +200,23 @@ async function run() {
     await page.evaluate(() => window.__dbg(`v86nVao('nha-2-tang-t2.tmj')`));
     await sleep(450);
     await page.screenshot({ path: path.join(OUT, 'v86n-phongngu.png') });
-    const nguCheck = await page.evaluate(() => window.__dbg(`(() => {
-      const hasGiuong = !!(V86N.cur && V86N.cur.m && V86N.cur.m.diem.some(d => d.loai === 'giuong'));
-      const lbl = v86nDiemLabel({loai:'giuong'});
-      v86dDoiSuc(-40, 'test-bed');
-      const sucBefore = v86dSuc();
-      const dayBefore = v86lHom().i;
-      v86nThucHienDiem({loai:'giuong'});
-      return { hasGiuong, lbl, sucBefore, sucAfter: v86dSuc(), dayBefore, dayAfter: v86lHom().i };
-    })()`));
+    const nguCheck = await page.evaluate(async () => {
+      const r1 = window.__dbg(`(() => {
+        const hasGiuong = !!(V86N.cur && V86N.cur.m && V86N.cur.m.diem.some(d => d.loai === 'giuong'));
+        const lbl = v86nDiemLabel({loai:'giuong'});
+        if (typeof V86D_NGU_TU === 'number' && typeof clock === 'number' && clock < V86D_NGU_TU) clock = V86D_NGU_TU + 15;
+        v86dDoiSuc(-40, 'test-bed');
+        const sucBefore = v86dSuc();
+        const dayBefore = v86lHom().i;
+        v86nThucHienDiem({loai:'giuong'});
+        return { hasGiuong, lbl, sucBefore, dayBefore };
+      })()`);
+      await new Promise(r => setTimeout(r, 900));
+      const r2 = window.__dbg(`(() => ({ sucAfter: v86dSuc(), dayAfter: v86lHom().i }))()`);
+      try { document.querySelectorAll('#v86dMan .v86dBtn, #v86dMan').forEach(e => e.click && e.click()); } catch {}
+      try { const man = document.getElementById('v86dMan'); if (man) man.remove(); if (typeof V86D === 'object') V86D.busy = false; } catch {}
+      return { ...r1, ...r2 };
+    });
     await sleep(250);
     const bepOk = !!(bepCheck.hasBep && bepCheck.lbl === '🍳 Nấu ăn' && bepCheck.cookOpen);
     const nguOk = !!(nguCheck.hasGiuong && nguCheck.lbl === '🛏️ Đi ngủ tới sáng' && nguCheck.sucAfter > nguCheck.sucBefore);
@@ -413,12 +421,17 @@ async function run() {
     // Kiểm tra trừ 1 Thang dây khi vượt cửa tầng khoá (tầng 4 -> tầng 5)
     await page.evaluate(() => window.__dbg(`v86kVao(4)`));
     await sleep(350);
-    const ladderCheck = await page.evaluate(() => window.__dbg(`(() => {
-      v85bThem('thang-day', 1, 1);
-      const before = v86kCo('thang-day');
-      v86kThucHienNear({kind:'diem', d:{loai:'loi-ra'}});
-      return { before, after: v86kCo('thang-day'), newTang: V86K_RT.cur && V86K_RT.cur.tang, unlocked4: !!v86kS().giai[4] };
-    })()`));
+    const ladderCheck = await page.evaluate(async () => {
+      const a = window.__dbg(`(() => {
+        v85bThem('thang-day', 1, 1);
+        const before = v86kCo('thang-day');
+        v86kThucHienNear({kind:'diem', d:{loai:'loi-ra'}});
+        return { before, after: v86kCo('thang-day'), unlocked4: !!v86kS().giai[4] };
+      })()`);
+      await new Promise(r => setTimeout(r, 450));
+      const newTang = window.__dbg(`V86K_RT.cur && V86K_RT.cur.tang`);
+      return { ...a, newTang };
+    });
     await sleep(300);
 
     await page.evaluate(() => window.__dbg(`v86kVao(21)`));
