@@ -48,6 +48,8 @@ function v78pHtml(el, v){ if(!el) return; const m = V78P_HTML || (V78P_HTML = ne
 const V78P_PICK = 'truong-v78p-gfx-pick';
 function v78pReady(now){
   if(typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible){ V78P.t0 = 0; return false; }
+  const mob = typeof V32 === 'object' && V32.phone && !(typeof V25 === 'object' && V25.pin);
+  if(mob){ V78P.warm = 2000; V78P.win = 2500; }
   if(!V78P.t0) V78P.t0 = now; return now - V78P.t0 > V78P.warm;
 }
 function v78pGfxInit(){

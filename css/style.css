@@ -238,7 +238,7 @@ a.link:focus-visible{outline:3px solid var(--cube-y);outline-offset:2px}
 @keyframes popIn{0%{opacity:0;transform:translateY(18px) scale(.96)}100%{opacity:1;transform:none}}
 .login{display:flex;flex-direction:column;gap:10px}
 .fld{display:flex;flex-direction:column;gap:4px;font-size:18px;color:var(--muted)}
-.fld input,.fld select,#libQ,#libCat,#libLang,#labAlg,#lbText{font-family:var(--f-body);font-size:19px;background:var(--ink);color:var(--text);border:2px solid var(--line);padding:6px 10px;min-height:40px;max-width:100%}
+.fld input,.fld select,#libQ,#libCat,#libLang,#labAlg,#lbText{font-family:var(--f-body);font-size:19px;background:var(--ink);color:var(--text);border:2px solid var(--line);padding:6px 10px;min-height:44px;max-width:100%}
 #libQ{flex:1 1 220px}
 .creator{display:flex;gap:16px;flex-wrap:wrap}
 #crPrev{flex:0 0 220px;align-self:flex-start;width:220px;max-width:100%;height:auto;aspect-ratio:220/240;border:2px solid var(--line);image-rendering:pixelated}

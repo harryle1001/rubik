@@ -87,7 +87,8 @@ function v25Dark(d){
   const noGpu = !(typeof V78W === 'object' && V78W.on);
   const lo = V25.low || (typeof V70F === 'object' && V70F.q <= 1);
   if(noGpu && lo){
-    v25Collect(dk1);
+    V25._cf = ((V25._cf || 0) + 1) & 3;
+    if(V25._cf === 1 || V25.n === 0) v25Collect(dk1);
     const s = DPR*cam.z, ox = DPR*(cw/2 - cam.x*cam.z), oy = DPR*(ch/2 - cam.y*cam.z), nyS = Math.max(0, NY*s + oy);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = `rgba(12,16,44,${Math.min(.54, dk*.92).toFixed(3)})`;
@@ -131,11 +132,21 @@ function v25Dark(d){
   return true;
 }
 function v25Lanterns(){
-  if(SETTINGS.lantern === false || !v25LanternTime()) return; const put = (X, Y, sw) => { ctx.save(); ctx.translate(X, Y); ctx.rotate(sw); ctx.drawImage(SPR.lantern, -6, 0, 12, 20); ctx.restore(); };
+  if(SETTINGS.lantern === false || !v25LanternTime()) return;
+  const fast = V25.low && !(typeof V78W === 'object' && V78W.on);
+  if(fast){
+    ctx.fillStyle = '#ffd54f';
+    agents.forEach(a => { if(!v25Holds(a) || !inVB(a.x, a.y)) return; const lx = down(a) ? a.x + a.dir*14 : a.x + a.dir*8, ly = down(a) ? a.y - 10 : a.y - 18; ctx.fillRect(lx - 3, ly - 4, 6, 9); });
+    npcs.forEach(n => { if(!npcShown(n) || n.y > 880 || !inVB(n.x, n.y)) return; ctx.fillRect(n.x + 5, n.y - 18, 6, 9); });
+    return;
+  }
+  const put = (X, Y, sw) => { ctx.save(); ctx.translate(X, Y); ctx.rotate(sw); ctx.drawImage(SPR.lantern, -6, 0, 12, 20); ctx.restore(); };
   agents.forEach(a => { if(!v25Holds(a) || !inVB(a.x, a.y)) return; if(down(a)) put(a.x + a.dir*14, a.y - 14, 0); else put(a.x + a.dir*8, a.y - 22, a.moving ? Math.sin(a.walk*1.3)*.25 : Math.sin(realT*1.5 + a.idx)*.05); });
   npcs.forEach(n => { if(!npcShown(n) || n.y > 880 || !inVB(n.x, n.y)) return; put(n.x + 8, n.y - 22, Math.sin(realT*2 + n.idx)*.08); });
 }
-function v25BikeLights(){ if(!v25LanternTime()) return; agents.forEach(a => { if(!v25Riding(a) || !inVB(a.x, a.y)) return; ctx.save(); ctx.translate(a.x + (a.dir < 0 ? -10 : 10), a.y - 28); ctx.rotate(Math.sin(realT*6 + (a.idx || 0))*.12); ctx.drawImage(SPR.lantern, -5, 0, 10, 17); ctx.restore(); }); }
+function v25BikeLights(){ if(!v25LanternTime()) return;
+  if(V25.low && !(typeof V78W === 'object' && V78W.on)){ ctx.fillStyle = '#ffd54f'; agents.forEach(a => { if(!v25Riding(a) || !inVB(a.x, a.y)) return; ctx.fillRect(a.x + (a.dir < 0 ? -13 : 7), a.y - 24, 6, 9); }); return; }
+  agents.forEach(a => { if(!v25Riding(a) || !inVB(a.x, a.y)) return; ctx.save(); ctx.translate(a.x + (a.dir < 0 ? -10 : 10), a.y - 28); ctx.rotate(Math.sin(realT*6 + (a.idx || 0))*.12); ctx.drawImage(SPR.lantern, -5, 0, 10, 17); ctx.restore(); }); }
 // ---------- 7. night fishing fleet ----------
 const FLEET = []; (function(){ for(let i=0;i<16;i++){ const c = i % 2, bx = c ? 6400 : 3100; FLEET.push({hx:bx + (Math.sin(i*12.9898)*.5)*900, hy:(c ? 1330 : 1230) + (Math.cos(i*78.233)*.5)*160, x:0, y:0, vis:0, ph:i*.9, bulbs:3 + (i % 4), dx:(i % 3 - 1)*.6}); } })();
 const FLEET_DOCK = [[1395, 975], [1460, 985], [1525, 978]];

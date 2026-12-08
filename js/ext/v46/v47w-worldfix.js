@@ -10,7 +10,7 @@ function v47wPatch(z){
   if(V47W.key !== k){ V47W.key = k; for(const id in V47W.pc){ const o = V47W.pc[id]; if(o) o.width = o.height = 0; } V47W.pc = {}; V47W.pcQ.length = 0; }
   let c = V47W.pc[z.id];
   if(c){ const qi = V47W.pcQ.indexOf(z.id); if(qi >= 0 && qi !== V47W.pcQ.length - 1){ V47W.pcQ.splice(qi, 1); V47W.pcQ.push(z.id); } return c; }
-  while(V47W.pcQ.length >= 16){ const ok = V47W.pcQ.shift(), old = V47W.pc[ok]; if(old) old.width = old.height = 0; delete V47W.pc[ok]; }
+  while(V47W.pcQ.length >= 28){ const ok = V47W.pcQ.shift(), old = V47W.pc[ok]; if(old) old.width = old.height = 0; delete V47W.pc[ok]; }
   const e = z.e, w = Math.ceil(e.x1 - e.x0), h = Math.ceil(e.y1 - e.y0); c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', {willReadFrequently:true});
   const src = (cv, sy0, sy1, oy) => { if(!cv) return; const ya = Math.max(e.y0, sy0), yb = Math.min(e.y1, sy1), xa = Math.max(0, e.x0), xb = Math.min(W, e.x1); if(yb <= ya || xb <= xa) return; g.drawImage(cv, xa, ya - oy, xb - xa, yb - ya, xa - e.x0, ya - e.y0, xb - xa, yb - ya); };
@@ -67,12 +67,20 @@ function v47wPed(g, x, y, p, t){
 function v47wStreet(VBn){
   const B = v47wBand(); if(!B) return; if(B.x1 < VBn.x0 - 200 || B.x0 > VBn.x1 + 200 || B.y1 < VBn.y0 - 400 || B.y0 > VBn.y1 + 400) return;
   if(cam.z < .3) v47wFarHouses(ctx, cam.z < .12);
-  // cobbled market lane
-  ctx.fillStyle = season === 'dong' ? '#d9d4ca' : '#d8c8a0'; ctx.fillRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0);
-  ctx.fillStyle = 'rgba(0,0,0,.07)'; for(let y = B.y0 + 8; y < B.y1; y += 24) for(let x = B.x0 + ((y/24) % 2)*20; x < B.x1; x += 40) ctx.fillRect(x, y, 18, 10);
+  // cobbled market lane + static stalls (cached per season)
+  const lw = Math.ceil(B.x1 - B.x0), lh = Math.ceil(B.y1 - B.y0), pad = 40;
+  if(!V47W.laneCv || V47W.laneKey !== season){
+    V47W.laneKey = season;
+    const cv = V47W.laneCv || (V47W.laneCv = document.createElement('canvas')); cv.width = lw; cv.height = lh + pad;
+    const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.translate(-B.x0, -B.y0 + pad);
+    g.fillStyle = season === 'dong' ? '#d9d4ca' : '#d8c8a0'; g.fillRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0);
+    g.fillStyle = 'rgba(0,0,0,.07)'; for(let y = B.y0 + 8; y < B.y1; y += 24) for(let x = B.x0 + ((y/24) % 2)*20; x < B.x1; x += 40) g.fillRect(x, y, 18, 10);
+    V47W.stalls.forEach(s => v47wStall(g, s));
+  }
+  ctx.drawImage(V47W.laneCv, B.x0, B.y0 - pad);
   if(cam.z < .12) return;
-  const sp = V47W.stalls.map(s => ({y:s.y, f:() => v47wStall(ctx, s)})), L = B.x1 - B.x0 - 40;
-  V47W.ped.forEach((p, i) => { let u = (p.o*L*2 + realT*p.sp) % (2*L), dir = 1; if(u > L){ u = 2*L - u; dir = -1; }
+  const sp = [], L = B.x1 - B.x0 - 40;
+  V47W.ped.forEach((p, i) => { let u = (p.o*L*2 + realT*p.sp) % (2*L); if(u > L) u = 2*L - u;
     const y = p.lane === 3 ? V47W.stalls[i % 5].y + 26 : B.y0 + 84 + p.lane*26, x = p.lane === 3 ? V47W.stalls[i % 5].x + Math.sin(realT*.7 + i)*14 : B.x0 + 20 + u;
     sp.push({y, f:() => v47wPed(ctx, x, y, p, p.lane === 3 ? 0 : realT + i)}); });
   sp.sort((a, b) => a.y - b.y).forEach(s => { try { s.f(); } catch(e){} });

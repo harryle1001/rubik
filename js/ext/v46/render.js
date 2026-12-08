@@ -22,7 +22,7 @@ function v46ZoneCache(z, force){
     return c;
   }
   if(!c){
-    while(V46ZC_Q.length >= 16){ const ok = V46ZC_Q.shift(), old = V46ZC[ok]; if(old && old.cv) old.cv.width = old.cv.height = 0; delete V46ZC[ok]; }
+    while(V46ZC_Q.length >= 28){ const ok = V46ZC_Q.shift(), old = V46ZC[ok]; if(old && old.cv) old.cv.width = old.cv.height = 0; delete V46ZC[ok]; }
     c = V46ZC[z.id] = {cv:document.createElement('canvas'), t:0}; c.cv.width = w; c.cv.height = h;
     V46ZC_Q.push(z.id);
   }
@@ -42,8 +42,8 @@ function v46ZoneContent(z, dt, withLife){
   if(z.o.x >= 2636 && z.o.y >= 0){ try { drawForestDyn(); } catch(e){} }
   if(!withLife) return;
   const sp = [], far = cam.z < .3;
-  TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); });
-  FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
+  if(VB.x1 > 0 && VB.x0 < 2636 && VB.y1 > 0 && VB.y0 < 790) TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); });
+  if(VB.x1 >= 2636 && VB.y1 >= 0) FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
   agents.forEach(a => { if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
   npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); });
   if(id === 'attend' && season === 'dong') sp.push({y:452, f:drawXmasTree});
@@ -104,8 +104,8 @@ function v46Shore(VBn){
       if(!v46In(z, x, y)) pts.push([a, ca, sa, x, y]); }
     V46._shore = pts;
   }
-  const pts = V46._shore; ctx.fillStyle = 'rgba(255,255,255,.7)';
-  for(let i = 0; i < pts.length; i++){ const p = pts[i], x = p[3], y = p[4];
+  const pts = V46._shore, step = (typeof V25 === 'object' && V25.low) ? 2 : 1; ctx.fillStyle = 'rgba(255,255,255,.7)';
+  for(let i = 0; i < pts.length; i += step){ const p = pts[i], x = p[3], y = p[4];
     if(x < VBn.x0 || x > VBn.x1 || y < VBn.y0 || y > VBn.y1) continue;
     const a = p[0], o = Math.sin(a*60 + realT*1.6)*amp*.5 + Math.sin(a*170 - realT)*2; ctx.fillRect(x + p[1]*o - 5, y + p[2]*o - 1, 10, 3); }
 }

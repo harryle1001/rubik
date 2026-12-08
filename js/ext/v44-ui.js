@@ -85,7 +85,7 @@ function v44Hud(){
   const lamp = document.createElement('button'); lamp.type = 'button'; lamp.id = 'v44Lamp'; lamp.className = 'v41b'; lamp.setAttribute('aria-label', 'Cầm hoặc cất đèn dầu'); lamp.innerHTML = '<span class="ic">🏮</span><small>Lamp</small>';
   const sync = () => { const on = SETTINGS.lantern !== false; lamp.classList.toggle('on', on); lamp.setAttribute('aria-pressed', on); lamp.querySelector('small').textContent = on ? 'Lamp on' : 'Lamp'; };
   lamp.onclick = e => { e.stopPropagation(); SETTINGS.lantern = SETTINGS.lantern === false; try { setSave(); } catch(err){} sync(); toast(SETTINGS.lantern ? '🏮 Đã cầm đèn dầu (sáng khi trời tối)' : 'Đã cất đèn dầu'); };
-  const add = () => { const col = $('#v41Col'); if(!col){ setTimeout(add, 500); return; } col.prepend(lamp); sync(); };
+  const add = () => { const col = $('#v41Col'); if(!col){ setTimeout(add, 500); return; } col.prepend(lamp); sync(); if(typeof v75uFabPos === 'function') v75uFabPos(); };
   add();
   setInterval(() => { const P = PLAYER, f = $('#v41Fly'), b = $('#v41Boat'); if(f){ const v = !(P && P.v16fly); if(f.hidden !== v) f.hidden = v; } if(b){ const v = !(P && P.boat); if(b.hidden !== v) b.hidden = v; } }, 300);
 }

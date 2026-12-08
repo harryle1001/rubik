@@ -74,8 +74,9 @@ function v80aPrep(g, x0, y0, w, h, lod){
   const cv = g.canvas, px0 = Math.max(0, Math.floor(a*x0 + M.e)), py0 = Math.max(0, Math.floor(a*y0 + M.f));
   const px1 = Math.min(cv.width, Math.ceil(a*(x0 + w) + M.e)), py1 = Math.min(cv.height, Math.ceil(a*(y0 + h) + M.f)), W = px1 - px0, H = py1 - py0;
   if(W < 2 || H < 2) return null;
-  const S = {g, M:[M.a, M.b, M.c, M.d, M.e, M.f], a, inv:1/a, px0, py0, W, H, y:0, x0, y0, w, h, lod, mode:new Int32Array(7), ramps:[], texs:[], bases:[], ns:[], dz0:new Int32Array(7), dz1:new Float32Array(7),
-    texOn:a >= .4, dong:season === 'dong', se:season, WZ:v80aWaterZones(x0, y0, w, h), pr:null, colW:new Int32Array(W), colC:new Int32Array(W)};
+  const fast = (typeof V32 === 'object' && V32.phone && typeof V25 === 'object' && !V25.pin && V25.low) ? 1 : 0;
+  const S = {g, M:[M.a, M.b, M.c, M.d, M.e, M.f], a, inv:1/a, px0, py0, W, H, y:0, x0, y0, w, h, lod, fast, mode:new Int32Array(7), ramps:[], texs:[], bases:[], ns:[], dz0:new Int32Array(7), dz1:new Float32Array(7),
+    texOn:!fast && a >= .4, dong:season === 'dong', se:season, WZ:v80aWaterZones(x0, y0, w, h), pr:null, colW:new Int32Array(W), colC:new Int32Array(W)};
   const ref = v80aRefs();
   for(let m = 1; m < 7; m++){
     S.mode[m] = ref[m]; const r = v80aRampOf(m); S.ramps[m] = V80A.rampU[r]; S.ns[m] = S.ramps[m].length; S.bases[m] = V80A_MAP.BASE[r]; S.texs[m] = V80A.tex[v80aTexOf(m)]; S.dz0[m] = V80A_DZ[m][0]; S.dz1[m] = 1/V80A_DZ[m][1]; }
@@ -94,10 +95,10 @@ function v80aStrip(S, rows){
   const im = g.getImageData(S.px0, S.py0 + ra, W, RH), u = new Uint32Array(im.data.buffer);
   if(!V80A.lv || V80A.lv.length < N) V80A.lv = new Uint16Array(Math.max(N, 512*72));
   const lv = V80A.lv, lut = V80A.lut; for(let i = 0; i < N; i++){ const p = u[i]; lv[i] = lut[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]; }
-  let lvx = lv; if(S.a >= .4 && S.WZ){   // chỉ uốn ở ô có nước (biển, hồ); đường mòn hẹp giữa đảo giữ nguyên
+  let lvx = lv; if(!S.fast && S.a >= .4 && S.WZ){   // chỉ uốn ở ô có nước (biển, hồ); đường mòn hẹp giữa đảo giữ nguyên
     if(!V80A.lw || V80A.lw.length < N) V80A.lw = new Uint16Array(V80A.lv.length); v80aWarp(S, lv, V80A.lw, ra, RH); lvx = V80A.lw; }
   const {mode, ramps, texs, bases, ns, dz0, dz1, texOn, dong, WZ, pr, colW, colC, inv} = S, PU = V80A.palU, near = V80A.near, e = S.M[4], f = S.M[5], px0 = S.px0, py0 = S.py0;
-  const PR = V80A.prof, G = V80A_GRASS, edgeOn = S.a >= .4, palK = V80A.palK;
+  const PR = V80A.prof, G = V80A_GRASS, edgeOn = !S.fast && S.a >= .4, palK = V80A.palK;
   for(let y = y0 - ra; y < y1 - ra; y++){
     const wy = Math.floor((py0 + ra + y + .5 - f)*inv), ty = (wy & 31)*32, cyh = ((wy >> 5)*19349663) | 0, row = y*W, top = y > 0, bot = y < RH - 1;
     const pRow = pr && wy >= pr.y0 && wy < pr.y1;
@@ -248,7 +249,7 @@ function v80aToGpu(sc){
 function v80aRun(J){
   try {
     while(!J.done && V80A.spent < V80A.budget){ const t = performance.now();
-      if(v80aStrip(J, 32)) v80aFinish(J);
+      if(v80aStrip(J, 16)) v80aFinish(J);
       V80A.spent += performance.now() - t; }
   } catch(e){ J.done = true; if(!V80A.warned3){ V80A.warned3 = 1; console.warn('v80a run', e); } }
 }
@@ -262,6 +263,11 @@ function v80aTileWrap(t0){
     let J = V80A.jobs.get(key);
     if(J && (J.map !== M || J.se !== season)){ v80aDrop(key, J); J = null; }
     if(J){ v80aRun(J); if(!J.done) return null; V80A.jobs.delete(key); M.set(i + ',' + j, J.c); return J.c; }
+    if(V80A.jobs.size >= 3){
+      const ok = V80A.jobs.keys().next().value, OJ = V80A.jobs.get(ok);
+      if(OJ){ v80aRun(OJ); if(OJ.done){ V80A.jobs.delete(ok); OJ.map.set(OJ.ij, OJ.c); } }
+      return null;
+    }
     V80A.defer = true; V80A.newJob = null; let c;
     try { c = t0.apply(this, arguments); } finally { V80A.defer = false; }
     const N = V80A.newJob; V80A.newJob = null;
@@ -275,15 +281,15 @@ function v80aTileWrap(t0){
 // chạy dần các ô đang chờ lúc trình duyệt rảnh (ngoài khung hình) → ô thường đã xong trước khi lọt vào màn hình
 function v80aIdle(dl){
   try {
-    if(V80A.ok && V80A.jobs.size){ const t0 = performance.now(); for(const [key, J] of V80A.jobs){ const M = J.lod ? V46T.L1 : V46T.L0;
+    if(V80A.ok && V80A.jobs.size){ const t0 = performance.now(), mob = typeof V32 === 'object' && V32.phone; for(const [key, J] of V80A.jobs){ const M = J.lod ? V46T.L1 : V46T.L0;
         if(J.map !== M || J.se !== season){ v80aDrop(key, J); continue; }
-        while(!J.done && dl.timeRemaining() > 3 && performance.now() - t0 < 4){ if(v80aStrip(J, 32)) v80aFinish(J); }
+        while(!J.done && dl.timeRemaining() > 3 && performance.now() - t0 < 2.5){ if(v80aStrip(J, 16)) v80aFinish(J); if(mob) break; }
         if(J.done){ V80A.jobs.delete(key); M.set(J.ij, J.c); }
-        if(dl.timeRemaining() <= 3 || performance.now() - t0 >= 4) break; } }
+        if(mob || dl.timeRemaining() <= 3 || performance.now() - t0 >= 2.5) break; } }
   } catch(e){ console.warn('v80a idle', e); }
   v80aIdleArm();
 }
-function v80aIdleArm(){ if(typeof requestIdleCallback === 'function') requestIdleCallback(v80aIdle, {timeout:400}); else setTimeout(() => v80aIdle({timeRemaining:() => 5}), 60); }
+function v80aIdleArm(){ if(typeof requestIdleCallback === 'function') requestIdleCallback(v80aIdle, {timeout:120}); else setTimeout(() => v80aIdle({timeRemaining:() => 4}), 60); }
 function v80aFinish(J){ const M = J.g.getTransform(); J.g.setTransform(J.M[0], J.M[1], J.M[2], J.M[3], J.M[4], J.M[5]); v80aProps(J.g, (J.it || []).concat(J.extra).sort((p, q) => p[0] - q[0])); J.g.setTransform(M); if(J.g.canvas && J.g.canvas._v80aSc) J.c = v80aToGpu(J.g.canvas); J.done = true; V80A.n++; }
 // cây cũ trong các khu (drawTree / drawPine của map.js, ảnh CC0 của v64s/v65c) → cây atlas cùng nét
 function v80aTreeHook(){
