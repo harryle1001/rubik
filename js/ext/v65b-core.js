@@ -71,7 +71,7 @@ function v65bInit(){
   const zc0 = v46ZoneContent; v46ZoneContent = function(z, dt, withLife){
     const on = v65bOn() && V65B.ID[z.id], prev = V65B.cur; V65B.cur = on ? z.id : null;
     try { return zc0(z, dt, withLife); } finally { V65B.cur = prev;
-      if(on && (!withLife || cam.z < .3)){ try { v65bSprList(z.id).filter(v65bSprVis).sort((a, b) => a.base - b.base).forEach(v65bSprDraw); } catch(e){} } } };
+      if(on && (!withLife || (cam.z < .3 && !(typeof v46GetHlod === 'function' && v46GetHlod(z))))){ try { v65bSprList(z.id).filter(v65bSprVis).sort((a, b) => a.base - b.base).forEach(v65bSprDraw); } catch(e){} } } };
   const es0 = extSprites; extSprites = function(sp){ es0(sp); const id = V65B.cur; if(!id) return;
     for(const s of v65bSprList(id)) if(v65bSprVis(s)) sp.push({y:s.base, f:() => v65bSprDraw(s)}); };
   // cây kiểu cũ trong khu → cây NA (dùng cờ v64s)

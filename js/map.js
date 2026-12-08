@@ -528,6 +528,7 @@ function drawLion(a, by){
   rect('#f4f4f4', a.dir*2 - 10, -20 + by + flap, 20, 4); rect('#2fbf71', a.dir*2 - 3, -46 + by + flap, 6, 6);
 }
 function drawBody(a, swim){
+  if(v46LodMid() && a && !a.lion){ drawPersonLodAt(a, 0, 0, swim); return; }
   const ph = a.moving ? Math.floor(a.walk*1.5) % 6 : 0, st = a.moving ? (Math.floor(a.walk) % 2) : 0, lA = a.moving ? [0,1,2,2,1,0][ph] : 0, lB = a.moving ? [2,1,0,0,1,2][ph] : 0, aw = a.moving ? [1,1,0,-1,-1,0][ph] : 0;
   const by = (swim ? -6 : 0) + (a.moving && (ph === 1 || ph === 4) ? -1 : 0);
   if(!swim){
@@ -577,10 +578,9 @@ function drawBody(a, swim){
 function v46LodMid(){
   return typeof V46 === 'object' && V46.on && !V46.sky && typeof cam === 'object' && cam.z >= .2 && cam.z < .55 && (typeof mainCtx !== 'undefined' ? ctx === mainCtx : (!V46.mainCtx || ctx === V46.mainCtx));
 }
-function drawPersonLod(a){
-  const x = Math.round(a.x), y = Math.round(a.y);
-  if(a.boat && !a.flying){
-    ctx.fillStyle = '#8a5a35'; ctx.fillRect(x - 10, y - 6, 20, 6);
+function drawPersonLodAt(a, x, y, swim){
+  if((a.boat && !a.flying) || swim){
+    if(a.boat && !a.flying){ ctx.fillStyle = '#8a5a35'; ctx.fillRect(x - 10, y - 6, 20, 6); }
     ctx.fillStyle = a.shirt || a.c || '#ef4b4b'; ctx.fillRect(x - 5, y - 17, 10, 11);
     ctx.fillStyle = a.skin || '#f1c9a5'; ctx.fillRect(x - 4, y - 25, 8, 8);
     return;
@@ -588,6 +588,9 @@ function drawPersonLod(a){
   ctx.fillStyle = a.pants || '#33507a'; ctx.fillRect(x - 4, y - 11, 8, 11);
   ctx.fillStyle = a.shirt || a.c || '#ef4b4b'; ctx.fillRect(x - 6, y - 22, 12, 12);
   ctx.fillStyle = a.skin || '#f1c9a5'; ctx.fillRect(x - 4, y - 31, 8, 9);
+}
+function drawPersonLod(a){
+  drawPersonLodAt(a, Math.round(a.x), Math.round(a.y), false);
 }
 function drawPerson(a){
   if(a.inSub || !a.visible) return;
