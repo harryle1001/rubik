@@ -2,12 +2,15 @@
 // Bản đóng gói (tools/build) thay js/data/books-text.js và js/data/piano-samples.js bằng
 // "let TEXT_GZ = null; let PIANO_B64 = null;" và để dữ liệu thật trong dist/*.json (window.V61L_BUILD).
 // Khi chạy từng file (dev / dự phòng) thì TEXT_GZ, PIANO_B64 đã có sẵn → các hàm bọc dưới đây không làm gì.
-const V61L = {p:{}, three:null, pl:0};
+const V61L = {p:{}, three:null, pl:0, exec:null};
 const V61L_THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 function v61lAsset(k){
   const B = window.V61L_BUILD, u = B && B.lazy && B.lazy[k];
   if(!u) return Promise.reject(new Error('v61l: thiếu ' + k));
-  return V61L.p[k] || (V61L.p[k] = fetch(u).then(r => { if(!r.ok) throw new Error(u + ' (' + r.status + ')'); return r.json(); }).catch(e => { V61L.p[k] = null; throw e; }));
+  return V61L.p[k] || (V61L.p[k] = fetch(u).then(r => {
+    if(!r.ok) throw new Error(u + ' (' + r.status + ')');
+    return /\.js(\?|$)/.test(u) ? r.text().then(src => V61L.exec ? V61L.exec(src, k) : (0, eval)(src)) : r.json();
+  }).catch(e => { V61L.p[k] = null; throw e; }));
 }
 function v61lThree(){
   if(typeof THREE !== 'undefined') return Promise.resolve();
@@ -62,8 +65,9 @@ function v61lInit(){
     // cache nền cũ (buildGround/buildNorth) dựng ở task riêng ngay sau khi font sẵn sàng, không dồn vào khung hình đầu
     try { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { try { v46CheckCaches(); } catch(e){} }, 0)); } catch(e){} }
   // sách lớn (thư viện): chỉ tải ~3 MB khi mở sách lần đầu
-  if(TEXT_GZ === null){ const o = loadTexts;
-    loadTexts = function(){ if(TEXT_GZ !== null) return o(); return v61lAsset('books').then(s => { TEXT_GZ = s; return o(); }, e => { console.warn('v61l books', e); return {}; }); }; }
+  if(TEXT_GZ === null && typeof loadTexts === 'function' && !loadTexts._v61l){ const o = loadTexts;
+    loadTexts = function(){ if(TEXT_GZ !== null) return o(); return v61lAsset('books').then(s => { TEXT_GZ = s; return o(); }, e => { console.warn('v61l books', e); return {}; }); };
+    loadTexts._v61l = 1; }
   // mẫu âm piano thật: chỉ tải ~1,6 MB khi mở đàn
   if(PIANO_B64 === null){ const o = loadPiano;
     loadPiano = function(){ if(PIANO_B64 !== null) return o(); if(PS.ready || PS.loading || V61L.pl) return; V61L.pl = 1;

@@ -91,6 +91,7 @@ function v50Shop(){
 }
 function v50HelpPanel(){ v50Panel('<h2>❓ Hướng dẫn <small>How to play</small></h2><ul class="v50how"><li>👆 <b>Kéo</b> ngón tay để đi lại.</li><li>✨ <b>Chạm</b> vào đâu đó để phóng phép bằng đũa đang cầm (thử bắn hình nộm 🎯 và thắp đèn 🏮).</li><li>🏷️ Lại gần một khu rồi bấm nút vàng để vào: 7 mini game, Tiệm Đũa, Tủ Áo Choàng.</li><li>🕯️ Vào Đại Sảnh để chọn 1 trong 6 nhà màu Rubik.</li><li>🌀 Cổng xanh ở cuối đường để về trường chính.</li><li>💛 Phép thuật ở đây chỉ để luyện tập và làm điều tốt – không bao giờ dùng để làm đau ai.</li></ul>'); }
 
+// @v74l-chunk-split
 // ---------- cổng phép trong Đại sảnh (thế giới chính) ----------
 function v50PortalAt(){ const H = typeof v48cHall === 'function' ? v48cHall() : null; if(!H) return null; return [H.n.x1 - 34, H.door[1] - 60]; }
 function v50PortalDraw(VBn){
@@ -106,11 +107,11 @@ function v50PortalTick(){
   if(V50.open || typeof V46 === 'undefined' || !V46.on || V46.sky || typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible) { v50PBtn(false); return; } const P = v50PortalAt(); if(!P){ v50PBtn(false); return; }
   const pp = v46Pos(PLAYER), d = Math.hypot(pp[0] - P[0], pp[1] - (P[1] - 10)); v50PBtn(d < 90);
 }
-function v50PBtn(on){ let b = document.getElementById('v50Enter'); if(!b){ if(!on) return; b = v50El('button', '', '🌀 Vào Học viện Phép thuật <small>Spellcraft Academy</small>'); b.type = 'button'; b.id = 'v50Enter'; b.onclick = () => v50Open(); (document.getElementById('stage') || document.body).appendChild(b); } b.hidden = !on; }
+function v50PBtn(on){ let b = document.getElementById('v50Enter'); if(!b){ if(!on) return; b = document.createElement('button'); b.innerHTML = '🌀 Vào Học viện Phép thuật <small>Spellcraft Academy</small>'; b.type = 'button'; b.id = 'v50Enter'; b.onclick = () => v50Open(); (document.getElementById('stage') || document.body).appendChild(b); } b.hidden = !on; }
 
 // ---------- khởi động ----------
 function v50Init(){
-  v50WandImg();
+  if(typeof v50WandImg === 'function') v50WandImg();
   // vẽ cổng phép sau lâu đài v48
   if(typeof v47wWorld === 'function'){ const w0 = v47wWorld; v47wWorld = function(VBn){ w0(VBn); try { v50PortalDraw(VBn); } catch(e){ console.warn('v50 portal', e); } }; }
   // áo choàng trên người chơi ở trường chính

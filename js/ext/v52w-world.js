@@ -33,6 +33,13 @@ function v52wSandW(a){ const B = V52W_L.beach, d = Math.abs(v52wAng(a - B.a)); r
 const v52wRnd = (s => () => (s = (s*16807) % 2147483647)/2147483647)(5201);
 function v52wPolar(x, y){ const dx = x - V46L.CX, dy = y - V46L.CY; return [Math.hypot(dx, dy), Math.atan2(dy, dx)]; }
 function v52wLand(x, y, m){ const [r, a] = v52wPolar(x, y); m = m || 0; return r > v52wRin(a) + 30 + m && r < v52wRout(a) - 40 - m; }
+function v52wPalm(g, t){ const x = t.x, y = t.y, s = t.s;
+  g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(x + 8, y + 2, 20*s, 6*s, 0, 0, Math.PI*2); g.fill();
+  g.fillStyle = '#8d6e4a'; for(let k = 0; k < 8; k++) g.fillRect(Math.round(x - 3 + k*1.2*s), Math.round(y - k*7*s - 6), 6, 7);
+  const tx = x + 10*s, ty = y - 60*s, lf = season === 'dong' ? '#7cb342' : '#43a047'; g.fillStyle = lf;
+  for(let k = 0; k < 6; k++){ const a = k/6*Math.PI*2 + .3; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + Math.cos(a)*24*s, ty + Math.sin(a)*12*s - 12*s, tx + Math.cos(a)*34*s, ty + Math.sin(a)*16*s + 4); g.lineTo(tx + Math.cos(a)*28*s, ty + Math.sin(a)*14*s + 6); g.closePath(); g.fill(); }
+  g.fillStyle = '#6d4c2e'; g.fillRect(tx - 4, ty - 2, 4, 4); g.fillRect(tx + 1, ty, 4, 4); }
+// @v74l-chunk-split
 
 // ---------- đường đi bộ hợp lệ trên đất liền / cầu ----------
 function v52wSegD(px, py, ax, ay, bx, by){ const dx = bx - ax, dy = by - ay, L = dx*dx + dy*dy, t = L ? Math.max(0, Math.min(1, ((px - ax)*dx + (py - ay)*dy)/L)) : 0; return Math.hypot(px - ax - dx*t, py - ay - dy*t); }
@@ -166,12 +173,6 @@ function v52wPaths(){
   return V52W.paths;
 }
 function v52wHex(c){ return c && c[0] === '#' && c.length === 7 ? c : '#4cae49'; }
-function v52wPalm(g, t){ const x = t.x, y = t.y, s = t.s;
-  g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(x + 8, y + 2, 20*s, 6*s, 0, 0, Math.PI*2); g.fill();
-  g.fillStyle = '#8d6e4a'; for(let k = 0; k < 8; k++) g.fillRect(Math.round(x - 3 + k*1.2*s), Math.round(y - k*7*s - 6), 6, 7);
-  const tx = x + 10*s, ty = y - 60*s, lf = season === 'dong' ? '#7cb342' : '#43a047'; g.fillStyle = lf;
-  for(let k = 0; k < 6; k++){ const a = k/6*Math.PI*2 + .3; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + Math.cos(a)*24*s, ty + Math.sin(a)*12*s - 12*s, tx + Math.cos(a)*34*s, ty + Math.sin(a)*16*s + 4); g.lineTo(tx + Math.cos(a)*28*s, ty + Math.sin(a)*14*s + 6); g.closePath(); g.fill(); }
-  g.fillStyle = '#6d4c2e'; g.fillRect(tx - 4, ty - 2, 4, 4); g.fillRect(tx + 1, ty, 4, 4); }
 function v52wRock(g, t){ const x = Math.round(t.x), y = Math.round(t.y), s = t.s; g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x - 14*s, y - 2, 28*s, 5);
   g.fillStyle = season === 'dong' ? '#cfd8dc' : '#90a4ae'; g.beginPath(); g.moveTo(x - 14*s, y); g.lineTo(x - 9*s, y - 14*s); g.lineTo(x + 4*s, y - 18*s); g.lineTo(x + 14*s, y - 6*s); g.lineTo(x + 12*s, y); g.closePath(); g.fill();
   g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x - 6*s, y - 14*s, 8*s, 3); }

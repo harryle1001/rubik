@@ -27,6 +27,7 @@ const jumpKey = () => pressed('Space') || pressed('Act') || pressed('ArrowUp') |
 const holdKey = () => KA() || KU() || ARC.ptr.down;
 function centerText(c, t, y, size, col){ c.textAlign = 'center'; c.font = `${size || 26}px Bungee, sans-serif`; c.fillStyle = col || '#ffd23f'; c.fillText(t, AW/2, y); c.textAlign = 'left'; }
 function startCount(s, dt){ if(s.cd > 0){ const p = Math.ceil(s.cd); s.cd -= dt; if(Math.ceil(s.cd) !== p) blipSfx(s.cd <= 0 ? 1320 : 660); return true; } return false; }
+// @v74l-chunk-split
 // ---------- sprint & hurdles ----------
 function runEvent(id, title, dist, hurdles, wr){
   return {title, opts:['Thi đấu'], help:`Bấm luân phiên trái, phải (hoặc ◀ ▶) thật nhanh để chạy${hurdles ? ', bấm Space hoặc lên để nhảy qua rào' : ''}. Kỷ lục thế giới ${wr} giây.`,

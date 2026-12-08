@@ -114,6 +114,7 @@ function v51tGEnd(G, r){
 }
 function v51tStarsBy(v, a, b){ return v >= a ? 3 : v >= b ? 2 : 1; }     // tiện ích: chỉ số càng cao càng tốt
 
+// @v74l-chunk-split
 // ---------- 5. khởi động (gọi từ extFinalInit trong main.js) ----------
 function v51tInit(){
   v51tWorldInit();

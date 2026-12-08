@@ -14,6 +14,7 @@ const V70E_ACT = {
   rubikbuoc:{type:'order', ic:'🧩', n:'Các bước giải Rubik', s:'Xếp đúng 6 bước của cách giải cơ bản', steps:['Dấu cộng trắng', 'Bốn góc trắng (xong tầng 1)', 'Tầng giữa (tầng 2)', 'Dấu cộng vàng', 'Đưa góc vàng về đúng chỗ', 'Xoay góc vàng — xong!'], fact:'Kỷ lục thế giới giải Rubik 3×3 chỉ khoảng 3 giây — nhưng ai cũng bắt đầu từ dấu cộng trắng!'},
   quiz:     {type:'quiz', ic:'❓', n:'Đố vui lễ hội', s:'Trả lời đúng 2/3 câu'}
 };
+// @v74l-chunk-split
 // câu đố (đáp án đúng luôn ở vị trí 0, được xáo khi hiện)
 const V70E_QZ = {
   tet:[['Tết Nguyên đán tính theo lịch nào?', ['Âm lịch', 'Dương lịch', 'Lịch tuần']], ['Bánh chưng có hình gì?', ['Hình vuông', 'Hình tròn', 'Hình tam giác']], ['Hoa đặc trưng ngày Tết ở miền Bắc?', ['Hoa đào', 'Hoa sen', 'Hoa hướng dương']], ['Lá dùng để gói bánh chưng?', ['Lá dong', 'Lá bàng', 'Lá sen']], ['Mâm ngũ quả có mấy loại quả?', ['5', '3', '8']]],

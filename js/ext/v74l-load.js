@@ -4,7 +4,187 @@
 // 2. Service worker báo có bản mới (index.html đổi) khi game còn ở màn chờ → tải lại ngay để chạy bản mới; nếu đã vào game thì để lần mở sau.
 // 3. Bộ nhớ ô nền (v72p giữ tới 72 + 40 ô 512² ≈ 117 MB): giới hạn theo navigator.deviceMemory, nhưng luôn đủ phủ màn hình hiện tại.
 //    Không vẽ thế giới (vào trong nhà, mini game toàn màn hình, hành tinh…) lâu → trả ô nền về, chỉ giữ ô quanh chỗ đang đứng.
-const V74L = {dm:0, tier:null, need:[0, 0], lastTile:0, lastTrim:0, cat:0, stat:{freed:0, trims:0, cat:0}};
+const V74L = {dm:0, tier:null, need:[0, 0], lastTile:0, lastTrim:0, cat:0, stat:{freed:0, trims:0, cat:0, chunks:[]}, chunks:{}, chunkP:{}};
+if(typeof V61L === 'object' && V61L) V61L.exec = src => eval(src);
+function v74lChunkReady(n){ const B = window.V61L_BUILD; return !(B && B.lazy && B.lazy['chunk-' + n]) || !!V74L.chunks[n]; }
+function v74lStream(n){
+  if(v74lChunkReady(n)) return Promise.resolve(true);
+  if(V74L.chunkP[n]) return V74L.chunkP[n];
+  return (V74L.chunkP[n] = v61lAsset('chunk-' + n).then(() => {
+    V74L.chunks[n] = true; V74L.stat.chunks.push(n); v74lAfterChunk(n); return true;
+  }, e => { V74L.chunkP[n] = null; console.warn('v74l chunk ' + n, e); return false; }));
+}
+function v74lAfterChunk(n){
+  if(n === 'mainland'){
+    try { if(typeof v52wInit === 'function') v52wInit(); } catch(e){ console.warn('v52w chunk init', e); }
+    try { if(typeof v68mMallInit === 'function') v68mMallInit(); } catch(e){}
+    try { if(typeof v68mBagInit === 'function') v68mBagInit(); } catch(e){}
+    try { if(typeof v65fRoomTrim === 'function' && typeof v52wsOpen === 'function' && !v52wsOpen._v65f){
+      const op0 = v52wsOpen; v52wsOpen = function(){ v65fReady(); return op0.apply(this, arguments); }; v52wsOpen._v65f = 1;
+      const rs0 = v52wsRoomScene; v52wsRoomScene = function(o){ const sc = rs0.apply(this, arguments); if(!sc || typeof sc.bg !== 'function') return sc; const bg0 = sc.bg; sc.bg = g => { bg0(g); if(v65fReady()) try { v65fRoomTrim(g, sc); } catch(e){} }; return sc; };
+    } } catch(e){}
+    try { if(typeof v55sBuildIsles === 'function' && typeof V55S === 'object' && V55S.on){ v55sBuildIsles(); v55sBuildLanes(); V55S.far = null; V55S.paths = null; } } catch(e){}
+    try { if(typeof v64pBuild === 'function' && typeof V64P === 'object' && V64P.ready){ v64pBuild(); v64pRebake(); } } catch(e){}
+    try { if(typeof V64M === 'object' && V64M.on){ V64M.key = ''; if(typeof v64mBuild === 'function') v64mBuild(); } } catch(e){}
+    try { if(typeof V46T === 'object'){ V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; } } catch(e){}
+    try { if(typeof MAP === 'object') MAP.places46 = null; } catch(e){}
+  } else if(n === 'books'){
+    try { if(typeof ext18Init === 'function') ext18Init(); } catch(e){}
+    try { if(typeof TEXT_GZ !== 'undefined' && TEXT_GZ === null && typeof loadTexts === 'function' && !loadTexts._v61l){
+      const o = loadTexts; loadTexts = function(){ if(TEXT_GZ !== null) return o(); return v61lAsset('books').then(s => { TEXT_GZ = s; return o(); }, e => { console.warn('v61l books', e); return {}; }); }; loadTexts._v61l = 1;
+    } } catch(e){}
+  } else if(n === 'levels'){
+    try { if(typeof v78lInit === 'function') v78lInit(); } catch(e){}
+  } else if(n === 'cave'){
+    try { if(typeof v86kInit === 'function') v86kInit(); } catch(e){}
+  } else if(n === 'v86data'){
+    try { if(typeof v86cRegisterItems === 'function') v86cRegisterItems(); } catch(e){}
+  } else if(n === 'sports'){
+    try { if(typeof v45SportsInit === 'function') v45SportsInit(); } catch(e){}
+  } else if(n === 'magic'){
+    try { if(typeof v50WandImg === 'function') v50WandImg(); } catch(e){}
+    try { if(typeof v51aMagicHooks === 'function') v51aMagicHooks(); } catch(e){}
+  } else if(n === 'arcade'){
+    try { if(typeof v45Lab === 'function') v45Lab(); } catch(e){}
+    try { if(typeof v45Rubik === 'function') v45Rubik(); } catch(e){}
+  } else if(n === 'fest'){
+    try { if(typeof v70eCss === 'function') v70eCss(); } catch(e){}
+  }
+}
+function v74lStreamCheck(){
+  if(typeof cam !== 'object' || typeof V46L !== 'object' || typeof V46 !== 'object' || !V46.on) return;
+  if(!v74lChunkReady('mainland') && !V74L.chunkP.mainland){
+    const r = Math.hypot(cam.x - V46L.CX, cam.y - V46L.CY);
+    const vr = Math.hypot(innerWidth || 800, innerHeight || 600)/(2*Math.max(.15, cam.z || 1));
+    let pr = 0; try { if(typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible && typeof v46Pos === 'function'){ const p = v46Pos(PLAYER); pr = Math.hypot(p[0] - V46L.CX, p[1] - V46L.CY); } } catch(e){}
+    if(r + vr > 5200 || cam.z < .45 || pr > 4600) v74lStream('mainland');
+  }
+  if(!v74lChunkReady('cave') && !V74L.chunkP.cave && typeof V86K_KHU === 'object'){
+    if(Math.hypot(cam.x - (V46L.CX + V86K_KHU.dx), cam.y - (V46L.CY + V86K_KHU.dy)) < 1100) v74lStream('cave');
+  }
+  if(!v74lChunkReady('magic') && !V74L.chunkP.magic && typeof v50PortalAt === 'function'){
+    try { const P = v50PortalAt(); if(P && Math.hypot(cam.x - P[0], cam.y - P[1]) < 450) v74lStream('magic'); } catch(e){}
+  }
+  if(!v74lChunkReady('tech') && !V74L.chunkP.tech && typeof v51tGeo === 'function'){
+    try { const G = v51tGeo(); if(G && Math.hypot(cam.x - G.cx, cam.y - G.cy) < 650) v74lStream('tech'); } catch(e){}
+  }
+  if(!v74lChunkReady('sea') && !V74L.chunkP.sea && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.boat){
+    v74lStream('sea');
+  }
+  if(!v74lChunkReady('house') && !V74L.chunkP.house && typeof V86D_CHO === 'object' && V86D_CHO.giuong){
+    if(Math.hypot(cam.x - (V46L.CX + V86D_CHO.giuong[0]), cam.y - (V46L.CY + V86D_CHO.giuong[1])) < 550) v74lStream('house');
+  }
+}
+function v74lStreamSetup(){
+  const B = window.V61L_BUILD, L = B && B.lazy; if(!L) return;
+  const wrap = (fnName, chunk, msg) => {
+    return function(){
+      const args = arguments;
+      if(msg) try { toast(msg); } catch(e){}
+      return v74lStream(chunk).then(() => { const fn = eval(fnName); return typeof fn === 'function' ? fn.apply(this, args) : undefined; });
+    };
+  };
+  if(L['chunk-mainland'] && !v74lChunkReady('mainland')){
+    v52wMallOpen = wrap('v52wMallOpen', 'mainland', 'Đang tải khu đất liền…');
+    v52wDevice = wrap('v52wDevice', 'mainland', 'Đang tải thiết bị…');
+    v52wsOpen = wrap('v52wsOpen', 'mainland', 'Đang tải cảnh trong nhà…');
+    v52wBagPanel = wrap('v52wBagPanel', 'mainland', 'Đang tải túi đồ…');
+    v52wHasDev = () => null; v52wRiverD = () => 1e9; v52wMainWalk = () => false; v52wOnBridge = () => false; v52wMoney = () => false;
+    v52wsClose = () => {}; v52wDevClose = () => {};
+    if(typeof openBigMap === 'function'){ const bm0 = openBigMap; openBigMap = function(){ v74lStream('mainland'); return bm0.apply(this, arguments); }; }
+    if(typeof goTo === 'function'){ const gt0 = goTo; goTo = function(x, y, z){ if(typeof V46L === 'object' && (Math.hypot(x - V46L.CX, y - V46L.CY) > 4600 || (z && z < .45))) v74lStream('mainland'); return gt0.apply(this, arguments); }; }
+  }
+  if(L['chunk-books'] && !v74lChunkReady('books')){
+    renderVnBooks = function(box, filter){
+      try { const c = $('#libCount'); if(c) c.textContent = 'Đang tải tủ sách…'; } catch(e){}
+      return v74lStream('books').then(() => { if(box) box.innerHTML = ''; return renderVnBooks(box, filter); });
+    };
+    openReader = function(id, meta){
+      try { showModal('mReader'); $('#rdTitle').textContent = 'Đang tải sách…'; $('#rdText').textContent = ''; $('#rdAuthor').textContent = ''; } catch(e){}
+      return v74lStream('books').then(() => openReader(id, meta));
+    };
+    openComic = wrap('openComic', 'books', 'Đang tải truyện tranh…');
+    loadTexts = () => v74lStream('books').then(() => loadTexts());
+    readerKey = () => false; comicKey = () => false;
+    if(typeof renderLib === 'function'){ const rl0 = renderLib; renderLib = function(){ v74lStream('books'); return rl0.apply(this, arguments); }; }
+  }
+  if(L['chunk-levels'] && !v74lChunkReady('levels')){
+    V78L = {on:false};
+    v78lBest = id => { try { return (PROF && PROF.v78l && PROF.v78l[id]) || null; } catch(e){ return null; } };
+    v78lStart = wrap('v78lStart', 'levels', 'Đang tải màn chơi…');
+    v78lPicker = wrap('v78lPicker', 'levels', 'Đang tải bảng màn chơi…');
+    if(typeof v78sMap === 'function'){ const sm0 = v78sMap; v78sMap = function(){ v74lStream('levels'); return sm0.apply(this, arguments); }; }
+  }
+  if(L['chunk-cave'] && !v74lChunkReady('cave')){
+    v86kMoChonTang = wrap('v86kMoChonTang', 'cave', 'Đang tải hang đá 21 tầng…');
+    v86kVao = wrap('v86kVao', 'cave', 'Đang tải hang đá 21 tầng…');
+    if(typeof v85ActNguon === 'function' && typeof V86K_KHU === 'object'){
+      v85ActNguon(() => (!v74lChunkReady('cave') && V86K_RT && V86K_RT.on && typeof V46L === 'object' && V46L.CX)
+        ? [{x:V46L.CX + V86K_KHU.dx, y:V46L.CY + V86K_KHU.dy + 16, r:68, kieu:'lam', ic:'⛏️', id:'v86k:hang', nhan:'Vào Hang đá Rubik', chay:() => v86kMoChonTang()}] : []);
+    }
+  }
+  if(L['chunk-v86data'] && !v74lChunkReady('v86data')){
+    [['v86bMo', 'Đang tải sổ bạn bè…'], ['v86bMoCanh', 'Đang tải cảnh truyện…'], ['v86cMo', 'Đang tải công thức chế tạo…'], ['v86lMoLich', 'Đang tải lịch…']].forEach(([fn, m]) => {
+      try { const orig = eval(fn); if(typeof orig === 'function'){
+        const w = function(){ const a = arguments; if(v74lChunkReady('v86data')) return orig.apply(this, a); try { toast(m); } catch(e){} return v74lStream('v86data').then(() => orig.apply(this, a)); };
+        eval(fn + ' = w');
+      } } catch(e){}
+    });
+    setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => v74lStream('v86data'), {timeout:10000}), 6000);
+  }
+  if((L['chunk-sports'] || L['chunk-arcade']) && typeof openArcade === 'function'){
+    const oa0 = openArcade;
+    openArcade = function(id, mode){
+      if((id === 'ski' || id === 'football' || id === 'tanks') && L['chunk-sports'] && !v74lChunkReady('sports')){
+        try { toast('Đang tải trò chơi thể thao…'); } catch(e){}
+        return v74lStream('sports').then(() => openArcade(id, mode));
+      }
+      if(!GAMES[id] && L['chunk-arcade'] && !v74lChunkReady('arcade')){
+        try { toast('Đang tải mini game…'); } catch(e){}
+        return v74lStream('arcade').then(() => openArcade(id, mode));
+      }
+      return oa0.apply(this, arguments);
+    };
+  }
+  if(L['chunk-arcade'] && !v74lChunkReady('arcade')){
+    openOlympics = wrap('openOlympics', 'arcade', 'Đang tải Thế vận hội…');
+    if(typeof openRubik === 'function'){ const or0 = openRubik; openRubik = function(){ const a = arguments; if(v74lChunkReady('arcade')) return or0.apply(this, a); return v74lStream('arcade').then(() => or0.apply(this, a)); }; }
+    setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => v74lStream('arcade'), {timeout:10000}), 8000);
+  }
+  if(L['chunk-house'] && !v74lChunkReady('house')){
+    v86nVao = wrap('v86nVao', 'house', 'Đang vào nhà…');
+    v86nMoNangCap = wrap('v86nMoNangCap', 'house', 'Đang tải nâng cấp nhà…');
+    v86nMoKinh = wrap('v86nMoKinh', 'house', 'Đang tải tiệm kính…');
+  }
+  if(L['chunk-cook'] && !v74lChunkReady('cook')){
+    V52LC = {open:false}; v52lcClose = () => {}; v52lcFinish = () => {};
+    v52lcOpen = wrap('v52lcOpen', 'cook', 'Đang tải bếp nấu ăn…');
+  }
+  if(L['chunk-fest'] && !v74lChunkReady('fest')){
+    v70eClose = () => {};
+    v70eOpen = wrap('v70eOpen', 'fest', 'Đang tải lễ hội & thành tựu…');
+  }
+  if(L['chunk-magic'] && !v74lChunkReady('magic')){
+    v50Open = wrap('v50Open', 'magic', 'Đang tải Học viện Phép thuật…');
+    v50GOpen = wrap('v50GOpen', 'magic', 'Đang tải trò chơi phép thuật…');
+    v51aOpen = wrap('v51aOpen', 'magic', 'Đang tải Phố Cầu Vồng…');
+    v50Close = () => {}; v51aClose = () => {};
+    v50Panel = () => {}; v51aPanel = () => {};
+  }
+  if(L['chunk-tech'] && !v74lChunkReady('tech')){
+    v51tOpen = wrap('v51tOpen', 'tech', 'Đang tải Trường Tin học…');
+    v51tGOpen = wrap('v51tGOpen', 'tech', 'Đang tải bài học Tin học…');
+    v51tCertShow = wrap('v51tCertShow', 'tech', 'Đang tải chứng chỉ…');
+    v51tClose = () => {}; v51tGClose = () => {}; v51tPanel = () => {};
+  }
+  if(L['chunk-sea'] && !v74lChunkReady('sea')){
+    v53sPirOpen = wrap('v53sPirOpen', 'sea', 'Đang tải thử thách Hải tặc…');
+    v53sFishOpen = wrap('v53sFishOpen', 'sea', 'Đang tải câu cá biển…');
+    v53sBookOpen = wrap('v53sBookOpen', 'sea', 'Đang tải sách cá biển…');
+    V53S_EXTRA = []; v53sAll = () => []; v53sFishDraw = () => {};
+  }
+  setInterval(() => { try { v74lStreamCheck(); } catch(e){} }, 250);
+}
 // danh mục sách
 function v74lCatReady(){ return typeof BOOKS === 'undefined' || BOOKS.length > 0; }
 function v74lCat(){
@@ -13,6 +193,8 @@ function v74lCat(){
   return v61lAsset('cat').then(d => {
     if(d && Array.isArray(d.BOOKS) && !BOOKS.length) BOOKS = d.BOOKS;
     if(d && Array.isArray(d.PICBOOKS) && !PICBOOKS.length) PICBOOKS = d.PICBOOKS;
+    if(d && Array.isArray(d.QBOOKS) && typeof QBOOKS !== 'undefined' && !QBOOKS.length) QBOOKS = d.QBOOKS;
+    if(d && Array.isArray(d.COMIC_PLOTS) && typeof COMIC_PLOTS !== 'undefined' && !COMIC_PLOTS.length) COMIC_PLOTS = d.COMIC_PLOTS;
     V74L.stat.cat = BOOKS.length;
     // ô chọn ngôn ngữ của thư viện (ext9Init dựng lúc BOOKS còn rỗng) — dựng lại y như gốc
     try { const ls = $('#libLang'); if(ls && ls.options.length <= 1) [...new Set(BOOKS.map(b => b[3]))].forEach(k => ls.appendChild(el('option', {value:k}, LANGS[k] || k))); } catch(e){}
@@ -76,6 +258,7 @@ function v74lInit(){
       v74lCat().then(ok => { try { if(ok && v74lCatReady() && !$('#mLib').hidden) r0(); } catch(e){} }); } return o; };
     // nạp sẵn lúc rảnh, sau khi màn đăng nhập đã hiện (không tranh băng thông với ảnh lúc mở game)
     setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => v74lCat(), {timeout:10000}), 12000); }
+  v74lStreamSetup();
   // bộ nhớ ô nền
   if(typeof V72P !== 'undefined' && V72P.cap && typeof v46Tile === 'function'){
     V74L.tier = v74lTier(); v74lCaps();

@@ -228,7 +228,7 @@ function v70eProfBtn(){
 function v70eInit(){
   if(V70E.on || /[?&]nov70e/.test(location.search)) return; V70E.on = true;
   const qd = /[?&]v70eDate=(\d{4}-\d\d-\d\d)/.exec(location.search); if(qd) v70eSetDate(qd[1]);
-  v70eCss(); v70eHooks();
+  if(typeof v70eCss === 'function') v70eCss(); v70eHooks();
   try { v70eWorldInit(); } catch(e){ console.warn('v70e world', e); }
   // mỗi 5 giây: mốc từ số liệu có sẵn (level, tiền, cá…); mỗi ngày mới: mời điểm danh một lần
   setInterval(() => { try { if(!v70eLogged()) return; const S0 = v70eState(); if(!S0.init){ S0.init = 1; const n0 = v70eCheck(true); if(n0) toast(`🏅 Em đã có sẵn ${n0} huy hiệu từ trước! Xem ở ☰ → Lễ hội & Thành tựu.`); } v70eCheck(); const d = v70eDay(); if(V70E.ckAsk !== d && !V70E.act && !v70eCkInfo().done && (typeof openModal === 'undefined' || !openModal) && !(V70E.panel && !V70E.panel.hidden) && performance.now() > 9000){ V70E.ckAsk = d; v70eOpen('ck'); } } catch(e){} }, 5000);

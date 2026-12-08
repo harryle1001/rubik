@@ -14,6 +14,7 @@ const clampV = (v, a, b) => Math.max(a, Math.min(b, v));
 const STU = () => students.map(s => s.name);
 
 const GAMES = {};
+// @v74l-chunk-start
 // ---------- FOOTBALL ----------
 GAMES.football = {
   title:'Bóng đá mini', opts:['Đấu với máy','2 người 1 máy'],
@@ -364,6 +365,7 @@ GAMES.race = {
   }
 };
 
+// @v74l-chunk-end
 function openArcade(id, opt){
   const G = GAMES[id]; if(!G) return;
   ARC.id = id; ARC.g = G; ARC.opt = opt != null ? opt : 0; ARC.code = {}; ARC.prev = {}; ARC.done = false;

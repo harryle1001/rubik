@@ -6,10 +6,10 @@
 //  • ảnh trong assets/: bảng băm nội dung dist/assets.<hash>.json (build.js tạo) → ảnh không đổi thì không bao giờ hỏi lại máy chủ,
 //    ảnh đổi nội dung thì khoá cache đổi theo → tải bản mới. Ảnh lạ (không có trong bảng): dùng cache, hỏi lại ở nền.
 //  • cài bản mới: nạp sẵn bản gói + trang + css; ảnh đã có trong cache HTTP thì chép sang (không tải lại).
-const VER = 'v61l-f888b9fe38';
-const PRE = ["dist/game.ba6ab2e6fa.js","dist/lazy.cc9ac356e8.json","dist/cat.3e417e9e52.json"];                 // bản gói hiện tại + dữ liệu nhỏ: nạp sẵn khi cài
+const VER = 'v61l-1613c5bbdb';
+const PRE = ["dist/game.ffdd9f1efb.js","dist/lazy.6e0632d197.json","dist/cat.3cf2807462.json"];                 // bản gói hiện tại + dữ liệu nhỏ: nạp sẵn khi cài
 const MAN = 'dist/assets.6d6ba56942.json';               // bảng băm ảnh/css (rỗng nếu thư mục không có assets/)
-const DIST = ["dist/game.ba6ab2e6fa.js","dist/piano.666dfec6ba.json","dist/cat.3e417e9e52.json","dist/books.ac53496e42.json","dist/lazy.cc9ac356e8.json"];               // mọi file dist/ của phiên bản này (bản gói + dữ liệu tải lười)
+const DIST = ["dist/game.ffdd9f1efb.js","dist/chunk-piano.bee20d8c02.js","dist/cat.3cf2807462.json","dist/books.ac53496e42.json","dist/chunk-arcade.5ba1f0a002.js","dist/chunk-books.3f42e2d176.js","dist/chunk-sports.b7c8826637.js","dist/chunk-magic.314f7bc31e.js","dist/chunk-tech.dfa4b34acd.js","dist/chunk-mainland.459f64f228.js","dist/chunk-cook.b8422c08e7.js","dist/chunk-sea.d15a681cd4.js","dist/chunk-fest.87c4421180.js","dist/chunk-levels.0c3f957619.js","dist/chunk-v86data.e73d9b0f48.js","dist/chunk-house.209427ac9e.js","dist/chunk-cave.36358cb0d9.js","dist/lazy.6e0632d197.json"];               // mọi file dist/ của phiên bản này (bản gói + dữ liệu tải lười)
 const IMM = 'v74l-imm', RT = 'v74l-rt', META = 'v74l-meta';
 const IMMUTABLE = [/\/dist\/[\w-]+\.[0-9a-f]{8,}\.(js|json)$/, /\/js\/vendor\//, /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\//, /^https:\/\/fonts\.gstatic\.com\//];
 const SWR = [/^https:\/\/fonts\.googleapis\.com\/css2?\?/];

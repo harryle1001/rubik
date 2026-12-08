@@ -54,6 +54,7 @@ var V86_VAT = Object.assign((typeof V86_VAT === 'object' && V86_VAT) || {}, {
   'vong-tay-ho-phach':  {id:'vong-tay-ho-phach',  ten:'Vòng tay hổ phách',     ic:'📿', ngan:'suutam', gia:68, mota:'Trang sức thủ công ấm áp tăng may mắn khi tìm đá quý.'},
   'la-ban-hang':        {id:'la-ban-hang',        ten:'La bàn dò mạch quặng',  ic:'🧭', ngan:'suutam', gia:89, mota:'Kim ngọc chỉ hướng mạch quặng quý và nút câu đố trong hang.'}
 });
+// @v74l-chunk-split
 
 const V86C_CT = [
   {

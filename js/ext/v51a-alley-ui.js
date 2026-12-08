@@ -220,6 +220,29 @@ function v51aQuestDraw(g, W, H, t, z, cam){
   if(tx > 20 && tx < W - 20){ const y = ty + Math.sin(t*5)*6; g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(tx - 14, y - 14); g.lineTo(tx + 14, y - 14); g.lineTo(tx, y + 6); g.closePath(); g.fill(); g.strokeStyle = '#1a1430'; g.lineWidth = 2; g.stroke(); g.font = '22px sans-serif'; g.textAlign = 'center'; g.fillText('✉️', tx, y - 30); }
   else { const r = tx < 20, ex = r ? 26 : W - 26, ey = Math.max(90, Math.min(H - 90, ty + 100*z)); g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(ex + (r ? -14 : 14), ey); g.lineTo(ex + (r ? 10 : -10), ey - 16); g.lineTo(ex + (r ? 10 : -10), ey + 16); g.closePath(); g.fill(); g.strokeStyle = '#1a1430'; g.lineWidth = 2; g.stroke(); }
 }
+function v51aAcadGate(g, z){ // vẽ cổng phố trong Học viện (toạ độ thế giới v50)
+  const x = 960, y = 984, t = performance.now()/1000; g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(x, y, 34, 7, 0, 0, 7); g.fill(); g.fillStyle = '#8a8698'; g.fillRect(x - 34, y - 50, 8, 50); g.fillRect(x + 26, y - 50, 8, 50);
+  for(let k = 0; k < 6; k++){ g.strokeStyle = V51A_RUBIK[k]; g.lineWidth = 3; g.beginPath(); g.arc(x, y - 50, 31 - k*3, Math.PI, 0); g.stroke(); }
+  g.save(); g.beginPath(); g.rect(x - 26, y - 50, 52, 50); g.clip(); g.globalCompositeOperation = 'lighter'; for(let k = 0; k < 3; k++){ g.strokeStyle = ['#ff8fc4', '#ffd23f', '#7fd3ff'][k]; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, y - 24, 8 + k*6, 12 + k*6, t*(k % 2 ? 1 : -1), 0, 5); g.stroke(); } g.restore();
+}
+function v51aMagicHooks(){
+  if(V51A._mhook) return; V51A._mhook = 1;
+  if(typeof v50Wardrobe === 'function'){ const w0 = v50Wardrobe; v50Wardrobe = function(){ const r = w0.apply(this, arguments); try { const st = v51aState(); document.querySelectorAll('#v50Pan [data-c]').forEach(b => { const i = +b.dataset.c; if(i >= 12 && !st.robes.includes(i - 12)) b.remove(); }); } catch(e){} return r; }; }
+  if(typeof V50_SPOTS !== 'undefined' && Array.isArray(V50_SPOTS) && !V50_SPOTS.some(s => s.id === 'alley')) V50_SPOTS.push({id:'alley', x:960, y:962, r:40, ic:'🌈', vi:'Phố Cầu Vồng Phép Thuật', en:'Rainbow Spell Lane'});
+  if(typeof v50Spot === 'function'){ const s0 = v50Spot; v50Spot = function(s){ if(s && s.id === 'alley'){ v50Close(); v51aOpen('academy'); return; } return s0.apply(this, arguments); }; }
+  if(typeof v50Draw === 'function'){ const d0 = v50Draw; v50Draw = function(dt){ d0(dt); try { const g = V50W.g, z = V50W.z, W = V50W.W, H = V50W.H, c = V50W.cam; g.setTransform(V50W.dpr*z, 0, 0, V50W.dpr*z, V50W.dpr*(W/2 - c.x*z), V50W.dpr*(H/2 - c.y*z)); v51aAcadGate(g, z); g.setTransform(V50W.dpr, 0, 0, V50W.dpr, 0, 0); } catch(e){} }; }
+  const BR = typeof V50_GAMES !== 'undefined' && V50_GAMES.broom; if(BR && !BR._v51a){ BR._v51a = 1; const u0 = BR.update; BR.help.push('🧹 Chổi mua ở 🌈 Phố Cầu Vồng hút sao từ xa hơn và cộng thêm điểm mỗi vòng.');
+    BR.update = function(G, dt){ const S = G.st, B = V51A_BROOMS[v51aState().broom] || V51A_BROOMS[0], px = V50G.W*.28; if(S.stars) S.stars.forEach(s => { if(!s.got && Math.hypot(s.x - px, s.y - S.y) < 34*B.mag) s.y += (S.y - s.y)*Math.min(1, dt*8); });
+      const p0 = S.pass || 0; u0.call(this, G, dt); if(S.pass > p0) G.score += B.bon; if(B.tr && Math.random() < .5*V50.q) v50P(px - 34, S.y + 6, -90 - Math.random()*40, (Math.random() - .5)*20, .6, 6, v50Glow(v51aBroomCol(B.tr, 0)), 0); };
+    BR.draw = function(G, g, W, H){ const S = G.st, night = G.mode === 1, t = performance.now()/1000; v50GSky(g, W, H, night, S.dist);
+      const mt = v50Mountains(); g.globalAlpha = .9; const mw = mt.width*(H*.55/mt.height); g.drawImage(mt, -((S.dist*.15) % mw), H*.45, mw, H*.55); g.drawImage(mt, mw - ((S.dist*.15) % mw), H*.45, mw, H*.55); g.globalAlpha = 1;
+      const cl = v50CloudImg(); g.globalAlpha = night ? .3 : .85; for(let i = 0; i < 5; i++){ const x = W - ((S.dist*(.3 + i*.08) + i*300) % (W + 200)); g.drawImage(cl, x, 40 + i*H*.12, 140, 52); } g.globalAlpha = 1;
+      S.rings.forEach(o => { g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 10; g.beginPath(); g.ellipse(o.x + 3, o.y + 3, o.r*.45, o.r, 0, 0, 7); g.stroke(); g.strokeStyle = o.done ? 'rgba(255,255,255,.4)' : o.c; g.lineWidth = 8; g.beginPath(); g.ellipse(o.x, o.y, o.r*.45, o.r, 0, 0, 7); g.stroke();
+        if(night){ g.globalCompositeOperation = 'lighter'; g.globalAlpha = .35; g.drawImage(v50Glow(o.c), o.x - o.r, o.y - o.r*1.2, o.r*2, o.r*2.4); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } });
+      S.stars.forEach(s => { g.drawImage(v50Shape('star', '#ffd23f'), s.x - 12, s.y - 12 + Math.sin(t*4 + s.x)*3, 24, 24); });
+      const px = W*.28, py = S.y, tilt = Math.max(-.4, Math.min(.4, S.vy/400)); g.save(); g.translate(px, py); g.rotate(tilt); g.scale(2, 2); v51aDrawBroom(g, v51aState().broom, 0, 0, 1, t); v50MeLook(); v50Person(g, 0, 1, Object.assign({}, V50W.me, {moving:false, dir:1}), t); g.restore(); }; }
+}
+// @v74l-chunk-split
 // ---------- cổng vào: trong Học viện + ở trường chính ----------
 function v51aGateAt(){ const P = typeof v50PortalAt === 'function' ? v50PortalAt() : null; return P ? [P[0] - 104, P[1] + 4] : null; }
 function v51aGateDraw(VBn){
@@ -232,34 +255,14 @@ function v51aGateDraw(VBn){
 }
 function v51aGateTick(){
   let on = false; if(!V51A.open && !V50.open && typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible){ const P = v51aGateAt(); if(P){ const pp = v46Pos(PLAYER), d = Math.hypot(pp[0] - P[0], pp[1] - (P[1] - 10)), P2 = v50PortalAt(), d2 = P2 ? Math.hypot(pp[0] - P2[0], pp[1] - (P2[1] - 10)) : 1e9; on = d < 80 && d <= d2; } }
-  let b = document.getElementById('v51aEnter'); if(!b){ if(!on) return; b = v51aEl('button', '', '🌈 Vào Phố Cầu Vồng <small>Rainbow Spell Lane</small>'); b.type = 'button'; b.id = 'v51aEnter'; b.onclick = () => v51aOpen('home'); (document.getElementById('stage') || document.body).appendChild(b); } b.hidden = !on;
+  let b = document.getElementById('v51aEnter'); if(!b){ if(!on) return; b = document.createElement('button'); b.innerHTML = '🌈 Vào Phố Cầu Vồng <small>Rainbow Spell Lane</small>'; b.type = 'button'; b.id = 'v51aEnter'; b.onclick = () => v51aOpen('home'); (document.getElementById('stage') || document.body).appendChild(b); } b.hidden = !on;
   const e = document.getElementById('v50Enter'); if(on && e) e.hidden = true;
-}
-function v51aAcadGate(g, z){ // vẽ cổng phố trong Học viện (toạ độ thế giới v50)
-  const x = 960, y = 984, t = performance.now()/1000; g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(x, y, 34, 7, 0, 0, 7); g.fill(); g.fillStyle = '#8a8698'; g.fillRect(x - 34, y - 50, 8, 50); g.fillRect(x + 26, y - 50, 8, 50);
-  for(let k = 0; k < 6; k++){ g.strokeStyle = V51A_RUBIK[k]; g.lineWidth = 3; g.beginPath(); g.arc(x, y - 50, 31 - k*3, Math.PI, 0); g.stroke(); }
-  g.save(); g.beginPath(); g.rect(x - 26, y - 50, 52, 50); g.clip(); g.globalCompositeOperation = 'lighter'; for(let k = 0; k < 3; k++){ g.strokeStyle = ['#ff8fc4', '#ffd23f', '#7fd3ff'][k]; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, y - 24, 8 + k*6, 12 + k*6, t*(k % 2 ? 1 : -1), 0, 5); g.stroke(); } g.restore();
 }
 // ---------- khởi động ----------
 function v51aInit(){
   // màu áo đặc biệt nối vào tủ áo v50 (chỉ số 12+)
   V51A_ROBES.forEach(r => V50_ROBE_COLS.push([r[0], r[1]]));
-  if(typeof v50Wardrobe === 'function'){ const w0 = v50Wardrobe; v50Wardrobe = function(){ const r = w0.apply(this, arguments); try { const st = v51aState(); document.querySelectorAll('#v50Pan [data-c]').forEach(b => { const i = +b.dataset.c; if(i >= 12 && !st.robes.includes(i - 12)) b.remove(); }); } catch(e){} return r; }; }
-  // cổng trong Học viện
-  V50_SPOTS.push({id:'alley', x:960, y:962, r:40, ic:'🌈', vi:'Phố Cầu Vồng Phép Thuật', en:'Rainbow Spell Lane'});
-  if(typeof v50Spot === 'function'){ const s0 = v50Spot; v50Spot = function(s){ if(s && s.id === 'alley'){ v50Close(); v51aOpen('academy'); return; } return s0.apply(this, arguments); }; }
-  if(typeof v50Draw === 'function'){ const d0 = v50Draw; v50Draw = function(dt){ d0(dt); try { const g = V50W.g, z = V50W.z, W = V50W.W, H = V50W.H, c = V50W.cam; g.setTransform(V50W.dpr*z, 0, 0, V50W.dpr*z, V50W.dpr*(W/2 - c.x*z), V50W.dpr*(H/2 - c.y*z)); v51aAcadGate(g, z); g.setTransform(V50W.dpr, 0, 0, V50W.dpr, 0, 0); } catch(e){} }; }
-  // chổi mua ở phố dùng trong mini game Bay Chổi Qua Vòng
-  const BR = typeof V50_GAMES !== 'undefined' && V50_GAMES.broom; if(BR){ const u0 = BR.update; BR.help.push('🧹 Chổi mua ở 🌈 Phố Cầu Vồng hút sao từ xa hơn và cộng thêm điểm mỗi vòng.');
-    BR.update = function(G, dt){ const S = G.st, B = V51A_BROOMS[v51aState().broom] || V51A_BROOMS[0], px = V50G.W*.28; if(S.stars) S.stars.forEach(s => { if(!s.got && Math.hypot(s.x - px, s.y - S.y) < 34*B.mag) s.y += (S.y - s.y)*Math.min(1, dt*8); });
-      const p0 = S.pass || 0; u0.call(this, G, dt); if(S.pass > p0) G.score += B.bon; if(B.tr && Math.random() < .5*V50.q) v50P(px - 34, S.y + 6, -90 - Math.random()*40, (Math.random() - .5)*20, .6, 6, v50Glow(v51aBroomCol(B.tr, 0)), 0); };
-    BR.draw = function(G, g, W, H){ const S = G.st, night = G.mode === 1, t = performance.now()/1000; v50GSky(g, W, H, night, S.dist);
-      const mt = v50Mountains(); g.globalAlpha = .9; const mw = mt.width*(H*.55/mt.height); g.drawImage(mt, -((S.dist*.15) % mw), H*.45, mw, H*.55); g.drawImage(mt, mw - ((S.dist*.15) % mw), H*.45, mw, H*.55); g.globalAlpha = 1;
-      const cl = v50CloudImg(); g.globalAlpha = night ? .3 : .85; for(let i = 0; i < 5; i++){ const x = W - ((S.dist*(.3 + i*.08) + i*300) % (W + 200)); g.drawImage(cl, x, 40 + i*H*.12, 140, 52); } g.globalAlpha = 1;
-      S.rings.forEach(o => { g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 10; g.beginPath(); g.ellipse(o.x + 3, o.y + 3, o.r*.45, o.r, 0, 0, 7); g.stroke(); g.strokeStyle = o.done ? 'rgba(255,255,255,.4)' : o.c; g.lineWidth = 8; g.beginPath(); g.ellipse(o.x, o.y, o.r*.45, o.r, 0, 0, 7); g.stroke();
-        if(night){ g.globalCompositeOperation = 'lighter'; g.globalAlpha = .35; g.drawImage(v50Glow(o.c), o.x - o.r, o.y - o.r*1.2, o.r*2, o.r*2.4); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } });
-      S.stars.forEach(s => { g.drawImage(v50Shape('star', '#ffd23f'), s.x - 12, s.y - 12 + Math.sin(t*4 + s.x)*3, 24, 24); });
-      const px = W*.28, py = S.y, tilt = Math.max(-.4, Math.min(.4, S.vy/400)); g.save(); g.translate(px, py); g.rotate(tilt); g.scale(2, 2); v51aDrawBroom(g, v51aState().broom, 0, 0, 1, t); v50MeLook(); v50Person(g, 0, 1, Object.assign({}, V50W.me, {moving:false, dir:1}), t); g.restore(); }; }
+  if(typeof v50Spot === 'function' && typeof v51aMagicHooks === 'function') v51aMagicHooks();
   // thú cưng + đồ chơi đi theo ở trường chính
   const db0 = drawBody; drawBody = function(a, swim){ db0(a, swim); try { if(a === PLAYER && !swim && !a.lion){ const st = v51aState(), t = performance.now()/1000, d = a.dir < 0 ? -1 : 1; if(st.pet >= 0){ const p = V51A_PETS[st.pet]; v51aDrawPet(ctx, st.pet, -16*d, p.fly ? -40 : 2, t, d, a.moving); } if(st.toy >= 0) v51aDrawToy(ctx, st.toy, 15*d, -46, t, 1); } } catch(e){} };
   // khi ở trong phố: không vẽ trường chính, nhân vật chính đứng yên, chặn toast lạ
