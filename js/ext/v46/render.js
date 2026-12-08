@@ -163,7 +163,7 @@ function v46ZoneContent(z, dt, withLife){
   if(id === 'attend' && season === 'dong') sp.push({y:452, f:drawXmasTree});
   if(inVB(truck.x, truck.y)) sp.push({y:truck.y + 6, f:drawTruck});
   if(inVB(ball.x, ball.y)) sp.push({y:ball.y, f:drawBall});
-  if(hlodHit){}
+  if(hlodHit){ try { petSprites(sp); onlineSprites(sp); } catch(e){ console.warn('v46 sprites dong', e); } }
   else if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
   sp.sort((p, q) => p.y - q.y); sp.forEach(s => { try { s.f(); } catch(e){} });
 }
@@ -200,7 +200,8 @@ function v46HarborPass(z, dt){
   sp.push({y:sub.y, f:drawSub}); sp.push({y:LIGHTHOUSE[1], f:drawLighthouse});
   agents.forEach(a => { if(a.visible && !a.inSub && a._z === 'harbor' && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
   npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); });
-  if(!midLod){
+  if(midLod){ try { petSprites(sp); onlineSprites(sp); } catch(e){ console.warn('v46 sprites dong', e); } }
+  else {
     const ext = []; try { extSprites(ext); } catch(e){}
     ext.forEach(s => { if(s.y < 1e8 && s.y > VB.y0 - 100 && s.y < VB.y1 + 100) sp.push(s); });
   }
