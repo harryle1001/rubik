@@ -26,6 +26,9 @@ async function session(b, vp){
     for(const s of r.result){ if(!/rubik-school-game\.js/.test(s.url) && !s.functions.some(f => f.functionName === 'extFinalInit')) continue;
       for(const f of s.functions){ const r0 = f.ranges[0]; if(!f.functionName) continue; seen.add(f.functionName + '@' + r0.startOffset); if(r0.count > 0) hot.add(f.functionName + '@' + r0.startOffset); } } };
   await p.goto(url); await p.waitForFunction(() => typeof window.__dbg === 'function', null, {timeout:90000});
+  await p.locator('#cv-cover').click({timeout:5000}).catch(() => {});
+  await p.waitForSelector('#v78fTitle .v78ft-skip', {state:'visible', timeout:8000}).then(() => p.click('#v78fTitle .v78ft-skip')).catch(() => {});
+  await p.waitForTimeout(600);
   await p.waitForSelector('#lgName', {state:'visible', timeout:60000}); const nm = 'cov' + Date.now() % 1e6;
   await p.fill('#lgName', nm); await p.fill('#lgPass', 'qa12345'); await p.click('#lgNew');
   await p.waitForSelector('#crDone', {state:'visible', timeout:20000}).catch(() => {}); await p.click('#crDone').catch(() => {}); await p.waitForTimeout(1500);
@@ -40,12 +43,15 @@ async function session(b, vp){
   await take();
   // lần mở sau: tài khoản cũ
   await p.reload(); await p.waitForFunction(() => typeof window.__dbg === 'function', null, {timeout:90000});
+  await p.locator('#cv-cover').click({timeout:5000}).catch(() => {});
+  await p.waitForSelector('#v78fTitle .v78ft-skip', {state:'visible', timeout:8000}).then(() => p.click('#v78fTitle .v78ft-skip')).catch(() => {});
+  await p.waitForTimeout(600);
   await p.waitForSelector('#lgName', {state:'visible', timeout:60000}).catch(() => {}); await p.fill('#lgName', nm).catch(() => {}); await p.fill('#lgPass', 'qa12345').catch(() => {});
   await p.click('#lgGo').catch(() => {}); await p.waitForTimeout(6000); await take();
   await ctx.close();
 }
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({args:['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']});
   for(const vp of [[390, 844, true], [844, 390, true], [1440, 900, false]]){ await session(b, vp); console.log('xong', vp.join('x'), 'nóng:', hot.size); }
   await b.close();
   const out = {}; let nc = 0, bytes = 0, kept = 0;

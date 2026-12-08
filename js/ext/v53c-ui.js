@@ -143,6 +143,7 @@ function v53cMgWin(){
   E.querySelector('#v53cMgA').onclick = () => v53cMgStart(M.fire ? v53cPick(['kitchen', 'forest', 'plane']) : M.k, null);
 }
 
+// @v74l-chunk-split
 // ---------- 4. cài đặt: bật/tắt sự cố bất ngờ ----------
 function v53cSettingsUi(){
   const m = document.querySelector('#mSet .mbox'); if(!m || document.getElementById('v53cSetBox')) return; const d = document.createElement('section'); d.id = 'v53cSetBox'; d.className = 'v39vol';

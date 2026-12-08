@@ -224,9 +224,13 @@ function v45Beat(){
   else if(V45O.room && V45O.room.st === 'wait'){ const r = V45O.rooms[V45O.room.id]; if(!r || v45Now() - r.seen > 8000) v45Left('Mất kết nối với chủ phòng.'); }
   if(V45O.view === 'lobby' && M && !M.hidden){ const n = V45NET.list().length; if(n !== V45O.lastN){ V45O.lastN = n; v45Paint(); } }
 }
+// @v74l-chunk-split
 function v45OnlineInit(){
-  V45O.oldLobby = openLobby;
-  openLobby = v45Open; // mọi nút "Đấu trường / Chơi cùng bạn" mở đấu trường mới; nút 👥 mở sảnh mời cũ
-  setInterval(v45Beat, 2000);
-  window.addEventListener('pagehide', () => { if(V45O.room) V45NET.leave(); });
+  if(typeof openLobby === 'function') window.__v45OldLobby = openLobby;
+  if(typeof V45O === 'object' && V45O && typeof v45Open === 'function' && !v45Open.__v74lStub){
+    V45O.oldLobby = window.__v45OldLobby;
+    openLobby = v45Open;
+  }
+  setInterval(() => { if(typeof v45Beat === 'function' && !v45Beat.__v74lStub) v45Beat(); }, 2000);
+  window.addEventListener('pagehide', () => { if(typeof V45O === 'object' && V45O && V45O.room && typeof V45NET === 'object') V45NET.leave(); });
 }

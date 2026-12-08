@@ -30,7 +30,6 @@ function v45Say(n, pyra){ const b = n.replace(/['2]$/, ''), f = V45_FACE[b] || V
   const w = /w$/.test(b) ? ' (2 tầng)' : (b !== b.toUpperCase() && !pyra && !/[xyz]/.test(b)) ? ' (tầng trong)' : (pyra && b === b.toLowerCase()) ? ' (chỉ đỉnh)' : '';
   return `${f}${w} · ${n.endsWith('2') ? 'xoay 2 lần' : n.endsWith("'") ? '↺ ngược chiều kim đồng hồ' : '↻ theo chiều kim đồng hồ'}`; }
 
-// @v74l-chunk-start
 // ---------- generic step-by-step solver UI ----------
 // A = adapter: {busy(), apply(step), inv(step), name(step), plan() → steps, solved()}
 function v45SolUI(key, host, A){
@@ -151,7 +150,6 @@ function v45R3Arrow(S, ov, now){
   v45Arrow(c, pts, r3Name(st), ov.width/520, S.cur ? 1 : .75 + .2*Math.sin(now/260));
 }
 
-// @v74l-chunk-end
 // ---------- world: Rubik statue plaza (rubikpark) ----------
 function v45Off(w, h){ const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; }
 function v45With(c, f){ const prev = ctx; ctx = c.getContext('2d'); try { f(ctx); } finally { ctx = prev; } }
@@ -355,7 +353,7 @@ function v45World(){
 }
 
 function v45RubikChessInit(){
-  try { if(typeof v45Lab === 'function') v45Lab(); } catch(e){ console.warn('v45 lab', e); }
-  try { if(typeof v45Rubik === 'function') v45Rubik(); } catch(e){ console.warn('v45 r3', e); }
+  try { v45Lab(); } catch(e){ console.warn('v45 lab', e); }
+  try { v45Rubik(); } catch(e){ console.warn('v45 r3', e); }
   try { v45World(); } catch(e){ console.warn('v45 world', e); }
 }

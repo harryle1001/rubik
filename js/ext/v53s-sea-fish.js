@@ -209,6 +209,7 @@ function v53sBagAct(a, i){ const db = v53sDb(), c = v53sMe(); if(c && c.boat){ t
     else { const dish = V53S_DISH(b); if(!dish){ toast('☠️ Cá nóc có độc, không được nấu ăn! Mang ra chợ bán cho trạm nghiên cứu nhé.'); return; } db.bag.splice(i, 1); db.cook = (db.cook || 0) + 1; v53sSave(); reward(4 + b.r*3, 0, 'Nấu cá ở bếp'); toast(`🍳 Mang về bếp nấu: ${dish} thơm lừng! Cả nhà ăn ngon miệng.`); } }
   v53sBookOpen('bag'); }
 
+// @v74l-chunk-split
 // ---------- 5. khởi động phần câu cá ----------
 function v53sFishInit(){
   const oa = openArcade; openArcade = function(id){ const r = oa.apply(this, arguments); const my = id === 'v53sfish' || id === 'v53spir'; document.body.classList.toggle('v53sarc', my); if(my){ document.body.classList.add('v45pond'); try { v44Fit(); } catch(e){} } return r; };

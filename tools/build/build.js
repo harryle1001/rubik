@@ -21,6 +21,7 @@ const CHUNK_FILES = {
   'js/ext/v52w-mall.js': {chunk:'mainland'},
   'js/games/reader-books.js': {chunk:'books', split:true},
   'js/games/reader-books-2.js': {chunk:'books'},
+  'js/ext/v19-royal-library.js': {chunk:'books'},
   'js/ext/v78l-data.js': {chunk:'levels'},
   'js/ext/v78l-core.js': {chunk:'levels'},
   'js/ext/v78l-modes.js': {chunk:'levels'},
@@ -41,28 +42,73 @@ const CHUNK_FILES = {
   'js/ext/v51t-games2.js': {chunk:'tech'},
   'js/ext/v51t-ui.js': {chunk:'tech', splitTop:true},
   'js/ext/v53s-sea-pirate.js': {chunk:'sea'},
-  'js/ext/v53s-sea-fish.js': {chunk:'sea'},
   'js/games/arcade.js': {chunk:'arcade', splitMid:true},
   'js/games/olympics.js': {chunk:'arcade', split:true},
-  'js/ext/v45-rubikchess.js': {chunk:'arcade', splitMid:true},
-  'js/ext/v86n-nha.js': {chunk:'house', splitMid:true},
   'js/ext/v52l-cook.js': {chunk:'cook'},
-  'js/ext/v70e-ui.js': {chunk:'fest', split:true},
+  'js/ext/v45-online.js': {chunk:'online', splitTop:true},
+  'js/ext/v84g-games.js': {chunk:'folkgames', splitMid:true},
+  'js/ext/v84a-album.js': {chunk:'album', splitMid:true},
+  'js/ext/v53c-ui.js': {chunk:'safe', splitTop:true},
+  'js/ext/v75u-studio.js': {chunk:'studio', splitMid:true},
+  'js/ext/v56p-core.js': {chunk:'planet'},
+  'js/ext/v56p-ui.js': {chunk:'planet'},
+  'js/ext/v40-coach.js': {chunk:'coach'},
+  'js/ext/v44-coach.js': {chunk:'coach'},
+  'js/ext/v76o-online.js': {chunk:'coach'},
+  'js/ext/v76g-together.js': {chunk:'coach'},
+  'js/ext/v77n-net.js': {chunk:'coach'},
+  'js/ext/v70s-data.js': {chunk:'story'},
+  'js/ext/v70s-core.js': {chunk:'story'},
+  'js/ext/v70s-ui.js': {chunk:'story'},
+  'js/ext/v70e-ui.js': {chunk:'story', split:true},
+  'js/ext/v78s-data.js': {chunk:'story'},
+  'js/ext/v78s-core.js': {chunk:'story'},
+  'js/ext/v78s-ui.js': {chunk:'story'},
+  'js/ext/v78r-data.js': {chunk:'story'},
+  'js/ext/v78r-core.js': {chunk:'story'},
+  'js/ext/v78r-ui.js': {chunk:'story'},
+  'js/ext/v85e-act.js': {chunk:'living'},
+  'js/ext/v85b-bag.js': {chunk:'living'},
+  'js/ext/v85f-farm.js': {chunk:'living'},
+  'js/ext/v85c-chill.js': {chunk:'living'},
+  'js/ext/v85e-d-truong.js': {chunk:'living'},
+  'js/ext/v85e-d-thethao.js': {chunk:'living'},
+  'js/ext/v85e-d-congvien.js': {chunk:'living'},
+  'js/ext/v85e-d-thiennhien.js': {chunk:'living'},
+  'js/ext/v85u-bag-ui.js': {chunk:'living'},
+  'js/ext/v85f-d-noidung.js': {chunk:'living'},
+  'js/ext/v85s-fish.js': {chunk:'living'},
+  'js/ext/v53s-sea-fish.js': {chunk:'living', splitTop:true},
+  'js/ext/v85k-cook.js': {chunk:'living'},
+  'js/ext/v85c-d-diem.js': {chunk:'living'},
+  'js/ext/v85m-sound.js': {chunk:'living'},
+  'js/ext/v86d-ngay.js': {chunk:'living'},
+  'js/ext/v86l-lich.js': {chunk:'living'},
+  'js/ext/v86b-ban.js': {chunk:'living'},
+  'js/ext/v86n-nha.js': {chunk:'living'},
+  'js/ext/v86c-che.js': {chunk:'living'},
 };
 const CHUNK_FORCE = {
   mainland: ['V52W', 'v52wInit', 'v52wMallOpen', 'v52wDevice', 'v52wsOpen', 'v52wBagPanel', 'v52wHasDev', 'v52wRiverD', 'v52wMainWalk', 'v52wOnBridge', 'v52wMoney', 'v52wsClose', 'v52wDevClose', 'v52wP', 'v52wsRoomScene'],
-  books: ['openReader', 'openComic', 'renderVnBooks', 'loadTexts', 'readerKey', 'comicKey', 'ext18Init', 'VN_TALES', 'VN_FABLES', 'VN_WISDOM'],
+  books: ['openReader', 'openComic', 'renderVnBooks', 'loadTexts', 'readerKey', 'comicKey', 'ext18Init', 'v19Init', 'VN_TALES', 'VN_FABLES', 'VN_WISDOM'],
   levels: ['V78L', 'v78lStart', 'v78lPicker', 'v78lBest', 'v78lLevels', 'v78lChapterStars', 'v78lInit', 'V78L_MODES'],
-  cave: ['v86kInit', 'v86kMoChonTang', 'v86kVao', 'v86kDiem', 'v86kDong'],
+  cave: ['V86K', 'v86kInit', 'v86kMoChonTang', 'v86kVao', 'v86kDiem', 'v86kDong'],
   v86data: ['V86B_DL', 'V86C_CT'],
   sports: ['v45SportsInit', 'V45SP'],
   magic: ['v50Open', 'v50Close', 'v50GOpen', 'v50Panel', 'v50WandImg', 'v50Robe', 'v50Wardrobe', 'V50_SPOTS', 'v50Spot', 'v50Draw', 'V50_GAMES', 'v51aOpen', 'v51aClose', 'v51aPanel', 'v51aQStart', 'v51aSpot', 'v51aMagicHooks'],
   tech: ['v51tOpen', 'v51tClose', 'v51tGOpen', 'v51tGClose', 'v51tPanel', 'v51tCertShow', 'v51tBoard', 'v51tTeacher'],
-  sea: ['v53sPirOpen', 'v53sPirInit', 'v53sFishOpen', 'v53sBookOpen', 'v53sFishInit', 'V53S_EXTRA', 'v53sAll', 'v53sFishDraw'],
-  arcade: ['openOlympics', 'v45Lab', 'v45Rubik', 'v45R3Arrow', 'V45R', 'r3Name', 'kartEngine'],
-  house: ['v86nVao', 'v86nMoNangCap', 'v86nMoKinh', 'v86nLoadTileset', 'v86nBlocked', 'v86nThucHienDiem', 'v86nDong', 'v86nNearDiem', 'v86nDiemLabel'],
+  sea: ['v53sPirOpen', 'v53sPirInit'],
+  arcade: ['openOlympics', 'kartEngine'],
   cook: ['V52LC', 'v52lcOpen', 'v52lcClose', 'v52lcFinish', 'v52lcInit'],
-  fest: ['v70eCss', 'v70eOpen', 'v70eRender', 'v70eClose'],
+  online: ['v45Open', 'v45Beat', 'V45O', 'V45NET'],
+  folkgames: ['v84gOpen', 'v84gClose', 'v84gFinish', 'v84gMode'],
+  album: ['v84aOpen', 'v84aClose', 'v84aRender', 'v84aRenderDetail'],
+  safe: ['v53cOpen', 'v53cPanel', 'v53cMisPanel', 'v53cQuiz', 'v53cMgOpen', 'v53cMgClose'],
+  studio: ['v75uOpen', 'v75uClose', 'v75uArr', 'v75uPanelFill', 'v75uChanged', 'v75uReset', 'v75uResetAll', 'v75uPlayReset', 'v75uEditorUi'],
+  planet: ['V56P', 'V56P_PHI', 'V56P_AR', 'v56pPow', 'v56pSunA', 'v56pInit', 'v56pActive', 'v56pToggle', 'v56pBack', 'v56pCheck', 'v56pZFit', 'v56pZMin', 'v56pSeaCache', 'v56pCloudRing', 'v56pStarCache', 'v56pSpace', 'v56pSky', 'v56pCv', 'v56pLandEdge', 'v56pAurRing', 'v56pAtmImg'],
+  coach: ['V40', 'v40Init', 'v40Open', 'v40Close', 'v40Msg', 'v44CoachInit', 'rsNow', 'v76oInit', 'v76gInit', 'v76gChip', 'v77nInit'],
+  story: ['V70S', 'V70S_CH', 'V70S_PEOPLE', 'v70sInit', 'v70sBook', 'v70sPan', 'v70sLines', 'v70sChoice', 'v70sType', 'v70sFree', 'v70sMe', 'v70sPt', 'v70sTick', 'v70sUi', 'v70eCss', 'v70eOpen', 'v70eRender', 'v70eClose', 'v70eAchHtml', 'V78S', 'V78S_CH', 'V78S_PRO', 'V78S_CAST', 'v78sInit', 'v78sSt', 'v78sMap', 'v78sOpenMap', 'v78sMapClose', 'v78sPlay', 'V78R', 'V78R_DEX', 'v78rInit', 'v78rS', 'v78rOpen', 'v78rGrant', 'v78rTp'],
+  living: ['V85E', 'v85Act', 'v85ActNguon', 'v85eInit', 'V85B', 'v85bInit', 'v85bMo', 'v85bDong', 'v85bCo', 'v85bThem', 'V85F', 'v85fInit', 'v85fSo', 'V85C', 'v85cInit', 'v85cCoInit', 'v85cMo', 'V85S', 'V85S2', 'v85sInit', 'v85sCau', 'v85sSoMo', 'v53sFishOpen', 'v53sBookOpen', 'v53sAll', 'v53sFishDraw', 'v53sSc', 'v53sLook', 'v53sCaught', 'v53sTxt', 'v53sTod', 'v53sPick', 'v53sCondTxt', 'V53S_EXTRA', 'V85K', 'v85kInit', 'v85kMoCho', 'v85kMoBep', 'v85kDong', 'v85mInit', 'V86D', 'V86D_CHO', 'v86dInit', 'v86dSuc', 'v86dDoiSuc', 'v86dNgu', 'V86L', 'V86L_LE', 'v86lInit', 'v86lHom', 'v86lMoLich', 'V86B', 'v86bInit', 'v86bTim', 'v86bNoiChuyen', 'v86bTangQua', 'v86bMo', 'v86bMoCanh', 'v86bSinhNhat', 'V86N', 'V86N_BAC', 'v86nInit', 'v86nS', 'v86nBac', 'v86nLoadTileset', 'v86nLoadMap', 'v86nProp', 'v86nMoNangCap', 'v86nMoKinh', 'v86nVao', 'v86nDong', 'V86C', 'v86cInit', 'v86cRegisterItems', 'v86cMo', 'v86cChe', 'v86cDatMay', 'v86cTuoiTuDong', 'v86cDaMo'],
 };
 // v74l: hằng dữ liệu lớn nằm GIỮA file code (danh mục ~4 600 sách của thư viện) → tách ra dist/cat.<hash>.json, trong bản gói còn "let BOOKS = [];".
 // js/ext/v74l-load.js nạp lúc rảnh sau khi hiện màn đăng nhập (hoặc ngay khi mở thư viện). Không thấy mẫu → giữ nguyên, chỉ báo.
@@ -140,7 +186,7 @@ const sig = list => { let h = 5381; const s = list.join('|'); for(let i = 0; i <
   };
   const coreDeclared = new Set();
   if(acorn) for(const m of mins){ if(!m || !m.trim()) continue; try { for(const n of collectDecls(acorn.parse(m, {ecmaVersion:'latest', sourceType:'script', allowReturnOutsideFunction:true}))) coreDeclared.add(n); } catch(e){} }
-  const allChunkRaw = Object.values(chunkParts).map(a => a.join('\n')).join('\n'), allChunkExports = new Set();
+  const allChunkRaw = Object.values(chunkParts).map(a => a.join('\n')).join('\n'), allChunkExports = new Set(), chunkFnOf = new Map(), chunkVarOf = new Map();
   if(acorn) for(const [cname, list] of Object.entries(chunkParts)){
     const rawChunk = list.join('\n;\n');
     const ast = acorn.parse(rawChunk, {ecmaVersion:'latest', sourceType:'script', allowReturnOutsideFunction:true, allowHashBang:true});
@@ -148,6 +194,12 @@ const sig = list => { let h = 5381; const s = list.join('|'); for(let i = 0; i <
     const otherChunks = Object.entries(chunkParts).filter(([k]) => k !== cname).map(([, a]) => a.join('\n')).join('\n');
     const extHaystack = coreJoined + '\n' + otherChunks;
     for(const id of decls) if(force.has(id) || new RegExp('\\b' + id + '\\b').test(extHaystack)){ exported.add(id); allChunkExports.add(id); }
+    for(const st of ast.body){
+      if(st.type === 'FunctionDeclaration' && st.id && exported.has(st.id.name)) chunkFnOf.set(st.id.name, cname);
+      else if(st.type === 'VariableDeclaration') for(const d of st.declarations) if(d.id && exported.has(d.id.name)){
+        if(d.init && /Function/.test(d.init.type)) chunkFnOf.set(d.id.name, cname); else chunkVarOf.set(d.id.name, cname);
+      }
+    }
     const hoisted = [], edits = [];
     for(const st of ast.body){
       if(st.type === 'FunctionDeclaration' && st.id && exported.has(st.id.name)){
@@ -176,7 +228,11 @@ const sig = list => { let h = 5381; const s = list.join('|'); for(let i = 0; i <
     chunkMeta.push(`${cname}:${Math.round(Buffer.byteLength(minChunk)/1024)}KB/${Math.round(require('zlib').brotliCompressSync(minChunk).length/1024)}KB(${exported.size})`);
   }
   const chunkDeclList = [...allChunkExports].filter(n => !coreDeclared.has(n));
-  const chunkDecls = chunkDeclList.length ? `let ${chunkDeclList.join(',')};\n` : '';
+  // hàm của chunk ở core = "vỏ": *Init → không làm gì (v74lAfterChunk gọi lại sau khi nạp); hàm khác → nạp chunk rồi gọi thật
+  const stubHelper = chunkDeclList.length ? `function __v74lCS(c,n,t,a){(window.__v74lCSlog||(window.__v74lCSlog=[])).push(c+':'+n);if(/Init$|^(v45Lab|v45Rubik|v51aMagicHooks|v70eCss)$/.test(n)||typeof v74lStream!=='function')return;v74lStream(c).then(()=>{const f=eval(n);if(typeof f==='function'&&!f.__v74lStub)f.apply(t,a)})}\n` : '';
+  const chunkDecls = chunkDeclList.length ? stubHelper + `let ${chunkDeclList.map(n => chunkFnOf.has(n) ? `${n}=function(){return __v74lCS(${JSON.stringify(chunkFnOf.get(n))},${JSON.stringify(n)},this,arguments)}` : n).join(',')};\n` + chunkDeclList.filter(n => chunkFnOf.has(n)).map(n => `${n}.__v74lStub=1;`).join('') + '\n' : '';
+  const varOnly = chunkDeclList.filter(n => chunkVarOf.has(n));
+  if(varOnly.length) console.log('v74l: biến chunk (undefined tới khi nạp): ' + varOnly.map(n => chunkVarOf.get(n) + ':' + n).join(' '));
   // v74l: TÁCH HÀM LẠNH — hàm trong tools/build/v74l-cold.json (không được gọi lúc mở game, xem v74l-cover.js) chỉ giữ "vỏ" cùng tên
   // trong bản gói; thân hàm nằm ở dist/lazy.<hash>.json, tải ngay khi bản gói bắt đầu chạy (song song lúc khởi tạo).
   // Lần gọi đầu: dịch thân hàm bằng eval trực tiếp TRONG scope chung → thấy mọi tên như cũ, this/arguments giữ nguyên.

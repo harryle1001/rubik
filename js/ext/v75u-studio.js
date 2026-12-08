@@ -280,6 +280,10 @@ function v75uUi(){
   const stage = document.getElementById('stage');
   if(stage && !document.getElementById('v75uFab')){ const b = document.createElement('button'); b.type = 'button'; b.id = 'v75uFab'; b.textContent = '🎛️';
     b.title = 'Studio giao diện: tự sắp xếp các bảng, nút và chỉnh cách chơi (phím U)'; b.setAttribute('aria-label', 'Mở Studio giao diện'); b.onclick = () => v75uOpen(); stage.appendChild(b); }
+}
+// @v74l-chunk-start
+function v75uEditorUi(){
+  if(V75U.panel) return;
   // bảng Studio
   const p = document.createElement('div'); p.className = 'v75uP'; p.id = 'v75uPanel'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Studio giao diện');
   p.innerHTML = '<div class="v75uH"><b>🎛️ Studio giao diện</b><button type="button" data-x aria-label="Đóng">✕</button></div>'
@@ -303,6 +307,7 @@ function v75uUi(){
   ['wheel', 'contextmenu'].forEach(ev => lay.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); }, {passive:false}));
 }
 function v75uOpen(tab){
+  v75uEditorUi();
   if(V75U.arr) v75uArr(false);
   try { if(typeof V32 === 'object' && V32.menuOpen) v32MenuToggle(false); } catch(e){}
   if(tab) V75U.tab = tab; V75U.panel.hidden = false; v75uPanelFill();
@@ -368,6 +373,7 @@ function v75uPlayReset(){ V75U.S.play = Object.assign({}, V75U_PDEF); v75uSave()
 
 // ---------- 7. chế độ kéo-thả ----------
 function v75uArr(on, saved){
+  v75uEditorUi();
   if(on === V75U.arr) return; V75U.arr = on; document.documentElement.classList.toggle('v75uArr', on); V75U.lay.hidden = !on;
   if(on){ try { if(typeof V32 === 'object' && V32.menuOpen) v32MenuToggle(false); } catch(e){} try { if(typeof openModal !== 'undefined' && openModal) hideModal(); } catch(e){}
     V75U.pk = {}; v75uPkSet(); v75uAll(); v75uSelect(null); v75uFrames(); const loop = () => { if(!V75U.arr) return; v75uFrameTick(); V75U.raf = requestAnimationFrame(loop); }; V75U.raf = requestAnimationFrame(loop); }
@@ -470,6 +476,7 @@ function v75uDragBind(f, k){
     const r = v75uRect(k), n = e.shiftKey ? 1 : 8, d = v75uDx(k); [d.fx, d.fy] = v75uF(r.x + m[0]*n, r.y + m[1]*n, r.w, r.h); v75uPlace(k, true); v75uSave(); });
   f.addEventListener('focus', () => v75uSelect(k));
 }
+// @v74l-chunk-end
 
 // ---------- 7a. KHÔNG CHO CHỒNG: khối đè khối trước → dời khối sau tới chỗ trống gần nhất (lưới 8px), ghi lại "Đã dời X vì chồng lên Y" ----------
 function v75uBoxes(){
@@ -568,10 +575,10 @@ function v75uInit(){
   let rT = 0; const rs = () => { clearTimeout(rT); rT = setTimeout(v75uOnResize, 180); };
   addEventListener('resize', rs); addEventListener('orientationchange', rs);
   addEventListener('keydown', e => {
-    if(e.code === 'Escape' && (V75U.arr || !V75U.panel.hidden)){ e.stopImmediatePropagation(); e.preventDefault(); if(V75U.arr) v75uArr(false, true); else v75uClose(); return; }
+    if(e.code === 'Escape' && (V75U.arr || (V75U.panel && !V75U.panel.hidden))){ e.stopImmediatePropagation(); e.preventDefault(); if(V75U.arr) v75uArr(false, true); else v75uClose(); return; }
     if(e.code !== 'KeyU' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target;
     if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-    if(typeof openModal !== 'undefined' && openModal) return; e.preventDefault(); if(V75U.arr) v75uArr(false, true); else if(V75U.panel.hidden) v75uOpen(); else v75uClose(); }, true);
+    if(typeof openModal !== 'undefined' && openModal) return; e.preventDefault(); if(V75U.arr) v75uArr(false, true); else if(!V75U.panel || V75U.panel.hidden) v75uOpen(); else v75uClose(); }, true);
   let chkN = 0;
   setInterval(() => { try { v75uProf(); v75uZoom(); if(V75U.arr){ v75uFabPos(); v75uCheck(); } else if(++chkN % 4 === 0){ const lk = innerWidth + '|' + innerHeight + '|' + document.body.className + '|' + (V75U.S ? V75U.S.t : 0); if(V75U._lk !== lk){ V75U._lk = lk; v75uFabPos(); v75uCheck(); } } } catch(e){ console.warn('v75u', e); } }, 1000);
   v75uFabPos(); v75uAll();

@@ -164,6 +164,7 @@ function v84aEsc(t){
   return String(t || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+// @v74l-chunk-start
 function v84aInjectCss(){
   if(document.getElementById('v84aCss')) return;
   const st = document.createElement('style');
@@ -513,10 +514,10 @@ function v84aDrawTitlePill(text, sx, sy){
   ctx.font = '700 16px Nunito, "Be Vietnam Pro", sans-serif';
 }
 
+// @v74l-chunk-end
 function v84aInit(){
   if(V84A.hooked) return;
   V84A.hooked = true;
-  v84aInjectCss();
 
   try {
     if(typeof V39_P === 'object' && V39_P && !V39_P.album){

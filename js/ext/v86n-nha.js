@@ -45,7 +45,6 @@ function v86nBac(){ return Math.max(1, Math.min(3, v86nS().bac | 0)); }
 function v86nCoKinh(){ return !!(v86nS().kinh); }
 function v86nSfx(k){ try { if(typeof v78fSfx === 'function') v78fSfx(k || 'pop'); } catch(e){} }
 
-// @v74l-chunk-start
 // ---------- Nạp & vẽ bản đồ Tiled (.tmj) dùng chung cho v86n & v86k ----------
 function v86nLoadTileset(){
   if(V86N.tsImg) return Promise.resolve(V86N.tsImg);
@@ -484,7 +483,6 @@ async function v86nVao(mapFile){
 }
 
 // ---------- Vẽ nhãn bậc nhà trên đảo + Điểm E vào nhà ----------
-// @v74l-chunk-end
 function v86nDrawWorld(){
   if(!V86N.on || typeof V46L !== 'object' || typeof V86D_CHO !== 'object' || typeof cam === 'undefined' || cam.z < .35) return;
   const gx = V46L.CX + V86D_CHO.giuong[0], gy = V46L.CY + V86D_CHO.giuong[1];

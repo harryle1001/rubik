@@ -37,8 +37,10 @@ function v61lOvBuild(ov0){
     steps = V46.Z.filter(z => !z.flip).sort((a, b) => d(a) - d(b)).map(z => () => v47wPatch(z));
     steps.push(() => { g.setTransform(s, 0, 0, s, 0, 0); v46Paint(g, 0, 0, L.W, L.H, 2); }, () => v46OverviewBuildings(g)); };   // 2 task riêng, cùng 1 context → y hệt gốc
   const done = () => { V61L.warm = false; if(V61L.tmp){ V61L.tmp.width = V61L.tmp.height = 1; V61L.tmp = null; } };
+  const titleUp = () => typeof V78F === 'object' && V78F.title && V78F.title.on && !(V78F.title.el && V78F.title.el.classList.contains('out'));
   const step = () => {
     if(!V61L.warm) return; if(V46T.ov){ done(); return; }
+    if(titleUp()){ setTimeout(step, 250); return; }
     if(!c || gen() !== g0) plan();
     const t0 = performance.now(); const prev = ctx; ctx = g;
     try { while(steps.length && performance.now() - t0 < 12) steps.shift()(); } catch(e){ ctx = prev; console.warn('v61l ov', e); done(); return; }
@@ -62,8 +64,9 @@ function v61lInit(){
     const fr = () => { V61L.fr++; if(V61L.warm) requestAnimationFrame(fr); }; requestAnimationFrame(fr);
     v46Tile = function(lod, i, j){ if(!V61L.warm) return t0(lod, i, j); const M = lod ? V46T.L1 : V46T.L0;
       if(!M.has(i + ',' + j)){ if(V61L.fr < 3 || V61L.tb === V61L.fr) return null; V61L.tb = V61L.fr; } return t0(lod, i, j); };
-    // cache nền cũ (buildGround/buildNorth) dựng ở task riêng ngay sau khi font sẵn sàng, không dồn vào khung hình đầu
-    try { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { try { v46CheckCaches(); } catch(e){} }, 0)); } catch(e){} }
+    // cache nền cũ (buildGround/buildNorth) dựng ở task riêng ngay sau khi font sẵn sàng (hoặc khi tắt màn tiêu đề #v78fTitle)
+    const warmBg = () => { if(typeof V78F === 'object' && V78F.title && V78F.title.on && !(V78F.title.el && V78F.title.el.classList.contains('out'))){ setTimeout(warmBg, 250); return; } try { v46CheckCaches(); } catch(e){} };
+    try { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(warmBg, 0)); } catch(e){} }
   // sách lớn (thư viện): chỉ tải ~3 MB khi mở sách lần đầu
   if(TEXT_GZ === null && typeof loadTexts === 'function' && !loadTexts._v61l){ const o = loadTexts;
     loadTexts = function(){ if(TEXT_GZ !== null) return o(); return v61lAsset('books').then(s => { TEXT_GZ = s; return o(); }, e => { console.warn('v61l books', e); return {}; }); };

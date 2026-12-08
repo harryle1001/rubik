@@ -116,6 +116,7 @@ function v84gDrawSpr(ctx, name, cx, cy, scale, flipX, squashX){
   ctx.drawImage(im, q[0], q[1], q[2], q[3], -w/2, -h/2, w, h);
   ctx.restore();
 }
+// @v74l-chunk-start
 function v84gDrawBg(ctx, cw, ch, g){
   const im = V84G.imgs[g.id];
   ctx.fillStyle = '#182436'; ctx.fillRect(0, 0, cw, ch);
@@ -671,6 +672,7 @@ function v84gFrame(now){
   ctx.globalAlpha = 1; ctx.restore();
   V84G.raf = requestAnimationFrame(v84gFrame);
 }
+// @v74l-chunk-end
 
 // ---------- biển trò chơi trong thế giới (4 khu hợp cảnh) ----------
 function v84gSigns(){

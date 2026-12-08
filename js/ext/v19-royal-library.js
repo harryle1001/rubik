@@ -173,6 +173,8 @@ function drawLibraryHall(){
 function libHallLoop(){ if(!LH.run) return; if($('#mLib').hidden){ LH.run = false; return; } LH.t += .03; drawLibraryHall(); setTimeout(() => requestAnimationFrame(libHallLoop), 80); }
 function v19Init(){
   const lib = $('#mLib'); if(lib && !$('#libHall')){ const cv = el('canvas', {id:'libHall', width:1100, height:300}); cv.className = 'libhall'; cv.setAttribute('aria-label', 'Đại sảnh đọc sách hoàng gia: giá sách hai tầng, đèn chùm pha lê, trần vẽ bích họa'); lib.querySelector('.mhead').after(cv); }
-  new MutationObserver(() => { if(!$('#mLib').hidden && !LH.run){ LH.run = true; libHallLoop(); } }).observe($('#mLib'), {attributes:true, attributeFilter:['hidden']});
+  const start = () => { if(!$('#mLib').hidden && !LH.run){ LH.run = true; libHallLoop(); } };
+  new MutationObserver(start).observe($('#mLib'), {attributes:true, attributeFilter:['hidden']});
+  start();
 }
 
