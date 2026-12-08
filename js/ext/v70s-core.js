@@ -3,7 +3,7 @@
 // v67lAdd (lương) → 'job', góc nhìn hành tinh v56p → 'planet'. Không có vòng vẽ mỗi khung: chỉ một nhịp 250 ms + rAF lúc lia camera.
 // Người chơi có thể bỏ qua cốt truyện (s.on = 0) — mọi tính năng cũ vẫn chạy như trước.
 const V70S = {guest:null, busy:false, iv:0, q:[], t0:0, arrT:0, planT:0, pan:null, ui:{}, lastKey:'', ready:false};
-function v70sDef(){ return {v:1, on:1, ch:0, q:0, n:0, done:[], qd:[], titles:[], title:'', intro:0, fin:0, open:''}; }
+function v70sDef(){ return {v:1, on:0, ch:0, q:0, n:0, done:[], qd:[], titles:[], title:'', intro:0, fin:0, open:''}; }
 function v70sSt(){
   if(typeof PROF === 'undefined' || !PROF) return V70S.guest || (V70S.guest = v70sDef());
   if(!PROF.v70s || typeof PROF.v70s !== 'object') PROF.v70s = v70sDef();
@@ -40,6 +40,7 @@ function v70sToast(t){ try { toast(t); } catch(e){} }
 
 // ---------- sự kiện từ hoạt động có sẵn ----------
 function v70sEv(key){
+  if(typeof QuestManager !== 'undefined') return;
   const {s, C, Q} = v70sCur(); if(!Q || !s.on || !s.intro || Q.type !== 'do' || !Q.ev || !Q.ev.test(key)) return;
   if(Q.boat){ const me = v70sMe(); if(/^m:fish3$/.test(key) && !(me && me.boat)) return; }
   s.n = (s.n || 0) + 1; v70sSave();
@@ -102,6 +103,7 @@ function v70sFree(){
   return !V70S.busy && !V70S.pan;
 }
 function v70sTick(){
+  if(typeof QuestManager !== 'undefined') return;
   if(typeof PROF === 'undefined' || !PROF) { v70sUi(); return; }
   const s = v70sSt(), me = v70sMe(); if(V70S.lastKey !== PROF.name){ V70S.lastKey = PROF.name; V70S.t0 = performance.now(); v70sUi(); }
   // góc nhìn hành tinh (thu nhỏ thật xa)
@@ -130,5 +132,9 @@ function v70sWrap(){
 function v70sInit(){
   if(V70S.ready) return; V70S.ready = true;
   v70sWrap(); v70sUiInit(); V70S.t0 = performance.now();
+  // Unified QuestManager: retire duplicate Hành trình button & merge into v78s Chương
+  const q70 = document.getElementById('v70sQuick'); if(q70) q70.remove();
+  const ic70 = document.getElementById('v70sIc'); if(ic70){ ic70.hidden = true; ic70.title = 'Bản đồ chương'; ic70.onclick = () => { if(typeof v78sMap === 'function') v78sMap(); }; }
+  if(typeof v70sBook === 'function'){ v70sBook = function(){ if(typeof v78sMap === 'function') v78sMap(); }; }
   V70S.iv = setInterval(() => { try { v70sTick(); } catch(e){ console.warn('v70s tick', e); } }, 250);
 }

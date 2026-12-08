@@ -360,9 +360,11 @@ function mprog(id, n){
   mstate[id] = (mstate[id] || 0) + (n == null ? 1 : n);
   if(mstate[id] >= (m.goal || 1)){ mstate[id + '_done'] = true; toast('Hoàn thành nhiệm vụ: ' + m.t + ' · +$10'); try { reward(50, 10, 'Nhiệm vụ: ' + m.t); } catch(e){} log('event', 'Bạn hoàn thành nhiệm vụ: ' + m.t + '.'); }
   try { localStorage.setItem('truong-missions-v1', JSON.stringify(mstate)); } catch(e){}
+  try { if(typeof QuestManager !== 'undefined') QuestManager.syncDailyFromMstate(id); } catch(e){}
   renderMissions();
 }
 function renderMissions(){
+  if(typeof QuestManager !== 'undefined' && QuestManager.ready){ QuestManager.renderModal(); return; }
   const done = MISSIONS.filter(m => mstate[m.id + '_done']).length; $('#starCount').textContent = done + '/' + MISSIONS.length;
   const ul = $('#mlist'); ul.innerHTML = '';
   MISSIONS.forEach(m => { const d = !!mstate[m.id + '_done']; const li = el('li', {className: d ? 'done' : ''}); li.innerHTML = '<span class="ck" aria-hidden="true"></span><span><span class="mt"></span><br><span class="legend"></span></span>'; li.querySelector('.ck').textContent = d ? '✓' : ''; li.querySelector('.mt').textContent = m.t; li.querySelector('.legend').textContent = d ? 'Đã xong' : m.goal ? `Tiến độ: ${Math.floor(mstate[m.id] || 0)}/${m.goal}` : 'Chưa xong'; ul.appendChild(li); });

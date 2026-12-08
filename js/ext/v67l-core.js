@@ -48,6 +48,7 @@ function v67lAdd(k, n, key, quiet){
   const g = Math.min(room, n); V67L.cd[kk] = now; V67L.catT[k] = now;
   s.today[k] += g; s.week[k] += g; s.pend[k] += g; if(!s.pd) s.pd = s.d;
   v67lSave(); if(!quiet) v67lPop(`+${g} công ${C.ic} ${C.n.replace(/ (kiếm tiền|mang đồ|hơn)$/, '')}` + (s.today[k] >= V67L_CAP ? ' · đủ công hôm nay!' : ''));
+  try { if(typeof QuestManager !== 'undefined' && (k === 'teach' || k === 'it')) QuestManager.progress('side', k === 'teach' ? 'side:teach' : 'side:it', 1); } catch(e){}
   try { if(V67L.panel && !V67L.panel.hidden) v67lRender(); } catch(e){}
   return g;
 }

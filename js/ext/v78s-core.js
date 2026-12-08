@@ -130,6 +130,7 @@ function v78sAfter(x, r){
   if(!r.ok){ v78sToast('💪 Chưa qua màn — em thử lại bất cứ lúc nào nhé!'); v78sUiSync(); return; }
   const stars = Math.max(1, Math.min(3, Math.round(+r.stars || 1))), id = x.L.id, first = !s.lv[id], better = stars > (s.lv[id] || 0);
   if(better) s.lv[id] = stars; v78sSave();
+  try { if(typeof QuestManager !== 'undefined') QuestManager.onMainLevel(id, stars, first); } catch(e){}
   v78sEmit({type:'level', id, stars, chapter:x.C.id, first, timeMs:r.timeMs || 0});
   if(first){ try { reward(x.L.boss ? 60 : 30, 0, 'Cốt truyện: ' + x.L.n, true); } catch(e){} }
   v78sSfx('star'); v78sToast(`${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)} ${v78sLabel(x)} hoàn thành!${better && !first ? ' · Kỷ lục mới' : ''}`);
@@ -140,6 +141,7 @@ function v78sAfter(x, r){
 }
 function v78sChapterDone(C){
   const s = v78sSt(); if(!s.ch.includes(C.id)) s.ch.push(C.id); v78sSave();
+  try { if(typeof QuestManager !== 'undefined') QuestManager.onMainChapter(C.id); } catch(e){}
   v78sEmit({type:'chapter', id:C.id, stars:v78sChStars(C)});
   V78S.fade[C.id] = performance.now() + 1100;    // trả màu bắt đầu khi camera tới nơi
   v78sSfx('restore'); v78sMusic(C.id);
@@ -247,7 +249,7 @@ function v78sGems(x, y, s, t, nx){                                          // n
 }
 
 // ---------- bọc hàm cũ ----------
-function v78sV70Ok(){ if(typeof PROF === 'undefined' || !PROF) return true; const o = v70sSt(); return !v78sOn() && !!v78sSt().intro && !!o.intro && !o.fin; }
+function v78sV70Ok(){ if(typeof QuestManager !== 'undefined') return false; if(typeof PROF === 'undefined' || !PROF) return true; const o = v70sSt(); return !v78sOn() && !!v78sSt().intro && !!o.intro && !o.fin; }
 function v78sWrap(){
   if(typeof v46Lighting === 'function'){ const L0 = v46Lighting; v46Lighting = function(VBn){
     try { if(!(typeof FEED !== 'undefined' && FEED)) v78sDrawStone(VBn); } catch(e){ if(!V78S.e1){ V78S.e1 = 1; console.warn('v78s stone', e); } }
@@ -259,7 +261,7 @@ function v78sWrap(){
   if(typeof v70sUi === 'function'){ const u0 = v70sUi; v70sUi = function(){ if(!v78sV70Ok()){ v78sPill(); return; } return u0.apply(this, arguments); }; }
   // bảng Lễ hội/Điểm danh tự bật giữa cảnh phim → hoãn tới khi cảnh xong
   if(typeof v70eOpen === 'function'){ const o0 = v70eOpen; v70eOpen = function(){ if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden) || (V78S.ui.map && !V78S.ui.map.hidden)){ V78S.defer = [...arguments]; return; } return o0.apply(this, arguments); }; }
-  if(typeof trackRender === 'function'){ const r0 = trackRender; trackRender = function(){ const r = r0.apply(this, arguments); try { v78sTrack(); } catch(e){} return r; }; }
+  if(typeof trackRender === 'function'){ const r0 = trackRender; trackRender = function(){ const r = r0.apply(this, arguments); try { if(typeof QuestManager === 'undefined' || !QuestManager.ready) v78sTrack(); } catch(e){} return r; }; }
   if(typeof v32Items === 'function'){ const mi = v32Items; v32Items = function(){ const L = mi(); L.push({ic:'map', en:'Story chapters', vi:'🗺️ Bản đồ chương', grp:'world', f:() => v78sMap()}); return L; }; }
 }
 function v78sInit(){

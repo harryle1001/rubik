@@ -298,7 +298,7 @@ function mghTour(id, force){
 function v32Tick(){
   V32.phone = v32Phone(); document.body.classList.toggle('v32phone', V32.phone);
   V32.idleT += .25; if(V32.phone && V32.idleT > 6 && !V32.nav) stage.classList.add('v32idle');
-  const n = $('#v32MisN'); if(n){ const left = MISSIONS.filter(m => !mstate[m.id + '_done']).length; n.textContent = left > 99 ? '99+' : left; }
+  const n = $('#v32MisN'); if(n && (typeof QuestManager === 'undefined' || !QuestManager.ready)){ const left = MISSIONS.filter(m => !mstate[m.id + '_done']).length; n.textContent = left > 99 ? '99+' : left; }
 }
 function v32Init(){
   V32.phone = v32Phone(); try { V32.joyFloat = !!JSON.parse(localStorage.getItem('truong-v32') || '{}').joyFloat; } catch(e){}

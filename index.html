@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<!--v61l-build--><script>window.V61L_BUILD={"js":"dist/game.ee6072d9c6.js","sig":"8e2c7cf9","kb":745,"lazy":{"piano":"dist/piano.666dfec6ba.json","cat":"dist/cat.3e417e9e52.json","books":"dist/books.ac53496e42.json","code":"dist/lazy.cc9ac356e8.json"}};</script><!--/v61l-build-->
+<!--v61l-build--><script>window.V61L_BUILD={"js":"dist/game.61285574b5.js","sig":"15303a7","kb":750,"lazy":{"piano":"dist/piano.666dfec6ba.json","cat":"dist/cat.3e417e9e52.json","books":"dist/books.ac53496e42.json","code":"dist/lazy.972ea1d12a.json"}};</script><!--/v61l-build-->
 
 <script>(function(){var B=window.V61L_BUILD;if(!B)return;var q=location.search,d=location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);if(/nobundle/.test(q)||(d&&!/[?&]bundle/.test(q)))return;var l=document.createElement('link');l.rel='preload';l.as='script';l.href=B.js;document.head.appendChild(l);})();</script>
 <meta name="description" content="HA QUAN RUBIK SCHOOL 2D – thế giới trường học Rubik cho học sinh: vừa học vừa chơi. Giải Rubik 3D, cờ vua, cờ vây, thư viện sách, toán nhanh, piano, câu cá, nông trại, đấu online với bạn bè. Miễn phí, chơi ngay trên điện thoại và máy tính.">
@@ -68,7 +68,7 @@ body.touchdev #quick > button, body.touchdev #quick > select { min-height: 44px;
       <button class="r" data-k="right" aria-label="Phải"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13 8L4 14V2z"/></svg></button>
       <button class="d" data-k="down" aria-label="Xuống"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 13L2 4h12z"/></svg></button>
     </div>
-    <div class="mtrack" id="mtrack"><div class="mthead" id="mtrackHead" role="button" tabindex="0" title="Bấm để xem tất cả nhiệm vụ"><b>Nhiệm vụ</b> <span id="mtrackN"></span><button type="button" id="mtrackFold" aria-label="Thu gọn danh sách nhiệm vụ">▾</button></div><ol id="mtrackList"></ol></div>
+    <div class="mtrack" id="mtrack"><div class="mthead" id="mtrackHead" role="button" tabindex="0" title="Bấm để xem tất cả nhiệm vụ"><b>Nhiệm vụ</b> <span id="mtrackN"></span><button type="button" id="mtrackFold" aria-label="Thu gọn danh sách nhiệm vụ">▾</button></div><div class="v86qTabs" id="mtrackTabs" role="tablist" aria-label="Nhóm nhiệm vụ"><button type="button" role="tab" data-qtab="main" aria-selected="true">Chính</button><button type="button" role="tab" data-qtab="side" aria-selected="false">Phụ</button><button type="button" role="tab" data-qtab="daily" aria-selected="false">Ngày</button></div><ol id="mtrackList"></ol></div>
     <div class="hint" id="hint">Kéo để di chuyển · lăn chuột hoặc phím +/− để phóng to · M: bản đồ</div>
     <div class="prof guest" id="prof" role="button" tabindex="0" aria-label="Hồ sơ người chơi">
       <canvas id="profAv" width="52" height="60" aria-hidden="true"></canvas>
@@ -715,7 +715,8 @@ body.touchdev #quick > button, body.touchdev #quick > select { min-height: 44px;
 <div class="modal" id="mMissions" role="dialog" aria-modal="true" aria-labelledby="mMissionsT" hidden>
   <div class="mbox">
     <div class="mhead"><h2 id="mMissionsT">Nhiệm vụ</h2><button class="mclose" data-close aria-label="Đóng">×</button></div>
-    <p class="now">Tiến độ được lưu trong trình duyệt của bạn.</p>
+    <div class="seg v86qMtabs" id="mMissionsTabs" role="tablist" aria-label="Phân loại nhiệm vụ"><button type="button" role="tab" data-mtab="main" aria-selected="true">Chính</button><button type="button" role="tab" data-mtab="side" aria-selected="false">Phụ</button><button type="button" role="tab" data-mtab="daily" aria-selected="false">Ngày</button><button type="button" role="tab" data-mtab="all" aria-selected="false">Tất cả</button></div>
+    <p class="now" id="mMissionsSub">Tiến độ được lưu thống nhất trong hồ sơ của bạn.</p>
     <ul class="mlist" id="mlist"></ul>
   </div>
 </div>
@@ -953,7 +954,7 @@ const FILES = [
   'js/ext/v81l-light.js',
   'js/ext/v81c-char.js',
   'js/ext/v83f-flow.js', 'js/ext/v83n-nature.js', 'js/ext/v83f-d-truong.js', 'js/ext/v83f-d-thethao.js', 'js/ext/v83f-d-congvien.js', 'js/ext/v83f-d-thiennhien.js', 'js/ext/v83f-d-moi.js', 'js/ext/v83f-d-moi2.js', 'js/ext/v84a-album.js', 'js/ext/v84g-games.js', 'js/ext/v84t-title.js', 'js/ext/v84w-ground.js', 'js/ext/v84n-npc.js',
-  'js/ext/v85e-act.js', 'js/ext/v85b-bag.js', 'js/ext/v85f-farm.js', 'js/ext/v85c-chill.js', 'js/ext/v85e-d-truong.js', 'js/ext/v85e-d-thethao.js', 'js/ext/v85e-d-congvien.js', 'js/ext/v85e-d-thiennhien.js', 'js/ext/v85u-bag-ui.js', 'js/ext/v85f-d-noidung.js', 'js/ext/v85s-fish.js', 'js/ext/v85k-cook.js', 'js/ext/v85c-d-diem.js', 'js/ext/v85m-sound.js', 'js/ext/v86d-ngay.js', 'js/ext/v86l-lich.js',
+  'js/ext/v85e-act.js', 'js/ext/v85b-bag.js', 'js/ext/v85f-farm.js', 'js/ext/v85c-chill.js', 'js/ext/v85e-d-truong.js', 'js/ext/v85e-d-thethao.js', 'js/ext/v85e-d-congvien.js', 'js/ext/v85e-d-thiennhien.js', 'js/ext/v85u-bag-ui.js', 'js/ext/v85f-d-noidung.js', 'js/ext/v85s-fish.js', 'js/ext/v85k-cook.js', 'js/ext/v85c-d-diem.js', 'js/ext/v85m-sound.js', 'js/ext/v86d-ngay.js', 'js/ext/v86l-lich.js', 'js/ext/v86-quest-core.js',
   'js/main.js'
 ];
 const boot = document.getElementById('rsBoot');

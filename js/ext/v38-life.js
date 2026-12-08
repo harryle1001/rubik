@@ -70,6 +70,7 @@ function v38Rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s*1664525 + 1
 function v38Today(){ if(V38.mDay === day) return V38.mToday; const r = v38Rng(day*7919 + 17), ids = MISSIONS.map(m => m.id); for(let i=ids.length-1;i>0;i--){ const j = Math.floor(r()*(i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } V38.mDay = day; V38.mOrder = ids; V38.mToday = new Set(ids.filter(id => !mstate[id + '_done']).slice(0, 10)); return V38.mToday; }
 const V38 = {mDay:-1, mToday:new Set(), mOrder:[], ev:[], evDay:-1};
 trackRender = function(){
+  if(typeof QuestManager !== 'undefined' && QuestManager.ready){ QuestManager.renderTracker(); return; }
   const box = $('#mtrackList'); if(!box) return; const today = v38Today(), byId = Object.fromEntries(MISSIONS.map(m => [m.id, m])), done = MISSIONS.filter(m => mstate[m.id + '_done']).length;
   $('#mtrackN').textContent = `${done}/${MISSIONS.length}`;
   const row = (m, star) => { const ok = mstate[m.id + '_done'], p = m.goal ? Math.min(1, (mstate[m.id] || 0)/m.goal) : 0; return `<li class="${ok ? 'v38ok' : star ? 'v38today' : ''}"><span>${star && !ok ? v38Ic('star', '#ffd23f', 13) + ' ' : ok ? '✓ ' : ''}${m.t.replace(/[<>&]/g, '')}</span>${m.goal && !ok ? `<i><b style="width:${Math.round(p*100)}%"></b></i><small>${Math.floor(mstate[m.id] || 0)}/${m.goal}</small>` : ''}</li>`; };
@@ -134,7 +135,7 @@ function v38HouseSetup(){
 function v38Near(){ const L = [], n = V38H.npc; if(n) L.push(['npc', n.hx, n.hy, 'Nói chuyện với ' + n.name]); V38H.pets.forEach((p, i) => L.push(['pet' + i, p.x, p.y, 'Vuốt ve bé ' + p.t[0]])); V38H.loot.forEach((o, i) => { if(!o.got) L.push(['loot' + i, o.x, o.y, o.k === 'chest' ? 'Mở rương kho báu' : 'Nhặt ' + o.it[0]]); }); let best = null, bd = 70; L.forEach(t => { const d = Math.hypot(t[1] - HS.x, t[2] - HS.y); if(d < bd){ bd = d; best = t; } }); return best; }
 function v38Act(t){
   if(!t) return false; const now = performance.now();
-  if(t[0] === 'npc'){ V38H.talk = (V38H.talk + 1) % V38_TALK.length; V38H.bub = {who:'npc', t:now + 4500, text:V38_TALK[V38H.talk].replace('{w}', WEATHERS[weather].name.toLowerCase())}; try { blipSfx(1300); } catch(e){} return true; }
+  if(t[0] === 'npc'){ V38H.talk = (V38H.talk + 1) % V38_TALK.length; V38H.bub = {who:'npc', t:now + 4500, text:V38_TALK[V38H.talk].replace('{w}', WEATHERS[weather].name.toLowerCase())}; try { blipSfx(1300); } catch(e){} try { if(typeof QuestManager !== 'undefined') QuestManager.complete('side', 'side:host'); } catch(e){} return true; }
   if(t[0].startsWith('pet')){ const p = V38H.pets[+t[0].slice(3)]; p.bub = now + 2200; V38H.bub = {who:'pet', p, t:now + 2200, text:p.t[1]}; try { blipSfx(1700); } catch(e){} return true; }
   if(t[0].startsWith('loot')){ const o = V38H.loot[+t[0].slice(4)]; if(o.got) return false; o.got = true; if(PROF){ PROF.v38loot = PROF.v38loot || {}; PROF.v38loot[o.id] = new Date().toDateString(); }
     if(o.k === 'chest'){ const m = 20 + Math.floor(Math.random()*5)*10; reward(25, m, 'Mở rương kho báu trong nhà'); toast(`Rương kho báu! Bạn nhận được $${m}.`); } else { reward(5, o.it[1], 'Nhặt được ' + o.it[0]); toast(`Bạn nhặt được ${o.it[0]} (+$${o.it[1]}).`); }
