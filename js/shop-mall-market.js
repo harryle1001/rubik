@@ -2,11 +2,11 @@
 const MCOL = [['trang','Trắng sứ','#f5f3ee'],['den','Đen tuyền','#222222'],['xam','Xám khói','#8a8f98'],['kem','Be kem','#e8d8b8'],['nau','Nâu óc chó','#6b4a32'],['do','Đỏ đô','#8e1b2a'],['hong','Hồng phấn','#f4b6c2'],['cam','Cam đất','#c8653a'],
   ['mutat','Vàng mù tạt','#d9a520'],['reu','Xanh rêu','#5a6b32'],['ngoc','Xanh ngọc','#1aa59a'],['navy','Xanh navy','#1f2f5c'],['bien','Xanh biển','#2f7dd1'],['mint','Xanh mint','#9fe0c8'],['oaihuong','Tím oải hương','#a58bd3'],['vangchanh','Vàng chanh','#f1e35a']];
 const MSTY = [
-  ['hiendai','Hiện đại', 1.0, 1, 0, {wood:'#b0a596', metal:'#9aa3ab', leg:'thin'}], ['bacau','Bắc Âu', 1.25, 1, 0, {wood:'#e2c79c', metal:'#cfc6b8', leg:'peg', round:true}],
-  ['dongque','Đồng quê', 1.15, 2, 0, {wood:'#7a5233', metal:'#5d4037', leg:'block', plaid:true}], ['nhatban','Nhật Bản', 1.5, 3, 0, {wood:'#c9b07a', metal:'#3e2723', leg:'low', paper:true}],
-  ['nhietdoi','Nhiệt đới', 1.35, 3, 0, {wood:'#c8a26a', metal:'#8d6e4a', leg:'peg', leaf:true}], ['congnghiep','Công nghiệp', 1.45, 4, 0, {wood:'#5d4c3e', metal:'#37474f', leg:'thin', rivet:true}],
-  ['keongot','Kẹo ngọt', 1.6, 4, 0, {wood:'#ffd1dc', metal:'#ff8fb1', leg:'peg', round:true, stripe:true}], ['codien','Cổ điển', 2.2, 5, 1, {wood:'#4e2f1c', metal:'#b08d57', leg:'curve', trim:'#c9a24a'}],
-  ['hoanggia','Hoàng gia', 4.0, 7, 3, {wood:'#3b1f12', metal:'#ffd23f', leg:'curve', trim:'#ffd23f', gem:true}], ['vutru','Vũ trụ', 5.5, 9, 5, {wood:'#cfd8dc', metal:'#eceff1', leg:'float', glow:'#26c6da'}]
+  ['hiendai','Hiện đại', 1.0, 1, 0, {wood:'#b0a596', metal:'#9aa3ab', leg:'thin'}, 0], ['bacau','Bắc Âu', 1.272, 1, 0, {wood:'#e2c79c', metal:'#cfc6b8', leg:'peg', round:true}, 0.5],
+  ['dongque','Đồng quê', 1.272, 2, 0, {wood:'#7a5233', metal:'#5d4037', leg:'block', plaid:true}, 0.5], ['nhatban','Nhật Bản', 1.618, 3, 0, {wood:'#c9b07a', metal:'#3e2723', leg:'low', paper:true}, 1],
+  ['nhietdoi','Nhiệt đới', 1.618, 3, 0, {wood:'#c8a26a', metal:'#8d6e4a', leg:'peg', leaf:true}, 1], ['congnghiep','Công nghiệp', 2.058, 4, 0, {wood:'#5d4c3e', metal:'#37474f', leg:'thin', rivet:true}, 1.5],
+  ['keongot','Kẹo ngọt', 2.058, 4, 0, {wood:'#ffd1dc', metal:'#ff8fb1', leg:'peg', round:true, stripe:true}, 1.5], ['codien','Cổ điển', 2.618, 5, 1, {wood:'#4e2f1c', metal:'#b08d57', leg:'curve', trim:'#c9a24a'}, 2],
+  ['hoanggia','Hoàng gia', 4.236, 7, 3, {wood:'#3b1f12', metal:'#ffd23f', leg:'curve', trim:'#ffd23f', gem:true}, 3], ['vutru','Vũ trụ', 5.388, 9, 5, {wood:'#cfd8dc', metal:'#eceff1', leg:'float', glow:'#26c6da'}, 3.5]
 ];
 // type: id, name, cat, w, d (tiles), base price, height px
 const MTYPE = [
@@ -22,18 +22,18 @@ const MTYPE = [
 const WPAT = [['tron','Trơn'], ['soc','Sọc'], ['caro','Ca rô'], ['hoa','Hoa văn'], ['gach','Gạch thẻ'], ['go','Ốp gỗ']];
 const FPAT = [['go','Sàn gỗ'], ['gach','Gạch men'], ['da','Đá cẩm thạch'], ['tham','Thảm lông'], ['tatami','Chiếu tatami'], ['caro','Gạch bàn cờ']];
 const JKIND = [['neck','Dây chuyền','goldnecklace',300], ['ear','Hoa tai','earring',260], ['wrist','Đồng hồ','watch',350], ['hat','Vương miện','crown',2400], ['face','Kính thời trang','sunglass',150]];
-const JMAT = [['bac','Bạc','#cfd8dc',1], ['vang','Vàng 24K','#ffd23f',3], ['vanghong','Vàng hồng','#f4a6b8',3.2], ['bachkim','Bạch kim','#eceff1',5], ['ngoctrai','Ngọc trai','#fff8e1',4], ['thachanh','Thạch anh tím','#9c4dcc',4.5], ['saphia','Sapphire','#1565c0',7], ['luc','Lục bảo','#2e7d32',8], ['hong','Hồng ngọc','#d50032',9], ['kimcuong','Kim cương','#b3e5fc',14]];
+const JMAT = [['bac','Bạc','#cfd8dc',1,0], ['vang','Vàng 24K','#ffd23f',2.618,2], ['vanghong','Vàng hồng','#f4a6b8',3.33,2.5], ['ngoctrai','Ngọc trai','#fff8e1',4.236,3], ['thachanh','Thạch anh tím','#9c4dcc',4.236,3], ['bachkim','Bạch kim','#eceff1',5.388,3.5], ['saphia','Sapphire','#1565c0',6.854,4], ['luc','Lục bảo','#2e7d32',8.72,4.5], ['hong','Hồng ngọc','#d50032',8.72,4.5], ['kimcuong','Kim cương','#b3e5fc',14.1,5.5]];
 const OBASE = ['o_hoodie','o_jacket','o_princess','o_suit','o_wizard','o_knight','o_royal','o_chef','o_astro'];
 const COLS = Object.fromEntries(MCOL.map(c => [c[0], c])), STYS = Object.fromEntries(MSTY.map(s => [s[0], s])), TYPES = Object.fromEntries(MTYPE.map(t => [t[0], t])), JK = Object.fromEntries(JKIND.map(j => [j[0], j])), JM = Object.fromEntries(JMAT.map(m => [m[0], m]));
 const MCACHE = {};
 function mallItem(key){
   if(MCACHE[key]) return MCACHE[key];
   const p = key.split('|'); let it = null;
-  if(p[0] === 'd' && TYPES[p[1]] && STYS[p[2]] && COLS[p[3]]){ const T = TYPES[p[1]], S = STYS[p[2]], C = COLS[p[3]], price = Math.round(T[5]*S[2]/10)*10;
+  if(p[0] === 'd' && TYPES[p[1]] && STYS[p[2]] && COLS[p[3]]){ const T = TYPES[p[1]], S = STYS[p[2]], C = COLS[p[3]], price = phiPrice(T[5], S[6] || 0);
     it = {key, kind:'decor', type:T[0], cat:T[2], w:T[3], d:T[4], h:T[6], name:`${T[1]} ${S[1]} ${C[1].toLowerCase()}`, price, lvl:Math.max(S[3], price >= 8000 ? 6 : price >= 3000 ? 4 : 1), books:Math.max(S[4], price >= 10000 ? 4 : price >= 4000 ? 2 : 0), sty:S, col:C[2]}; }
-  else if((p[0] === 'w' || p[0] === 'f') && COLS[p[2]]){ const P = (p[0] === 'w' ? WPAT : FPAT).find(x => x[0] === p[1]); if(P){ const price = (p[0] === 'w' ? 900 : 1100)*(1 + WPAT.findIndex(x => x[0] === p[1])*.25 + (p[0] === 'f' ? FPAT.findIndex(x => x[0] === p[1])*.3 : 0)); it = {key, kind:p[0] === 'w' ? 'wallp' : 'floorp', pat:p[1], col:COLS[p[2]][2], name:`${p[0] === 'w' ? 'Giấy dán tường' : ''} ${P[1]} ${COLS[p[2]][1].toLowerCase()}`.trim(), price:Math.round(price/10)*10, lvl:2, books:p[1] === 'da' || p[1] === 'tatami' ? 1 : 0}; } }
-  else if(p[0] === 'o' && ITEM[p[1]] && COLS[p[2]]){ const B = ITEM[p[1]]; it = {key, kind:'outfit', slot:'outfit', o:B.o, c:COLS[p[2]][2], p:B.p, skirt:B.skirt, name:`${B.n} màu ${COLS[p[2]][1].toLowerCase()}`, price:Math.round(B.price*3.5/10)*10 + 200, lvl:B.lvl + 1, books:B.lvl >= 6 ? 2 : B.lvl >= 4 ? 1 : 0}; }
-  else if(p[0] === 'j' && JK[p[1]] && JM[p[2]]){ const K = JK[p[1]], M = JM[p[2]], price = Math.round(K[3]*M[3]/10)*10*4; it = {key, kind:'jewel', slot:K[0], o:K[2], col:M[2], name:`${K[1]} ${M[1]}`, price, lvl:Math.min(10, 1 + Math.floor(M[3]/1.6)), books:M[3] >= 7 ? 3 : M[3] >= 4 ? 1 : 0}; }
+  else if((p[0] === 'w' || p[0] === 'f') && COLS[p[2]]){ const list = p[0] === 'w' ? WPAT : FPAT, idx = list.findIndex(x => x[0] === p[1]), P = list[idx]; if(P){ const price = phiPrice(p[0] === 'w' ? 900 : 1100, idx*.5); it = {key, kind:p[0] === 'w' ? 'wallp' : 'floorp', pat:p[1], col:COLS[p[2]][2], name:`${p[0] === 'w' ? 'Giấy dán tường' : ''} ${P[1]} ${COLS[p[2]][1].toLowerCase()}`.trim(), price, lvl:2, books:p[1] === 'da' || p[1] === 'tatami' ? 1 : 0}; } }
+  else if(p[0] === 'o' && ITEM[p[1]] && COLS[p[2]]){ const B = ITEM[p[1]]; it = {key, kind:'outfit', slot:'outfit', o:B.o, c:COLS[p[2]][2], p:B.p, skirt:B.skirt, name:`${B.n} màu ${COLS[p[2]][1].toLowerCase()}`, price:phiPrice(B.price, 2), lvl:B.lvl + 1, books:B.lvl >= 6 ? 2 : B.lvl >= 4 ? 1 : 0}; }
+  else if(p[0] === 'j' && JK[p[1]] && JM[p[2]]){ const K = JK[p[1]], M = JM[p[2]], price = phiPrice(K[3]*4, M[4] || 0); it = {key, kind:'jewel', slot:K[0], o:K[2], col:M[2], name:`${K[1]} ${M[1]}`, price, lvl:Math.min(10, 1 + Math.floor(M[3]/1.6)), books:M[3] >= 7 ? 3 : M[3] >= 4 ? 1 : 0}; }
   if(it) MCACHE[key] = it; return it;
 }
 function mallEquip(id){ const it = typeof id === 'string' && id.includes('|') ? mallItem(id) : null; return it && (it.kind === 'outfit' || it.kind === 'jewel') ? it : null; }
