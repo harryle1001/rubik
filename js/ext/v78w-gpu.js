@@ -11,7 +11,8 @@ const V78W_KEY = 'truong-v78w-gfx';
 const V78W_PHI = 1.618033988749895;
 const V78W = {mode:'auto', on:false, ok:null, why:'', gl:null, cv:null, P:{}, T:{}, F:{}, B:{}, w:0, h:0, drew:false, shown:false,
   lf:-1, fr:0, fpsEma:16.7, fast:0, slow:0, autoFail:false, snow:0, rbow:0, birds:[], gpuMs:0, cpuMs:0, q:null, qWait:false,
-  treeGrid:null, treeBuf:new Float32Array(320*8), lightBuf:new Float32Array(128*8), maskKey:'', prof:false, zones:{}, zoneOrder:[]};
+  treeGrid:null, treeBuf:new Float32Array(320*8), lightBuf:new Float32Array(128*8), maskKey:'', prof:false, zones:{}, zoneOrder:[],
+  texCaps:null, vramEst:null, ktx2:{active:false, reason:'canvas2d-sprites-no-gltf', spriteAtlasWebGL2:false, draco:false, meshopt:false}};
 
 // ---------- 6 vùng mất màu / có lại màu (cốt truyện v78s) ----------
 // Mặc định: 6 hình quạt 60° quanh tâm đảo (bắt đầu từ hướng Bắc, theo chiều kim đồng hồ), chừa trường học ở giữa.
@@ -202,6 +203,40 @@ function v78wTex(gl, lin){ const t = gl.createTexture(); gl.bindTexture(gl.TEXTU
 function v78wFbo(gl, w, h, lin){ const t = v78wTex(gl, lin); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); return {t, f, w, h}; }
+// P2 #24: dò định dạng nén texture GPU (KTX2/Basis readiness — chỉ nạp transcoder khi chuyển sprite atlas sang WebGL2)
+function v78wTexCaps(gl){
+  if(!gl) return null;
+  const astc = gl.getExtension('WEBGL_compressed_texture_astc'), etc = gl.getExtension('WEBGL_compressed_texture_etc');
+  const bptc = gl.getExtension('EXT_texture_compression_bptc'), s3tc = gl.getExtension('WEBGL_compressed_texture_s3tc'), etc1 = gl.getExtension('WEBGL_compressed_texture_etc1');
+  const fmts = {};
+  if(astc) fmts.astc4x4 = astc.COMPRESSED_RGBA_ASTC_4x4_KHR;
+  if(etc) fmts.etc2 = etc.COMPRESSED_RGBA8_ETC2_EAC;
+  if(bptc) fmts.bc7 = bptc.COMPRESSED_RGBA_BPTC_UNORM_EXT;
+  if(s3tc) fmts.bc3 = s3tc.COMPRESSED_RGBA_S3TC_DXT5_EXT;
+  if(etc1) fmts.etc1 = etc1.COMPRESSED_RGB_ETC1_WEBGL;
+  const best = fmts.astc4x4 ? 'astc4x4' : fmts.bc7 ? 'bc7' : fmts.etc2 ? 'etc2' : fmts.bc3 ? 'bc3' : fmts.etc1 ? 'etc1' : 'rgba8';
+  const bpp = best === 'etc1' ? 4 : best === 'rgba8' ? 32 : 8;
+  return {best, bpp, savePct:Math.round((1 - bpp/32)*1000)/10, fmts, filter:'NEAREST'};
+}
+function v78wUploadTex(gl, tex, src, opts){
+  const lin = !!(opts && opts.lin), f = lin ? gl.LINEAR : gl.NEAREST;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if(src && src.compressed && src.internalFormat && src.data){
+    gl.compressedTexImage2D(gl.TEXTURE_2D, 0, src.internalFormat, src.width, src.height, 0, src.data);
+    return {w:src.width, h:src.height, bytes:src.data.byteLength, compressed:true};
+  }
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  const w = src.width || 0, h = src.height || 0;
+  return {w, h, bytes:w*h*4, compressed:false};
+}
+function v78wVramStats(){
+  const w = V78W.w || 0, h = V78W.h || 0, bw = Math.max(1, w >> 2), bh = Math.max(1, h >> 2);
+  const sceneB = w*h*4, maskB = 2048*2048, baseB = w*h*4, bloomB = bw*bh*4*2;
+  V78W.vramEst = {sceneB, maskB, baseB, bloomB, totalMB:+((sceneB + maskB + baseB + bloomB)/1048576).toFixed(2), maskFmt:'R8 (1B/px, -75% vs RGBA8)'};
+  return V78W.vramEst;
+}
 
 function v78wSetup(){
   if(V78W.ok !== null) return V78W.ok;
@@ -214,6 +249,7 @@ function v78wSetup(){
     const dbg = gl.getExtension('WEBGL_debug_renderer_info'); V78W.renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
     V78W.soft = /swiftshader|llvmpipe|software|basic render/i.test(V78W.renderer || '');
     V78W.tq = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+    V78W.texCaps = v78wTexCaps(gl);
     const P = V78W.P, C = V78W_COMMON;
     P.copy = v78wProg(gl, V78W_VS, V78W_COPY_FS);
     P.tree = v78wProg(gl, V78W_TREE_VS, V78W_TREE_FS);
@@ -248,6 +284,7 @@ function v78wSize(){
   ['base', 'b1', 'b2'].forEach(k => { const f = V78W.F[k]; if(f){ gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); } });
   V78W.F.base = v78wFbo(gl, w, h, false);
   const bw = Math.max(1, w >> 2), bh = Math.max(1, h >> 2); V78W.F.b1 = v78wFbo(gl, bw, bh, true); V78W.F.b2 = v78wFbo(gl, bw, bh, true);
+  v78wVramStats();
 }
 // mặt nạ "có thể là nước" của cả thế giới (2048²): biển quanh đảo + vịnh bến tàu + hồ/ao/bể bơi; nước thật = mặt nạ × màu xanh nước
 function v78wMask(){

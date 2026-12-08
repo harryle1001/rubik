@@ -15,8 +15,8 @@ const LAZY = {'js/data/books-text.js':{key:'books', name:'TEXT_GZ'}, 'js/data/pi
 // v74l: hằng dữ liệu lớn nằm GIỮA file code (danh mục ~4 600 sách của thư viện) → tách ra dist/cat.<hash>.json, trong bản gói còn "let BOOKS = [];".
 // js/ext/v74l-load.js nạp lúc rảnh sau khi hiện màn đăng nhập (hoặc ngay khi mở thư viện). Không thấy mẫu → giữ nguyên, chỉ báo.
 const LAZY_CONST = {'js/games/library.js':{key:'cat', names:['BOOKS', 'PICBOOKS']}};
-// v74l: bảng băm ảnh/css cho service worker (ảnh không đổi → không bao giờ hỏi lại máy chủ; đổi → tải bản mới)
-const MAN_DIRS = ['assets', 'css'], MAN_EXT = /\.(png|gif|jpe?g|webp|svg|css)$/i;
+// v74l: bảng băm ảnh/css/tài nguyên WebGL2-3D cho service worker (ảnh không đổi → không bao giờ hỏi lại máy chủ; đổi → tải bản mới)
+const MAN_DIRS = ['assets', 'css'], MAN_EXT = /\.(png|gif|jpe?g|webp|svg|css|ktx2|basis|glb|gltf|wasm)$/i;
 const hash = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 10);
 const sig = list => { let h = 5381; const s = list.join('|'); for(let i = 0; i < s.length; i++) h = ((h*33) ^ s.charCodeAt(i)) >>> 0; return h.toString(16); };
 
@@ -89,5 +89,6 @@ const sig = list => { let h = 5381; const s = list.join('|'); for(let i = 0; i <
     .replace('__V61L_PRE__', JSON.stringify(pre)).replace('__V74L_MAN__', manFn ? 'dist/' + manFn : '').replace('__V74L_DIST__', JSON.stringify(['dist/' + fn].concat(Object.values(lazy))));
   fs.writeFileSync(path.join(ROOT, 'sw.js'), sw);
   const raw = Buffer.byteLength(code), min = Buffer.byteLength(out);
-  console.log(`OK ${FILES.length} file → dist/${fn}  ${(raw/1e6).toFixed(2)} MB → ${(min/1e6).toFixed(2)} MB (brotli ~${info.kb} KB)  lười: ${Object.values(lazy).join(', ')}  ảnh/css: ${Object.keys(man).length}  hàm lạnh: ${lzN}${lzFn ? ' → dist/' + lzFn + ' (' + Math.round(fs.statSync(path.join(DIST, lzFn)).size/1024) + ' KB)' : ''}  ${Date.now() - t0} ms`);
+  const gpuAssets = Object.keys(man).filter(k => /\.(ktx2|basis|glb|gltf)$/i.test(k)).length;
+  console.log(`OK ${FILES.length} file → dist/${fn}  ${(raw/1e6).toFixed(2)} MB → ${(min/1e6).toFixed(2)} MB (brotli ~${info.kb} KB)  lười: ${Object.values(lazy).join(', ')}  ảnh/css: ${Object.keys(man).length} (ktx2/3d: ${gpuAssets})  hàm lạnh: ${lzN}${lzFn ? ' → dist/' + lzFn + ' (' + Math.round(fs.statSync(path.join(DIST, lzFn)).size/1024) + ' KB)' : ''}  ${Date.now() - t0} ms`);
 })().catch(e => { console.error(e); process.exit(1); });
