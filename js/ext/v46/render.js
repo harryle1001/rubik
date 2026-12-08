@@ -43,10 +43,14 @@ function v46ZoneContent(z, dt, withLife){
   if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
   sp.sort((p, q) => p.y - q.y); sp.forEach(s => { try { s.f(); } catch(e){} });
 }
-// refresh the cached zones in turns: close up ~8×/s, far away ~1×/s
+// refresh the cached zones in turns (school zones occasionally; static non-school zones rarely)
 function v46ZoneCaches(){
-  const list = V46.seen, near = cam.z >= .8, age = near ? .12 : .9; let n = near ? 2 : 1;
-  list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => { if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); } });
+  if(typeof V80A === 'object' && V80A.spent > 0) return;
+  const list = V46.seen, near = cam.z >= .8; let n = 1;
+  list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => {
+    const age = V46SCHOOL[z.id] ? (near ? .6 : 1.8) : 6;
+    if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); }
+  });
 }
 function v46ZonePass(z, VBn, dt){
   const vb = VB; ctx.save(); v46ClipZone(ctx, z, 0);

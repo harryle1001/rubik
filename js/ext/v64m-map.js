@@ -117,10 +117,13 @@ function v64mBuild(){
   if(!V64M.tsOk || V64M.job) return; const key = v64mKey(); if(key === V64M.key) return;
   let t0 = performance.now(); try { v64mGrid(); } catch(e){ console.warn('v64m grid', e); return; }
   const {N, M} = V64M, mk = () => { const c = document.createElement('canvas'); c.width = N*16; c.height = M*16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
-  const [cw2, gw] = mk(), [cl, gl] = mk(), job = V64M.job = {j:0, key}; V64M.dbg.grid = Math.round(performance.now() - t0);
+  const [cw2, gw] = mk(), [cl, gl] = mk(), job = V64M.job = {j:0, key, phase:0}; V64M.dbg.grid = Math.round(performance.now() - t0);
   const step = () => { if(V64M.job !== job) return; const s = performance.now();
-    try { while(job.j < M && performance.now() - s < 6) v64mRow(gw, gl, job.j++); } catch(e){ console.warn('v64m row', e); V64M.job = null; return; }
-    if(job.j < M) return requestAnimationFrame(step);
+    if(job.phase === 0){
+      try { while(job.j < M && performance.now() - s < 5) v64mRow(gw, gl, job.j++); } catch(e){ console.warn('v64m row', e); V64M.job = null; return; }
+      if(job.j < M) return requestAnimationFrame(step);
+      job.phase = 1; return requestAnimationFrame(step);
+    }
     try {
       if(key[0] === 'W'){ gl.globalCompositeOperation = 'source-atop'; gl.fillStyle = 'rgba(236,244,250,.62)'; gl.fillRect(0, 0, cl.width, cl.height); gl.globalCompositeOperation = 'source-over'; }
       gw.drawImage(cl, 0, 0); v64mTop(gw);
@@ -198,7 +201,7 @@ function v64mInit(){
   V64M.on = true; V64M.bg0 = v46MapBg; V64M.md0 = mapDraw; V64M.rm0 = rmRender;
   v46MapBg = v64mBg; mapDraw = v64mMapDraw; rmRender = v64mMini;
   const ts = new Image(); ts.onload = () => { V64M.ts = ts; V64M.tsOk = true;
-    try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(ts, 23*16 + 8, 11*16 + 8, 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; V64M.deep = `rgb(${d[0]},${d[1]},${d[2]})`; } catch(e){}
+    try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(ts, 23*16 + 8, 11*16 + 8, 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; V64M.deep = `rgb(${d[0]},${d[1]},${d[2]})`; } catch(e){}
     setTimeout(v64mBuild, 1200); };
   ts.onerror = () => console.warn('v64m: không tải được tileset Puny World'); ts.src = V64M_SRC;
   // thế giới đổi (sắp xếp v48m, mùa đông v49…) → dựng lại; chỉ kiểm tra chuỗi khoá 2 giây/lần

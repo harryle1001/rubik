@@ -37,7 +37,9 @@ function v81aInit(){
     const shop = s && (s.kind === 'shop' || s.kind === 'pshop'), stv = typeof v48mPlotStyle === 'function' ? ['', '_1', '_2'][Math.abs(String(v48mPlotStyle(i)).split('').reduce((a, c) => a + c.charCodeAt(0), i)) % 3] : '';
     const nm = shop ? (i % 2 ? 'shop_blue' : 'shop_red') : 'house_' + V81A_ROOFS[i % V81A_ROOFS.length] + stv;
     const col = (s && s.col) || '#ffd23f', own = !!(s && s.own), se = season, nite = typeof lightLevel === 'function' && lightLevel() > .3;
-    return v81aCv(['plot', nm, own ? 1 : 0, col, se, nite ? 1 : 0].join('|'), 195, 208, g => {
+    return v81aCv(['plot', nm, own ? 1 : 0, col, se, nite ? 1 : 0].join('|'), 195, 208, og => {
+      let c2 = null, g = og;
+      if(nite){ c2 = V81A._nc || (V81A._nc = document.createElement('canvas')); c2.width = 195; c2.height = 208; g = V81A._ng || (V81A._ng = c2.getContext('2d', {willReadFrequently:true})); g.clearRect(0, 0, 195, 208); g.imageSmoothingEnabled = false; }
       g.fillStyle = 'rgba(31,36,51,.22)'; g.fillRect(28, 200, 160, 8); g.fillRect(180, 112, 10, 90);   // bóng đổ dưới-phải (nắng trên-trái)
       v81aFit(g, nm, -1, 0, 196, 208, 2);
       const P = c => typeof v80aPalColor === 'function' ? v80aPalColor(c) : c;
@@ -49,5 +51,6 @@ function v81aInit(){
       if(nite){ const im = g.getImageData(0, 110, 195, 98), d = im.data; for(let o = 0; o < d.length; o += 4){ if(d[o + 3] && d[o] === 0x4a && d[o + 1] === 0xa3 && d[o + 2] === 0xe0){ d[o] = 0xf4; d[o + 1] = 0xc0; d[o + 2] = 0x4e; } else if(d[o + 3] && d[o] === 0x8f && d[o + 1] === 0xd3 && d[o + 2] === 0xf4){ d[o] = 0xfb; d[o + 1] = 0xf1; d[o + 2] = 0xd3; } } g.putImageData(im, 0, 110); }   // chỉ phần tường (dưới mái, y ≥ 110) — mái xanh dương cùng màu kính nên không đụng
       // nhà của chính mình: cờ ★ màu người chơi trên mái
       if(own){ g.fillStyle = '#1f2433'; g.fillRect(29, 2, 4, 44); g.fillRect(33, 2, 30, 22); g.fillStyle = P(col); g.fillRect(33, 4, 28, 18); g.fillStyle = '#fbf1d3'; g.font = '700 16px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', 47, 14); }
+      if(nite) og.drawImage(c2, 0, 0);
     }); }; }
 }

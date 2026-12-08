@@ -120,10 +120,17 @@ function v71dFix(e){
   const fs = parseFloat(getComputedStyle(e).fontSize); if(fs >= 6 && fs < 15.95) e.style.setProperty('font-size', '16px', 'important');
 }
 function v71dSweep(root){ if(!v71dDesk()) return; v71dFix(root); if(root.querySelectorAll) root.querySelectorAll('*').forEach(v71dFix); }
+function v71dFlush(){
+  V71D.qT = 0; const t0 = performance.now(), q = V71D.q; V71D.q = [];
+  for(let i = 0; i < q.length; i++){
+    if(q[i].isConnected) v71dSweep(q[i]);
+    if(i + 1 < q.length && performance.now() - t0 > 3){ V71D.q = q.slice(i + 1).concat(V71D.q); V71D.qT = requestAnimationFrame(v71dFlush); break; }
+  }
+}
 function v71dFonts(){
   v71dSweep(document.body);
   new MutationObserver(ms => { if(!v71dDesk()) return; for(const m of ms) m.addedNodes.forEach(n => { if(n.nodeType === 1) V71D.q.push(n); else if(n.nodeType === 3 && n.parentElement){ V71D.seen.delete(n.parentElement); V71D.q.push(n.parentElement); } });
-    if(V71D.q.length && !V71D.qT) V71D.qT = requestAnimationFrame(() => { V71D.qT = 0; const q = V71D.q; V71D.q = []; q.forEach(n => { if(n.isConnected) v71dSweep(n); }); }); })
+    if(V71D.q.length && !V71D.qT) V71D.qT = requestAnimationFrame(v71dFlush); })
     .observe(document.body, {childList:true, subtree:true});
 }
 

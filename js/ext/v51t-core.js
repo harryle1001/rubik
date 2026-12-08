@@ -84,13 +84,18 @@ function v51tSnd(k){
 // ---------- 6. chữ pixel: vẽ chữ nhỏ rồi phóng to không làm mịn (dùng cho biển hiệu, tiêu đề ngắn) ----------
 function v51tPixText(s, col, scale, shadow){
   const key = s + col + scale + (shadow || ''); let c = V51T.px.get(key); if(c) return c;
-  const m = document.createElement('canvas').getContext('2d'); m.font = "700 11px 'Be Vietnam Pro', Nunito, sans-serif"; const w = Math.ceil(m.measureText(s).width) + 2, h = 17;
-  const a = document.createElement('canvas'); a.width = w; a.height = h; const g = a.getContext('2d'); g.font = m.font; g.textBaseline = 'top'; g.fillStyle = '#fff'; g.fillText(s, 1, 1);
+  const a = V51T._pxA || (V51T._pxA = document.createElement('canvas')), g = V51T._pxG || (V51T._pxG = a.getContext('2d', {willReadFrequently:true}));
+  const f = "700 11px 'Be Vietnam Pro', Nunito, sans-serif"; g.font = f; const w = Math.ceil(g.measureText(s).width) + 2, h = 17;
+  if(a.width < w) a.width = w; if(a.height !== h) a.height = h;
+  g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.font = f; g.textBaseline = 'top'; g.fillStyle = '#fff'; g.fillText(s, 1, 1);
   const im = g.getImageData(0, 0, w, h), d = im.data; for(let i = 3; i < d.length; i += 4) d[i] = d[i] > 96 ? 255 : 0; g.putImageData(im, 0, 0);
   g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, w, h);
   c = document.createElement('canvas'); c.width = (w + 1)*scale; c.height = (h + 1)*scale; const o = c.getContext('2d'); o.imageSmoothingEnabled = false;
-  if(shadow){ const sh = document.createElement('canvas'); sh.width = w; sh.height = h; const sg = sh.getContext('2d'); sg.drawImage(a, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = shadow; sg.fillRect(0, 0, w, h); o.drawImage(sh, scale, scale, w*scale, h*scale); }
-  o.drawImage(a, 0, 0, w*scale, h*scale); V51T.px.set(key, c); return c;
+  if(shadow){ const sh = V51T._pxSh || (V51T._pxSh = document.createElement('canvas')), sg = V51T._pxShG || (V51T._pxShG = sh.getContext('2d'));
+    if(sh.width < w) sh.width = w; if(sh.height !== h) sh.height = h;
+    sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, w, h); sg.drawImage(a, 0, 0, w, h, 0, 0, w, h);
+    sg.globalCompositeOperation = 'source-in'; sg.fillStyle = shadow; sg.fillRect(0, 0, w, h); o.drawImage(sh, 0, 0, w, h, scale, scale, w*scale, h*scale); }
+  o.drawImage(a, 0, 0, w, h, 0, 0, w*scale, h*scale); V51T.px.set(key, c); return c;
 }
 
 // ---------- 7. người pixel (học sinh, cô giáo) dùng chung trong/ngoài trường ----------

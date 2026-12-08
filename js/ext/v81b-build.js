@@ -61,9 +61,16 @@ function v81bLut(){
 }
 function v81bSnap(cv){
   if(!cv || cv._v81b || !V81B.ok || !cv.width || !cv.height) return; cv._v81b = 1; const t0 = performance.now();
-  try { v81bLut(); const g = cv.getContext('2d'), D = g.getImageData(0, 0, cv.width, cv.height), d = D.data, N = V81B.near, P = V81B.pal;
+  try { v81bLut();
+    const w = cv.width, h = cv.height, sc = V81B._sc || (V81B._sc = document.createElement('canvas'));
+    if(sc.width < w) sc.width = w; if(sc.height < h) sc.height = h;
+    const sg = V81B._sg || (V81B._sg = sc.getContext('2d', {willReadFrequently:true}));
+    sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, 0, 0);
+    const D = sg.getImageData(0, 0, w, h), d = D.data, N = V81B.near, P = V81B.pal;
     for(let o = 0; o < d.length; o += 4){ if(d[o + 3] !== 255) continue; const c = P[N[((d[o] >> 3) << 10) | ((d[o + 1] >> 3) << 5) | (d[o + 2] >> 3)]]; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; }
-    g.putImageData(D, 0, 0); } catch(e){}
+    sg.putImageData(D, 0, 0);
+    const g = cv.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(sc, 0, 0, w, h, 0, 0, w, h); g.restore();
+  } catch(e){}
   V81B.snapN++; V81B.snapMs += performance.now() - t0;
 }
 // ---------- 4. ngày ↔ đêm: theo giờ trong game, có trễ để không bật tắt liên tục lúc chạng vạng ----------
@@ -73,8 +80,14 @@ function v81bNightNow(){ let t = 600; try { t = clock; } catch(e){} return V81B.
 // Vẽ thử từng nhà vào canvas nháp 1×1 với V81B.rec bật → v81bHouse ghi tâm ô cửa sổ (đã qua mọi phép dời của người gọi).
 // Quét tâm các ô cửa sổ trên canvas nhà v81a (195×208) khi v65dPlotSpr bị v81a bọc đè
 function v81bScanGlass(cv, shop){
+  const cache = V81B._gc || (V81B._gc = new WeakMap()), ck = shop ? 1 : 0;
+  let hit = cache.get(cv); if(hit && hit[ck]) return hit[ck];
   const w = cv.width, h = cv.height, y0 = shop ? 128 : 110, y1 = Math.min(h, 196), x0 = 16, x1 = Math.min(w, 179);
-  const D = cv.getContext('2d').getImageData(0, 0, w, h).data, vis = new Uint8Array(w*h), raw = [];
+  const sc = V81B._sc || (V81B._sc = document.createElement('canvas'));
+  if(sc.width < w) sc.width = w; if(sc.height < h) sc.height = h;
+  const sg = V81B._sg || (V81B._sg = sc.getContext('2d', {willReadFrequently:true}));
+  sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, 0, 0);
+  const D = sg.getImageData(0, 0, w, h).data, vis = new Uint8Array(w*h), raw = [];
   const isGlass = o => { if(D[o + 3] < 200) return false; const r = D[o], g = D[o + 1], b = D[o + 2];
     return (r === 0x4a && g === 0xa3 && b === 0xe0) || (r === 0x8f && g === 0xd3 && b === 0xf4) ||
       (r === 0xf4 && g === 0xc0 && b === 0x4e) || (r === 0xfb && g === 0xf1 && b === 0xd3); };
@@ -90,7 +103,8 @@ function v81bScanGlass(cv, shop){
   const out = [];
   for(const c of raw){ const m = out.find(o => Math.hypot(o[0] - c[0], o[1] - c[1]) < 22);
     if(m){ m[0] = (m[0]*m[2] + c[0])/(m[2] + 1); m[1] = (m[1]*m[2] + c[1])/(m[2] + 1); m[2]++; } else out.push(c.slice()); }
-  return out.map(o => [Math.round(o[0]), Math.round(o[1])]);
+  const res = out.map(o => [Math.round(o[0]), Math.round(o[1])]);
+  if(!hit) cache.set(cv, hit = {}); hit[ck] = res; return res;
 }
 function v81bLights(){
   if(typeof V81L !== 'object' || !V81L || typeof V81L.setLights !== 'function' || typeof V65D !== 'object' || !V65D.built) return;

@@ -8,15 +8,19 @@ const V61F_STRIP = 700;    // 700 đơn vị thế giới = đúng 128 px ảnh 
 
 // ---------- các bước dựng ảnh toàn cảnh theo dải (dùng chung) ----------
 function* v61fOvSteps(out){
-  const N = 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+  const N = 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', {willReadFrequently:true});
   for(let y0 = 0; y0 < V46L.H; y0 += V61F_STRIP){ const h = Math.min(V61F_STRIP, V46L.H - y0), prev = ctx; ctx = g;
-    try { g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, y0, V46L.W, h); g.clip(); v46Paint(g, 0, y0, V46L.W, h, 2); } catch(e){ console.warn('v61f ov', e); } finally { g.restore(); ctx = prev; }
-    yield; }
+    let J = null;
+    try { g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, y0, V46L.W, h); g.clip();
+      if(typeof V80A === 'object' && V80A.ok){ V80A.deferOv = true; V80A.ovJob = null; try { v46Paint(g, 0, y0, V46L.W, h, 2); } finally { V80A.deferOv = false; } J = V80A.ovJob; V80A.ovJob = null; }
+      else v46Paint(g, 0, y0, V46L.W, h, 2); } catch(e){ console.warn('v61f ov', e); } finally { g.restore(); ctx = prev; }
+    if(J){ while(!J.done){ if(v80aStrip(J, 64)) v80aFinish(J); yield; } } else yield; }
   const prev = ctx; ctx = g; try { g.setTransform(s, 0, 0, s, 0, 0); v46OverviewBuildings(g); } catch(e){ console.warn('v61f ovb', e); } finally { g.setTransform(1, 0, 0, 1, 0, 0); ctx = prev; }
   yield 'ovb';
+  const gc = document.createElement('canvas'); gc.width = gc.height = N; gc.getContext('2d').drawImage(c, 0, 0);
   // các lớp bọc v46Overview (v57p vẽ sân bay lên ảnh lần đầu dùng) chạy luôn ở đây, trước khi làm nóng
-  { const keep = V46T.ov; V46T.ov = c; try { v61fOv0(); } catch(e){} finally { V46T.ov = keep; } }
-  out.ov = c; yield* v61fWarm([c]);
+  { const keep = V46T.ov; V46T.ov = gc; try { v61fOv0(); } catch(e){} finally { V46T.ov = keep; } }
+  out.ov = gc; yield* v61fWarm([gc]);
 }
 
 // ---------- đổi mùa: dựng nền cũ, miếng nền khu, ảnh toàn cảnh, ô nền đang nhìn — rồi đổi một lần ----------

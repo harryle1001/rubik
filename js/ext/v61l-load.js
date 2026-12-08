@@ -26,23 +26,30 @@ function v61lOvTemp(){
   V61L.tmp = c; V61L.tmpK = k; return c;
 }
 function v61lOvBuild(ov0){
-  const N = 2048, s = V46T.OVS, L = V46L, gen = () => V46T.key + '|' + (V46T.gc ? 1 : 0) + (V46T.nc ? 1 : 0) + '|' + V46T.deco.length;
+  const N = 2048, s = V46T.OVS, L = V46L, gen = () => V46T.key + '|' + (V46T.gc ? 1 : 0) + (V46T.nc ? 1 : 0) + '|' + V46T.deco.length + '|' + (typeof V80A === 'object' && V80A.ok ? 1 : 0);
   let c = null, g = null, g0 = '', steps = [];
   // bước 1..n: nền từng khu (v47wPatch, có cache sẵn) · bước cuối: đúng thân hàm v46Overview gốc (bake.js), nay nhẹ vì nền khu đã có
-  const plan = () => { c = document.createElement('canvas'); c.width = c.height = N; g = c.getContext('2d'); g0 = gen();
+  const plan = () => { c = document.createElement('canvas'); c.width = c.height = N; g = c.getContext('2d', {willReadFrequently:true}); g0 = gen();
     const d = z => { try { return Math.hypot((z.n.x0 + z.n.x1)/2 - cam.x, (z.n.y0 + z.n.y1)/2 - cam.y); } catch(e){ return 0; } };   // khu gần camera trước
     steps = V46.Z.filter(z => !z.flip).sort((a, b) => d(a) - d(b)).map(z => () => v47wPatch(z));
-    steps.push(() => { g.setTransform(s, 0, 0, s, 0, 0); v46Paint(g, 0, 0, L.W, L.H, 2); }, () => v46OverviewBuildings(g)); };   // 2 task riêng, cùng 1 context → y hệt gốc
+    steps.push(() => {
+      g.setTransform(s, 0, 0, s, 0, 0);
+      if(typeof V80A === 'object' && V80A.ok){ V80A.deferOv = true; V80A.ovJob = null; try { v46Paint(g, 0, 0, L.W, L.H, 2); } finally { V80A.deferOv = false; }
+        const J = V80A.ovJob; V80A.ovJob = null;
+        if(J){ const runOv = () => { if(!J.done){ if(v80aStrip(J, 64)) v80aFinish(J); if(!J.done) steps.unshift(runOv); } }; steps.unshift(runOv); }
+      } else v46Paint(g, 0, 0, L.W, L.H, 2);
+    }, () => v46OverviewBuildings(g)); };
   const done = () => { V61L.warm = false; V61L.tmp = null; };
   const step = () => {
     if(!V61L.warm) return; if(V46T.ov){ done(); return; }
     if(!c || gen() !== g0) plan();
     const t0 = performance.now(); const prev = ctx; ctx = g;
-    try { while(steps.length && performance.now() - t0 < 12) steps.shift()(); } catch(e){ ctx = prev; console.warn('v61l ov', e); done(); return; }
+    try { while(steps.length && performance.now() - t0 < 8) steps.shift()(); } catch(e){ ctx = prev; console.warn('v61l ov', e); done(); return; }
     ctx = prev;
     if(steps.length){ requestAnimationFrame(() => setTimeout(step, 0)); return; }
     if(gen() !== g0){ c = null; requestAnimationFrame(() => setTimeout(step, 0)); return; }
-    V46T.ov = c; done(); try { ov0(); } catch(e){ console.warn('v61l ov0', e); }
+    const gc = document.createElement('canvas'); gc.width = gc.height = N; gc.getContext('2d').drawImage(c, 0, 0);
+    V46T.ov = gc; done(); try { ov0(); } catch(e){ console.warn('v61l ov0', e); }
   };
   requestAnimationFrame(() => setTimeout(step, 0));
 }
