@@ -6,10 +6,15 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRATCH = 'E:/apps-data/anti2-home/.gemini/antigravity/brain/caa083a6-eb88-455b-8852-feef4d520bb1/scratch';
-const FRAMES_DIR = path.join(SCRATCH, 'frames0812');
-const STILLS_RAW = path.join(SCRATCH, 'stills_raw0812');
+const FRAMES_DIR = path.join(SCRATCH, 'frames0812-moi');
+const STILLS_RAW = path.join(SCRATCH, 'stills_raw0812-moi');
 fs.mkdirSync(FRAMES_DIR, { recursive: true });
 fs.mkdirSync(STILLS_RAW, { recursive: true });
+
+const scenesArgIdx = process.argv.indexOf('--scenes');
+const ONLY_SCENES = scenesArgIdx >= 0 && process.argv[scenesArgIdx + 1]
+  ? new Set(process.argv[scenesArgIdx + 1].split(',').map(Number))
+  : null;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -204,6 +209,10 @@ const pad4 = n => String(n).padStart(4, '0');
 
   let frameNo = 0;
   for (const sc of SCENES) {
+    if (ONLY_SCENES && !ONLY_SCENES.has(sc.idx)) {
+      frameNo += 300;
+      continue;
+    }
     console.log(`Rendering Scene ${sc.idx}: ${sc.stillName}`);
     if (sc.type === 'world') {
       await page.evaluate((s) => window.__dbg(`
@@ -219,8 +228,11 @@ const pad4 = n => String(n).padStart(4, '0');
         if (typeof agents !== 'undefined') agents.forEach(a => { a.bubble = null; });
       `), sc);
 
-      // Step 2 settle frames
-      await page.evaluate(() => { window.__stepCap(1000 / 60); window.__stepCap(1000 / 60); });
+      // Settle frames with brief real pauses so async background tile decodes finish before frame 0
+      for (let k = 0; k < 20; k++) {
+        await page.evaluate(() => { window.__stepCap(1000 / 60); });
+        if (k % 5 === 4) await sleep(80);
+      }
 
       for (let f = 0; f < 300; f++) {
         frameNo++;
@@ -237,7 +249,8 @@ const pad4 = n => String(n).padStart(4, '0');
         `), { walking, axis: sc.walkAxis, cx, cy, z: sc.z });
 
         const outPath = path.join(FRAMES_DIR, `frame_${pad4(frameNo)}.png`);
-        await page.screenshot({ path: outPath });
+        const png = await page.evaluate(() => document.querySelector('#world').toDataURL('image/png').split(',')[1]);
+        fs.writeFileSync(outPath, Buffer.from(png, 'base64'));
         if (f === sc.stillFrame) {
           fs.copyFileSync(outPath, path.join(STILLS_RAW, sc.stillName));
         }
