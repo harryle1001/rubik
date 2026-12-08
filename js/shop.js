@@ -1,7 +1,15 @@
 // ================= EXT7: ACCOUNTS, PLAYER, LEVELS, SHOP =================
 var PLAYER = null, PROF = null, ACC_NAME = null, CLOUD = {db:null, user:null, uid:null, tried:false};
 const ACC_KEY = 'truong-accounts-v1';
-const needExp = L => Math.round(100*Math.pow(L, 1.75));
+const SHOP_PHI = 1.618033988749895;
+const needExp = L => Math.round(100 * Math.pow(Math.max(1, Number(L) || 1), typeof V78R_PHI === 'number' ? V78R_PHI : SHOP_PHI));
+function clampProfExp(p){
+  if(!p) return p;
+  p.level = Math.max(1, Math.round(Number(p.level) || 1));
+  const cap = Math.max(0, needExp(p.level) - 1);
+  p.exp = Math.max(0, Math.min(Math.round(Number(p.exp) || 0), cap));
+  return p;
+}
 function accLoad(){ try { return JSON.parse(localStorage.getItem(ACC_KEY) || '{}') || {}; } catch(e){ return {}; } }
 function accSaveAll(a){ try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch(e){} }
 const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
@@ -33,7 +41,7 @@ function saveProfile(){
     try { await db.doc(`board/${CLOUD.uid}`).set({u:PROF.name, lvl:PROF.level, exp:PROF.exp, tot:totalExp(), money:PROF.money, look:JSON.stringify(PROF.look).slice(0, 600), at:Date.now()}); } catch(e){}
   }, 2500);
 }
-const totalExp = () => { let t = PROF.exp; for(let l=1;l<PROF.level;l++) t += needExp(l); return t; };
+const totalExp = () => { if(!PROF) return 0; let t = Math.max(0, Number(PROF.exp) || 0); const L = Math.max(1, Math.round(Number(PROF.level) || 1)); for(let l=1;l<L;l++) t += needExp(l); return t; };
 async function doRegister(name, pass){
   name = name.trim(); if(!/^[\p{L}\p{N}_.\- ]{3,20}$/u.test(name)) return 'Tên đăng nhập cần 3–20 ký tự (chữ, số, dấu cách, _ . -).';
   if(pass.length < 4) return 'Mật khẩu cần ít nhất 4 ký tự.';
@@ -49,7 +57,7 @@ async function doLogin(name, pass){
   if(!u) return 'Không tìm thấy tài khoản này. Hãy bấm "Tạo tài khoản mới".';
   if(await passHash(pass, u.salt) !== u.hash) return 'Sai mật khẩu.';
   all.last = name; accSaveAll(all); ACC_NAME = name;
-  if(u.profile){ PROF = Object.assign(newProfile(name, u.profile.look), u.profile); enterGame(); } else openCreator();
+  if(u.profile){ PROF = clampProfExp(Object.assign(newProfile(name, u.profile.look), u.profile)); enterGame(); } else openCreator();
   return null;
 }
 function logout(){ saveProfile(); if(PLAYER){ extUncontrol(PLAYER); PLAYER.controlled = false; PLAYER.visible = false; } PROF = null; ACC_NAME = null; PLAYER = null; renderProfHud(); openLogin(); }
@@ -312,7 +320,9 @@ function petSprites(sp){ if(PET && PLAYER && PLAYER.visible && !PET.ride && !PLA
 // ---------- level, exp, money ----------
 function reward(exp, money, why, quiet){
   if(!PROF){ if(!quiet && (exp || money)) loginNudge(); return; }
-  exp = Math.round(exp || 0); money = Math.round(money || 0);
+  clampProfExp(PROF);
+  exp = Number.isFinite(+exp) ? Math.max(0, Math.round(+exp)) : 0;
+  money = Number.isFinite(+money) ? Math.round(+money) : 0;
   PROF.exp += exp; PROF.money += money; PROF.stats.games++;
   if(exp) floatText(`+${exp} EXP`, '#7cf29c'); if(money) setTimeout(() => floatText(`+$${money}`, '#ffd23f'), 220);
   if(why && (money || exp >= 30)) log('event', `${PROF.name} nhận ${exp ? exp + ' EXP' : ''}${exp && money ? ' và ' : ''}${money ? '$' + money : ''}: ${why}.`);
@@ -388,6 +398,7 @@ function finishCreator(){
   hideModal(); enterGame(true);
 }
 function enterGame(first){
+  if(PROF) clampProfExp(PROF);
   if(!PLAYER){ PLAYER = mkAgent({id:'player', name:PROF.name, role:'Người chơi', log:'event', icon:null}, 99, false); PLAYER.isPlayer = true; PLAYER.speed = 80;
     const r = $('#roster'), h = el('h3', {}, 'Người chơi'), bt = el('button', {type:'button', className:'who'}); bt.innerHTML = '<span class="n"><span class="dot"></span><b class="pn"></b></span><span class="t"></span>'; bt.onclick = () => { backToPlayer(); locateAgent(PLAYER); }; r.insertBefore(bt, r.firstChild); r.insertBefore(h, bt); PLAYER.btn = bt; agents.push(PLAYER); }
   PLAYER.btn.querySelector('.pn').textContent = PROF.name; PLAYER.btn.querySelector('.dot').style.background = PROF.look.shirt;
