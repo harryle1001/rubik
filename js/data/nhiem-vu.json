@@ -1,0 +1,2735 @@
+{
+  "phien_ban": "1.0.0",
+  "ten_cot_truyen": "Năm Học Ánh Sáng Rubik",
+  "phi": 1.61803,
+  "quy_tac_thuong": {
+    "co_so_chinh_xp": 100,
+    "co_so_chinh_tien": 26,
+    "co_so_phu_xp": 62,
+    "co_so_phu_tien": 16,
+    "hang_ngay_xp": 62,
+    "hang_ngay_tien": 16,
+    "cong_thuc": "round(co_so * phi^(chuong - 1))"
+  },
+  "chuong": [
+    {
+      "chuong": 1,
+      "ten": "Tiếng Trống Khai Trường & Trang Vở Trắng",
+      "phan": "mo",
+      "ti_trong_phan_tram": 19.1,
+      "mua": "thu",
+      "le_hoi": "khaigiang",
+      "mat_mau": "trang",
+      "dieu_hay": "Tri thức",
+      "khu_mo_khoa": [
+        "yard",
+        "attend",
+        "rubik",
+        "rubikyard",
+        "rubikpark",
+        "library",
+        "office",
+        "houses",
+        "chess",
+        "v51t"
+      ],
+      "thuong_chinh": {
+        "xp": 100,
+        "tien": 26
+      },
+      "thuong_phu": {
+        "xp": 62,
+        "tien": 16
+      }
+    },
+    {
+      "chuong": 2,
+      "ten": "Đêm Rằm Trung Thu & Nắng Vàng Đồng Đội",
+      "phan": "mo",
+      "ti_trong_phan_tram": 19.1,
+      "mua": "thu",
+      "le_hoi": "trungthu",
+      "mat_mau": "vang",
+      "dieu_hay": "Kiên nhẫn",
+      "khu_mo_khoa": [
+        "plaza",
+        "flowerfield",
+        "farm",
+        "pond",
+        "field",
+        "stadium",
+        "pool",
+        "archery",
+        "gym"
+      ],
+      "thuong_chinh": {
+        "xp": 162,
+        "tien": 42
+      },
+      "thuong_phu": {
+        "xp": 100,
+        "tien": 26
+      }
+    },
+    {
+      "chuong": 3,
+      "ten": "Tri Ân 20/11 & Ngọn Lửa Sáng Tạo",
+      "phan": "than",
+      "ti_trong_phan_tram": 20.6,
+      "mua": "dong",
+      "le_hoi": "nhagiao",
+      "mat_mau": "cam_do",
+      "dieu_hay": "Sáng tạo & Nhiệt huyết",
+      "khu_mo_khoa": [
+        "art",
+        "music",
+        "hall",
+        "pstreet",
+        "shopst",
+        "skate",
+        "patin",
+        "basket",
+        "ski",
+        "fire",
+        "police",
+        "arena"
+      ],
+      "thuong_chinh": {
+        "xp": 262,
+        "tien": 68
+      },
+      "thuong_phu": {
+        "xp": 162,
+        "tien": 42
+      }
+    },
+    {
+      "chuong": 4,
+      "ten": "Mùa Xuân Sum Vầy & Khu Rừng Lắng Nghe",
+      "phan": "than",
+      "ti_trong_phan_tram": 20.6,
+      "mua": "xuan",
+      "le_hoi": "tet",
+      "mat_mau": "xanh_la",
+      "dieu_hay": "Lắng nghe & Sự sống",
+      "khu_mo_khoa": [
+        "garden",
+        "dalat",
+        "lotus",
+        "lake",
+        "picnic",
+        "forest",
+        "zen",
+        "botanic",
+        "v66t",
+        "elec",
+        "hall2p",
+        "v52w"
+      ],
+      "thuong_chinh": {
+        "xp": 424,
+        "tien": 110
+      },
+      "thuong_phu": {
+        "xp": 262,
+        "tien": 68
+      }
+    },
+    {
+      "chuong": 5,
+      "ten": "Biển Xanh Bao La & Đỉnh Tháp Ánh Sáng",
+      "phan": "than_ket",
+      "ti_trong_phan_tram": 20.6,
+      "mua": "ha",
+      "le_hoi": "caythan",
+      "mat_mau": "xanh_duong",
+      "dieu_hay": "Tình bạn",
+      "khu_mo_khoa": [
+        "harbor",
+        "pier",
+        "beach",
+        "lighthouse",
+        "bpad",
+        "airport",
+        "kart",
+        "tower81",
+        "v50",
+        "v51a"
+      ],
+      "thuong_chinh": {
+        "xp": 685,
+        "tien": 178
+      },
+      "thuong_phu": {
+        "xp": 423,
+        "tien": 110
+      }
+    }
+  ],
+  "nhiem_vu": [
+    {
+      "id": "nv-c1-chinh-1",
+      "tieu_de": "Tiếng Trống Khai Trường",
+      "mo_ta": "Điểm danh buổi sáng Lễ Khai giảng, làm quen nhóm bạn và gặp Rubi tại Tượng đài Rubik.",
+      "chuong": 1,
+      "loai": "chinh",
+      "mua": "thu",
+      "le_hoi": "khaigiang",
+      "khu": "attend",
+      "npc": "mic",
+      "minigame": null,
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "di_toi",
+          "khu": "attend",
+          "npc": "mic",
+          "muc_tieu": "attend",
+          "so_luong": 1,
+          "mo_ta": "Tới Khu điểm danh gặp Cô Mic sáng Khai giảng.",
+          "bieu_cam": "vui",
+          "thoai": "Chào mừng em đến với Trường Hà Quân Rubik!"
+        },
+        {
+          "ma": "b2",
+          "loai": "noi_chuyen",
+          "khu": "yard",
+          "npc": "haquan",
+          "muc_tieu": "lam_quen_nhom",
+          "so_luong": 1,
+          "mo_ta": "Trò chuyện cùng Hà Quân, Bông, Tũn và Mỹ Uyên ở sân trường.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Mình tính rồi: đi từng vùng một là tìm đủ 6 mặt màu!"
+        },
+        {
+          "ma": "b3",
+          "loai": "di_toi",
+          "khu": "rubikpark",
+          "npc": "rubi",
+          "muc_tieu": "rubikpark",
+          "so_luong": 1,
+          "mo_ta": "Đến Tượng đài Rubik nhận Sổ Tay Ánh Sáng từ Rubi.",
+          "bieu_cam": "vui",
+          "thoai": "Em cầm Sổ Tay Ánh Sáng đi cùng tụi mình nhé!"
+        }
+      ],
+      "thuong": {
+        "xp": 100,
+        "tien": 26,
+        "do": [
+          "so_tay_anh_sang"
+        ]
+      }
+    },
+    {
+      "id": "nv-c1-chinh-2",
+      "tieu_de": "Trang Vở Trắng Đầu Tiên",
+      "mo_ta": "Học công thức xoay Rubik cơ bản với Cô Hà và giải đố tỷ lệ vàng φ cùng Cô Phi Lam.",
+      "chuong": 1,
+      "loai": "chinh",
+      "mua": "thu",
+      "le_hoi": "khaigiang",
+      "khu": "rubik",
+      "npc": "ha",
+      "minigame": "rubiklab",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [
+          "nv-c1-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "rubik",
+          "npc": "ha",
+          "muc_tieu": "rubiklab",
+          "so_luong": 1,
+          "mo_ta": "Hoàn thành 1 bài luyện xoay Rubik cơ bản trong Lớp Rubik.",
+          "bieu_cam": "quyet_tam",
+          "thoai": "Đừng sợ sai, sai là để học."
+        },
+        {
+          "ma": "b2",
+          "loai": "noi_chuyen",
+          "khu": "rubik",
+          "npc": "toan",
+          "muc_tieu": "cau_do_phi",
+          "so_luong": 1,
+          "mo_ta": "Trả lời câu hỏi về tỷ lệ vàng φ = 1,618 của Cô Phi Lam.",
+          "bieu_cam": "vui",
+          "thoai": "Trong cánh hoa và Tháp Rubik đều có con số 1,618 kỳ diệu đấy!"
+        },
+        {
+          "ma": "b3",
+          "loai": "tuong_tac",
+          "khu": "rubik",
+          "npc": "rubi",
+          "muc_tieu": "bang_den",
+          "so_luong": 1,
+          "mo_ta": "Khôi phục ánh sáng trắng trên bảng đen lớp học.",
+          "bieu_cam": "vui",
+          "thoai": "Bảng đen sáng lên rồi!"
+        }
+      ],
+      "thuong": {
+        "xp": 100,
+        "tien": 26,
+        "do": [
+          "the_kien_thuc_c1_1"
+        ]
+      }
+    },
+    {
+      "id": "nv-c1-chinh-3",
+      "tieu_de": "Ánh Sáng Thư Viện Tri Thức",
+      "mo_ta": "Xếp lại sách thất lạc ở Thư viện Tri Thức, đọc một cuốn sách và vượt câu đố đầu tiên của Bóng Xám để thu hồi Mặt Trắng.",
+      "chuong": 1,
+      "loai": "chinh",
+      "mua": "thu",
+      "le_hoi": "khaigiang",
+      "khu": "library",
+      "npc": "bo",
+      "minigame": "library",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [
+          "nv-c1-chinh-2"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "thu_thap",
+          "khu": "library",
+          "npc": "bo",
+          "muc_tieu": "trang_sach_trang",
+          "so_luong": 3,
+          "mo_ta": "Tìm 3 trang sách trắng rơi quanh Thư viện Tri Thức.",
+          "bieu_cam": "buon_lo",
+          "thoai": "Có cậu đi cùng, mình hết sợ đi lạc rồi."
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "library",
+          "npc": "uyen",
+          "muc_tieu": "library_quiz",
+          "so_luong": 1,
+          "mo_ta": "Mở sách và trả lời câu hỏi đọc hiểu ở Thư viện.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Giữ sách sạch và trả đúng hẹn nhé!"
+        },
+        {
+          "ma": "b3",
+          "loai": "minigame",
+          "khu": "library",
+          "npc": "xam",
+          "muc_tieu": "v78l_c1_boss",
+          "so_luong": 1,
+          "mo_ta": "Giải 3 câu đố của Bóng Xám trên kệ sách cao nhất.",
+          "bieu_cam": "quyet_tam",
+          "thoai": "Các cậu lúc nào cũng đi cùng nhau… vui thật…"
+        }
+      ],
+      "thuong": {
+        "xp": 100,
+        "tien": 26,
+        "do": [
+          "r1",
+          "k1"
+        ]
+      }
+    },
+    {
+      "id": "nv-c1-phu-1",
+      "tieu_de": "Ngôi Nhà Mới Ở Phố Học Sinh",
+      "mo_ta": "Ghé Khu nhà học sinh, chọn nhà riêng và trò chuyện cùng Lớp trưởng Mỹ Uyên.",
+      "chuong": 1,
+      "loai": "phu",
+      "mua": "thu",
+      "le_hoi": null,
+      "khu": "houses",
+      "npc": "uyen",
+      "minigame": null,
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [
+          "nv-c1-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "di_toi",
+          "khu": "houses",
+          "npc": "uyen",
+          "muc_tieu": "houses",
+          "so_luong": 1,
+          "mo_ta": "Đi tới Khu nhà học sinh (13 kiến trúc riêng).",
+          "bieu_cam": "vui",
+          "thoai": "Chào bạn mới! Phố nhà mình yên tĩnh và nhiều cây xanh lắm."
+        },
+        {
+          "ma": "b2",
+          "loai": "tuong_tac",
+          "khu": "houses",
+          "npc": "uyen",
+          "muc_tieu": "sap_xep_ban_hoc",
+          "so_luong": 1,
+          "mo_ta": "Kiểm tra góc học tập tại nhà của em.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Góc học tập gọn gàng giúp mình học nhanh hơn hẳn!"
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": [
+          "cap_sach_khai_giang"
+        ]
+      }
+    },
+    {
+      "id": "nv-c1-phu-2",
+      "tieu_de": "Đôi Tay Chu Đáo",
+      "mo_ta": "Giúp Cô Hà mang bộ thước và hộp Rubik từ Văn phòng về Lớp Rubik.",
+      "chuong": 1,
+      "loai": "phu",
+      "mua": "thu",
+      "le_hoi": null,
+      "khu": "office",
+      "npc": "ha",
+      "minigame": "v67l_carry",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [
+          "nv-c1-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "noi_chuyen",
+          "khu": "office",
+          "npc": "ha",
+          "muc_tieu": "nhan_thung_do",
+          "so_luong": 1,
+          "mo_ta": "Nhận thùng đồ dùng từ Cô Hà ở Văn phòng.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Em giúp cô mang hộp Rubik này về lớp nhé!"
+        },
+        {
+          "ma": "b2",
+          "loai": "di_toi",
+          "khu": "rubik",
+          "npc": "ha",
+          "muc_tieu": "giao_thung_do",
+          "so_luong": 1,
+          "mo_ta": "Mang hộp đồ tới đúng Lớp Rubik.",
+          "bieu_cam": "vui",
+          "thoai": "Cảm ơn em nhiều nhé! Em thật chu đáo."
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c1-phu-3",
+      "tieu_de": "Ván Cờ Giờ Ra Chơi",
+      "mo_ta": "Thử một ván cờ vua học tập cùng Hà Quân tại Khu cờ vua.",
+      "chuong": 1,
+      "loai": "phu",
+      "mua": "thu",
+      "le_hoi": null,
+      "khu": "chess",
+      "npc": "haquan",
+      "minigame": "chess",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [
+          "nv-c1-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "chess",
+          "npc": "haquan",
+          "muc_tieu": "chess_match",
+          "so_luong": 1,
+          "mo_ta": "Hoàn thành 1 ván cờ vua hoặc giải 1 thế cờ ở Khu cờ vua.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Cờ vua rèn tính kiên nhẫn và nhìn trước nhiều bước đi."
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c1-phu-4",
+      "tieu_de": "Cứu Hộ Phòng Máy Khai Giảng",
+      "mo_ta": "Tới Trường Tin học giúp Thầy Minh Bit sửa 2 máy tính bị treo trong ngày khai giảng.",
+      "chuong": 1,
+      "loai": "phu",
+      "mua": "thu",
+      "le_hoi": null,
+      "khu": "v51t",
+      "npc": "tin",
+      "minigame": "v67l_fix",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [
+          "nv-c1-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "di_toi",
+          "khu": "v51t",
+          "npc": "tin",
+          "muc_tieu": "v51t",
+          "so_luong": 1,
+          "mo_ta": "Tới Trường Tin học Rubik.",
+          "bieu_cam": "ngac_nhien",
+          "thoai": "Có vài máy tính bị tuột dây và bám bụi rồi!"
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "v51t",
+          "npc": "tin",
+          "muc_tieu": "fix_pc",
+          "so_luong": 2,
+          "mo_ta": "Cắm dây đúng màu và lau bụi sửa 2 máy tính.",
+          "bieu_cam": "vui",
+          "thoai": "Tuyệt vời! Kỹ sư tin học nhí đây rồi!"
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c1-phu-5",
+      "tieu_de": "Bản Đồ Khu Trường Học",
+      "mo_ta": "Đi thăm 3 khu cốt lõi quanh trường theo hướng dẫn của Cô Mic để quen đường đi.",
+      "chuong": 1,
+      "loai": "phu",
+      "mua": "thu",
+      "le_hoi": null,
+      "khu": "attend",
+      "npc": "mic",
+      "minigame": null,
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [
+          "nv-c1-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "di_toi",
+          "khu": "rubikyard",
+          "npc": "mic",
+          "muc_tieu": "rubikyard",
+          "so_luong": 1,
+          "mo_ta": "Ghé Khu chơi Rubik.",
+          "bieu_cam": "binh_thuong",
+          "thoai": null
+        },
+        {
+          "ma": "b2",
+          "loai": "di_toi",
+          "khu": "hall",
+          "npc": "mic",
+          "muc_tieu": "hall",
+          "so_luong": 1,
+          "mo_ta": "Ghé Hội trường lớn.",
+          "bieu_cam": "binh_thuong",
+          "thoai": null
+        },
+        {
+          "ma": "b3",
+          "loai": "di_toi",
+          "khu": "yard",
+          "npc": "mic",
+          "muc_tieu": "yard",
+          "so_luong": 1,
+          "mo_ta": "Quay lại Sân trường gặp Cô Mic.",
+          "bieu_cam": "vui",
+          "thoai": "Giỏi lắm, giờ em không sợ đi lạc nữa đâu!"
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c2-chinh-1",
+      "tieu_de": "Đêm Rằm Rước Đèn",
+      "mo_ta": "Rước đèn ông sao dịp Tết Trung thu quanh quảng trường và gặp Bóng Xám đang đứng nhìn từ xa.",
+      "chuong": 2,
+      "loai": "chinh",
+      "mua": "thu",
+      "le_hoi": "trungthu",
+      "khu": "plaza",
+      "npc": "rubi",
+      "minigame": "trungthu",
+      "dieu_kien": {
+        "cap_toi_thieu": 2,
+        "chuong_yeu_cau": 2,
+        "nhiem_vu_truoc": [
+          "nv-c1-chinh-3"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "thu_thap",
+          "khu": "plaza",
+          "npc": "uyen",
+          "muc_tieu": "den_ong_sao",
+          "so_luong": 1,
+          "mo_ta": "Nhận đèn ông sao Trung thu ở Quảng trường lễ hội.",
+          "bieu_cam": "vui",
+          "thoai": "Đêm nay trăng tròn đẹp quá!"
+        },
+        {
+          "ma": "b2",
+          "loai": "tuong_tac",
+          "khu": "yard",
+          "npc": "rubi",
+          "muc_tieu": "ruoc_den",
+          "so_luong": 1,
+          "mo_ta": "Đi hết 1 vòng rước đèn quanh cổng trường.",
+          "bieu_cam": "vui",
+          "thoai": "Ánh đèn ông sao làm cả sân trường rực rỡ!"
+        },
+        {
+          "ma": "b3",
+          "loai": "noi_chuyen",
+          "khu": "plaza",
+          "npc": "xam",
+          "muc_tieu": "gap_bong_xam",
+          "so_luong": 1,
+          "mo_ta": "Bắt gặp và nói lời chào với Bóng Xám đứng bên rìa quảng trường.",
+          "bieu_cam": "buon_lo",
+          "thoai": "Đèn ông sao sáng quá… Ai cũng có bạn đi cùng…"
+        }
+      ],
+      "thuong": {
+        "xp": 162,
+        "tien": 42,
+        "do": [
+          "hb-thu"
+        ]
+      }
+    },
+    {
+      "id": "nv-c2-chinh-2",
+      "tieu_de": "Kiên Nhẫn Trên Cánh Đồng Nắng",
+      "mo_ta": "Giúp lũ ong ở Cánh đồng hoa, trồng cây tại Nông trại và câu cá thả cá nhỏ ở Hồ câu.",
+      "chuong": 2,
+      "loai": "chinh",
+      "mua": "thu",
+      "le_hoi": "trungthu",
+      "khu": "flowerfield",
+      "npc": "sinh",
+      "minigame": "farm",
+      "dieu_kien": {
+        "cap_toi_thieu": 2,
+        "chuong_yeu_cau": 2,
+        "nhiem_vu_truoc": [
+          "nv-c2-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "di_toi",
+          "khu": "flowerfield",
+          "npc": "bo",
+          "muc_tieu": "flowerfield",
+          "so_luong": 1,
+          "mo_ta": "Giúp lũ ong tìm lại hoa thụ phấn ở Cánh đồng hoa.",
+          "bieu_cam": "buon_lo",
+          "thoai": "Cánh đồng hoa xám xịt… lũ ong không tìm thấy hoa nữa."
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "farm",
+          "npc": "sinh",
+          "muc_tieu": "plant_crop",
+          "so_luong": 1,
+          "mo_ta": "Gieo hạt và tưới nước cho 1 cây ở Nông trại.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Cây lớn lên cần nắng, nước và cả sự kiên nhẫn."
+        },
+        {
+          "ma": "b3",
+          "loai": "minigame",
+          "khu": "pond",
+          "npc": "sinh",
+          "muc_tieu": "fishing_pond",
+          "so_luong": 1,
+          "mo_ta": "Câu cá ở Hồ câu thư giãn và thả lại cá nhỏ.",
+          "bieu_cam": "vui",
+          "thoai": "Thả cá nhỏ để hồ luôn đầy sức sống em nhé!"
+        }
+      ],
+      "thuong": {
+        "xp": 162,
+        "tien": 42,
+        "do": [
+          "the_kien_thuc_c2_2"
+        ]
+      }
+    },
+    {
+      "id": "nv-c2-chinh-3",
+      "tieu_de": "Hội Thao Mùa Thu — Chuyền Bóng Cho Bạn",
+      "mo_ta": "Tham gia Hội thao trường cùng Tũn, rủ Bóng Xám làm thủ môn và thu hồi Mặt Vàng.",
+      "chuong": 2,
+      "loai": "chinh",
+      "mua": "thu",
+      "le_hoi": "hoithao",
+      "khu": "stadium",
+      "npc": "tun",
+      "minigame": "football",
+      "dieu_kien": {
+        "cap_toi_thieu": 2,
+        "chuong_yeu_cau": 2,
+        "nhiem_vu_truoc": [
+          "nv-c2-chinh-2"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "field",
+          "npc": "tun",
+          "muc_tieu": "football",
+          "so_luong": 1,
+          "mo_ta": "Chơi 1 trận bóng đá mini phối hợp đồng đội tại Sân bóng.",
+          "bieu_cam": "quyet_tam",
+          "thoai": "Hóa ra chuyền bóng cho bạn còn vui hơn chạy một mình!"
+        },
+        {
+          "ma": "b2",
+          "loai": "noi_chuyen",
+          "khu": "stadium",
+          "npc": "xam",
+          "muc_tieu": "ru_lam_thu_mon",
+          "so_luong": 1,
+          "mo_ta": "Mời Bóng Xám vào đội làm thủ môn.",
+          "bieu_cam": "ngac_nhien",
+          "thoai": "Th-thật không…? Các cậu cho mình vào đội thật sao?"
+        },
+        {
+          "ma": "b3",
+          "loai": "minigame",
+          "khu": "stadium",
+          "npc": "rubi",
+          "muc_tieu": "v78l_c2_boss",
+          "so_luong": 1,
+          "mo_ta": "Vượt Thử thách trí tuệ Mê cung đồng lúa để thu hồi Mặt Vàng.",
+          "bieu_cam": "vui",
+          "thoai": "Mặt Vàng đã về! Nắng ấm trở lại cánh đồng rồi!"
+        }
+      ],
+      "thuong": {
+        "xp": 162,
+        "tien": 42,
+        "do": [
+          "r2",
+          "k2"
+        ]
+      }
+    },
+    {
+      "id": "nv-c2-phu-1",
+      "tieu_de": "Ba Hạt Dẻ Của Bạn Sóc",
+      "mo_ta": "Trò chuyện với Bạn Sóc ở bãi cỏ phía Tây cổng trường và tìm 3 hạt dẻ bị rơi.",
+      "chuong": 2,
+      "loai": "phu",
+      "mua": "thu",
+      "le_hoi": null,
+      "khu": "yard",
+      "npc": "sinh",
+      "minigame": "v78r_nut",
+      "dieu_kien": {
+        "cap_toi_thieu": 2,
+        "chuong_yeu_cau": 2,
+        "nhiem_vu_truoc": [
+          "nv-c2-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "noi_chuyen",
+          "khu": "yard",
+          "npc": "sinh",
+          "muc_tieu": "gap_soc",
+          "so_luong": 1,
+          "mo_ta": "Gặp Bạn Sóc cạnh gốc cây phía Tây cổng trường.",
+          "bieu_cam": "ngac_nhien",
+          "thoai": "Tớ đánh rơi 3 hạt dẻ quanh đây, em tìm giúp tớ nhé!"
+        },
+        {
+          "ma": "b2",
+          "loai": "thu_thap",
+          "khu": "yard",
+          "npc": "sinh",
+          "muc_tieu": "hat_de",
+          "so_luong": 3,
+          "mo_ta": "Nhặt đủ 3 hạt dẻ trong bãi cỏ.",
+          "bieu_cam": "vui",
+          "thoai": "Cảm ơn em! Sóc tặng em Ô bí mật Hạt Dẻ nè!"
+        }
+      ],
+      "thuong": {
+        "xp": 100,
+        "tien": 26,
+        "do": [
+          "s-wild"
+        ]
+      }
+    },
+    {
+      "id": "nv-c2-phu-2",
+      "tieu_de": "Chăm Vật Nuôi & Đua Thú Vui Nhộn",
+      "mo_ta": "Cho các bạn thú ở Nông trại ăn và tham gia một chặng đua thú thân thiện.",
+      "chuong": 2,
+      "loai": "phu",
+      "mua": "thu",
+      "le_hoi": null,
+      "khu": "farm",
+      "npc": "sinh",
+      "minigame": "race",
+      "dieu_kien": {
+        "cap_toi_thieu": 2,
+        "chuong_yeu_cau": 2,
+        "nhiem_vu_truoc": [
+          "nv-c2-chinh-2"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "farm",
+          "npc": "sinh",
+          "muc_tieu": "feed_animal",
+          "so_luong": 1,
+          "mo_ta": "Cho thú nuôi ở Nông trại ăn.",
+          "bieu_cam": "vui",
+          "thoai": null
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "farm",
+          "npc": "tun",
+          "muc_tieu": "animal_race",
+          "so_luong": 1,
+          "mo_ta": "Cưỡi thú tham gia 1 vòng đua thú.",
+          "bieu_cam": "vui",
+          "thoai": "Chạy nhanh nhưng nhớ giữ an toàn nhé!"
+        }
+      ],
+      "thuong": {
+        "xp": 100,
+        "tien": 26,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c2-phu-3",
+      "tieu_de": "Hoàng Hôn Hồ Câu",
+      "mo_ta": "Kiên nhẫn câu đủ 3 con cá ở Hồ câu thư giãn lúc chiều tà.",
+      "chuong": 2,
+      "loai": "phu",
+      "mua": "thu",
+      "le_hoi": null,
+      "khu": "pond",
+      "npc": "rubi",
+      "minigame": "fishing_pond",
+      "dieu_kien": {
+        "cap_toi_thieu": 2,
+        "chuong_yeu_cau": 2,
+        "nhiem_vu_truoc": [
+          "nv-c2-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "pond",
+          "npc": "rubi",
+          "muc_tieu": "catch_3_fish",
+          "so_luong": 3,
+          "mo_ta": "Câu 3 con cá tại Hồ câu thư giãn.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Ngồi yên quan sát phao cũng là một cách luyện tập sự kiên nhẫn."
+        }
+      ],
+      "thuong": {
+        "xp": 100,
+        "tien": 26,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c2-phu-4",
+      "tieu_de": "Gian Hàng Đèn Lồng Phố Mua Sắm",
+      "mo_ta": "Cùng Hà Quân kiểm đếm số đèn lồng và đồ chơi ở Phố mua sắm.",
+      "chuong": 2,
+      "loai": "phu",
+      "mua": "thu",
+      "le_hoi": "trungthu",
+      "khu": "shopst",
+      "npc": "haquan",
+      "minigame": null,
+      "dieu_kien": {
+        "cap_toi_thieu": 2,
+        "chuong_yeu_cau": 2,
+        "nhiem_vu_truoc": [
+          "nv-c2-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "di_toi",
+          "khu": "shopst",
+          "npc": "haquan",
+          "muc_tieu": "shopst",
+          "so_luong": 1,
+          "mo_ta": "Tới Phố mua sắm gặp Hà Quân.",
+          "bieu_cam": "binh_thuong",
+          "thoai": null
+        },
+        {
+          "ma": "b2",
+          "loai": "tuong_tac",
+          "khu": "shopst",
+          "npc": "haquan",
+          "muc_tieu": "dem_den_long",
+          "so_luong": 1,
+          "mo_ta": "Giúp gian hàng đếm đúng số đèn lồng treo dây.",
+          "bieu_cam": "vui",
+          "thoai": "Cậu tính nhẩm nhanh thật đấy!"
+        }
+      ],
+      "thuong": {
+        "xp": 100,
+        "tien": 26,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c2-phu-5",
+      "tieu_de": "Đường Chuông Gió Phía Nam",
+      "mo_ta": "Chạy nối nhịp giữa hai chiếc chuông gió theo gợi ý của Bạn Thỏ.",
+      "chuong": 2,
+      "loai": "phu",
+      "mua": "thu",
+      "le_hoi": null,
+      "khu": "flowerfield",
+      "npc": "bo",
+      "minigame": "v78r_wind",
+      "dieu_kien": {
+        "cap_toi_thieu": 2,
+        "chuong_yeu_cau": 2,
+        "nhiem_vu_truoc": [
+          "nv-c2-chinh-2"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "tuong_tac",
+          "khu": "flowerfield",
+          "npc": "bo",
+          "muc_tieu": "chuong_gio_1",
+          "so_luong": 1,
+          "mo_ta": "Chạm chiếc chuông gió thứ nhất phía Nam.",
+          "bieu_cam": "binh_thuong",
+          "thoai": null
+        },
+        {
+          "ma": "b2",
+          "loai": "tuong_tac",
+          "khu": "flowerfield",
+          "npc": "bo",
+          "muc_tieu": "chuong_gio_2",
+          "so_luong": 1,
+          "mo_ta": "Chạy thật nhanh tới chạm chiếc chuông gió thứ hai.",
+          "bieu_cam": "vui",
+          "thoai": "Leng keng! Ô bí mật Gió rơi ra rồi!"
+        }
+      ],
+      "thuong": {
+        "xp": 100,
+        "tien": 26,
+        "do": [
+          "s-wind"
+        ]
+      }
+    },
+    {
+      "id": "nv-c3-chinh-1",
+      "tieu_de": "Bó Hoa Tri Ân 20/11",
+      "mo_ta": "Pha màu cam ở Góc họa sĩ, đánh đàn piano và diễn văn nghệ tại Hội trường lớn mừng Ngày Nhà giáo 20/11.",
+      "chuong": 3,
+      "loai": "chinh",
+      "mua": "dong",
+      "le_hoi": "nhagiao",
+      "khu": "hall",
+      "npc": "bo",
+      "minigame": "paint",
+      "dieu_kien": {
+        "cap_toi_thieu": 3,
+        "chuong_yeu_cau": 3,
+        "nhiem_vu_truoc": [
+          "nv-c2-chinh-3"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "art",
+          "npc": "bo",
+          "muc_tieu": "paint_mix",
+          "so_luong": 1,
+          "mo_ta": "Pha màu đỏ + vàng tạo màu cam và vẽ thiệp 20/11 cùng Bông.",
+          "bieu_cam": "vui",
+          "thoai": "Màu đỏ pha màu vàng ra đúng sắc cam ấm áp rồi!"
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "music",
+          "npc": "haquan",
+          "muc_tieu": "piano",
+          "so_luong": 1,
+          "mo_ta": "Tập đánh 1 bản nhạc piano tại Khu âm nhạc (đạt từ 60%).",
+          "bieu_cam": "quyet_tam",
+          "thoai": "Âm nhạc làm ai cũng thấy gần nhau hơn."
+        },
+        {
+          "ma": "b3",
+          "loai": "tuong_tac",
+          "khu": "hall",
+          "npc": "ha",
+          "muc_tieu": "stage_20_11",
+          "so_luong": 1,
+          "mo_ta": "Lên sân khấu Hội trường lớn tặng thiệp tri ân Cô Hà và Thầy Minh Quang.",
+          "bieu_cam": "vui",
+          "thoai": "Đó là món quà 20/11 đẹp nhất mà thầy cô từng nhận!"
+        }
+      ],
+      "thuong": {
+        "xp": 262,
+        "tien": 68,
+        "do": [
+          "thiep_tri_an_20_11"
+        ]
+      }
+    },
+    {
+      "id": "nv-c3-chinh-2",
+      "tieu_de": "Giáng Sinh & Hội Thi Rubik Mùa Đông",
+      "mo_ta": "Tham gia Hội thi Rubik Mùa Đông cùng Cô Hà, nhặt hộp quà Giáng sinh và trượt tuyết thu hồi Mặt Cam.",
+      "chuong": 3,
+      "loai": "chinh",
+      "mua": "dong",
+      "le_hoi": "noel",
+      "khu": "ski",
+      "npc": "ha",
+      "minigame": "rubikcoach",
+      "dieu_kien": {
+        "cap_toi_thieu": 3,
+        "chuong_yeu_cau": 3,
+        "nhiem_vu_truoc": [
+          "nv-c3-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "thu_thap",
+          "khu": "yard",
+          "npc": "mic",
+          "muc_tieu": "qua_noel",
+          "so_luong": 3,
+          "mo_ta": "Tìm 3 hộp quà Giáng sinh quanh cây thông cổng trường.",
+          "bieu_cam": "vui",
+          "thoai": "Giáng sinh an lành nhé các em!"
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "rubikyard",
+          "npc": "ha",
+          "muc_tieu": "rubikcoach",
+          "so_luong": 3,
+          "mo_ta": "Luyện đúng 3 công thức trong Hội thi Rubik Mùa Đông.",
+          "bieu_cam": "quyet_tam",
+          "thoai": "Bình tĩnh từng bước xoay, em làm được mà!"
+        },
+        {
+          "ma": "b3",
+          "loai": "minigame",
+          "khu": "ski",
+          "npc": "rubi",
+          "muc_tieu": "ski",
+          "so_luong": 1,
+          "mo_ta": "Về đích đường trượt tuyết (lỡ tối đa 2 cổng) để đón Mặt Cam.",
+          "bieu_cam": "vui",
+          "thoai": "Mặt Cam đã về! Sáng tạo nở hoa khi ta dám thử!"
+        }
+      ],
+      "thuong": {
+        "xp": 262,
+        "tien": 68,
+        "do": [
+          "r3",
+          "k3",
+          "hb-dong"
+        ]
+      }
+    },
+    {
+      "id": "nv-c3-chinh-3",
+      "tieu_de": "Thành Phố An Toàn & Trái Tim Đỏ",
+      "mo_ta": "Học kỹ năng an toàn tại Trạm cứu hỏa 114 & Đồn cảnh sát 113, thi ném rổ cùng Tũn để thu hồi Mặt Đỏ.",
+      "chuong": 3,
+      "loai": "chinh",
+      "mua": "dong",
+      "le_hoi": "rubik",
+      "khu": "fire",
+      "npc": "tun",
+      "minigame": "basket",
+      "dieu_kien": {
+        "cap_toi_thieu": 3,
+        "chuong_yeu_cau": 3,
+        "nhiem_vu_truoc": [
+          "nv-c3-chinh-2"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "fire",
+          "npc": "thay",
+          "muc_tieu": "fire_drill",
+          "so_luong": 1,
+          "mo_ta": "Hoàn thành 1 bài tập an toàn PCCC tại Trạm cứu hỏa 114.",
+          "bieu_cam": "quyet_tam",
+          "thoai": "Biết số 114 và cách thoát hiểm an toàn là kỹ năng rất quan trọng."
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "police",
+          "npc": "mic",
+          "muc_tieu": "traffic_safety",
+          "so_luong": 1,
+          "mo_ta": "Hoàn thành bài kiểm tra an toàn giao thông tại Đồn cảnh sát 113.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Đèn đỏ dừng lại, đèn xanh mới đi nhé!"
+        },
+        {
+          "ma": "b3",
+          "loai": "minigame",
+          "khu": "basket",
+          "npc": "tun",
+          "muc_tieu": "v78l_c4_boss",
+          "so_luong": 1,
+          "mo_ta": "Ghi 10 điểm bóng rổ và giải Bảng tỉ số bí ẩn thu hồi Mặt Đỏ.",
+          "bieu_cam": "vui",
+          "thoai": "Ngọn lửa đồng đội bừng sáng với Mặt Đỏ rồi!"
+        }
+      ],
+      "thuong": {
+        "xp": 262,
+        "tien": 68,
+        "do": [
+          "r4",
+          "k4"
+        ]
+      }
+    },
+    {
+      "id": "nv-c3-phu-1",
+      "tieu_de": "Nụ Cười Trên Giấy Vẽ",
+      "mo_ta": "Ngồi cùng Bông ở Góc họa sĩ vẽ tặng Bóng Xám một bức tranh có nụ cười.",
+      "chuong": 3,
+      "loai": "phu",
+      "mua": "dong",
+      "le_hoi": null,
+      "khu": "art",
+      "npc": "bo",
+      "minigame": "paint",
+      "dieu_kien": {
+        "cap_toi_thieu": 3,
+        "chuong_yeu_cau": 3,
+        "nhiem_vu_truoc": [
+          "nv-c3-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "art",
+          "npc": "bo",
+          "muc_tieu": "paint_portrait",
+          "so_luong": 1,
+          "mo_ta": "Vẽ 1 bức tranh tại Góc họa sĩ.",
+          "bieu_cam": "vui",
+          "thoai": "Trong tranh, mình vẽ cho Bóng Xám một nụ cười thật tươi."
+        }
+      ],
+      "thuong": {
+        "xp": 162,
+        "tien": 42,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c3-phu-2",
+      "tieu_de": "Phiên Chợ Tính Nhẩm TTTM",
+      "mo_ta": "Giúp Cô Phi Lam tính tiền và mua món đồ đầu tiên ở TTTM Cầu Vồng.",
+      "chuong": 3,
+      "loai": "phu",
+      "mua": "dong",
+      "le_hoi": null,
+      "khu": "shopst",
+      "npc": "toan",
+      "minigame": "shop",
+      "dieu_kien": {
+        "cap_toi_thieu": 3,
+        "chuong_yeu_cau": 3,
+        "nhiem_vu_truoc": [
+          "nv-c3-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "noi_chuyen",
+          "khu": "shopst",
+          "npc": "toan",
+          "muc_tieu": "tinh_tien_thoi",
+          "so_luong": 1,
+          "mo_ta": "Giải bài toán tính tiền thối của Cô Phi Lam.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "20.000 − 15.000 = 5.000 đồng, chuẩn luôn!"
+        },
+        {
+          "ma": "b2",
+          "loai": "tuong_tac",
+          "khu": "shopst",
+          "npc": "toan",
+          "muc_tieu": "mua_do",
+          "so_luong": 1,
+          "mo_ta": "Mua 1 vật phẩm bằng tiền thưởng trong game.",
+          "bieu_cam": "vui",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 162,
+        "tien": 42,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c3-phu-3",
+      "tieu_de": "Đêm Nhạc Phố Đi Bộ",
+      "mo_ta": "Gảy một hợp âm guitar và cổ vũ nghệ sĩ đường phố trên Phố đi bộ.",
+      "chuong": 3,
+      "loai": "phu",
+      "mua": "dong",
+      "le_hoi": null,
+      "khu": "pstreet",
+      "npc": "uyen",
+      "minigame": "guitar",
+      "dieu_kien": {
+        "cap_toi_thieu": 3,
+        "chuong_yeu_cau": 3,
+        "nhiem_vu_truoc": [
+          "nv-c3-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "music",
+          "npc": "uyen",
+          "muc_tieu": "guitar",
+          "so_luong": 1,
+          "mo_ta": "Thử gảy hợp âm guitar.",
+          "bieu_cam": "vui",
+          "thoai": null
+        },
+        {
+          "ma": "b2",
+          "loai": "di_toi",
+          "khu": "pstreet",
+          "npc": "uyen",
+          "muc_tieu": "pstreet",
+          "so_luong": 1,
+          "mo_ta": "Dạo Phố đi bộ xem nghệ sĩ biểu diễn.",
+          "bieu_cam": "vui",
+          "thoai": "Cổ vũ nghệ sĩ giúp buổi diễn thêm ấm áp!"
+        }
+      ],
+      "thuong": {
+        "xp": 162,
+        "tien": 42,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c3-phu-4",
+      "tieu_de": "Đường Trượt Băng Giá",
+      "mo_ta": "Luyện kỹ năng giữ thăng bằng trên Sân trượt ván và Sân trượt patin cùng Tũn.",
+      "chuong": 3,
+      "loai": "phu",
+      "mua": "dong",
+      "le_hoi": null,
+      "khu": "skate",
+      "npc": "tun",
+      "minigame": "skate",
+      "dieu_kien": {
+        "cap_toi_thieu": 3,
+        "chuong_yeu_cau": 3,
+        "nhiem_vu_truoc": [
+          "nv-c3-chinh-2"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "skate",
+          "npc": "tun",
+          "muc_tieu": "skate",
+          "so_luong": 1,
+          "mo_ta": "Đạt ít nhất 1500 điểm trượt ván.",
+          "bieu_cam": "quyet_tam",
+          "thoai": null
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "patin",
+          "npc": "tun",
+          "muc_tieu": "patin",
+          "so_luong": 1,
+          "mo_ta": "Đạt ít nhất 150 điểm trượt patin.",
+          "bieu_cam": "vui",
+          "thoai": "Thăng bằng đỉnh cao luôn!"
+        }
+      ],
+      "thuong": {
+        "xp": 162,
+        "tien": 42,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c3-phu-5",
+      "tieu_de": "Bác Cú Mèo & Vườn Cửa Đỏ",
+      "mo_ta": "Hỏi thăm Bác Cú Mèo ở phía Đông đảo và mở Vườn Cửa Đỏ lấy Ô bí mật.",
+      "chuong": 3,
+      "loai": "phu",
+      "mua": "dong",
+      "le_hoi": null,
+      "khu": "garden",
+      "npc": "rubi",
+      "minigame": "v78r_red",
+      "dieu_kien": {
+        "cap_toi_thieu": 3,
+        "chuong_yeu_cau": 3,
+        "nhiem_vu_truoc": [
+          "nv-c3-chinh-3"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "noi_chuyen",
+          "khu": "garden",
+          "npc": "rubi",
+          "muc_tieu": "gap_cu_meo",
+          "so_luong": 1,
+          "mo_ta": "Gặp Bác Cú Mèo ở bãi cỏ phía Đông.",
+          "bieu_cam": "ngac_nhien",
+          "thoai": "Cú mèo xoay đầu được 270 độ để quan sát đấy!"
+        },
+        {
+          "ma": "b2",
+          "loai": "tuong_tac",
+          "khu": "garden",
+          "npc": "rubi",
+          "muc_tieu": "mo_cua_do",
+          "so_luong": 1,
+          "mo_ta": "Dùng Chìa Khóa Đỏ mở cổng Vườn Cửa Đỏ.",
+          "bieu_cam": "vui",
+          "thoai": "Tìm thấy Ô bí mật Cửa Đỏ rồi!"
+        }
+      ],
+      "thuong": {
+        "xp": 162,
+        "tien": 42,
+        "do": [
+          "s-red"
+        ]
+      }
+    },
+    {
+      "id": "nv-c4-chinh-1",
+      "tieu_de": "Tết Sum Vầy Ở Làng Gió Xanh",
+      "mo_ta": "Qua Cầu Bình Minh sang Làng Gió Xanh đón Tết Nguyên đán, gói bánh chưng và ngắm hoa đào – hoa mai.",
+      "chuong": 4,
+      "loai": "chinh",
+      "mua": "xuan",
+      "le_hoi": "tet",
+      "khu": "v52w",
+      "npc": "uyen",
+      "minigame": "tet",
+      "dieu_kien": {
+        "cap_toi_thieu": 4,
+        "chuong_yeu_cau": 4,
+        "nhiem_vu_truoc": [
+          "nv-c3-chinh-3"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "di_toi",
+          "khu": "v52w",
+          "npc": "uyen",
+          "muc_tieu": "cau_binh_minh",
+          "so_luong": 1,
+          "mo_ta": "Băng qua Cầu Bình Minh sang Làng Gió Xanh trên đất liền.",
+          "bieu_cam": "vui",
+          "thoai": "Làng Gió Xanh đón Tết rực rỡ cờ đỏ đèn lồng rồi!"
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "plaza",
+          "npc": "sinh",
+          "muc_tieu": "banh_chung",
+          "so_luong": 1,
+          "mo_ta": "Tham gia gói bánh chưng và trả lời đố vui ngày Tết.",
+          "bieu_cam": "vui",
+          "thoai": "Chúc mừng năm mới an khang, chăm ngoan!"
+        },
+        {
+          "ma": "b3",
+          "loai": "di_toi",
+          "khu": "garden",
+          "npc": "sinh",
+          "muc_tieu": "hoa_dao_mai",
+          "so_luong": 1,
+          "mo_ta": "Ngắm hoa đào, hoa mai nở rộ ở Vườn hoa Đà Lạt.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Hoa đào miền Bắc, hoa mai miền Nam cùng khoe sắc!"
+        }
+      ],
+      "thuong": {
+        "xp": 424,
+        "tien": 110,
+        "do": [
+          "hb-xuan"
+        ]
+      }
+    },
+    {
+      "id": "nv-c4-chinh-2",
+      "tieu_de": "Hội Chợ Khoa Học & Đêm Sao Băng",
+      "mo_ta": "Lắp mạch điện ở Hội chợ Khoa học cùng Thầy Minh Bit và ngắm sao băng trên Đài thiên văn — nơi Bóng Xám mở lòng.",
+      "chuong": 4,
+      "loai": "chinh",
+      "mua": "xuan",
+      "le_hoi": "khoahoc",
+      "khu": "botanic",
+      "npc": "tin",
+      "minigame": "elec",
+      "dieu_kien": {
+        "cap_toi_thieu": 4,
+        "chuong_yeu_cau": 4,
+        "nhiem_vu_truoc": [
+          "nv-c4-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "elec",
+          "npc": "tin",
+          "muc_tieu": "circuit",
+          "so_luong": 1,
+          "mo_ta": "Tham gia gian hàng Hội chợ Khoa học lắp ráp mạch điện sáng đèn.",
+          "bieu_cam": "quyet_tam",
+          "thoai": "Mạch kín thì dòng điện chạy qua và đèn sẽ sáng!"
+        },
+        {
+          "ma": "b2",
+          "loai": "di_toi",
+          "khu": "botanic",
+          "npc": "tin",
+          "muc_tieu": "observatory",
+          "so_luong": 1,
+          "mo_ta": "Lên Đài thiên văn Vườn bách thảo quan sát bầu trời đêm.",
+          "bieu_cam": "ngac_nhien",
+          "thoai": "Các ngôi sao cách xa nhau vẫn ghép thành chòm sao cùng nhau!"
+        },
+        {
+          "ma": "b3",
+          "loai": "noi_chuyen",
+          "khu": "botanic",
+          "npc": "xam",
+          "muc_tieu": "tam_su_bong_xam",
+          "so_luong": 1,
+          "mo_ta": "Lắng nghe tâm sự thật lòng của Bóng Xám dưới mưa sao băng.",
+          "bieu_cam": "buon_lo",
+          "thoai": "Mình… mình chỉ muốn thử ôm lấy ánh sáng một chút thôi…"
+        }
+      ],
+      "thuong": {
+        "xp": 424,
+        "tien": 110,
+        "do": [
+          "the_kien_thuc_c5_1"
+        ]
+      }
+    },
+    {
+      "id": "nv-c4-chinh-3",
+      "tieu_de": "Khu Rừng Thì Thầm & Cây Thần Kỳ",
+      "mo_ta": "Cùng Bóng Xám nhặt rác bảo vệ Đầm sen, tĩnh tâm tại Vườn thiền và nhận Mặt Xanh lá dưới gốc Cây Thần Kỳ.",
+      "chuong": 4,
+      "loai": "chinh",
+      "mua": "xuan",
+      "le_hoi": "khoahoc",
+      "khu": "v66t",
+      "npc": "xam",
+      "minigame": "zen",
+      "dieu_kien": {
+        "cap_toi_thieu": 4,
+        "chuong_yeu_cau": 4,
+        "nhiem_vu_truoc": [
+          "nv-c4-chinh-2"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "thu_thap",
+          "khu": "lotus",
+          "npc": "xam",
+          "muc_tieu": "rac_tai_che",
+          "so_luong": 4,
+          "mo_ta": "Cùng Bóng Xám phân loại rác tái chế quanh Đầm sen.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Mặt nước trong rồi… Mình vừa giúp được một việc!"
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "zen",
+          "npc": "thay",
+          "muc_tieu": "zen_breath",
+          "so_luong": 1,
+          "mo_ta": "Hoàn thành một buổi hít thở tĩnh tâm ở Vườn thiền.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Lắng nghe là món quà lớn nhất ta tặng cho một người bạn."
+        },
+        {
+          "ma": "b3",
+          "loai": "minigame",
+          "khu": "v66t",
+          "npc": "xam",
+          "muc_tieu": "v78l_c5_boss",
+          "so_luong": 1,
+          "mo_ta": "Chạm gốc Cây Thần Kỳ và giải đố Vòng tròn sự sống thu hồi Mặt Xanh lá.",
+          "bieu_cam": "vui",
+          "thoai": "Mặt Xanh lá đã về, nhờ có cả Bóng Xám giúp sức!"
+        }
+      ],
+      "thuong": {
+        "xp": 424,
+        "tien": 110,
+        "do": [
+          "r5",
+          "k5"
+        ]
+      }
+    },
+    {
+      "id": "nv-c4-phu-1",
+      "tieu_de": "Vòng Xe Quanh Rừng Thông",
+      "mo_ta": "Đạp xe theo tuyến đường vòng quanh Rừng thông để tận hưởng không khí mùa Xuân.",
+      "chuong": 4,
+      "loai": "phu",
+      "mua": "xuan",
+      "le_hoi": null,
+      "khu": "forest",
+      "npc": "tun",
+      "minigame": "cycle",
+      "dieu_kien": {
+        "cap_toi_thieu": 4,
+        "chuong_yeu_cau": 4,
+        "nhiem_vu_truoc": [
+          "nv-c4-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "forest",
+          "npc": "tun",
+          "muc_tieu": "cycle_trail",
+          "so_luong": 1,
+          "mo_ta": "Đạp xe qua một đoạn đường quanh Rừng thông.",
+          "bieu_cam": "vui",
+          "thoai": "Đạp xe vừa khỏe chân vừa bảo vệ môi trường!"
+        }
+      ],
+      "thuong": {
+        "xp": 262,
+        "tien": 68,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c4-phu-2",
+      "tieu_de": "Cắm Trại Bên Hồ Cá Koi",
+      "mo_ta": "Ghé Hồ cá Koi & Khu cắm trại cùng Hà Quân ghi nhận cá Koi và sinh vật hồ vào sổ.",
+      "chuong": 4,
+      "loai": "phu",
+      "mua": "xuan",
+      "le_hoi": null,
+      "khu": "lake",
+      "npc": "haquan",
+      "minigame": null,
+      "dieu_kien": {
+        "cap_toi_thieu": 4,
+        "chuong_yeu_cau": 4,
+        "nhiem_vu_truoc": [
+          "nv-c4-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "di_toi",
+          "khu": "lake",
+          "npc": "haquan",
+          "muc_tieu": "lake",
+          "so_luong": 1,
+          "mo_ta": "Tới cầu gỗ Hồ cá Koi.",
+          "bieu_cam": "binh_thuong",
+          "thoai": null
+        },
+        {
+          "ma": "b2",
+          "loai": "tuong_tac",
+          "khu": "lake",
+          "npc": "haquan",
+          "muc_tieu": "chup_anh_koi",
+          "so_luong": 1,
+          "mo_ta": "Quan sát đàn cá Koi và ghi vào sổ sưu tập.",
+          "bieu_cam": "vui",
+          "thoai": "Nước hồ sạch thì cá Koi sống rất lâu!"
+        }
+      ],
+      "thuong": {
+        "xp": 262,
+        "tien": 68,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c4-phu-3",
+      "tieu_de": "Bữa Tiệc Dã Ngoại Mùa Xuân",
+      "mo_ta": "Nướng và dọn 5 món ăn thơm ngon tại Khu picnic cùng Bông.",
+      "chuong": 4,
+      "loai": "phu",
+      "mua": "xuan",
+      "le_hoi": null,
+      "khu": "picnic",
+      "npc": "bo",
+      "minigame": "bbq",
+      "dieu_kien": {
+        "cap_toi_thieu": 4,
+        "chuong_yeu_cau": 4,
+        "nhiem_vu_truoc": [
+          "nv-c4-chinh-2"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "picnic",
+          "npc": "bo",
+          "muc_tieu": "bbq_5",
+          "so_luong": 5,
+          "mo_ta": "Nướng và dọn đủ 5 món tại tiệc BBQ Khu picnic.",
+          "bieu_cam": "vui",
+          "thoai": "Bữa dã ngoại vui quá đi!"
+        }
+      ],
+      "thuong": {
+        "xp": 262,
+        "tien": 68,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c4-phu-4",
+      "tieu_de": "Hội Xuân Ô Ăn Quan & Cờ Vây",
+      "mo_ta": "Chơi hai trò chơi trí tuệ truyền thống Ô ăn quan và Cờ vây tại Nhà game 2 người.",
+      "chuong": 4,
+      "loai": "phu",
+      "mua": "xuan",
+      "le_hoi": "tet",
+      "khu": "hall2p",
+      "npc": "uyen",
+      "minigame": "oaq",
+      "dieu_kien": {
+        "cap_toi_thieu": 4,
+        "chuong_yeu_cau": 4,
+        "nhiem_vu_truoc": [
+          "nv-c4-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "hall2p",
+          "npc": "uyen",
+          "muc_tieu": "oaq",
+          "so_luong": 1,
+          "mo_ta": "Thắng máy 1 ván Ô ăn quan.",
+          "bieu_cam": "vui",
+          "thoai": null
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "hall2p",
+          "npc": "uyen",
+          "muc_tieu": "go",
+          "so_luong": 1,
+          "mo_ta": "Chơi xong 1 ván Cờ vây.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Trò chơi dân gian giúp mình rèn tính toán khéo léo!"
+        }
+      ],
+      "thuong": {
+        "xp": 262,
+        "tien": 68,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c4-phu-5",
+      "tieu_de": "Chuyện Ở Đồi Mây & Sông Bạc",
+      "mo_ta": "Khám phá Đồi Mây, Sông Bạc và Đồng lúa trên đất liền theo lời giới thiệu của Thầy Minh Quang.",
+      "chuong": 4,
+      "loai": "phu",
+      "mua": "xuan",
+      "le_hoi": null,
+      "khu": "v52w",
+      "npc": "thay",
+      "minigame": null,
+      "dieu_kien": {
+        "cap_toi_thieu": 4,
+        "chuong_yeu_cau": 4,
+        "nhiem_vu_truoc": [
+          "nv-c4-chinh-2"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "di_toi",
+          "khu": "v52w",
+          "npc": "thay",
+          "muc_tieu": "song_bac",
+          "so_luong": 1,
+          "mo_ta": "Tới bờ Sông Bạc.",
+          "bieu_cam": "binh_thuong",
+          "thoai": null
+        },
+        {
+          "ma": "b2",
+          "loai": "di_toi",
+          "khu": "v52w",
+          "npc": "thay",
+          "muc_tieu": "doi_may",
+          "so_luong": 1,
+          "mo_ta": "Leo đường mòn Đồi Mây.",
+          "bieu_cam": "vui",
+          "thoai": "Từ Đồi Mây nhìn về đảo trường học đẹp vô cùng!"
+        }
+      ],
+      "thuong": {
+        "xp": 262,
+        "tien": 68,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c5-chinh-1",
+      "tieu_de": "Hải Đăng Sáng & Biển Xanh Sạch Đẹp",
+      "mo_ta": "Cùng Chú Hưng bật sáng ngọn Hải đăng, dọn rác bãi biển và lặn tàu ngầm qua rạn san hô.",
+      "chuong": 5,
+      "loai": "chinh",
+      "mua": "ha",
+      "le_hoi": "caythan",
+      "khu": "harbor",
+      "npc": "hung",
+      "minigame": "boat",
+      "dieu_kien": {
+        "cap_toi_thieu": 5,
+        "chuong_yeu_cau": 5,
+        "nhiem_vu_truoc": [
+          "nv-c4-chinh-3"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "tuong_tac",
+          "khu": "lighthouse",
+          "npc": "hung",
+          "muc_tieu": "bat_hai_dang",
+          "so_luong": 1,
+          "mo_ta": "Bật lại ngọn đèn Hải đăng chỉ đường cho tàu thuyền.",
+          "bieu_cam": "quyet_tam",
+          "thoai": "Mặc áo phao đầy đủ trước khi ra bến nhé cháu!"
+        },
+        {
+          "ma": "b2",
+          "loai": "thu_thap",
+          "khu": "beach",
+          "npc": "xam",
+          "muc_tieu": "don_rac_bien",
+          "so_luong": 4,
+          "mo_ta": "Thu gom vỏ chai nhựa trên Bãi biển bỏ đúng thùng tái chế.",
+          "bieu_cam": "binh_thuong",
+          "thoai": "Mang rác về là mình đã cứu rùa biển và cá rồi!"
+        },
+        {
+          "ma": "b3",
+          "loai": "minigame",
+          "khu": "harbor",
+          "npc": "hung",
+          "muc_tieu": "sub_tour",
+          "so_luong": 1,
+          "mo_ta": "Lái thuyền hoặc đi tàu ngầm gặp đàn cá heo ngoài khơi.",
+          "bieu_cam": "vui",
+          "thoai": "Cá heo thở bằng phổi và cực kỳ thân thiện đấy!"
+        }
+      ],
+      "thuong": {
+        "xp": 685,
+        "tien": 178,
+        "do": [
+          "k6"
+        ]
+      }
+    },
+    {
+      "id": "nv-c5-chinh-2",
+      "tieu_de": "Cánh Bay Ước Mơ Trên Trời Cao",
+      "mo_ta": "Bay khinh khí cầu và lái máy bay từ Sân bay Quốc tế Rubik tới 3 đảo tri thức để đón Mặt Xanh dương.",
+      "chuong": 5,
+      "loai": "chinh",
+      "mua": "ha",
+      "le_hoi": "caythan",
+      "khu": "airport",
+      "npc": "xam",
+      "minigame": "plane",
+      "dieu_kien": {
+        "cap_toi_thieu": 5,
+        "chuong_yeu_cau": 5,
+        "nhiem_vu_truoc": [
+          "nv-c5-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "bpad",
+          "npc": "tun",
+          "muc_tieu": "balloon",
+          "so_luong": 1,
+          "mo_ta": "Bay khinh khí cầu ngắm toàn cảnh hòn đảo.",
+          "bieu_cam": "ngac_nhien",
+          "thoai": "Không khí nóng nhẹ hơn không khí lạnh nên đẩy khinh khí cầu bay lên!"
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "airport",
+          "npc": "thay",
+          "muc_tieu": "fly_islands",
+          "so_luong": 1,
+          "mo_ta": "Cất cánh từ Sân bay giao bưu phẩm qua Đảo Số Học, Chữ Cái hoặc Hình Học.",
+          "bieu_cam": "quyet_tam",
+          "thoai": "Đảo mình nhìn từ bầu trời như một viên ngọc xanh!"
+        },
+        {
+          "ma": "b3",
+          "loai": "noi_chuyen",
+          "khu": "harbor",
+          "npc": "xam",
+          "muc_tieu": "don_mat_xanh_duong",
+          "so_luong": 1,
+          "mo_ta": "Đón Mặt Xanh dương cùng Bóng Xám.",
+          "bieu_cam": "vui",
+          "thoai": "Cảm ơn các cậu đã tin tưởng và đi cùng mình!"
+        }
+      ],
+      "thuong": {
+        "xp": 685,
+        "tien": 178,
+        "do": [
+          "r6"
+        ]
+      }
+    },
+    {
+      "id": "nv-c5-chinh-3",
+      "tieu_de": "Đỉnh Tháp Rubik 81 & Lễ Bế Giảng 1/6",
+      "mo_ta": "Cùng cả nhóm bạn và Bóng Xám (hóa Mây Bạc) đặt đủ 6 mặt màu lên Khối Rubik Ánh Sáng nhân dịp Bế giảng & Tết Thiếu nhi 1/6.",
+      "chuong": 5,
+      "loai": "chinh",
+      "mua": "ha",
+      "le_hoi": "thieunhi",
+      "khu": "tower81",
+      "npc": "thay",
+      "minigame": "v78l_c6_boss",
+      "dieu_kien": {
+        "cap_toi_thieu": 5,
+        "chuong_yeu_cau": 5,
+        "nhiem_vu_truoc": [
+          "nv-c5-chinh-2"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "di_toi",
+          "khu": "tower81",
+          "npc": "thay",
+          "muc_tieu": "dinh_thap_81",
+          "so_luong": 1,
+          "mo_ta": "Đi thang máy lên tầng 81 Tháp Rubik.",
+          "bieu_cam": "quyet_tam",
+          "thoai": "9 lần × 9 tầng = 81 tầng. Tới đỉnh tháp rồi!"
+        },
+        {
+          "ma": "b2",
+          "loai": "minigame",
+          "khu": "tower81",
+          "npc": "haquan",
+          "muc_tieu": "v78l_c6_boss",
+          "so_luong": 1,
+          "mo_ta": "Vượt Thử thách trí tuệ cuối cùng: Ghép Khối Rubik Ánh Sáng.",
+          "bieu_cam": "quyet_tam",
+          "thoai": "Sáu mặt màu về đúng chỗ nhờ chúng ta có nhau!"
+        },
+        {
+          "ma": "b3",
+          "loai": "noi_chuyen",
+          "khu": "tower81",
+          "npc": "xam",
+          "muc_tieu": "be_giang_1_6",
+          "so_luong": 1,
+          "mo_ta": "Chứng kiến Bóng Xám hóa thành Mây Bạc trong ngày hội 1/6.",
+          "bieu_cam": "vui",
+          "thoai": "Mình hết xám rồi! Cảm ơn những người bạn đầu tiên của mình!"
+        }
+      ],
+      "thuong": {
+        "xp": 685,
+        "tien": 178,
+        "do": [
+          "k7",
+          "hb-ha",
+          "danh_hieu_nguoi_giu_anh_sang"
+        ]
+      }
+    },
+    {
+      "id": "nv-c5-phu-1",
+      "tieu_de": "Cồn Cát Giữa Hồ Của Cụ Rùa",
+      "mo_ta": "Gặp Cụ Rùa và dùng năng lực Bước Trên Sóng bước ra cồn cát giữa hồ.",
+      "chuong": 5,
+      "loai": "phu",
+      "mua": "ha",
+      "le_hoi": null,
+      "khu": "lake",
+      "npc": "sinh",
+      "minigame": "v78r_lagoon",
+      "dieu_kien": {
+        "cap_toi_thieu": 5,
+        "chuong_yeu_cau": 5,
+        "nhiem_vu_truoc": [
+          "nv-c5-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "noi_chuyen",
+          "khu": "lake",
+          "npc": "sinh",
+          "muc_tieu": "gap_cu_rua",
+          "so_luong": 1,
+          "mo_ta": "Lắng nghe lời chỉ dẫn của Cụ Rùa bên hồ.",
+          "bieu_cam": "binh_thuong",
+          "thoai": null
+        },
+        {
+          "ma": "b2",
+          "loai": "di_toi",
+          "khu": "lake",
+          "npc": "sinh",
+          "muc_tieu": "con_cat_giua_ho",
+          "so_luong": 1,
+          "mo_ta": "Bước trên mặt nước tới Cồn Cát Giữa Hồ nhận Ô bí mật Hồ.",
+          "bieu_cam": "vui",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 423,
+        "tien": 110,
+        "do": [
+          "s-lagoon"
+        ]
+      }
+    },
+    {
+      "id": "nv-c5-phu-2",
+      "tieu_de": "Giải Đua Rubik Kart Cuối Năm",
+      "mo_ta": "Tham gia một vòng đua Rubik Kart vui vẻ mừng kết thúc năm học cùng Tũn.",
+      "chuong": 5,
+      "loai": "phu",
+      "mua": "ha",
+      "le_hoi": "thieunhi",
+      "khu": "kart",
+      "npc": "tun",
+      "minigame": "kart",
+      "dieu_kien": {
+        "cap_toi_thieu": 5,
+        "chuong_yeu_cau": 5,
+        "nhiem_vu_truoc": [
+          "nv-c5-chinh-1"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "kart",
+          "npc": "tun",
+          "muc_tieu": "kart_race",
+          "so_luong": 1,
+          "mo_ta": "Hoàn thành 1 chặng đua ở Trường đua Rubik Kart.",
+          "bieu_cam": "vui",
+          "thoai": "Lái cẩn thận qua từng khúc cua nhé!"
+        }
+      ],
+      "thuong": {
+        "xp": 423,
+        "tien": 110,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c5-phu-3",
+      "tieu_de": "Đấu Trường Trí Tuệ Học Viện",
+      "mo_ta": "Thử sức bộ câu đố tổng hợp Toán – Sudoku – Thẻ nhớ tại Học viện trí tuệ.",
+      "chuong": 5,
+      "loai": "phu",
+      "mua": "ha",
+      "le_hoi": null,
+      "khu": "academy",
+      "npc": "toan",
+      "minigame": "sudoku",
+      "dieu_kien": {
+        "cap_toi_thieu": 5,
+        "chuong_yeu_cau": 5,
+        "nhiem_vu_truoc": [
+          "nv-c5-chinh-2"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "academy",
+          "npc": "toan",
+          "muc_tieu": "sudoku_or_math",
+          "so_luong": 1,
+          "mo_ta": "Giải 1 bảng Sudoku hoặc trả lời đúng 15 câu Toán nhanh.",
+          "bieu_cam": "quyet_tam",
+          "thoai": "Bộ não sắc bén như một khối Rubik hoàn chỉnh!"
+        }
+      ],
+      "thuong": {
+        "xp": 423,
+        "tien": 110,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c5-phu-4",
+      "tieu_de": "Bưu Phẩm Phép Thuật",
+      "mo_ta": "Ghé Đảo Phép Thuật & Phố Cầu Vồng Phép Thuật gửi thư cảm ơn cùng Rubi.",
+      "chuong": 5,
+      "loai": "phu",
+      "mua": "ha",
+      "le_hoi": null,
+      "khu": "v50",
+      "npc": "rubi",
+      "minigame": "magic_broom",
+      "dieu_kien": {
+        "cap_toi_thieu": 5,
+        "chuong_yeu_cau": 5,
+        "nhiem_vu_truoc": [
+          "nv-c5-chinh-2"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "di_toi",
+          "khu": "v50",
+          "npc": "rubi",
+          "muc_tieu": "dao_phep_thuat",
+          "so_luong": 1,
+          "mo_ta": "Bay tới Học viện Phép thuật và Phố Cầu Vồng.",
+          "bieu_cam": "ngac_nhien",
+          "thoai": "Mặt tiền mỗi tiệm ở đây cũng theo tỷ lệ vàng 1,618 đó!"
+        },
+        {
+          "ma": "b2",
+          "loai": "tuong_tac",
+          "khu": "v51a",
+          "npc": "rubi",
+          "muc_tieu": "gui_thu_cu",
+          "so_luong": 1,
+          "mo_ta": "Gửi bưu phẩm qua Bưu cục cú.",
+          "bieu_cam": "vui",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 423,
+        "tien": 110,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-c5-phu-5",
+      "tieu_de": "Cuốn Nhật Ký Một Năm Học",
+      "mo_ta": "Cùng Hà Quân tổng hợp nhật ký ảnh kỷ niệm 4 mùa tại Khu nhà học sinh.",
+      "chuong": 5,
+      "loai": "phu",
+      "mua": "ha",
+      "le_hoi": "thieunhi",
+      "khu": "houses",
+      "npc": "haquan",
+      "minigame": null,
+      "dieu_kien": {
+        "cap_toi_thieu": 5,
+        "chuong_yeu_cau": 5,
+        "nhiem_vu_truoc": [
+          "nv-c5-chinh-3"
+        ],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "noi_chuyen",
+          "khu": "houses",
+          "npc": "haquan",
+          "muc_tieu": "xem_nhat_ky",
+          "so_luong": 1,
+          "mo_ta": "Xem lại đoạn phim kỷ niệm năm học mà Hà Quân đã quay.",
+          "bieu_cam": "vui",
+          "thoai": "Một năm học tuyệt vời, hẹn gặp lại vào mùa hè phiêu lưu nhé!"
+        }
+      ],
+      "thuong": {
+        "xp": 423,
+        "tien": 110,
+        "do": [
+          "album_nam_hoc_anh_sang"
+        ]
+      }
+    },
+    {
+      "id": "nv-ngay-01",
+      "tieu_de": "Điểm Danh Đúng Giờ",
+      "mo_ta": "Tới Khu điểm danh chào Cô Mic và điểm danh đầu ngày.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "attend",
+      "npc": "mic",
+      "minigame": "school",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "di_toi",
+          "khu": "attend",
+          "npc": "mic",
+          "muc_tieu": "diem_danh_sang",
+          "so_luong": 1,
+          "mo_ta": "Điểm danh buổi sáng cùng Cô Mic.",
+          "bieu_cam": "vui",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-ngay-02",
+      "tieu_de": "Luyện 3 Công Thức Rubik",
+      "mo_ta": "Xoay giải khối Rubik 3×3 hoặc luyện công thức cùng Cô Hà.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "rubik",
+      "npc": "ha",
+      "minigame": "rubikcoach",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "rubik",
+          "npc": "ha",
+          "muc_tieu": "rubik_3x3",
+          "so_luong": 3,
+          "mo_ta": "Luyện đúng 3 công thức hoặc giải xong 1 khối Rubik.",
+          "bieu_cam": "quyet_tam",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-ngay-03",
+      "tieu_de": "Đọc 1 Trang Sách Hay",
+      "mo_ta": "Vào Thư viện Tri Thức đọc 1 bài sách ngắn cùng Mỹ Uyên.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "library",
+      "npc": "uyen",
+      "minigame": "library",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "library",
+          "npc": "uyen",
+          "muc_tieu": "read_book",
+          "so_luong": 1,
+          "mo_ta": "Mở sách và trả lời đúng câu hỏi đọc hiểu.",
+          "bieu_cam": "binh_thuong",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-ngay-04",
+      "tieu_de": "Toán Nhanh Tỷ Lệ Vàng",
+      "mo_ta": "Rèn tư duy với 10 câu Toán nhanh hoặc 1 bảng Sudoku cùng Cô Phi Lam.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "academy",
+      "npc": "toan",
+      "minigame": "math",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "academy",
+          "npc": "toan",
+          "muc_tieu": "math_or_sudoku",
+          "so_luong": 1,
+          "mo_ta": "Hoàn thành 1 lượt Toán nhanh hoặc Sudoku.",
+          "bieu_cam": "binh_thuong",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-ngay-05",
+      "tieu_de": "Chăm Cây Nông Trại",
+      "mo_ta": "Gieo hạt, tưới nước hoặc thu hoạch cây trồng ở Nông trại.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "farm",
+      "npc": "sinh",
+      "minigame": "farm",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "farm",
+          "npc": "sinh",
+          "muc_tieu": "plant_or_harvest",
+          "so_luong": 1,
+          "mo_ta": "Trồng hoặc thu hoạch 1 cây ăn trái.",
+          "bieu_cam": "vui",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-ngay-06",
+      "tieu_de": "Câu Cá Thả Cá Nhỏ",
+      "mo_ta": "Ngồi câu 3 con cá thư giãn ở hồ hoặc bến cảng cùng Chú Hưng.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "pond",
+      "npc": "hung",
+      "minigame": "fishing",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "pond",
+          "npc": "hung",
+          "muc_tieu": "fish3",
+          "so_luong": 3,
+          "mo_ta": "Câu được 3 con cá (nhớ thả cá nhỏ!).",
+          "bieu_cam": "binh_thuong",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-ngay-07",
+      "tieu_de": "Giúp Thầy Cô Mang Đồ",
+      "mo_ta": "Giúp một thầy cô bất kỳ mang hộp đồ dùng về đúng phòng học.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "office",
+      "npc": "ha",
+      "minigame": "v67l_carry",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "tuong_tac",
+          "khu": "office",
+          "npc": "ha",
+          "muc_tieu": "carry_box",
+          "so_luong": 1,
+          "mo_ta": "Nhận bong bóng 📦 và mang hộp đồ tới phòng đích.",
+          "bieu_cam": "vui",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-ngay-08",
+      "tieu_de": "Bảo Trì Phòng Tin Học",
+      "mo_ta": "Ghé Trường Tin học giúp Thầy Minh Bit sửa 2 máy tính hỏng.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "v51t",
+      "npc": "tin",
+      "minigame": "v67l_fix",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "v51t",
+          "npc": "tin",
+          "muc_tieu": "fix_pc",
+          "so_luong": 2,
+          "mo_ta": "Cắm dây, lau bụi hoặc khởi động lại 2 máy tính.",
+          "bieu_cam": "quyet_tam",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-ngay-09",
+      "tieu_de": "Đạp Xe Dạo Quanh Đảo",
+      "mo_ta": "Lấy xe đạp dạo 1 vòng quanh sân trường hoặc rừng thông.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "forest",
+      "npc": "tun",
+      "minigame": "cycle",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "tuong_tac",
+          "khu": "forest",
+          "npc": "tun",
+          "muc_tieu": "cycle_ride",
+          "so_luong": 1,
+          "mo_ta": "Bật chế độ đạp xe và đi qua khu Rừng thông.",
+          "bieu_cam": "vui",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-ngay-10",
+      "tieu_de": "Giai Điệu & Sắc Màu",
+      "mo_ta": "Đánh 1 bản đàn piano hoặc vẽ 1 bức tranh nhỏ cùng Bông.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "art",
+      "npc": "bo",
+      "minigame": "paint",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "art",
+          "npc": "bo",
+          "muc_tieu": "art_or_music",
+          "so_luong": 1,
+          "mo_ta": "Chơi 1 lượt Vẽ tranh hoặc Piano.",
+          "bieu_cam": "vui",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-ngay-11",
+      "tieu_de": "Vận Động Khỏe Mạnh",
+      "mo_ta": "Tham gia 1 trận bóng đá mini, bóng rổ hoặc môn thể thao Olympic.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "field",
+      "npc": "tun",
+      "minigame": "football",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "minigame",
+          "khu": "field",
+          "npc": "tun",
+          "muc_tieu": "sport_game",
+          "so_luong": 1,
+          "mo_ta": "Hoàn thành 1 lượt chơi thể thao.",
+          "bieu_cam": "quyet_tam",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-ngay-12",
+      "tieu_de": "Giữ Sạch Biển & Đầm Sen",
+      "mo_ta": "Nhặt 3 món rác tái chế quanh Bãi biển hoặc Đầm sen cùng Mây Bạc.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "lotus",
+      "npc": "xam",
+      "minigame": "cleanup",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "thu_thap",
+          "khu": "lotus",
+          "npc": "xam",
+          "muc_tieu": "rac_tai_che",
+          "so_luong": 3,
+          "mo_ta": "Nhặt 3 món rác bỏ đúng thùng tái chế.",
+          "bieu_cam": "vui",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    },
+    {
+      "id": "nv-ngay-13",
+      "tieu_de": "Lời Hỏi Thăm Tử Tế",
+      "mo_ta": "Trò chuyện hỏi thăm 1 người bạn hoặc thầy cô trên đảo.",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "mua": "bat-ky",
+      "le_hoi": null,
+      "khu": "rubikpark",
+      "npc": "rubi",
+      "minigame": "talk",
+      "dieu_kien": {
+        "cap_toi_thieu": 1,
+        "chuong_yeu_cau": 1,
+        "nhiem_vu_truoc": [],
+        "mua": null
+      },
+      "buoc": [
+        {
+          "ma": "b1",
+          "loai": "noi_chuyen",
+          "khu": "rubikpark",
+          "npc": "rubi",
+          "muc_tieu": "talk_npc",
+          "so_luong": 1,
+          "mo_ta": "Chạm vào 1 NPC và gửi lời hỏi thăm tốt bụng.",
+          "bieu_cam": "vui",
+          "thoai": null
+        }
+      ],
+      "thuong": {
+        "xp": 62,
+        "tien": 16,
+        "do": []
+      }
+    }
+  ]
+}
