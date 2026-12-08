@@ -3,8 +3,9 @@
 // - Bậc 2: Nhà gỗ (nha-go.tmj, nâng cấp $1.000)
 // - Bậc 3: Nhà 2 tầng (nha-2-tang-t1.tmj + nha-2-tang-t2.tmj, nâng cấp $2.618)
 // - Mở rộng Nhà kính 4 mùa (tầng 2): nâng cấp $6.854 — trồng 6 chậu cây mọi mùa nhanh ×1,618, không héo trái mùa.
+// - Ngủ / nghỉ hồi sức tại giường trong nhà: ban đêm (18:00–06:00) ngủ tới sáng qua v86dNgu; ban ngày nghỉ hồi sức theo bậc nhà (38,2% / 61,8% / 100%).
 // - Đọc trực tiếp bản đồ Tiled (.tmj) + tileset-tam-v86.png trong assets/map-v86/, hỗ trợ va-cham + diem (cua, giuong, bep, thung, cau-do, loi-ra).
-// - API: v86nVao(mapId?) · v86nNangCap() · v86nMoNangCap() · v86nMoKinh() · v86nBac() · V86N_BAC. Tắt: ?nov86n
+// - API: v86nVao(mapId?) · v86nNangCap() · v86nMoNangCap() · v86nMoKinh() · v86nNghiSuc() · v86nBac() · V86N_BAC. Tắt: ?nov86n
 'use strict';
 
 const V86N_PHI = 1.61803;
@@ -16,7 +17,7 @@ const V86N_BAC = [
   {bac:3, ten:'Nhà 2 tầng',     gia:2618, map:'nha-2-tang-t1.tmj', mota:'Nhà lớn 2 tầng có cầu thang, bàn chế tạo và góc nhà kính tầng 2.'}
 ];
 const V86N_KINH_GIA = 6854;
-const V86N = {on:true, guest:null, maps:{}, ts:null, tsImg:null, tsLoad:0, cur:null, raf:0, last:0, keys:{}, el:null};
+const V86N = {on:true, guest:null, maps:{}, ts:null, tsImg:null, tsLoad:0, cur:null, raf:0, last:0, keys:{}, el:null, req:0, resting:false};
 
 function v86nEsc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -117,6 +118,68 @@ async function v86nLoadMap(file){
   return parsed;
 }
 
+function v86nLaBanDem(){
+  if(typeof clock !== 'number') return false;
+  const sang = typeof V86D_SANG === 'number' ? V86D_SANG : 360;
+  const toi = typeof V86D_NGU_TU === 'number' ? V86D_NGU_TU : 1080;
+  return clock >= toi || clock < sang;
+}
+function v86nHoiSucMuc(bac){
+  const max = typeof V86D_MAX === 'number' ? V86D_MAX : 178;
+  const b = Math.max(1, Math.min(3, bac | 0));
+  if(b === 3) return max;
+  return Math.round(max * (b === 2 ? 1 / V86N_PHI : 1 / (V86N_PHI * V86N_PHI)));
+}
+function v86nNghiSuc(){
+  if(V86N.resting) return false;
+  if(v86nLaBanDem() && typeof v86dNgu === 'function'){
+    const started = v86dNgu(false);
+    if(started) v86nDong();
+    return !!started;
+  }
+  const max = typeof V86D_MAX === 'number' ? V86D_MAX : 178;
+  const cur = typeof v86dSuc === 'function' ? v86dSuc() : max;
+  if(cur >= max){
+    try { toast(`⚡ Sức lực đang đầy (${cur}/${max}) — từ 18:00 mới ngủ qua đêm được nhé.`); } catch(e){}
+    return false;
+  }
+  const b = v86nBac();
+  const gain = Math.min(max - cur, v86nHoiSucMuc(b));
+  V86N.resting = true;
+  V86N.keys = {};
+  try { if(typeof v86dSfx === 'function') v86dSfx('ngu'); } catch(e){}
+  const stage = V86N.el && V86N.el.querySelector('.v86n-stage');
+  let fade = null;
+  if(stage){
+    fade = document.createElement('div');
+    fade.className = 'v86n-nap';
+    fade.innerHTML = '<span>🛏️ Đang nghỉ ngơi hồi sức…</span>';
+    stage.appendChild(fade);
+    requestAnimationFrame(() => fade.classList.add('on'));
+  }
+  const xong = () => {
+    if(typeof v86dDoiSuc === 'function') v86dDoiSuc(gain, 'nghi');
+    if(typeof clock === 'number' && clock >= 360 && clock < 1080){
+      clock = Math.min(1079, clock + 60);
+      try { if(typeof updatePanel === 'function') updatePanel(); } catch(e){}
+    }
+    v86nLuu();
+    v86nSfx('sparkle');
+    const sau = typeof v86dSuc === 'function' ? v86dSuc() : Math.min(max, cur + gain);
+    try { toast(`🛏️ Nghỉ ngơi ở ${V86N_BAC[b - 1].ten}: +${gain} sức (${sau}/${max})!`); } catch(e){}
+    try { window.dispatchEvent(new CustomEvent('v86:nghi', {detail:{bac:b, gain, suc:sau}})); } catch(e){}
+    if(fade){
+      fade.classList.remove('on');
+      setTimeout(() => { if(fade.parentNode) fade.remove(); V86N.resting = false; }, 262);
+    } else {
+      V86N.resting = false;
+    }
+  };
+  if(stage) setTimeout(xong, 424);
+  else xong();
+  return true;
+}
+
 // ---------- Nâng cấp nhà & Nhà kính 4 mùa ----------
 function v86nNangCap(){
   const s = v86nS(), b = v86nBac();
@@ -150,12 +213,13 @@ function v86nNangCap(){
 
 function v86nMoNangCap(){
   v86nCss();
+  V86N.keys = {};
   const s = v86nS(), b = v86nBac(), money = typeof PROF === 'object' && PROF ? +PROF.money || 0 : 0;
   let w = document.getElementById('v86nUpModal');
   if(w) w.remove();
   w = document.createElement('div');
   w.id = 'v86nUpModal';
-  w.className = 'v86n-ov';
+  w.className = 'v86n-ov v86n-top';
   w.setAttribute('role', 'dialog');
   w.setAttribute('aria-label', 'Nâng cấp nhà');
   const next = b < 3 ? V86N_BAC[b] : (!s.kinh ? {ten:'Nhà kính 4 mùa (tầng 2)', gia:V86N_KINH_GIA, mota:'Trồng 6 chậu cây bất chấp mùa, lớn nhanh ×1,618.'} : null);
@@ -163,7 +227,7 @@ function v86nMoNangCap(){
     <div class="v86n-hd">
       <div><div class="v86n-sub">Ngôi nhà nông trại · Hiện có $${money}</div>
       <h3>🔨 Nâng cấp Nhà (${V86N_BAC[b - 1].ten}${s.kinh ? ' + Nhà kính' : ''})</h3></div>
-      <button type="button" class="v86n-btn" data-x>✕</button>
+      <button type="button" class="v86n-btn" data-x aria-label="Đóng">✕</button>
     </div>
     <div class="v86n-tiers">${V86N_BAC.map(t => `<div class="v86n-tier ${b >= t.bac ? 'ok' : ''}">
       <b>${b >= t.bac ? '✅' : '🔒'} Bậc ${t.bac}: ${t.ten}</b> · <span>${t.gia ? '$' + t.gia : 'Có sẵn'}</span>
@@ -174,7 +238,7 @@ function v86nMoNangCap(){
         <div class="v86n-sub">Góc nhà kính trồng 6 chậu cây quanh năm, không héo khi sang mùa, tốc độ ×1,618.</div>
       </div>
     </div>
-    <div id="v86nUpMsg" class="v86n-sub" style="margin-top:8px"></div>
+    <div id="v86nUpMsg" class="v86n-sub" style="margin-top:10px"></div>
     <div class="v86n-ft">
       ${next ? `<button type="button" class="v86n-btn go" data-up>🔨 Nâng cấp ${next.ten} ($${next.gia})</button>` : '<span class="v86n-sub">✨ Đã mở hết toàn bộ bậc nhà!</span>'}
       <button type="button" class="v86n-btn" data-x>Đóng</button>
@@ -188,7 +252,11 @@ function v86nMoNangCap(){
     const r = v86nNangCap();
     if(!r.ok){ w.querySelector('#v86nUpMsg').textContent = r.msg; return; }
     dong();
-    if(V86N.cur) v86nVao(V86N_BAC[v86nBac() - 1].map);
+    if(V86N.cur){
+      const curFile = V86N.cur.m && V86N.cur.m.file;
+      const target = (v86nBac() === 3 && curFile === 'nha-2-tang-t2.tmj') ? 'nha-2-tang-t2.tmj' : V86N_BAC[v86nBac() - 1].map;
+      v86nVao(target);
+    }
   };
   document.body.appendChild(w);
   return w;
@@ -202,17 +270,17 @@ function v86nPotTien(p, t){
 }
 function v86nMoKinh(){
   v86nCss();
+  V86N.keys = {};
   if(!v86nCoKinh()){ v86nMoNangCap(); return; }
-  const s = v86nS(), now = typeof v85fNow === 'function' ? v85fNow() : Date.now();
+  const s = v86nS();
   const cays = typeof V85F_CAY === 'object' ? Object.keys(V85F_CAY) : [];
-  const hatTrongTui = cays.filter(k => (typeof v85bCo === 'function' ? v85bCo('hat-' + k) : 0) > 0);
-  let chonHat = hatTrongTui[0] || '';
+  let chonHat = '';
 
   let w = document.getElementById('v86nKinhModal');
   if(w) w.remove();
   w = document.createElement('div');
   w.id = 'v86nKinhModal';
-  w.className = 'v86n-ov';
+  w.className = 'v86n-ov v86n-top';
   w.setAttribute('role', 'dialog');
   w.setAttribute('aria-label', 'Nhà kính 4 mùa');
   const dong = () => w.remove();
@@ -221,13 +289,15 @@ function v86nMoKinh(){
 
   const ve = () => {
     const t = typeof v85fNow === 'function' ? v85fNow() : Date.now();
+    const hatTrongTui = cays.filter(k => (typeof v85bCo === 'function' ? v85bCo('hat-' + k) : 0) > 0);
+    if(!hatTrongTui.includes(chonHat)) chonHat = hatTrongTui[0] || '';
     w.innerHTML = `<div class="v86n-card">
       <div class="v86n-hd">
         <div><div class="v86n-sub">Trồng bất chấp mùa · Không héo · Nhanh ×1,618</div>
         <h3>🌿 Nhà kính 4 mùa (6 chậu)</h3></div>
-        <button type="button" class="v86n-btn" data-x>✕</button>
+        <button type="button" class="v86n-btn" data-x aria-label="Đóng">✕</button>
       </div>
-      <div style="margin-bottom:8px">${hatTrongTui.length ? `<label>Chọn hạt: <select id="v86nHatSel" class="v86n-sel">${hatTrongTui.map(k => {
+      <div style="margin-bottom:10px">${hatTrongTui.length ? `<label>Chọn hạt: <select id="v86nHatSel" class="v86n-sel">${hatTrongTui.map(k => {
         const c = V85F_CAY[k], sl = typeof v85bCo === 'function' ? v85bCo('hat-' + k) : 0;
         return `<option value="${k}" ${k === chonHat ? 'selected' : ''}>${c.ic} ${c.ten} (×${sl})</option>`;
       }).join('')}</select></label>` : '<span class="v86n-sub">Trong túi chưa có hạt giống — mua ở chợ để trồng trong nhà kính nhé!</span>'}</div>
@@ -273,29 +343,49 @@ function v86nCss(){
   const st = document.createElement('style');
   st.id = 'v86nCss';
   st.textContent = `
-.v86n-ov{position:fixed;inset:0;z-index:206;background:rgba(16,12,8,.72);display:flex;align-items:center;justify-content:center;padding:8px}
-.v86n-card{background:linear-gradient(180deg,#fff9ea,#f6e6c3);color:#3b2a1a;border:3px solid #6b4a2a;box-shadow:inset 0 0 0 2px #dfb97a,0 14px 36px rgba(0,0,0,.55);border-radius:16px;padding:14px;width:min(96vw,760px);max-height:92dvh;overflow:auto;font:700 15px/1.45 Nunito,system-ui,sans-serif}
-.v86n-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.v86n-hd h3{margin:0;font-size:20px;line-height:1.25}
-.v86n-sub{font-size:14px;color:#7a5230}
-.v86n-btn{min-height:44px;min-width:44px;padding:6px 12px;border-radius:10px;border:2px solid #8a5a2b;background:#fff;color:#3b2a1a;font:800 14px/1.2 Nunito,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:none}
+.v86n-ov{position:fixed;inset:0;z-index:206;background:rgba(16,12,8,.72);display:flex;align-items:center;justify-content:center;padding:10px}
+.v86n-ov.v86n-top{z-index:212}
+.v86n-card{background:linear-gradient(180deg,#fff9ea,#f6e6c3);color:#3b2a1a;border:3px solid #6b4a2a;box-shadow:inset 0 0 0 2px #dfb97a,0 14px 36px rgba(0,0,0,.55);border-radius:16px;padding:16px;width:min(96vw,760px);max-height:92dvh;overflow:auto;font:700 16px/1.618 Nunito,system-ui,sans-serif;box-sizing:border-box}
+.v86n-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.v86n-hd h3{margin:0;font-size:clamp(18px,4.2vw,26px);line-height:1.25}
+.v86n-sub{font-size:14px;line-height:1.45;color:#7a5230}
+.v86n-btn{min-height:44px;min-width:44px;padding:8px 16px;border-radius:10px;border:2px solid #8a5a2b;background:#fff;color:#3b2a1a;font:800 14px/1.2 Nunito,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:none;transition:transform 162ms ease,background 162ms ease}
 .v86n-ov button.v86n-btn:hover{background:#fff3c4;color:#3b2a1a}
 .v86n-btn.go,.v86n-ov button.v86n-btn.go:hover{background:linear-gradient(180deg,#ffe066,#f6b93b);color:#3b2a1a}
 .v86n-btn:disabled,.v86n-ov button.v86n-btn:disabled:hover{opacity:.5;cursor:default;background:#f4ead2;color:#6b4a2a}
-.v86n-ov select.v86n-sel{min-height:44px;border-radius:8px;padding:4px 10px;border:2px solid #8a5a2b;background:#fff;color:#3b2a1a;font:800 14px/1.2 Nunito,system-ui,sans-serif;box-shadow:none}
+.v86n-ov select.v86n-sel{min-height:44px;border-radius:10px;padding:6px 12px;border:2px solid #8a5a2b;background:#fff;color:#3b2a1a;font:800 14px/1.2 Nunito,system-ui,sans-serif;box-shadow:none}
+.v86n-body{display:flex;flex-direction:column;gap:10px}
 .v86n-stage{position:relative;background:#1e140c;border:2px solid #6b4a2a;border-radius:12px;overflow:hidden;display:flex;justify-content:center;align-items:center}
-#v86nCv{display:block;width:100%;height:auto;max-height:56dvh;image-rendering:pixelated;object-fit:contain}
-.v86n-ctl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
-.v86n-dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:4px}
-.v86n-dpad button{min-width:46px;min-height:46px;border-radius:10px;border:2px solid #8a5a2b;background:#fff8e6;color:#3b2a1a;font:900 18px sans-serif;cursor:pointer;box-shadow:none}
+#v86nCv{display:block;width:100%;height:auto;max-height:52dvh;image-rendering:pixelated;object-fit:contain}
+.v86n-nap{position:absolute;inset:0;background:rgba(12,9,18,.88);color:#fff8e6;display:flex;align-items:center;justify-content:center;font:800 16px/1.4 Nunito,system-ui,sans-serif;opacity:0;transition:opacity 262ms ease;pointer-events:none}
+.v86n-nap.on{opacity:1}
+.v86n-ctl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.v86n-dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:6px;flex-shrink:0}
+.v86n-dpad button{min-width:46px;min-height:46px;border-radius:10px;border:2px solid #8a5a2b;background:#fff8e6;color:#3b2a1a;font:900 18px sans-serif;cursor:pointer;box-shadow:none;padding:0}
 .v86n-ov .v86n-dpad button:hover{background:#ffe9a8;color:#3b2a1a}
 .v86n-dpad .u{grid-column:2;grid-row:1}.v86n-dpad .l{grid-column:1;grid-row:2}.v86n-dpad .d{grid-column:2;grid-row:2}.v86n-dpad .r{grid-column:3;grid-row:2}
-.v86n-tiers{display:grid;gap:8px;margin-top:8px}
-.v86n-tier{background:#fffcf2;border:2px solid #dec18d;border-radius:10px;padding:8px 10px}
+.v86n-tiers{display:grid;gap:10px;margin-top:10px}
+.v86n-tier{background:#fffcf2;border:2px solid #dec18d;border-radius:10px;padding:10px 12px}
 .v86n-tier.ok{border-color:#7cb342;background:#f4fbe9}
-.v86n-pots{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px}
+.v86n-pots{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
 .v86n-pot{background:#fffcf2;border:2px solid #dec18d;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
-.v86n-ft{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap}
+.v86n-ft{display:flex;justify-content:flex-end;gap:10px;margin-top:12px;flex-wrap:wrap}
+@media (max-width:480px){
+  .v86n-ov{padding:6px}
+  .v86n-card{padding:12px}
+  #v86nCv{max-height:44dvh}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .v86n-ov{padding:6px}
+  .v86n-card{padding:10px 16px;max-height:94dvh}
+  .v86n-hd{margin-bottom:6px;gap:8px;flex-wrap:nowrap}
+  .v86n-hd > div:first-child{min-width:0;flex:1}
+  .v86n-hd .v86n-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v86n-body{display:grid;grid-template-columns:1.618fr 1fr;gap:10px;align-items:center}
+  #v86nCv{max-height:58dvh}
+  .v86n-ctl{flex-direction:column;align-items:stretch;justify-content:center;gap:6px}
+  .v86n-dpad{align-self:center}
+}
 `;
   document.head.appendChild(st);
 }
@@ -311,17 +401,19 @@ function v86nBlocked(m, x, y){
 }
 function v86nNearDiem(c){
   if(!c || !c.m) return null;
-  let best = null, bd = 26;
+  let best = null, bd = 18;
   for(const d of c.m.diem){
     if(d.loai === 'cua') continue;
-    const dist = Math.hypot(c.x - d.cx, c.y - d.cy);
+    const dx = Math.max(d.x - c.x, 0, c.x - (d.x + (d.w || 16)));
+    const dy = Math.max(d.y - c.y, 0, c.y - (d.y + (d.h || 16)));
+    const dist = Math.hypot(dx, dy);
     if(dist < bd){ bd = dist; best = d; }
   }
   return best;
 }
 function v86nDiemLabel(d){
   if(!d) return '';
-  if(d.loai === 'giuong') return '🛏️ Đi ngủ tới sáng';
+  if(d.loai === 'giuong') return v86nLaBanDem() ? '🛏️ Đi ngủ tới sáng' : '🛏️ Nghỉ ngơi hồi sức';
   if(d.loai === 'bep') return '🍳 Nấu ăn';
   if(d.loai === 'thung') return '📦 Thùng bán nông sản';
   if(d.loai === 'loi-ra'){
@@ -335,30 +427,33 @@ function v86nDiemLabel(d){
   return d.name || d.loai;
 }
 function v86nThucHienDiem(d){
-  if(!d) return;
+  if(!d || V86N.resting) return;
   if(d.loai === 'giuong'){
-    v86nDong();
-    if(typeof v86dNgu === 'function') v86dNgu(false);
+    v86nNghiSuc();
     return;
   }
   if(d.loai === 'bep'){
+    V86N.keys = {};
     if(typeof v85kMo === 'function') v85kMo('home');
     else try { toast('🍳 Bếp sẵn sàng!'); } catch(e){}
     return;
   }
   if(d.loai === 'thung'){
+    V86N.keys = {};
     if(typeof v86dThung === 'function') v86dThung();
     return;
   }
   if(d.loai === 'loi-ra'){
     if(d.dich === 'nha-2-tang-t2' || d.dich === 'nha-2-tang-t1'){
-      v86nVao(d.dich + '.tmj');
+      const prevFile = V86N.cur && V86N.cur.m ? V86N.cur.m.file : '';
+      v86nVao(d.dich + '.tmj', prevFile);
     } else {
       v86nDong();
     }
     return;
   }
   if(d.loai === 'cau-do'){
+    V86N.keys = {};
     if(V86N.cur && V86N.cur.m && V86N.cur.m.file === 'nha-2-tang-t2.tmj') v86nMoKinh();
     else if(typeof v86cMo === 'function') v86cMo();
   }
@@ -369,20 +464,26 @@ function v86nDong(){
   V86N.raf = 0;
   V86N.cur = null;
   V86N.keys = {};
+  V86N.resting = false;
   if(V86N.el){ V86N.el.remove(); V86N.el = null; }
 }
 
-async function v86nVao(mapFile){
+async function v86nVao(mapFile, fromFile){
   v86nCss();
+  const req = ++V86N.req;
   const b = v86nBac();
   const file = mapFile || V86N_BAC[b - 1].map;
   let m;
   try { m = await v86nLoadMap(file); }
   catch(e){ try { toast('Không mở được bản đồ nhà: ' + e.message); } catch(_){} return false; }
+  if(req !== V86N.req) return false;
 
-  const cua = m.diem.find(d => d.loai === 'cua') || {cx:m.pw/2, cy:m.ph - 24};
-  V86N.cur = {m, x:cua.cx, y:cua.cy, dir:1, moving:false, walk:0, near:null};
+  const spawn = (fromFile && m.diem.find(d => d.loai === 'loi-ra' && d.dich === fromFile.replace(/\.tmj$/, '')))
+    || m.diem.find(d => d.loai === 'cua')
+    || {cx:m.pw/2, cy:m.ph - 24};
+  V86N.cur = {m, x:spawn.cx, y:spawn.cy, dir:1, moving:false, walk:0, near:null};
   V86N.keys = {};
+  V86N.resting = false;
 
   let w = document.getElementById('v86nModal');
   if(w) w.remove();
@@ -402,17 +503,19 @@ async function v86nVao(mapFile){
         <button type="button" class="v86n-btn" data-out>🚪 Ra ngoài</button>
       </div>
     </div>
-    <div class="v86n-stage"><canvas id="v86nCv" width="${m.pw * 2}" height="${m.ph * 2}"></canvas></div>
-    <div class="v86n-ctl">
-      <div class="v86n-dpad">
-        <button type="button" class="u" data-k="u" aria-label="Lên">▲</button>
-        <button type="button" class="l" data-k="l" aria-label="Trái">◀</button>
-        <button type="button" class="d" data-k="d" aria-label="Xuống">▼</button>
-        <button type="button" class="r" data-k="r" aria-label="Phải">▶</button>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        <span id="v86nHint" class="v86n-sub">Gần cửa / giường / bếp bấm E</span>
-        <button type="button" id="v86nAct" class="v86n-btn go" disabled>E · Tương tác</button>
+    <div class="v86n-body">
+      <div class="v86n-stage"><canvas id="v86nCv" width="${m.pw * 2}" height="${m.ph * 2}"></canvas></div>
+      <div class="v86n-ctl">
+        <div class="v86n-dpad">
+          <button type="button" class="u" data-k="u" aria-label="Lên">▲</button>
+          <button type="button" class="l" data-k="l" aria-label="Trái">◀</button>
+          <button type="button" class="d" data-k="d" aria-label="Xuống">▼</button>
+          <button type="button" class="r" data-k="r" aria-label="Phải">▶</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <span id="v86nHint" class="v86n-sub">Gần cửa / giường / bếp bấm E</span>
+          <button type="button" id="v86nAct" class="v86n-btn go" disabled>E · Tương tác</button>
+        </div>
       </div>
     </div>
   </div>`;
@@ -420,7 +523,7 @@ async function v86nVao(mapFile){
   w.querySelector('[data-out]').onclick = v86nDong;
   w.querySelector('[data-up]').onclick = v86nMoNangCap;
   const flBtn = w.querySelector('[data-floor]');
-  if(flBtn) flBtn.onclick = () => v86nVao(file === 'nha-2-tang-t2.tmj' ? 'nha-2-tang-t1.tmj' : 'nha-2-tang-t2.tmj');
+  if(flBtn) flBtn.onclick = () => v86nVao(file === 'nha-2-tang-t2.tmj' ? 'nha-2-tang-t1.tmj' : 'nha-2-tang-t2.tmj', file);
   w.querySelector('#v86nAct').onclick = () => { if(V86N.cur && V86N.cur.near) v86nThucHienDiem(V86N.cur.near); };
   w.querySelectorAll('[data-k]').forEach(btn => {
     const k = btn.dataset.k;
@@ -441,7 +544,8 @@ async function v86nVao(mapFile){
     if(!V86N.cur || !document.body.contains(cv)) return;
     const dt = Math.min(.05, (now - V86N.last)/1000); V86N.last = now;
     const c = V86N.cur, k = V86N.keys;
-    const vx = (k.r ? 1 : 0) - (k.l ? 1 : 0), vy = (k.d ? 1 : 0) - (k.u ? 1 : 0);
+    const vx = V86N.resting ? 0 : (k.r ? 1 : 0) - (k.l ? 1 : 0);
+    const vy = V86N.resting ? 0 : (k.d ? 1 : 0) - (k.u ? 1 : 0);
     c.moving = !!(vx || vy);
     if(c.moving){
       const l = Math.hypot(vx, vy), sp = 78*dt;
@@ -453,7 +557,7 @@ async function v86nVao(mapFile){
     }
     c.near = v86nNearDiem(c);
     const lbl = v86nDiemLabel(c.near);
-    if(actBtn){ actBtn.disabled = !c.near; actBtn.textContent = c.near ? 'E · ' + lbl : 'E · Tương tác'; }
+    if(actBtn){ actBtn.disabled = !c.near || V86N.resting; actBtn.textContent = c.near ? 'E · ' + lbl : 'E · Tương tác'; }
     if(hintEl) hintEl.textContent = c.near ? lbl : 'Đi tới giường, bếp, thùng, cầu thang hoặc cửa ra';
 
     g.setTransform(2, 0, 0, 2, 0, 0);
@@ -463,7 +567,9 @@ async function v86nVao(mapFile){
     g.font = 'bold 8px sans-serif'; g.textAlign = 'center';
     for(const d of c.m.diem){
       if(d.loai === 'cua') continue;
-      const ic = ({giuong:'🛏️', bep:'🍳', thung:'📦', 'loi-ra':'🚪', 'cau-do':(c.m.file === 'nha-2-tang-t2.tmj' ? '🌿' : '⚒️')})[d.loai] || '•';
+      const ic = d.loai === 'loi-ra'
+        ? ((d.dich === 'nha-2-tang-t2' || d.dich === 'nha-2-tang-t1') ? '🪜' : '🚪')
+        : (({giuong:'🛏️', bep:'🍳', thung:'📦', 'cau-do':(c.m.file === 'nha-2-tang-t2.tmj' ? '🌿' : '⚒️')})[d.loai] || '•');
       g.fillStyle = c.near === d ? 'rgba(255,210,63,.95)' : 'rgba(59,42,26,.72)';
       g.fillRect(Math.round(d.cx - 8), Math.round(d.cy - 16), 16, 11);
       g.fillStyle = '#fff';
@@ -489,12 +595,12 @@ function v86nDrawWorld(){
   if(typeof inVB === 'function' && !inVB(gx, gy)) return;
   const b = v86nBac(), ten = V86N_BAC[b - 1].ten + (v86nCoKinh() ? ' 🌿' : '');
   ctx.save();
-  ctx.font = '800 13px Nunito, sans-serif'; ctx.textAlign = 'center';
-  const tw = ctx.measureText('🏠 ' + ten).width + 10;
+  ctx.font = '800 14px Nunito, sans-serif'; ctx.textAlign = 'center';
+  const tw = ctx.measureText('🏠 ' + ten).width + 12;
   ctx.fillStyle = 'rgba(59,42,26,.85)';
-  ctx.fillRect(Math.round(gx - tw/2), Math.round(gy - 94), Math.round(tw), 17);
+  ctx.fillRect(Math.round(gx - tw/2), Math.round(gy - 96), Math.round(tw), 19);
   ctx.fillStyle = '#fff8e6';
-  ctx.fillText('🏠 ' + ten, gx, gy - 81);
+  ctx.fillText('🏠 ' + ten, gx, gy - 82);
   ctx.restore();
 }
 
@@ -509,8 +615,14 @@ function v86nDiem(){
   }];
 }
 
+function v86nCoModalCon(){
+  return !!(document.getElementById('v86nUpModal') || document.getElementById('v86nKinhModal')
+    || document.getElementById('v86dThung') || document.getElementById('v86dMan')
+    || document.getElementById('v86cModal') || document.querySelector('.v85k-ov, #mCook'));
+}
 function v86nKey(e, down){
   if(!V86N.cur) return;
+  if(V86N.resting || v86nCoModalCon()){ V86N.keys = {}; return; }
   const m = {ArrowLeft:'l', KeyA:'l', ArrowRight:'r', KeyD:'r', ArrowUp:'u', KeyW:'u', ArrowDown:'d', KeyS:'d'}[e.code];
   if(m){ V86N.keys[m] = down ? 1 : 0; e.preventDefault(); e.stopImmediatePropagation(); return; }
   if(down && (e.code === 'KeyE' || e.code === 'Enter') && V86N.cur.near){
@@ -526,10 +638,12 @@ function v86nInit(){
     v47wWorld = function(){ const r = w0.apply(this, arguments); try { v86nDrawWorld(); } catch(e){} return r; };
   }
   if(typeof v85ActNguon === 'function') v85ActNguon(v86nDiem);
+  window.addEventListener('blur', () => { V86N.keys = {}; });
   window.addEventListener('keydown', e => {
     if(e.code === 'Escape'){
       const k = document.getElementById('v86nKinhModal'); if(k){ e.preventDefault(); e.stopImmediatePropagation(); k.remove(); return; }
       const u = document.getElementById('v86nUpModal'); if(u){ e.preventDefault(); e.stopImmediatePropagation(); u.remove(); return; }
+      if(v86nCoModalCon()) return;
       if(V86N.cur){ e.preventDefault(); e.stopImmediatePropagation(); v86nDong(); return; }
     }
     v86nKey(e, true);
