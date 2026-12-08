@@ -76,7 +76,8 @@ function rubikInit(){
   cv.addEventListener('pointerup', () => { drag = null; });
   cv.addEventListener('pointercancel', () => { drag = null; });
   const mb = $('#rmovebtns'); ['U','D','L','R','F','B'].forEach(k => [k, k + "'"].forEach(n => { const b = el('button', {type:'button'}, n); const tg = el('span', {className:'rs-cb-tag'}, ' ' + RUBIK_MOVE_CB[k]); tg.setAttribute('aria-hidden', 'true'); b.appendChild(tg); b.setAttribute('aria-label', 'Xoay ' + n); b.onclick = () => notation(n); mb.appendChild(b); }));
-  const rside = $('#mRubik .rside'); if(rside && !$('#rCbLegend')){ const leg = el('p', {id:'rCbLegend', className:'legend rs-cb-legend'}, 'Ký hiệu màu: T=Trắng · V=Vàng · Đ=Đỏ · C=Cam · L=Lục · X=Xanh dương'); rside.appendChild(leg); }
+  const mbox = $('#mRubik .mbox'), wrap = $('#mRubik .rubikwrap');
+  if(mbox && !$('#rCbLegend')){ const leg = el('p', {id:'rCbLegend', className:'rs-cb-legend'}, 'Ký hiệu màu: T=Trắng · V=Vàng · Đ=Đỏ · C=Cam · L=Lục · X=Xanh dương'); if(wrap && wrap.parentNode === mbox) mbox.insertBefore(leg, wrap); else mbox.appendChild(leg); }
   rubikSyncA11y();
 }
 function notation(n){ const m = RMOVES[n[0]]; if(!m) return; userTurn(m[0], m[1], n.length > 1 ? -m[2] : m[2]); }

@@ -17,6 +17,7 @@ function applyA11y(){
   [root, body].forEach(el => { if(!el) return; el.classList.toggle('rs-a11y-lg', lg); el.classList.toggle('rs-a11y-cb', cb); el.classList.toggle('rs-a11y-hc', hc); });
   if(typeof rubikSyncA11y === 'function') try { rubikSyncA11y(); } catch(e){}
   if(typeof v78fA11ySync === 'function') try { v78fA11ySync(); } catch(e){}
+  if(typeof v27Place === 'function') try { setTimeout(v27Place, 30); } catch(e){}
 }
 function applyDisplay(){ stage.classList.toggle('nomini', !SETTINGS.minimap); stage.classList.toggle('notrack', !SETTINGS.tracker); applyA11y(); }
 // ---------- real time ----------

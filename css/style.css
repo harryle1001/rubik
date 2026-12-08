@@ -1779,16 +1779,20 @@ body.v60tTps #v34Swipe{opacity:.55}
 .rs-cb-tag,.rs-cb-legend{display:none}
 html.rs-a11y-cb .rs-cb-tag{display:inline;font-weight:900;color:var(--cube-y)}
 html.rs-a11y-cb #rmovebtns button[aria-pressed="true"] .rs-cb-tag{color:var(--on-y)}
-html.rs-a11y-cb .rs-cb-legend{display:block;color:#ffe98a}
+html.rs-a11y-cb #mRubik .rs-cb-legend{display:block!important;flex:0 0 auto;margin:0;padding:4px 12px;text-align:center;color:#ffe98a;background:rgba(10,15,34,.82);border-bottom:1px solid rgba(255,255,255,.18);font-size:15px;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+html.rs-a11y-hc.rs-a11y-cb #mRubik .rs-cb-legend{background:#000;color:#ffea00;border-bottom:2px solid #ffea00}
 
 html.rs-a11y-lg body{font-size:20px}
-html.rs-a11y-lg,html.rs-a11y-lg body{max-width:100%;overflow-x:hidden}
 html.rs-a11y-lg .strow,html.rs-a11y-lg .now,html.rs-a11y-lg .legend,html.rs-a11y-lg .modal .mbox p,html.rs-a11y-lg .modal .mbox li,html.rs-a11y-lg .modal .mbox td,html.rs-a11y-lg .modal .mbox th,html.rs-a11y-lg .rs-segb{font-size:20px;line-height:1.35}
 html.rs-a11y-lg #stage .chip,html.rs-a11y-lg #stage .hint,html.rs-a11y-lg #stage #toast.toast{font-size:20px;line-height:1.25}
 html.rs-a11y-lg #stage .chip{white-space:normal;max-width:100%}
 html.rs-a11y-lg .mtrack,html.rs-a11y-lg .mtrack li,html.rs-a11y-lg .mtrack small{font-size:20px;line-height:1.25;overflow-wrap:anywhere}
-html.rs-a11y-lg .modal .mbox{overflow-wrap:anywhere}
+html.rs-a11y-lg .modal .mbox{max-width:calc(100vw - 24px);overflow-wrap:anywhere}
 html.rs-a11y-lg #mSet .strow{gap:8px 12px}
+@media (min-width:901px){
+  html.rs-a11y-lg #stage .prof{top:54px}
+  html.rs-a11y-lg #stage .quick{top:100px}
+}
 @media (max-width:900px){
   html.rs-a11y-lg #stage .hud{max-width:calc(100% - 118px)}
   html.rs-a11y-lg #stage .chip{font-size:20px;padding:2px 6px}

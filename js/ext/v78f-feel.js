@@ -474,8 +474,10 @@ function v78fA11ySync(){
   try { if(typeof V78L === 'object' && V78L.on && V78L.sub && V78L.sub.S) V78L.sub.S.ver = (V78L.sub.S.ver || 0) + 1; } catch(e){}
 }
 
-// ---------- focus trap (Tab / Shift+Tab) + khôi phục focus cho modal mới (v78l, v78r, v78s) ----------
+// ---------- focus trap (Tab / Shift+Tab) + khôi phục focus cho modal mới (v78l, v78r, v78s) & modal chồng nhau ----------
 const V78F_RET = {};
+V78F.seq = 0;
+function v78fMarkSeq(el){ if(el && el.dataset) el.dataset.rsSeq = String(++V78F.seq); }
 function v78fFocusable(root){
   if(!root) return [];
   return [...root.querySelectorAll('button:not([disabled]):not([hidden]),[href],input:not([disabled]):not([hidden]),select:not([disabled]):not([hidden]),textarea:not([disabled]):not([hidden]),[tabindex]:not([tabindex="-1"]):not([disabled])')]
@@ -486,16 +488,26 @@ function v78fFocusable(root){
     });
 }
 function v78fTrapTarget(){
-  const vis = id => { const e = document.getElementById(id); return e && !e.hidden ? e : null; };
-  const lv = vis('v78lOv'); if(lv){ const cd = vis('v78lCard'); return {key:'v78l', box: cd || lv}; }
-  const rp = vis('v78rPop'); if(rp) return {key:'v78rPop', box:rp};
-  const r = vis('v78rPanel'); if(r) return {key:'v78r', box:r};
-  const sm = vis('v78sMap'); if(sm) return {key:'v78s', box:sm};
-  const bk = vis('v70sBook'); if(bk) return {key:'v70sBook', box:bk};
-  const dlg = vis('v70sDlg'); if(dlg) return {key:'v70sDlg', box:dlg};
+  const vis = id => { const e = document.getElementById(id); if(!e || e.hidden) return null; const st = getComputedStyle(e); return (st.display === 'none' || st.visibility === 'hidden') ? null : e; };
+  const zOf = e => { const n = parseInt(getComputedStyle(e).zIndex, 10); return isNaN(n) ? 0 : n; };
+  const seqOf = e => parseInt((e && e.dataset && e.dataset.rsSeq) || '0', 10) || 0;
+  const cand = [];
+  document.querySelectorAll('.modal:not([hidden])').forEach(m => {
+    const st = getComputedStyle(m); if(st.display === 'none' || st.visibility === 'hidden') return;
+    cand.push({key:m.id || 'modal', box:m, z:zOf(m), seq:seqOf(m)});
+  });
+  const lv = vis('v78lOv'); if(lv){ const cd = vis('v78lCard'); cand.push({key:'v78l', box: cd || lv, z:zOf(lv), seq:seqOf(cd || lv)}); }
+  const rp = vis('v78rPop'); if(rp) cand.push({key:'v78rPop', box:rp, z:zOf(rp), seq:seqOf(rp)});
+  const r = vis('v78rPanel'); if(r) cand.push({key:'v78r', box:r, z:zOf(r), seq:seqOf(r)});
+  const sm = vis('v78sMap'); if(sm) cand.push({key:'v78s', box:sm, z:zOf(sm), seq:seqOf(sm)});
+  const bk = vis('v70sBook'); if(bk) cand.push({key:'v70sBook', box:bk, z:zOf(bk), seq:seqOf(bk)});
+  const ep = vis('v70ePanel'); if(ep) cand.push({key:'v70ePanel', box:ep, z:zOf(ep), seq:seqOf(ep)});
+  const dlg = vis('v70sDlg'); if(dlg) cand.push({key:'v70sDlg', box:dlg, z:zOf(dlg), seq:seqOf(dlg)});
   const tt = document.getElementById('v78fTitle');
-  if(tt){ const ts = tt.querySelector('.v78ft-set:not([hidden])'); return {key:'title', box: ts || tt}; }
-  return null;
+  if(tt){ const ts = tt.querySelector('.v78ft-set:not([hidden])'); cand.push({key:'title', box: ts || tt, z:zOf(tt), seq:seqOf(tt)}); }
+  if(!cand.length) return null;
+  cand.sort((a, b) => (b.z - a.z) || (b.seq - a.seq));
+  return cand[0];
 }
 function v78fSaveFocus(key, box){
   const cur = document.activeElement;
@@ -520,7 +532,33 @@ function v78fTrapKey(e){
 
 function v78fHooks(){
   if(typeof enterGame === 'function'){ const e0 = enterGame; enterGame = function(){ const r = e0.apply(this, arguments); try { if(V78F.title){ V78F.want = V78F.want || null; v78fTitleHide(); } v78fAfterEnter(); } catch(e){} return r; }; }
-  if(typeof showModal === 'function'){ const s0 = showModal; showModal = function(id){ const r = s0.apply(this, arguments); if(id === 'mSet') setTimeout(v78fSettingsUi, 40); return r; }; }
+  if(typeof showModal === 'function'){
+    const s0 = showModal;
+    showModal = function(id){
+      let topZ = 0;
+      ['v78lOv', 'v78rPop', 'v78rPanel', 'v78sMap', 'v70sBook', 'v70sDlg', 'v70ePanel'].forEach(oid => {
+        const oe = document.getElementById(oid);
+        if(oe && !oe.hidden){ const oz = parseInt(getComputedStyle(oe).zIndex, 10) || 0; if(oz > topZ) topZ = oz; }
+      });
+      const r = s0.apply(this, arguments);
+      const m = document.getElementById(id);
+      if(m && !m.hidden){
+        v78fMarkSeq(m);
+        if(topZ >= 50 && topZ < 9500) m.style.zIndex = String(topZ + 2);
+      }
+      if(id === 'mSet') setTimeout(v78fSettingsUi, 40);
+      return r;
+    };
+  }
+  if(typeof hideModal === 'function'){
+    const hm0 = hideModal;
+    hideModal = function(){
+      const curM = typeof openModal !== 'undefined' ? openModal : null;
+      const r = hm0.apply(this, arguments);
+      if(curM && curM.style) curM.style.zIndex = '';
+      return r;
+    };
+  }
   if(typeof levelUp === 'function'){ const l0 = levelUp; levelUp = function(){ const r = l0.apply(this, arguments); v78fVibrate('unlock'); return r; }; }
   // chữ nổi “+10 EXP / +$5” bay lên ngay trên đầu nhân vật thay vì giữa màn hình
   if(typeof floatText === 'function'){ const f0 = floatText; floatText = function(t, col){ if(!v78fRM() && v78fFloat(t, col)){ v78fVibrate('collect'); return; } return f0.apply(this, arguments); }; }
@@ -542,6 +580,7 @@ function v78fHooks(){
       const sel = (!was && p && cur && p.contains(cur) && cur.dataset && cur.dataset.i != null) ? `[data-i="${cur.dataset.i}"]` : '';
       if(was) v78fSaveFocus('v78s', p);
       const r = m0.apply(this, arguments);
+      const sm = document.getElementById('v78sMap'); if(was && sm && !sm.hidden) v78fMarkSeq(sm);
       v78fAnnotateCb();
       if(sel && p){ const n = p.querySelector(sel); try { n && n.focus({preventScroll:true}); } catch(e){} }
       return r;
@@ -563,9 +602,13 @@ function v78fHooks(){
       const r = b0.apply(this, arguments);
       v78fAnnotateCb();
       const bk = document.getElementById('v70sBook');
-      if(was && bk && !bk.hidden){ const f = v78fFocusable(bk)[0]; try { f && f.focus({preventScroll:true}); } catch(e){} }
+      if(was && bk && !bk.hidden){ v78fMarkSeq(bk); const f = v78fFocusable(bk)[0]; try { f && f.focus({preventScroll:true}); } catch(e){} }
       return r;
     };
+  }
+  if(typeof v70sSet === 'function'){
+    const vs0 = v70sSet;
+    v70sSet = function(){ const r = vs0.apply(this, arguments); const d = document.getElementById('v70sDlg'); if(d && !d.hidden) v78fMarkSeq(d); return r; };
   }
   if(typeof v78rOpen === 'function'){
     const ro0 = v78rOpen;
@@ -574,7 +617,7 @@ function v78fHooks(){
       if(was) v78fSaveFocus('v78r', p);
       const r = ro0.apply(this, arguments);
       const pnl = document.getElementById('v78rPanel');
-      if(pnl && !pnl.hidden && !pnl.contains(document.activeElement)){ const f = pnl.querySelector('.v78rTabs button.on, .v78rX') || v78fFocusable(pnl)[0]; try { f && f.focus({preventScroll:true}); } catch(e){} }
+      if(pnl && !pnl.hidden){ if(was) v78fMarkSeq(pnl); if(!pnl.contains(document.activeElement)){ const f = pnl.querySelector('.v78rTabs button.on, .v78rX') || v78fFocusable(pnl)[0]; try { f && f.focus({preventScroll:true}); } catch(e){} } }
       return r;
     };
   }
@@ -594,7 +637,7 @@ function v78fHooks(){
   }
   if(typeof v78rPop === 'function'){
     const rp0 = v78rPop;
-    v78rPop = function(){ const p = document.getElementById('v78rPop'); if(!p || p.hidden) v78fSaveFocus('v78rPop', p); return rp0.apply(this, arguments); };
+    v78rPop = function(){ const p = document.getElementById('v78rPop'); if(!p || p.hidden) v78fSaveFocus('v78rPop', p); const r = rp0.apply(this, arguments); const pp = document.getElementById('v78rPop'); if(pp && !pp.hidden) v78fMarkSeq(pp); return r; };
   }
   if(typeof v78rPopClose === 'function'){
     const rpc0 = v78rPopClose;
@@ -602,7 +645,7 @@ function v78fHooks(){
   }
   if(typeof v78lOpen === 'function'){
     const lo0 = v78lOpen;
-    v78lOpen = function(){ const ov = document.getElementById('v78lOv'); if(!ov || ov.hidden) v78fSaveFocus('v78l', ov); return lo0.apply(this, arguments); };
+    v78lOpen = function(){ const ov = document.getElementById('v78lOv'); if(!ov || ov.hidden) v78fSaveFocus('v78l', ov); const r = lo0.apply(this, arguments); const o2 = document.getElementById('v78lOv'); if(o2 && !o2.hidden) v78fMarkSeq(document.getElementById('v78lCard') || o2); return r; };
   }
   if(typeof v78lClose === 'function'){
     const lc0 = v78lClose;
@@ -610,7 +653,7 @@ function v78fHooks(){
   }
   if(typeof v78lPicker === 'function'){
     const lp0 = v78lPicker;
-    v78lPicker = function(){ const ov = document.getElementById('v78lOv'); if(!ov || ov.hidden) v78fSaveFocus('v78l', ov); const r = lp0.apply(this, arguments); v78fAnnotateCb(); return r; };
+    v78lPicker = function(){ const ov = document.getElementById('v78lOv'); if(!ov || ov.hidden) v78fSaveFocus('v78l', ov); const r = lp0.apply(this, arguments); const o2 = document.getElementById('v78lOv'); if(o2 && !o2.hidden) v78fMarkSeq(document.getElementById('v78lCard') || o2); v78fAnnotateCb(); return r; };
   }
   if(typeof V78L_MODES === 'object' && V78L_MODES){
     if(V78L_MODES.rubik){
