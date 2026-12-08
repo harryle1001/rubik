@@ -27,6 +27,11 @@ body.v32phone .v86qTabs button,body.touchdev .v86qTabs button{min-height:44px;fo
 #mtrack.v86qOn,#mtrack.v86qOn li,#mtrack.v86qOn li span,#mtrack.v86qOn li small{font-size:14px}
 #mtrack.v86qOn ol{max-height:min(28vh,184px)!important;overflow-y:auto!important;padding:6px 8px 8px 10px;list-style:none}
 body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!important}
+html:not(.v75uArr) body.v32phone #stage .mtrack.v32sheet.v86qOn,html:not(.v75uArr) body.v32phone #stage .mlog.v32sheet,body.v32phone #stage .mtrack.v32sheet.v86qOn,body.v32phone #stage .mlog.v32sheet{z-index:95!important;background:#0e142e!important;filter:none!important;opacity:1!important;box-shadow:0 12px 32px rgba(0,0,0,.75)}
+body.v32phone #stage .mtrack.v32sheet.v86qOn .mthead{background:#162047}
+body.v32phone #stage .mtrack.v32sheet.v86qOn .v86qTabs{background:#121a3b}
+body.v32phone.v86qSheetOpen #v86lChip,body.v32phone.v86qSheetOpen #mentor.mentor,body.v32phone:has(.mtrack.v32sheet) #v86lChip,body.v32phone:has(.mtrack.v32sheet) #mentor.mentor{display:none!important}
+@media (orientation:landscape) and (max-height:500px){body.v32phone #stage .mtrack.v32sheet.v86qOn{top:calc(var(--v32t) + 48px)!important;width:min(360px,calc(100% - 140px))!important}body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:calc(100dvh - 172px)!important}}
 #mtrackList li.v86qRow{list-style:none;margin:0 0 5px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.3;display:flex;flex-direction:column;gap:2px}
 #mtrackList li.v86qRow.v86qAct{cursor:pointer}
 #mtrackList li.v86qRow.v86qAct:hover{background:rgba(255,210,63,.14);border-color:rgba(255,210,63,.45)}
@@ -62,7 +67,7 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
       tab: 'main',
       main: { on: 0, intro: 0, ch: [], lv: {}, seen: [], last: '', done: {}, legacyV70s: null },
       side: { done: {}, prog: {}, talked: {} },
-      daily: { day: -1, picks: [], prog: {}, done: {} },
+      daily: { day: -1, picks: [], prog: {}, done: {}, migratedMstate: 0 },
       migratedAt: 0
     };
   }
@@ -99,6 +104,7 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
       if(Array.isArray(raw.daily.picks)) d.daily.picks = raw.daily.picks.slice();
       if(raw.daily.prog && typeof raw.daily.prog === 'object') d.daily.prog = Object.assign({}, raw.daily.prog);
       if(raw.daily.done && typeof raw.daily.done === 'object') d.daily.done = Object.assign({}, raw.daily.done);
+      if(raw.daily.migratedMstate) d.daily.migratedMstate = +raw.daily.migratedMstate || 0;
     }
     d.migratedAt = raw.migratedAt || 0;
     return d;
@@ -116,27 +122,40 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
     } catch(e){}
   }
 
-  function syncDailyMstateToQuests(st){
+  function mirrorDailyToMstate(st){
     try {
-      let ms = typeof mstate === 'object' && mstate ? mstate : null;
-      if(!ms){ ms = JSON.parse(localStorage.getItem('truong-missions-v1') || '{}') || {}; }
-      if(typeof MISSIONS !== 'undefined' && Array.isArray(MISSIONS)){
-        for(const m of MISSIONS){
-          const p = ms[m.id] || 0;
-          const dn = !!ms[m.id + '_done'];
-          if(p > (st.daily.prog[m.id] || 0)) st.daily.prog[m.id] = p;
-          if(dn && !st.daily.done[m.id]) st.daily.done[m.id] = true;
-          // Mirror back if PROF.quests already had progress not yet in mstate
-          if((st.daily.prog[m.id] || 0) > (ms[m.id] || 0)) ms[m.id] = st.daily.prog[m.id];
-          if(st.daily.done[m.id] && !ms[m.id + '_done']) ms[m.id + '_done'] = true;
-        }
+      if(typeof mstate !== 'object' || !mstate) return;
+      for(const k in mstate){
+        if(Object.prototype.hasOwnProperty.call(mstate, k)) delete mstate[k];
       }
-      if(typeof v38Today === 'function'){
-        const td = v38Today();
-        st.daily.day = typeof day === 'number' ? day : st.daily.day;
-        st.daily.picks = [...td];
+      for(const k in st.daily.prog) mstate[k] = st.daily.prog[k];
+      for(const k in st.daily.done){
+        if(st.daily.done[k]) mstate[k + '_done'] = true;
       }
     } catch(e){}
+  }
+
+  function migrateDailyMstateOnce(st){
+    if(st.daily.migratedMstate) return;
+    try {
+      const rawStr = localStorage.getItem('truong-missions-v1');
+      if(rawStr){
+        const ms = JSON.parse(rawStr || '{}') || {};
+        if(typeof MISSIONS !== 'undefined' && Array.isArray(MISSIONS)){
+          for(const m of MISSIONS){
+            const p = +ms[m.id] || 0;
+            const dn = !!ms[m.id + '_done'];
+            if(p > (st.daily.prog[m.id] || 0)) st.daily.prog[m.id] = p;
+            if(dn && !st.daily.done[m.id]) st.daily.done[m.id] = true;
+          }
+        }
+        // Only remove legacy global storage once a logged-in profile claims it, so another profile on this browser does not inherit it
+        if(hasProf() && Object.keys(ms).length > 0){
+          try { localStorage.removeItem('truong-missions-v1'); } catch(e){}
+        }
+      }
+    } catch(e){}
+    st.daily.migratedMstate = Date.now();
   }
 
   function syncMainWithV78s(st){
@@ -144,13 +163,12 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
       ? (PROF.v78s && typeof PROF.v78s === 'object' ? PROF.v78s : (PROF.v78s = {v:1, on:0, intro:0, lv:{}, ch:[], seen:[], last:''}))
       : (() => { try { return typeof v78sSt === 'function' ? v78sSt() : null; } catch(e){ return null; } })();
     if(!s78) return;
+    if(!s78.lv || typeof s78.lv !== 'object') s78.lv = {};
     // Merge levels (keep max stars)
-    if(s78.lv){
-      for(const k in s78.lv){
-        const v = +s78.lv[k] || 0;
-        if(v > (st.main.lv[k] || 0)) st.main.lv[k] = v;
-        if(v > 0 && !st.main.done[k]) st.main.done[k] = Date.now();
-      }
+    for(const k in s78.lv){
+      const v = +s78.lv[k] || 0;
+      if(v > (st.main.lv[k] || 0)) st.main.lv[k] = v;
+      if(v > 0 && !st.main.done[k]) st.main.done[k] = Date.now();
     }
     for(const k in st.main.lv){
       const v = +st.main.lv[k] || 0;
@@ -170,6 +188,7 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
   }
 
   function syncSideFromLegacy(st){
+    let changed = false;
     // Sync from PROF.v78r (secrets, nuts, friends)
     try {
       const r78 = hasProf() ? PROF.v78r : (typeof V78R !== 'undefined' && V78R.Gs ? V78R.Gs : null);
@@ -179,19 +198,20 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
           for(const k in mapSec){
             const qid = mapSec[k];
             if(r78.sec[k]){
-              if(!st.side.done[qid]) st.side.done[qid] = Date.now();
+              if(!st.side.done[qid]){ st.side.done[qid] = Date.now(); changed = true; }
               const def = V86Q_SIDE_DEF.find(x => x.id === qid);
-              if(def) st.side.prog[qid] = Math.max(st.side.prog[qid] || 0, def.goal || 1);
+              const g = (def && def.goal) || 1;
+              if((st.side.prog[qid] || 0) < g){ st.side.prog[qid] = g; changed = true; }
             }
           }
         }
         if(r78.nut && r78.nut.got){
           const n = Object.keys(r78.nut.got).length;
-          if(n > (st.side.prog['side:soc'] || 0)) st.side.prog['side:soc'] = n;
+          if(n > (st.side.prog['side:soc'] || 0)){ st.side.prog['side:soc'] = n; changed = true; }
         }
         if(r78.fr && Object.values(r78.fr).some(f => f && (f.h > 0 || f.t))){
-          if(!st.side.done['side:npc']) st.side.done['side:npc'] = Date.now();
-          st.side.prog['side:npc'] = Math.max(st.side.prog['side:npc'] || 0, 1);
+          if(!st.side.done['side:npc']){ st.side.done['side:npc'] = Date.now(); changed = true; }
+          if((st.side.prog['side:npc'] || 0) < 1){ st.side.prog['side:npc'] = 1; changed = true; }
         }
       }
     } catch(e){}
@@ -200,21 +220,26 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
       const s67 = hasProf() ? PROF.v67l : null;
       if(s67 && s67.cnt){
         if(s67.cnt.carry > 0){
-          st.side.prog['side:teach'] = Math.max(st.side.prog['side:teach'] || 0, s67.cnt.carry);
-          if(!st.side.done['side:teach']) st.side.done['side:teach'] = Date.now();
+          if(s67.cnt.carry > (st.side.prog['side:teach'] || 0)){ st.side.prog['side:teach'] = s67.cnt.carry; changed = true; }
+          if(!st.side.done['side:teach']){ st.side.done['side:teach'] = Date.now(); changed = true; }
         }
         if(s67.cnt.fix > 0){
-          st.side.prog['side:it'] = Math.max(st.side.prog['side:it'] || 0, s67.cnt.fix);
-          if(!st.side.done['side:it']) st.side.done['side:it'] = Date.now();
+          if(s67.cnt.fix > (st.side.prog['side:it'] || 0)){ st.side.prog['side:it'] = s67.cnt.fix; changed = true; }
+          if(!st.side.done['side:it']){ st.side.done['side:it'] = Date.now(); changed = true; }
         }
       }
     } catch(e){}
+    return changed;
   }
 
   function migrate(force){
     const logged = hasProf();
     const profName = logged ? String(PROF.name || '') : '__guest__';
-    let st;
+    let st = logged ? PROF.quests : Q.guest;
+    const profChanged = Q.lastProf !== profName;
+    const need = !!force || profChanged || !st || typeof st !== 'object' || !st.migratedAt;
+    if(!need) return st;
+
     if(logged){
       if(!PROF.quests || typeof PROF.quests !== 'object') PROF.quests = defState();
       else PROF.quests = normalizeState(PROF.quests);
@@ -222,8 +247,6 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
     } else {
       st = readGuest();
     }
-
-    const need = force || Q.lastProf !== profName || !st.migratedAt;
     Q.lastProf = profName;
 
     // Migrate old PROF.v70s once (retire competing story loop while keeping legacy titles)
@@ -242,15 +265,26 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
 
     syncMainWithV78s(st);
     syncSideFromLegacy(st);
-    syncDailyMstateToQuests(st);
-
-    if(need){
-      st.migratedAt = st.migratedAt || Date.now();
+    migrateDailyMstateOnce(st);
+    mirrorDailyToMstate(st);
+    if(profChanged && typeof V38 === 'object' && V38) V38.mDay = -1;
+    if(typeof v38Today === 'function'){
+      try {
+        const td = v38Today();
+        st.daily.day = typeof day === 'number' ? day : st.daily.day;
+        st.daily.picks = [...td];
+      } catch(e){}
     }
+
+    st.migratedAt = st.migratedAt || Date.now();
     return st;
   }
 
   function state(){
+    const logged = hasProf();
+    const profName = logged ? String(PROF.name || '') : '__guest__';
+    const st = logged ? PROF.quests : Q.guest;
+    if(st && typeof st === 'object' && Q.lastProf === profName && st.migratedAt) return st;
     return migrate(false);
   }
 
@@ -317,28 +351,14 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
       return st;
     }
     if(group === 'daily'){
-      if(typeof MISSIONS !== 'undefined'){
-        const m = MISSIONS.find(x => x.id === id);
-        if(m){
-          const goal = m.goal || 1;
-          const cur = (st.daily.prog[id] || 0) + n;
-          st.daily.prog[id] = cur;
-          if(cur >= goal) st.daily.done[id] = true;
-          if(typeof mstate === 'object' && mstate){
-            mstate[id] = cur;
-            if(st.daily.done[id]) mstate[id + '_done'] = true;
-            try { localStorage.setItem('truong-missions-v1', JSON.stringify(mstate)); } catch(e){}
-          }
-          saveState();
-          emit({ group: 'daily', id, prog: cur, done: !!st.daily.done[id] });
-          refreshUi();
-          return st;
-        }
-      }
-      st.daily.prog[id] = (st.daily.prog[id] || 0) + n;
-      if(st.daily.prog[id] >= ((meta && meta.goal) || 1)) st.daily.done[id] = true;
+      const m = typeof MISSIONS !== 'undefined' ? MISSIONS.find(x => x.id === id) : null;
+      const goal = m ? (m.goal || 1) : ((meta && meta.goal) || 1);
+      const cur = (st.daily.prog[id] || 0) + n;
+      st.daily.prog[id] = cur;
+      if(cur >= goal) st.daily.done[id] = true;
+      mirrorDailyToMstate(st);
       saveState();
-      emit({ group: 'daily', id, prog: st.daily.prog[id], done: !!st.daily.done[id] });
+      emit({ group: 'daily', id, prog: cur, done: !!st.daily.done[id] });
       refreshUi();
       return st;
     }
@@ -367,17 +387,17 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
       const goal = m ? (m.goal || 1) : ((meta && meta.goal) || 1);
       st.daily.prog[id] = Math.max(st.daily.prog[id] || 0, goal);
       st.daily.done[id] = true;
-      if(typeof mstate === 'object' && mstate){
-        mstate[id] = st.daily.prog[id];
-        mstate[id + '_done'] = true;
-        try { localStorage.setItem('truong-missions-v1', JSON.stringify(mstate)); } catch(e){}
-      }
+      mirrorDailyToMstate(st);
       saveState();
       emit({ group: 'daily', id, prog: st.daily.prog[id], done: true });
       refreshUi();
       return st;
     }
     return st;
+  }
+
+  function isDailyDone(id){
+    return !!state().daily.done[id];
   }
 
   function syncDailyFromMstate(id){
@@ -387,9 +407,10 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
         if(mstate[id] != null) st.daily.prog[id] = mstate[id];
         if(mstate[id + '_done']) st.daily.done[id] = true;
       } else {
-        syncDailyMstateToQuests(st);
+        migrateDailyMstateOnce(st);
       }
     }
+    mirrorDailyToMstate(st);
     saveState();
     refreshUi();
     return st;
@@ -460,8 +481,8 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
       ? V38.mOrder.map(id => MISSIONS.find(m => m.id === id)).filter(Boolean)
       : MISSIONS;
     return order.map(m => {
-      const done = !!st.daily.done[m.id] || !!(typeof mstate === 'object' && mstate && mstate[m.id + '_done']);
-      const prog = Math.max(st.daily.prog[m.id] || 0, (typeof mstate === 'object' && mstate && mstate[m.id]) || 0);
+      const done = !!st.daily.done[m.id];
+      const prog = st.daily.prog[m.id] || 0;
       return {
         id: m.id,
         group: 'daily',
@@ -674,7 +695,9 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
     }
     const misN = document.getElementById('v32MisN');
     if(misN){
-      const left = C.daily.todayTotal - C.daily.todayDone + (C.main.total - C.main.done);
+      const left = tab === 'main' ? (C.main.total - C.main.done)
+        : tab === 'side' ? (C.side.total - C.side.done)
+        : Math.max(0, (C.daily.todayTotal || 0) - (C.daily.todayDone || 0));
       misN.textContent = left > 99 ? '99+' : String(Math.max(0, left));
     }
   }
@@ -743,7 +766,7 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
     }
     const sub = document.getElementById('mMissionsSub');
     if(sub){
-      sub.textContent = `Chính: ${C.main.done}/${C.main.total} · Phụ: ${C.side.done}/${C.side.total} · Hằng ngày: ${C.daily.done}/${C.daily.total} (lưu trong PROF.quests)`;
+      sub.textContent = `Chính: ${C.main.done}/${C.main.total} · Phụ: ${C.side.done}/${C.side.total} · Hằng ngày: ${C.daily.done}/${C.daily.total}`;
     }
     const rows = Q.mTab === 'all' ? list() : Q.mTab === 'daily' ? listDaily() : list(Q.mTab);
     ul.innerHTML = '';
@@ -816,14 +839,20 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
       };
       v78rTalk._v86q = true;
     }
-    if(typeof v78rSaveSoon === 'function' && !v78rSaveSoon._v86q){
-      const sv0 = v78rSaveSoon;
-      v78rSaveSoon = function(){
+    if(typeof v78rSave === 'function' && !v78rSave._v86q){
+      const sv0 = v78rSave;
+      v78rSave = function(){
+        try {
+          const st = state();
+          if(syncSideFromLegacy(st) && !hasProf()){
+            localStorage.setItem(V86Q_LS_GUEST, JSON.stringify(st));
+          }
+        } catch(e){}
         const r = sv0.apply(this, arguments);
-        try { syncSideFromLegacy(state()); saveState(); refreshUi(); } catch(e){}
+        try { refreshUi(); } catch(e){}
         return r;
       };
-      v78rSaveSoon._v86q = true;
+      v78rSave._v86q = true;
     }
     if(typeof v78sTrack === 'function' && !v78sTrack._v86q){
       v78sTrack = function(){ renderTracker(); };
@@ -833,14 +862,16 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
       const sh0 = v32Sheet;
       v32Sheet = function(which){
         const r = sh0.apply(this, arguments);
-        if(which === 'm'){
-          try {
-            const trk = document.getElementById('mtrack');
-            const tabs = document.getElementById('mtrackTabs');
+        try {
+          const trk = document.getElementById('mtrack');
+          const tabs = document.getElementById('mtrackTabs');
+          const openSheet = !!(document.querySelector('#stage .mtrack.v32sheet'));
+          document.body.classList.toggle('v86qSheetOpen', openSheet);
+          if(which === 'm'){
             if(trk && tabs && trk.classList.contains('v32sheet')) tabs.hidden = false;
             renderTracker();
-          } catch(e){}
-        }
+          }
+        } catch(e){}
         return r;
       };
       v32Sheet._v86q = true;
@@ -881,6 +912,7 @@ body.v32phone #stage .mtrack.v32sheet.v86qOn ol{max-height:min(54dvh,310px)!impo
     complete,
     onMainLevel,
     onMainChapter,
+    isDailyDone,
     syncDailyFromMstate,
     renderTracker,
     renderModal,

@@ -25,8 +25,8 @@ async function put(cache, key, res){ try { if(res && (res.ok || res.type === 'op
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil((async () => {
   const c = await caches.open(IMM); await Promise.all(PRE.map(u => c.match(u).then(h => h || fetch(u).then(r => put(c, u, r)))).concat(MAN ? [fetch(MAN).then(r => put(c, MAN, r))] : [])).catch(() => {});
   const rt = await caches.open(RT);
-  // trang + css mới (bỏ qua cache HTTP) → cùng phiên bản với bản gói vừa nạp
-  await Promise.all(['index.html', 'css/style.css'].map(p => fetch(BASE + p, {cache:'no-cache'}).then(r => r.ok ? (p === 'index.html' ? put(rt, PAGE(), r) : man().then(m => put(rt, m[p] ? keyOf(p, m[p]) : BASE + p, r))) : 0).catch(() => {})));
+  // trang + css + danh mục nhiệm vụ mới (bỏ qua cache HTTP) → cùng phiên bản với bản gói vừa nạp
+  await Promise.all(['index.html', 'css/style.css', 'js/data/nhiem-vu.json'].map(p => fetch(BASE + p, {cache:'no-cache'}).then(r => r.ok ? (p === 'index.html' ? put(rt, PAGE(), r) : p === 'js/data/nhiem-vu.json' ? put(rt, BASE + p, r) : man().then(m => put(rt, m[p] ? keyOf(p, m[p]) : BASE + p, r))) : 0).catch(() => {})));
   // ảnh lần đầu chơi đã tải (đang nằm trong cache HTTP): chép sang cache của SW, không tốn mạng
   const m = await man(), have = new Set((await rt.keys()).map(q => q.url));
   await Promise.all(Object.keys(m).filter(p => /\.png$/.test(p) && !have.has(keyOf(p, m[p]))).map(p => fetch(BASE + p, {cache:'only-if-cached', mode:'same-origin'}).then(r => r.ok && put(rt, keyOf(p, m[p]), r)).catch(() => {})));
@@ -63,6 +63,7 @@ self.addEventListener('fetch', e => {
   if(SWR.some(r => r.test(u))){ e.respondWith(caches.open(RT).then(c => swr(q, q, c))); return; }
   const p = rel(u); if(p == null || q.headers.has('range')) return;
   if(isPage(q) && !/[?&](nobundle|bundle|nosw)/.test(u)){ e.respondWith(caches.open(RT).then(c => swr(q, PAGE(), c, true))); return; }
+  if(p === 'js/data/nhiem-vu.json'){ e.respondWith(caches.open(RT).then(c => swr(q, BASE + p, c))); return; }
   if(/^(assets|css)\/.*\.(png|gif|jpe?g|webp|svg|css)$/.test(p)) e.respondWith((async () => {
     const c = await caches.open(RT), m = await man(), h = m[p];
     if(h){ const k = keyOf(p, h), hit = await c.match(k); if(hit) return hit;

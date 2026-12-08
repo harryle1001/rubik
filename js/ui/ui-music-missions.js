@@ -356,11 +356,18 @@ let mstate = {};
 try { mstate = JSON.parse(localStorage.getItem('truong-missions-v1') || '{}') || {}; } catch(e){ mstate = {}; }
 function mprog(id, n){
   try { activity(id, 10); } catch(e){}
-  const m = MISSIONS.find(x => x.id === id); if(!m || mstate[id + '_done']) return;
+  const m = MISSIONS.find(x => x.id === id);
+  if(typeof QuestManager !== 'undefined' && QuestManager.ready){
+    if(!m || QuestManager.isDailyDone(id)) return;
+    QuestManager.progress('daily', id, n == null ? 1 : n);
+    if(QuestManager.isDailyDone(id)){ toast('Hoàn thành nhiệm vụ: ' + m.t + ' · +$10'); try { reward(50, 10, 'Nhiệm vụ: ' + m.t); } catch(e){} log('event', 'Bạn hoàn thành nhiệm vụ: ' + m.t + '.'); }
+    renderMissions();
+    return;
+  }
+  if(!m || mstate[id + '_done']) return;
   mstate[id] = (mstate[id] || 0) + (n == null ? 1 : n);
   if(mstate[id] >= (m.goal || 1)){ mstate[id + '_done'] = true; toast('Hoàn thành nhiệm vụ: ' + m.t + ' · +$10'); try { reward(50, 10, 'Nhiệm vụ: ' + m.t); } catch(e){} log('event', 'Bạn hoàn thành nhiệm vụ: ' + m.t + '.'); }
   try { localStorage.setItem('truong-missions-v1', JSON.stringify(mstate)); } catch(e){}
-  try { if(typeof QuestManager !== 'undefined') QuestManager.syncDailyFromMstate(id); } catch(e){}
   renderMissions();
 }
 function renderMissions(){
