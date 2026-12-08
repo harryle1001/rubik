@@ -66,6 +66,7 @@ function v78sCamBack(){ const C = V78S.cam; if(!C){ return; } C.from = C.cur.sli
 
 // ---------- cảnh phim: chuỗi lời thoại / lựa chọn / lia camera; ⏭ Bỏ qua = bỏ cả cảnh ----------
 function v78sScene(steps, done){
+  try { const m = document.getElementById('mentor'); if(m){ m.hidden = true; m.classList.remove('mini'); } } catch(e){}
   V70S.busy = true; v78sUiSync(); let i = 0, over = false; V78S.skip = false;
   const fin = () => { if(over) return; over = true; try { v70sHide(); } catch(e){} V70S.busy = false; v78sCamBack(); v78sUiSync(); try { if(done) done(); } catch(e){ console.warn('v78s scene', e); } v78sUndefer(); };
   const step = () => {
@@ -78,7 +79,7 @@ function v78sScene(steps, done){
   };
   step();
 }
-function v78sUndefer(){ if(!V78S.defer || V78S.deferT) return; V78S.deferT = setInterval(() => { const a = V78S.defer; if(!a){ clearInterval(V78S.deferT); V78S.deferT = 0; return; } if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden) || (V78S.ui.map && !V78S.ui.map.hidden)) return; clearInterval(V78S.deferT); V78S.deferT = 0; V78S.defer = null; try { v70eOpen.apply(null, a); } catch(e){} }, 1000); }
+function v78sUndefer(){ if(!V78S.defer || V78S.deferT) return; V78S.deferT = setInterval(() => { const a = V78S.defer; if(!a){ clearInterval(V78S.deferT); V78S.deferT = 0; return; } if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden) || (V78S.ui.map && !V78S.ui.map.hidden) || (typeof v78fUiBusy === 'function' && v78fUiBusy())) return; clearInterval(V78S.deferT); V78S.deferT = 0; V78S.defer = null; try { v70eOpen.apply(null, a); } catch(e){} }, 1000); }
 function v78sSkipAll(fin){
   const d = V70S.ui.dlg; if(!d) return; const sk = d.querySelector('.v70sFt .v70sSk'), box = d.querySelector('.v70sBox'); if(!sk) return;
   sk.textContent = '⏭ Bỏ qua';
@@ -163,10 +164,12 @@ function v78sPrologue(){
 
 function v78sUiBlocked(allowStoryMap){
   if(typeof openModal !== 'undefined' && openModal) return true;
+  if(typeof v78fOnbActive === 'function' && v78fOnbActive()) return true;
   if(!allowStoryMap && V78S.ui.map && !V78S.ui.map.hidden) return true;
   if(typeof V32 !== 'undefined' && (V32.mapOpen || V32.menuOpen)) return true;
   try {
-    if(document.querySelector('.modal:not([hidden]), #v32Map:not([hidden]), #v32Menu:not([hidden]), #v78lOv:not([hidden]), #v78fTitle, #v75uPanel:not([hidden]), #v75uLay:not([hidden]), #v40Coach:not([hidden]), #v70ePanel:not([hidden]), #v67lPanel:not([hidden]), #v66tPanel:not([hidden]), #v48mEd:not([hidden]), #v51aPan:not([hidden]), #v51tPan:not([hidden]), #v52wdev:not([hidden]), #v52wsPan:not([hidden])')) return true;
+    if(document.querySelector('.modal:not([hidden]), #v32Map:not([hidden]), #v32Menu:not([hidden]), #v78lOv:not([hidden]), #v78fTitle, #v78fOnb:not([hidden]), #v70sDlg:not([hidden]), #v70sCard:not([hidden]), #v70sBook:not([hidden]), #v75uPanel:not([hidden]), #v75uLay:not([hidden]), #v40Coach:not([hidden]), #v70ePanel:not([hidden]), #v67lPanel:not([hidden]), #v66tPanel:not([hidden]), #v48mEd:not([hidden]), #v51aPan:not([hidden]), #v51tPan:not([hidden]), #v52wdev:not([hidden]), #v52wsPan:not([hidden])')) return true;
+    const m = document.getElementById('mentor'); if(m && !m.hidden && !m.classList.contains('mini')) return true;
   } catch(e){}
   return false;
 }
@@ -183,12 +186,20 @@ function v78sFree(){
 // ---------- nhịp 250 ms: mở đầu, nút "chơi màn" khi tới nơi, bệ đá dưới Tháp Rubik 81 ----------
 function v78sTick(){
   if(typeof PROF === 'undefined' || !PROF){ v78sAct(null); return; }
-  if(V78S.lastName !== PROF.name){ V78S.lastName = PROF.name; V78S.t0 = performance.now(); V78S.gems = null; v78sUiSync(); }
+  if(V78S.lastName !== PROF.name){ V78S.lastName = PROF.name; V78S.t0 = performance.now(); V78S.gems = null; V78S.proQ = false; v78sUiSync(); }
   if(V78S.ui.card && !V78S.ui.card.hidden && v78sUiBlocked(false) && typeof V78S.cardDismiss === 'function') V78S.cardDismiss();
   const s = v78sSt(), me = v70sMe(); if(!me){ v78sAct(null); return; }
   const free = v78sFree();
   if(free && V78S.afterFree && V78S.afterFree.length){ const fn = V78S.afterFree.shift(); try { fn(); } catch(e){ console.warn('v78s defer', e); } return; }
-  if(!s.intro){ if(free && performance.now() - V78S.t0 > 6000) v78sPrologue(); return; }
+  if(!s.intro){
+    if(typeof v78fQueue === 'function'){
+      if(!V78S.proQ && performance.now() - V78S.t0 > 2000){
+        V78S.proQ = true;
+        v78fQueue('v78s-pro', () => { if(!v78sSt().intro && v78sFree() && !(typeof v78fUiBusy === 'function' && v78fUiBusy())) v78sPrologue(); }, 2);
+      }
+    } else if(free && performance.now() - V78S.t0 > 6000) v78sPrologue();
+    return;
+  }
   if(!free){ v78sAct(null); return; }
   const acts = [], x = s.on ? v78sNext() : null;
   if(x && v78sDist(v78sPt(x.L.at)) < 170){ acts.push({k:'L' + x.L.id, t:`▶ ${v78sLabel(x)}: ${v78sShort(x.L)}`, col:x.C.col, f:() => v78sPlay(x.L.id)}); if(String((typeof GUIDE !== 'undefined' && GUIDE && GUIDE.name) || '').startsWith('⭐')) v78sClearGuide(); }
@@ -257,8 +268,8 @@ function v78sWrap(){
   // hành trình cũ v70s (Rubi) tạm dừng khi cốt truyện v78 đang chạy, và không tự mở cho người chơi mới
   if(typeof v70sTick === 'function'){ const t0 = v70sTick; v70sTick = function(){ if(!v78sV70Ok()) return; return t0.apply(this, arguments); }; }
   if(typeof v70sUi === 'function'){ const u0 = v70sUi; v70sUi = function(){ if(!v78sV70Ok()){ v78sPill(); return; } return u0.apply(this, arguments); }; }
-  // bảng Lễ hội/Điểm danh tự bật giữa cảnh phim → hoãn tới khi cảnh xong
-  if(typeof v70eOpen === 'function'){ const o0 = v70eOpen; v70eOpen = function(){ if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden) || (V78S.ui.map && !V78S.ui.map.hidden)){ V78S.defer = [...arguments]; return; } return o0.apply(this, arguments); }; }
+  // bảng Lễ hội/Điểm danh tự bật giữa cảnh phim/hướng dẫn → hoãn tới khi xong
+  if(typeof v70eOpen === 'function'){ const o0 = v70eOpen; v70eOpen = function(){ if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden) || (V78S.ui.map && !V78S.ui.map.hidden) || (typeof v78fOnbActive === 'function' && v78fOnbActive())){ V78S.defer = [...arguments]; v78sUndefer(); return; } return o0.apply(this, arguments); }; }
   if(typeof trackRender === 'function'){ const r0 = trackRender; trackRender = function(){ const r = r0.apply(this, arguments); try { v78sTrack(); } catch(e){} return r; }; }
   if(typeof v32Items === 'function'){ const mi = v32Items; v32Items = function(){ const L = mi(); L.push({ic:'map', en:'Story chapters', vi:'🗺️ Bản đồ chương', grp:'world', f:() => v78sMap()}); return L; }; }
 }

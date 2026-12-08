@@ -87,11 +87,13 @@ function v70sFinale(){ v70sQueue({card:{ic:'🌟', name:'Khối Rubik Ánh Sáng
 function v70sUiBusy(){
   try {
     if(typeof openModal !== 'undefined' && openModal) return true;
+    if(typeof v78fOnbActive === 'function' && v78fOnbActive()) return true;
     if(typeof V67S !== 'undefined' && V67S.on) return true;
     if(typeof V51T !== 'undefined' && V51T.open) return true;
     if(typeof V66T !== 'undefined' && V66T.panel) return true;
     if(typeof V32 !== 'undefined' && (V32.mapOpen || V32.menuOpen)) return true;
-    if(document.querySelector('.modal:not([hidden]), #v32Map:not([hidden]), #v32Menu:not([hidden]), #v78sMap:not([hidden]), #v78sCard:not([hidden]), #v70sCard:not([hidden]), #v78lOv:not([hidden]), #v78fTitle, #v75uPanel:not([hidden]), #v75uLay:not([hidden]), #v40Coach:not([hidden]), #v70ePanel:not([hidden]), #v67lPanel:not([hidden]), #v66tPanel:not([hidden]), #v48mEd:not([hidden]), #v51aPan:not([hidden]), #v51tPan:not([hidden]), #v52wdev:not([hidden]), #v52wsPan:not([hidden])')) return true;
+    if(document.querySelector('.modal:not([hidden]), #v32Map:not([hidden]), #v32Menu:not([hidden]), #v78sMap:not([hidden]), #v78sCard:not([hidden]), #v70sCard:not([hidden]), #v70sDlg:not([hidden]), #v78lOv:not([hidden]), #v78fTitle, #v78fOnb:not([hidden]), #v75uPanel:not([hidden]), #v75uLay:not([hidden]), #v40Coach:not([hidden]), #v70ePanel:not([hidden]), #v67lPanel:not([hidden]), #v66tPanel:not([hidden]), #v48mEd:not([hidden]), #v51aPan:not([hidden]), #v51tPan:not([hidden]), #v52wdev:not([hidden]), #v52wsPan:not([hidden])')) return true;
+    const m = document.getElementById('mentor'); if(m && !m.hidden && !m.classList.contains('mini')) return true;
     const a = document.getElementById('v67lAsk'); if(a && !a.hidden) return true;
     const f = document.getElementById('v67lFix'); if(f && !f.hidden && f.offsetParent) return true;
   } catch(e){}
@@ -103,14 +105,22 @@ function v70sFree(){
 }
 function v70sTick(){
   if(typeof PROF === 'undefined' || !PROF) { v70sUi(); return; }
-  const s = v70sSt(), me = v70sMe(); if(V70S.lastKey !== PROF.name){ V70S.lastKey = PROF.name; V70S.t0 = performance.now(); v70sUi(); }
+  const s = v70sSt(), me = v70sMe(); if(V70S.lastKey !== PROF.name){ V70S.lastKey = PROF.name; V70S.t0 = performance.now(); V70S.introQ = false; v70sUi(); }
   // góc nhìn hành tinh (thu nhỏ thật xa)
   try { if(s.on && typeof v56pBlend === 'function' && typeof V46 !== 'undefined' && V46.on && cam && v56pBlend(cam.z) > .55 && performance.now() - V70S.planT > 4000){ V70S.planT = performance.now(); v70sEv('planet'); } } catch(e){}
   if(!s.on || !me || !v70sFree()) return;
   if(V70S.q.length){ v70sRun(V70S.q.shift()); return; }
-  if(!s.intro){ if(performance.now() - V70S.t0 > 7000){ s.intro = 1; v70sSave(); v70sChapterStart(true); } return; }
+  if(!s.intro){
+    if(typeof v78fQueue === 'function'){
+      if(!V70S.introQ && performance.now() - V70S.t0 > 2500){
+        V70S.introQ = true;
+        v78fQueue('v70s-intro', () => { const st = v70sSt(); if(!st.intro && st.on && v70sFree() && !v78fUiBusy()){ st.intro = 1; v70sSave(); v70sChapterStart(true); } }, 3);
+      }
+    } else if(performance.now() - V70S.t0 > 7000){ s.intro = 1; v70sSave(); v70sChapterStart(true); }
+    return;
+  }
   const {C, Q} = v70sCur(); if(!Q) return;
-  if(s.open !== C.id){ v70sChapterStart(); return; }                      // vào lại game giữa chương → nhắc lại lời mở chương
+  if(s.open !== C.id){ if(typeof v78fUiBusy === 'function' && v78fUiBusy()) return; v70sChapterStart(); return; }                      // vào lại game giữa chương → nhắc lại lời mở chương
   if(Q.type === 'go' && v70sDist(Q.at) < 170 && performance.now() - V70S.arrT > 12000){
     V70S.arrT = performance.now();
     try { if(typeof GUIDE !== 'undefined' && GUIDE && String(GUIDE.name || '').startsWith('📖')){ GUIDE = null; V32.nav = null; } } catch(e){}
@@ -129,6 +139,7 @@ function v70sWrap(){
 }
 function v70sInit(){
   if(V70S.ready) return; V70S.ready = true;
+  if(typeof v70sRun === 'function'){ const r0 = v70sRun; v70sRun = function(){ try { const m = document.getElementById('mentor'); if(m){ m.hidden = true; m.classList.remove('mini'); } } catch(e){} return r0.apply(this, arguments); }; }
   v70sWrap(); v70sUiInit(); V70S.t0 = performance.now();
   V70S.iv = setInterval(() => { try { v70sTick(); } catch(e){ console.warn('v70s tick', e); } }, 250);
 }
