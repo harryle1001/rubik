@@ -200,7 +200,10 @@ function v64mInit(){
   const ts = new Image(); ts.onload = () => { V64M.ts = ts; V64M.tsOk = true;
     try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(ts, 23*16 + 8, 11*16 + 8, 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; V64M.deep = `rgb(${d[0]},${d[1]},${d[2]})`; } catch(e){}
     setTimeout(v64mBuild, 1200); };
-  ts.onerror = () => console.warn('v64m: không tải được tileset Puny World'); ts.src = V64M_SRC;
+  ts.onerror = () => console.warn('v64m: không tải được tileset Puny World');
+  const _mLoad = () => { if(!ts.src) ts.src = V64M_SRC; };
+  if(document.readyState === 'complete') setTimeout(_mLoad, 800);
+  else addEventListener('load', () => setTimeout(_mLoad, 800), {once:true});
   // thế giới đổi (sắp xếp v48m, mùa đông v49…) → dựng lại; chỉ kiểm tra chuỗi khoá 2 giây/lần
   setInterval(() => { if(V64M.tsOk && !V64M.job && v64mKey() !== V64M.key) v64mBuild(); }, 2000);
   const op = v32MapOpen; v32MapOpen = function(){ v64mBuild(); return op.apply(this, arguments); }; openBigMap = v32MapOpen;

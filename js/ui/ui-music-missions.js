@@ -48,7 +48,11 @@ function updatePanel(){
   v78pHtml($('#hudClock'), `<b>${DOWN[dow()]}</b> · ngày ${day} · <b>${fmt(clock)}</b>${paused ? ' · tạm dừng' : ''}`);
   v78pText($('#hudPeriod'), festival ? FEST_NAME[festival.kind] : concert ? `Biểu diễn "${SONG}"` : pname(period(clock)));
   v78pText($('#hudWeather'), `Mùa ${SEASONS[season].name} · ${WEATHERS[weather].name}`);
+  v78pText($('#festBtn'), festival && festival.kind !== 'picnic' ? 'Kết thúc lễ hội' : FEST_NAME[FEST_KIND[season]]);
+  v78pText($('#picnicBtn'), festival && festival.kind === 'picnic' ? 'Kết thúc dã ngoại' : 'Dã ngoại vào rừng');
   applyVolume();
+  const conEl = $('.console');
+  if(!conEl || conEl.offsetParent === null) return;
   const ir = lightLevel() > .3;
   FEEDS.forEach(f => { if(!f.btn) return;
     const n = f.dynamic ? (A.haquan.visible ? agents.filter(a => a.visible && a !== A.haquan && dist(a.x, a.y, f.cx, f.cy) < 170).length : 0) : agents.filter(a => a.visible && regionAt(a.x, a.y) === f.rid).length;
@@ -61,8 +65,6 @@ function updatePanel(){
     v78pAttr(a.btn, 'aria-pressed', a === selected);   // v78p: chỉ ghi khi đổi
     v78pText(a.btn.querySelector('.t'), a.visible ? (a.flying ? 'Bị lốc cuốn bay!' : down(a) ? 'Đang bị ngã' : (a.task || '…')) : (a.student ? (a.mark.sang === 'cn' ? 'Ở nhà (Chủ nhật)' : a.mark.sang === 'phep' || a.mark.sang === 'vang' ? 'Nghỉ học hôm nay' : a.wentHome ? 'Đã về nhà' : 'Ở nhà, chưa đi học') : 'Không ở trường'));
   });
-  v78pText($('#festBtn'), festival && festival.kind !== 'picnic' ? 'Kết thúc lễ hội' : FEST_NAME[FEST_KIND[season]]);
-  v78pText($('#picnicBtn'), festival && festival.kind === 'picnic' ? 'Kết thúc dã ngoại' : 'Dã ngoại vào rừng');
   const a = selected;
   if(!a){ $('#insp').innerHTML = '<dd class="empty">Bấm vào một nhân vật trên bản đồ hoặc trong danh sách.</dd>'; return; }
   $('#inspTitle').textContent = 'Quan sát: ' + a.name;
@@ -86,9 +88,10 @@ function updatePanel(){
   $('#control').setAttribute('aria-pressed', !!a.controlled);
 }
 function renderLog(){
+  const fl = $('#feedlog'); if(!fl) return;
   const only = $('#onlySel').checked && selected;
-  const list = logs.filter(l => !only || l.who === selected.id).slice(0, 180);
-  $('#feedlog').innerHTML = list.length ? list.map(l => `<div class="e ${l.type}"><span class="tm">${l.t}</span><span class="tx">${l.text}</span></div>`).join('') : '<div class="empty">Chưa có sự kiện nào.</div>';
+  const list = logs.filter(l => !only || l.who === selected.id).slice(0, 40);
+  fl.innerHTML = list.length ? list.map(l => `<div class="e ${l.type}"><span class="tm">${l.t}</span><span class="tx">${l.text}</span></div>`).join('') : '<div class="empty">Chưa có sự kiện nào.</div>';
 }
 function renderAtt(){
   const chip = k => `<span class="st ${k}">${{co:'Có mặt',muon:'Đi muộn',vang:'Nghỉ KP',phep:'Nghỉ CP',chua:'Chưa',thieu:'Vắng',cn:'CN'}[k]}</span>`;

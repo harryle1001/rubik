@@ -125,7 +125,7 @@ function v78wdSway(){
 }
 function v78wdInit(){
   if(typeof v46Paint !== 'function' || typeof V46 !== 'object' || /[?&]nov78wd/.test(location.search)) return;
-  v78wdImg();
+  if(document.readyState === 'complete') setTimeout(v78wdImg, 600); else addEventListener('load', () => setTimeout(v78wdImg, 600), {once:true});
   const p0 = v46Paint; v46Paint = function(g, x0, y0, w, h, lod){ p0(g, x0, y0, w, h, lod); try { v78wdPaint(g, x0, y0, w, h, lod); } catch(e){ console.warn('v78wd paint', e); } };
   // lửa trại toả sáng ban đêm (toạ độ đảo mới → V46.raw)
   if(typeof v25Collect === 'function'){ const vc0 = v25Collect; v25Collect = function(dk){ const r = vc0.apply(this, arguments);

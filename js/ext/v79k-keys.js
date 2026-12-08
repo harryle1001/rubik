@@ -30,6 +30,7 @@ function v79kWorld(){
   if(typeof V70S !== 'undefined' && V70S.ui && V70S.ui.dlg && !V70S.ui.dlg.hidden && V70S.ui.dlg.offsetParent !== null) return false;
   if(document.getElementById('v78fTitle')) return false;
   if((typeof V50 !== 'undefined' && V50.open) || (typeof V51A !== 'undefined' && V51A.open) || (typeof V51T !== 'undefined' && V51T.open) || (typeof V52LC !== 'undefined' && V52LC.open)) return false;
+  if(['#v78sMap', '#v70ePanel', '#v78rPanel', '#v40Quiz', '#v32Map', '#v40Coach'].some(s => { const e = document.querySelector(s); return e && !e.hidden; })) return false;
   // có lớp phủ lớn (che ≥ 60% màn hình) ở giữa màn hình → không phải đang ở thế giới; thẻ nhỏ, thông báo thì bỏ qua
   let c = document.elementFromPoint(innerWidth/2, innerHeight/2);
   while(c && c !== cvs && c !== document.body && c.id !== 'stage'){ const r = c.getBoundingClientRect(); if(r.width >= innerWidth*.6 && r.height >= innerHeight*.6) return false; c = c.parentElement; }

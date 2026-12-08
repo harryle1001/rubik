@@ -58,7 +58,7 @@ function v78rOpen(tab){
   try { if(typeof openModal !== 'undefined' && openModal) hideModal(); } catch(e){}
   V78R.panel = p; if(tab) V78R.tab = tab; p.hidden = false; v78rRender();
 }
-function v78rClose(){ if(V78R.panel) V78R.panel.hidden = true; }
+function v78rClose(){ if(V78R.panel){ V78R.panel.hidden = true; V78R.panel.innerHTML = ''; } }
 function v78rRender(){
   const p = V78R.panel; if(!p) return; const tab = V78R.tab, s = v78rS();
   const tabs = [['dex', '📒 Sổ sưu tập'], ['ab', '✨ Năng lực'], ['fr', '💞 Bạn bè']].map(([k, n]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('');

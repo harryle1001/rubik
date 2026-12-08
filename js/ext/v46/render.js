@@ -45,7 +45,7 @@ function v46ZoneContent(z, dt, withLife){
 }
 // refresh the cached zones in turns: close up ~8×/s, far away ~1×/s
 function v46ZoneCaches(){
-  const list = V46.seen, near = cam.z >= .8, age = near ? .12 : .9; let n = near ? 2 : 1;
+  const list = V46.seen, near = cam.z >= .8, age = near ? 1.5 : 3.0; let n = 1;
   list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => { if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); } });
 }
 function v46ZonePass(z, VBn, dt){
@@ -124,7 +124,7 @@ function v46OverviewBuildings(g){
 }
 function v46View(){ return {x0:cam.x - cw/cam.z/2 - 140, x1:cam.x + cw/cam.z/2 + 140, y0:cam.y - ch/cam.z/2 - 160, y1:cam.y + ch/cam.z/2 + 180}; }
 function v46Render(dt){
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0a0f22'; ctx.fillRect(0, 0, cw, ch);
+  // v46DrawGround tô kín VBn bằng màu biển S().sea2 nên không cần fillRect nền #0a0f22 dư 1 màn hình/khung
   const sh = (shake > 0 && !RM.matches) ? shake*7 : 0, ox = rnd(-sh, sh), oy = rnd(-sh, sh);
   ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), Math.round(DPR*(ch/2 - cam.y*cam.z + oy)));
   ctx.imageSmoothingEnabled = false;

@@ -107,7 +107,7 @@ function v78sMap(sel){
     else v78sMapClose(); });
   if(m.hidden){ m.hidden = false; v78sMusic('map'); try { m.querySelector('.go').focus({preventScroll:true}); } catch(e){} }
 }
-function v78sMapClose(){ const m = V78S.ui.map; if(m && !m.hidden){ m.hidden = true; v78sMusic(null); } }
+function v78sMapClose(){ const m = V78S.ui.map; if(m && !m.hidden){ m.hidden = true; m.innerHTML = ''; v78sMusic(null); } }
 
 // ---------- nút hành động trong thế giới (tới nơi chơi màn / bệ đá) ----------
 function v78sAct(list){

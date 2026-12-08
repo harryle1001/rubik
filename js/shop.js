@@ -427,9 +427,9 @@ function ext7Init(){
   const B = (id, f) => { const b = $('#' + id); if(b) b.onclick = f; };
   B('hShop', () => openShop()); B('hBike', toggleBike); B('hMe', backToPlayer); B('hOnline', () => openLobby && openLobby()); B('xShop', () => openShop());
   renderProfHud();
-  setInterval(() => { drawAvatar(); }, 120);
+  setInterval(() => { if(!document.hidden) drawAvatar(); }, 200);
   setInterval(() => { if(PROF) saveProfile(); }, 30000);
   const all = accLoad();
-  setTimeout(() => { if(!openModal) openLogin(); }, 900);
+  setTimeout(() => { if(!openModal && !document.getElementById('v78fTitle')) openLogin(); }, 900);
 }
 

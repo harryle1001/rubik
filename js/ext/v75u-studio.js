@@ -557,7 +557,7 @@ function v75uFabPos(){
 }
 function v75uOnResize(){
   const k = v75uKindNow(); if(k !== V75U.kind){ V75U.kind = k; for(const key in V75U.B){ const el = v75uEl(key); if(el){ v75uFitOff(el); el.style.removeProperty('translate'); el.style.removeProperty('scale'); el.style.removeProperty('transform-origin'); } } }
-  v75uAll(); if(V75U.arr){ v75uSelect(null); v75uFrames(); } v75uPanelFill();
+  v75uAll(); v75uFabPos(); requestAnimationFrame(() => { v75uAll(); v75uFabPos(); }); if(V75U.arr){ v75uSelect(null); v75uFrames(); } v75uPanelFill();
 }
 function v75uInit(){
   V75U_B.forEach(([k, sel, n, o]) => V75U.B[k] = {sel, n, o});

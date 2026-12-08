@@ -118,7 +118,9 @@ function v64pSkyInit(){
   const cr0 = v56pCloudRing; v56pCloudRing = function(cx, cy, rp, t, a0, a1){ ctx.imageSmoothingEnabled = false; return cr0(cx, cy, rp, t, a0, a1); };
   const sc0 = v56pStarCache; v56pStarCache = function(){ const c = sc0(); if(c !== V64P_SKY.starC && V64P_SKY.far1){ v64pFarPlanets(c); V64P_SKY.starC = c; } return c; };
   const sp0 = v56pSpace; v56pSpace = function(cx, cy, rp, t, sky){ if(!V64P_SKY.moon) return sp0(cx, cy, rp, t, sky); return v64pSpace(cx, cy, rp, t, sky); };
-  v64pPlanetLoad(() => { V56P.stars = null; V56P.starK = ''; });
+  const _pLoad = () => v64pPlanetLoad(() => { V56P.stars = null; V56P.starK = ''; });
+  if(document.readyState === 'complete') setTimeout(_pLoad, 1800);
+  else addEventListener('load', () => setTimeout(_pLoad, 1800), {once:true});
 }
 
 // ---------- khởi động (gọi cuối extFinalInit) ----------

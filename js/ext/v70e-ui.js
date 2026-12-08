@@ -83,6 +83,7 @@ function v70eCss(){
 .v70eDrum:active{transform:scale(.95)}.v70eDrum.beat{box-shadow:0 0 0 10px rgba(255,210,63,.6)}
 .v70ePaper{margin-top:10px;padding:14px;border-radius:6px;background:#fff8ec;border:3px dashed #e57399;text-align:center;font-size:18px;font-weight:800;color:#7a1f3a;line-height:1.45}.v70ePaper .fl{font-size:44px;display:block}
 #v70eAch{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);z-index:130;transform:translate(-50%,-180%);display:flex;align-items:center;gap:12px;width:min(420px,calc(100% - 32px));padding:10px 14px 10px 10px;border-radius:20px;border:3px solid #2b1a10;background:linear-gradient(110deg,var(--v70eB) 0%,#fffaf0 61.8%);box-shadow:0 0 0 3px var(--v70eA),0 14px 36px rgba(0,0,0,.45);font-family:Nunito,sans-serif;color:#2b1a10;text-align:left;cursor:pointer;transition:transform .42s cubic-bezier(.2,1.4,.4,1);overflow:hidden}
+body.v32phone #v70eAch{width:min(250px,calc(100% - 144px));padding:8px 10px 8px 8px;gap:8px;border-radius:16px}
 #v70eAch.v70eIn{transform:translate(-50%,0)}
 #v70eAch.v70eLow{top:auto;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,180%)}#v70eAch.v70eLow.v70eIn{transform:translate(-50%,0)}
 #v70eAch .m{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--v70eA);border:3px solid #2b1a10;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}#v70eAch .m i{font-style:normal;font-size:30px}
@@ -106,7 +107,7 @@ function v70eOpen(tab){
   V70E.panel = p; if(tab) V70E.tab = tab; V70E.mini = null; p.hidden = false; v70eRender();
   if(V70E.tab === 'board') v70eOnline(false).then(() => { if(!p.hidden && V70E.tab === 'board') v70eRender(); });
 }
-function v70eClose(){ if(V70E.panel) V70E.panel.hidden = true; V70E.mini = null; clearInterval(V70E.tapI); }
+function v70eClose(){ if(V70E.panel){ V70E.panel.hidden = true; V70E.panel.innerHTML = ''; } V70E.mini = null; clearInterval(V70E.tapI); }
 function v70eRender(){
   const p = V70E.panel; if(!p) return; const ev = v70eEvent(), s = v70eState(), tab = V70E.tab;
   const tabs = [['fest', '🎉', 'Lễ hội'], ['ck', '📅', 'Điểm danh'], ['ach', '🏅', 'Thành tựu'], ['board', '🏆', 'Bảng vàng']].map(([k, i, n]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}"><i>${i}</i>${n}</button>`).join('');

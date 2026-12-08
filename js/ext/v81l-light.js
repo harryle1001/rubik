@@ -273,8 +273,8 @@ function v81lStep(V, dt){
 // vẽ hạt (toạ độ thế giới, trước lớp tối → tối theo đêm như mọi vật)
 function v81lDrawP(V){
   const g = ctx, P = V81L.P, S = v81lSpr(), q = V81L.q; if(!P.n && V81L.wx.acc < .02) return;
-  // tuyết đọng trên đảo (Cân bằng/Đẹp, cả khi bật GPU — lớp tuyết đọng riêng của v78w bị tắt ở v78wEnv để không chồng 2 lớp)
-  if(q > 0 && V81L.wx.acc > .02 && typeof V46L === 'object'){ const lv = Math.min(3, Math.floor(V81L.wx.acc*4)), pat = S.snowP || (S.snowP = []);
+  // tuyết đọng trên đảo (chỉ vẽ hoa văn clip tròn ở mức Đẹp q >= 2; mức Cân bằng/Mượt bỏ để không mất 1 màn hình clip+pattern mỗi khung)
+  if(q >= 2 && V81L.wx.acc > .02 && typeof V46L === 'object'){ const lv = Math.min(3, Math.floor(V81L.wx.acc*4)), pat = S.snowP || (S.snowP = []);
     if(!pat[lv]) pat[lv] = g.createPattern(S.snowT[lv], 'repeat');
     g.save(); g.beginPath(); g.arc(V46L.CX, V46L.CY, V46L.ISLAND - 40, 0, 6.2832); g.clip(); g.globalAlpha = Math.min(1, .4 + V81L.wx.acc); g.fillStyle = pat[lv]; g.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0); g.restore(); }
   // vệt mưa: 1 đường gộp, 1 lần vẽ (nước nhạt #8fd3f4)

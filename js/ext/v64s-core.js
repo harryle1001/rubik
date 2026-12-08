@@ -176,4 +176,4 @@ function v64sInit(){
   if(V64S.loaded) v64sStart();
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v64s = {V64S, v64sStart, v64sLayout};
 }
-v64sLoad();
+if(document.readyState === 'complete') setTimeout(v64sLoad, 40); else addEventListener('load', () => setTimeout(v64sLoad, 40), {once:true});

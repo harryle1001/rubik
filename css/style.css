@@ -706,7 +706,7 @@ body #mentor.mentor.v39m{left:max(10px, env(safe-area-inset-left))!important;rig
 #mentor.v39m canvas{width:36px!important;height:40px!important;flex:none}
 #mentor.v39m .mtx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
 #mentor.v39m .mtx b{font-size:13px;color:#E8C27A;margin-right:4px}#mentor.v39m .mtx p,#mentor.v39m .mtx q{display:inline;margin:0;font-size:13px}#mentor.v39m .mtx span{display:none}
-#mentor.v39m .v39x{position:absolute;right:4px;top:4px;width:22px;height:22px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:12px;line-height:1;background:rgba(255,255,255,.08);border:0;color:#F7F5EF;box-shadow:none}
+#mentor.v39m .v39x{position:absolute;right:4px;top:4px;width:26px;height:26px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:13px;line-height:1;background:rgba(255,255,255,.08);border:0;color:#F7F5EF;box-shadow:none}
 #mentor.v39m.mini{padding:4px!important;border-radius:50%!important;max-width:none!important;width:52px;height:52px;justify-content:center;align-items:center}
 #mentor.v39m.mini .mtx,#mentor.v39m.mini .v39x{display:none}
 #v32Grid.v39grid{grid-auto-rows:max-content!important}

@@ -11,13 +11,16 @@ const V27_TIPS = [
   'Cài đặt có tốc độ thời gian ×1 / ×10 / ×30 và nút tiết kiệm pin.', 'Chợ người chơi: tự mở cửa hàng, bán đồ cho người khác.'];
 const V27 = {tip:0, lastLen:-1, lastTop:'', t:0};
 function v27Diary(){
-  const box = $('#mlogList'); if(!box || box.hidden) return; const n = Math.min(document.body.classList.contains('v32phone') ? 60 : 6, logs.length), key = logs.length + '|' + (logs[0] ? logs[0].text : '') + '|' + V27.tip;
+  const box = $('#mlogList'); if(!box || box.hidden) return; const n = Math.min(document.body.classList.contains('v32phone') ? 16 : 6, logs.length), key = logs.length + '|' + (logs[0] ? logs[0].text : '') + '|' + V27.tip;
   if(key === V27.lastTop) return; V27.lastTop = key; box.textContent = '';
   const tip = document.createElement('li'); tip.className = 'tip'; tip.textContent = '💡 ' + V27_TIPS[V27.tip % V27_TIPS.length]; box.appendChild(tip);
   for(let i=0;i<n;i++){ const l = logs[i], li = document.createElement('li'), t = document.createElement('small'); t.textContent = l.t + ' '; li.appendChild(t); li.appendChild(document.createTextNode(String(l.text).replace(/<[^>]*>/g, ''))); box.appendChild(li); }
 }
 function v27Place(){ const m = $('#mtrack'), d = $('#mlog'); if(!m || !d) return; const cs = getComputedStyle(m), hide = cs.display === 'none';
-  d.style.top = (hide ? m.offsetTop : m.offsetTop + m.offsetHeight + 8) + 'px'; d.style.right = cs.right; d.style.width = m.offsetWidth ? m.offsetWidth + 'px' : ''; }
+  const tp = (hide ? m.offsetTop : m.offsetTop + m.offsetHeight + 8) + 'px', rt = cs.right, wd = m.offsetWidth ? m.offsetWidth + 'px' : '';
+  if(d.style.top !== tp) d.style.top = tp;
+  if(d.style.right !== rt) d.style.right = rt;
+  if(d.style.width !== wd) d.style.width = wd; }
 function v27Init(){
   // title next to the date & time, description removed
   const hud = document.querySelector('#stage .hud'); if(hud && !$('#v27Brand')){ const b = document.createElement('span'); b.id = 'v27Brand'; b.className = 'chip'; b.textContent = 'The Rubik School'; hud.insertBefore(b, hud.firstChild); }

@@ -160,6 +160,7 @@ function v64pSeaInit(){
   v55sSurf = function(VBn){ if(!V64P.ready) return sf0(VBn); try { v64pSurf(VBn); } catch(e){ if(!V64P.msg.surf){ V64P.msg.surf = 1; console.warn('v64p surf', e); } } };
   v55sIsleFoam = function(VBn){ if(!V64P.ready) return if0(VBn); };
   try { v64pBuild(); } catch(e){ console.warn('v64p build', e); }
-  v64pLoad(() => { V64P.ready = v64pOk('foam') && v64pOk('grass') && v64pOk('sand'); v64pRebake(); });
+  const _pSea = () => v64pLoad(() => { V64P.ready = v64pOk('foam') && v64pOk('grass') && v64pOk('sand'); v64pRebake(); });
+  if(document.readyState === 'complete') setTimeout(_pSea, 80); else addEventListener('load', () => setTimeout(_pSea, 80), {once:true});
   return true;
 }

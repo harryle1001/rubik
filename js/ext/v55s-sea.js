@@ -170,6 +170,8 @@ function v55sDeep(){ return v55sColAt(S(), 1e9); }
 // ---------- 4. lớp động: sóng, bọt bờ, phao, tàu, sinh vật (chỉ thứ trong màn hình) ----------
 function v55sIn(VBn, x, y, m){ return x > VBn.x0 - m && x < VBn.x1 + m && y > VBn.y0 - m && y < VBn.y1 + m; }
 function v55sWaves(VBn){
+  const L = V46L, dx = Math.max(Math.abs(VBn.x0 - L.CX), Math.abs(VBn.x1 - L.CX)), dy = Math.max(Math.abs(VBn.y0 - L.CY), Math.abs(VBn.y1 - L.CY));
+  if(dx*dx + dy*dy < (L.ISLAND + 50)**2) return 0;
   const k0 = Math.max(1, .45/cam.z), st = 150*k0, t = realT, w = (typeof WEATHERS !== 'undefined' && WEATHERS[weather]) ? WEATHERS[weather].wind || 0 : 0;   // nhìn xa: sóng thưa + to hơn
   ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = 2.5*k0; ctx.beginPath(); let n = 0;
   for(let y = Math.floor(VBn.y0/st)*st; y < VBn.y1; y += st) for(let x = Math.floor(VBn.x0/st)*st; x < VBn.x1; x += st){
@@ -260,7 +262,7 @@ const v55sPaint0 = v46Paint;
 v46Paint = function(g, x0, y0, w, h, lod){ v55sPaint0(g, x0, y0, w, h, lod); try { v55sSeaPaint(g, x0, y0, w, h, lod); } catch(e){ if(!V55S.msg.paint){ V55S.msg.paint = 1; console.warn('v55s paint', e); } } };
 // nền: ảnh biển xa (cả vùng âm) → ảnh toàn cảnh cũ → các ô gần (lặp cả vùng biển mới)
 v46DrawGround = function(VBn){
-  v46CheckCaches(); V46T.budget = V46T.L0.size < 4 ? 6 : 1;
+  v46CheckCaches(); V46T.budget = V46T.L0.size < 2 ? 2 : 1;
   const ov = v46Overview(), s = V46T.OVS, z = cam.z, X = V55S;
   ctx.fillStyle = V55S.on ? v55sDeep() : S().sea2; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0);
   if(V55S.on){ const fv = v55sFar(), fs = fv.width/(X.X1 - X.X0), ax = Math.max(X.X0, VBn.x0), ay = Math.max(X.Y0, VBn.y0), bx = Math.min(X.X1, VBn.x1), by = Math.min(X.Y1, VBn.y1);
