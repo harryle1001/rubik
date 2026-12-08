@@ -154,7 +154,7 @@ function v78sFirstVisitBusy(){
   if(typeof V51P !== 'undefined' && V51P.on) return true;
   if(typeof V53C !== 'undefined' && V53C.mode) return true;
   if(typeof V52LD !== 'undefined' && V52LD.on) return true;
-  if(typeof V56P !== 'undefined' && V56P.on) return true;
+  if(typeof V56P !== 'undefined' && (V56P.t > .35 || V56P.fly)) return true;
   if(typeof PLAYER !== 'undefined' && PLAYER && PLAYER.v16fly) return true;
   return false;
 }
