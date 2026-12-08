@@ -386,6 +386,7 @@ body.kids-mode #stKidsSec .strow small{font-size:16px}
 #stKidsSec input[type=checkbox]{width:24px;height:24px;min-width:44px;min-height:44px;padding:10px;accent-color:#ffd23f;cursor:pointer}
 .kids-banner{background:rgba(38,198,218,.14);border:2px solid #26c6da;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:16px;color:#e0f7fa}
 .kids-gate-box,.kids-break-box{max-width:420px}
+#kidsGateModal,#kidsBreakModal{z-index:9500}
 .kids-pin-in{width:100%;box-sizing:border-box;text-align:center;letter-spacing:10px;font-size:26px;min-height:48px;background:var(--ink);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:6px 12px;margin:6px 0 10px}
 .kids-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
 .kids-keypad button,.kids-gate-act button,.kids-break-box button,#kidsGateMathOk{min-width:48px;min-height:48px;font-size:18px;border-radius:12px}
