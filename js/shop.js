@@ -100,11 +100,10 @@ function migrateProfile(raw, fallbackName){
     const f = frIn[fid];
     if(_isPlainObj(f)) frOut[fid] = {h:Math.max(0, Math.min(10, _numVal(f.h, 0, 0))), t:_strVal(f.t, ''), g:_strVal(f.g, ''), m:Math.max(0, Math.round(_numVal(f.m, 0, 0)))};
   });
-  const lv78r = _isPlainObj(s78r.lv) ? Object.assign({}, s78r.lv) : {};
-  Object.keys(lv78sOut).forEach(id => { if(lv78sOut[id] > 0) lv78r[id] = Math.max(Math.round(_numVal(lv78r[id], 0, 0)), lv78sOut[id]); });
-  const ch78r = _isPlainObj(s78r.ch) ? Object.assign({}, s78r.ch) : {};
-  const todayIso = new Date().toISOString().slice(0, 10);
-  p.v78s.ch.forEach(cid => { const m = /^c([1-6])$/.exec(cid); if(m && !ch78r[m[1]]) ch78r[m[1]] = todayIso; });
+  const lv78r = {};
+  if(_isPlainObj(s78r.lv)) Object.keys(s78r.lv).forEach(id => { const v = Math.round(_numVal(s78r.lv[id], 0, 0)); if(v > 0) lv78r[id] = Math.min(3, v); });
+  const ch78r = {};
+  if(_isPlainObj(s78r.ch)) Object.keys(s78r.ch).forEach(k => { if(s78r.ch[k]) ch78r[k] = _strVal(s78r.ch[k], ''); });
   p.v78r = Object.assign({}, s78r, {
     lv: lv78r, ch: ch78r, dex: _isPlainObj(s78r.dex) ? s78r.dex : {}, fr: frOut, sec: _isPlainObj(s78r.sec) ? s78r.sec : {},
     nut: {on: nut78r.on ? 1 : 0, got: _isPlainObj(nut78r.got) ? nut78r.got : {}},
@@ -132,32 +131,41 @@ async function cloudInit(){
 }
 async function cloudGetAccount(name){ const db = await cloudInit(); if(!db || !CLOUD.uid) return null; try { const s = await db.doc(`data/users/${CLOUD.uid}/acc-${name.toLowerCase()}`).get(); return s.exists ? s.data() : null; } catch(e){ return null; } }
 var cloudT = null;
+async function syncProfileToCloud(){
+  if(!PROF || !ACC_NAME) return {ok:false, reason:'no_prof'};
+  const allCloud = accLoad(); const u = allCloud.users && allCloud.users[ACC_NAME];
+  if(!u) return {ok:false, reason:'no_user'};
+  if(!u.salt || !u.hash){
+    CLOUD.lastSync = {ok:false, reason:'no_password', at:Date.now()};
+    return CLOUD.lastSync;
+  }
+  const db = await cloudInit();
+  if(!db || !CLOUD.uid){
+    CLOUD.lastSync = {ok:false, reason:'offline', at:Date.now()};
+    return CLOUD.lastSync;
+  }
+  try {
+    await db.doc(`data/users/${CLOUD.uid}/acc-${ACC_NAME.toLowerCase()}`).set({salt:u.salt, hash:u.hash, schemaVer:PROF.schemaVer, profile:JSON.stringify(PROF), at:Date.now()});
+    await db.doc(`board/${CLOUD.uid}`).set({u:PROF.name, lvl:PROF.level, exp:PROF.exp, tot:totalExp(), money:PROF.money, look:JSON.stringify(PROF.look || {}).slice(0, 600), at:Date.now()});
+    CLOUD.lastSync = {ok:true, reason:'ok', at:Date.now()};
+  } catch(e){
+    CLOUD.lastSync = {ok:false, reason:'error', at:Date.now()};
+  }
+  return CLOUD.lastSync;
+}
 function saveProfile(){
   if(!PROF || !ACC_NAME) return;
   if(!PROF.schemaVer || PROF.schemaVer < PROF_SCHEMA_VER) PROF = migrateProfile(PROF, ACC_NAME);
   const all = accLoad(); if(all.users && all.users[ACC_NAME]){ all.users[ACC_NAME].profile = PROF; all.last = ACC_NAME; accSaveAll(all); }
-  clearTimeout(cloudT); cloudT = setTimeout(async () => {
-    const db = await cloudInit(); if(!db || !CLOUD.uid) return; const allCloud = accLoad(); const u = allCloud.users && allCloud.users[ACC_NAME]; if(!u) return;
-    if(u.salt && u.hash){ try { await db.doc(`data/users/${CLOUD.uid}/acc-${ACC_NAME.toLowerCase()}`).set({salt:u.salt, hash:u.hash, schemaVer:PROF.schemaVer, profile:JSON.stringify(PROF), at:Date.now()}); } catch(e){} }
-    try { await db.doc(`board/${CLOUD.uid}`).set({u:PROF.name, lvl:PROF.level, exp:PROF.exp, tot:totalExp(), money:PROF.money, look:JSON.stringify(PROF.look || {}).slice(0, 600), at:Date.now()}); } catch(e){}
-  }, 2500);
+  clearTimeout(cloudT); cloudT = setTimeout(() => { syncProfileToCloud(); }, 2500);
 }
 const totalExp = () => { let t = PROF.exp; for(let l=1;l<PROF.level;l++) t += needExp(l); return t; };
 async function doRegister(name, pass){
   name = name.trim(); if(!/^[\p{L}\p{N}_.\- ]{3,20}$/u.test(name)) return 'Tên đăng nhập cần 3–20 ký tự (chữ, số, dấu cách, _ . -).';
   if(pass.length < 4) return 'Mật khẩu cần ít nhất 4 ký tự.';
   const all = accLoad(); all.users = all.users || {};
-  const ex = all.users[name];
-  const claimRestored = !!(ex && ex.restoredFromBackup && !ex.hash);
-  if((ex && !claimRestored) || await cloudGetAccount(name)) return 'Tên này đã có người dùng trên máy này. Hãy chọn tên khác hoặc đăng nhập.';
+  if(all.users[name] || await cloudGetAccount(name)) return 'Tên này đã có người dùng trên máy này. Hãy chọn tên khác hoặc đăng nhập.';
   const salt = newSalt();
-  if(claimRestored){
-    ex.salt = salt; ex.hash = await passHash(pass, salt); delete ex.restoredFromBackup;
-    all.last = name; ACC_NAME = name;
-    PROF = migrateProfile(ex.profile, name); ex.profile = PROF; accSaveAll(all);
-    enterGame(false);
-    return null;
-  }
   all.users[name] = {salt, hash:await passHash(pass, salt), profile:null}; all.last = name; accSaveAll(all);
   ACC_NAME = name; return null;
 }
@@ -166,17 +174,7 @@ async function doLogin(name, pass){
   let u = all.users[name];
   if(!u){ const c = await cloudGetAccount(name); if(c){ let cp = null; try { cp = (window.HQFB && HQFB.parseProfile) ? HQFB.parseProfile(c.profile) : (typeof c.profile === 'string' ? JSON.parse(c.profile || 'null') : c.profile); } catch(e){ cp = null; } u = {salt:c.salt, hash:c.hash, profile:cp}; all.users[name] = u; } }
   if(!u) return 'Không tìm thấy tài khoản này. Hãy bấm "Tạo tài khoản mới".';
-  if(!u.salt || !u.hash){
-    if(u.restoredFromBackup && !pass){
-      all.last = name; ACC_NAME = name;
-      PROF = migrateProfile(u.profile, name); u.profile = PROF; accSaveAll(all);
-      enterGame(false);
-      return null;
-    }
-    return u.restoredFromBackup
-      ? 'Tài khoản khôi phục từ bản lưu chưa đặt mật khẩu: để trống mật khẩu rồi bấm "Đăng nhập", hoặc bấm "Tạo tài khoản mới" để đặt mật khẩu.'
-      : 'Tài khoản khôi phục từ bản lưu chưa có mật khẩu. Hãy tạo tài khoản mới hoặc dùng Khôi phục bản lưu.';
-  }
+  if(!u.salt || !u.hash) return 'Tài khoản này chưa có mật khẩu bảo vệ. Hãy dùng "📂 Khôi phục bản lưu" từ file .json để đặt mật khẩu mới.';
   if(await passHash(pass, u.salt) !== u.hash) return 'Sai mật khẩu.';
   all.last = name; ACC_NAME = name;
   if(u.profile){
@@ -527,7 +525,7 @@ function enterGame(first){
     const r = $('#roster'), h = el('h3', {}, 'Người chơi'), bt = el('button', {type:'button', className:'who'}); bt.innerHTML = '<span class="n"><span class="dot"></span><b class="pn"></b></span><span class="t"></span>'; bt.onclick = () => { backToPlayer(); locateAgent(PLAYER); }; r.insertBefore(bt, r.firstChild); r.insertBefore(h, bt); PLAYER.btn = bt; agents.push(PLAYER); }
   PLAYER.btn.querySelector('.pn').textContent = PROF.name; PLAYER.btn.querySelector('.dot').style.background = PROF.look.shirt;
   PLAYER.name = PROF.name; applyLook(PLAYER, lookWithEquip()); PLAYER.visible = true; PLAYER.x = 820 + Math.random()*40; PLAYER.y = 430; PLAYER.task = 'Khám phá thế giới'; PLAYER.cycling = false;
-  select(PLAYER, true); setControl(true); followCam = true; cam.z = Math.max(cam.z, 1); clampCam(); grantStarter(); spawnPet(); renderProfHud(); saveProfile();
+  select(PLAYER, true); setControl(true); followCam = true; cam.z = Math.max(cam.z, 1); clampCam(); grantStarter(); spawnPet(); try { if(typeof v78rSync === 'function') v78rSync(); } catch(e){} renderProfHud(); saveProfile();
   toast(first ? `Chào mừng ${PROF.name}! Chơi mini game để lên level, kiếm tiền mua đồ.` : `Chào mừng ${PROF.name} trở lại! Level ${PROF.level} · $${PROF.money}`);
   log('event', `${PROF.name} ${first ? 'vừa gia nhập' : 'quay lại'} thế giới trường Rubik.`);
   hideModal(); updateExtButtons(); if(window.onlineHello) onlineHello(); setTimeout(() => { try { dailyWisdom(); } catch(e){} }, 3000);
@@ -543,17 +541,21 @@ function exportProfileData(){
   }
   PROF = migrateProfile(PROF, ACC_NAME || PROF.name);
   const profCopy = JSON.parse(JSON.stringify(PROF));
+  const all = accLoad();
+  const u = (ACC_NAME && all.users) ? all.users[ACC_NAME] : null;
+  const accOut = { name: ACC_NAME || profCopy.name || '' };
+  if(u && u.salt && u.hash) accOut.auth = { salt: u.salt, hash: u.hash };
   return {
     format: 'rubikschool2d-save',
     schemaVer: PROF_SCHEMA_VER,
     exportedAt: new Date().toISOString(),
-    account: { name: ACC_NAME || profCopy.name || '' },
+    account: accOut,
     profile: profCopy
   };
 }
-function exportProfileJson(){
+function exportProfileJson(quiet){
   const data = exportProfileData();
-  if(!data){ const m = 'Hãy đăng nhập hoặc khôi phục hồ sơ trước khi xuất bản lưu.'; setBackupMsg(m); toast(m); return null; }
+  if(!data){ const m = 'Hãy đăng nhập hoặc khôi phục hồ sơ trước khi xuất bản lưu.'; if(!quiet){ setBackupMsg(m); toast(m); } return null; }
   const json = JSON.stringify(data, null, 2);
   const safe = String(data.profile.name || 'rubik-save').replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'rubik-save';
   const dayStr = new Date().toISOString().slice(0, 10);
@@ -564,33 +566,94 @@ function exportProfileJson(){
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch(e){}
-  const msg = `Đã xuất bản lưu (${data.profile.name} · Lv.${data.profile.level} · $${data.profile.money}).`;
-  setBackupMsg(msg); toast('💾 ' + msg);
+  if(!quiet){
+    const msg = `Đã xuất bản lưu (${data.profile.name} · Lv.${data.profile.level} · $${data.profile.money}).`;
+    setBackupMsg(msg); toast('💾 ' + msg);
+  }
   return json;
 }
-function importProfileData(raw){
+function parseBackupRaw(raw){
   if(!_isPlainObj(raw)) return {ok:false, error:'Dữ liệu bản lưu không hợp lệ.'};
-  let rawProf = null, accHint = '';
+  let rawProf = null, accHint = '', fileAuth = null;
   if(raw.format === 'rubikschool2d-save' || _isPlainObj(raw.profile)){
     if(!_isPlainObj(raw.profile)) return {ok:false, error:'Thiếu dữ liệu hồ sơ trong file JSON.'};
     rawProf = raw.profile;
-    if(_isPlainObj(raw.account) && typeof raw.account.name === 'string') accHint = raw.account.name.trim();
+    if(_isPlainObj(raw.account)){
+      if(typeof raw.account.name === 'string') accHint = raw.account.name.trim();
+      const au = raw.account.auth;
+      if(_isPlainObj(au) && typeof au.salt === 'string' && au.salt && typeof au.hash === 'string' && au.hash){
+        fileAuth = {salt: au.salt, hash: au.hash};
+      }
+    }
   } else if(typeof raw.name === 'string' || raw.level != null || raw.money != null || _isPlainObj(raw.inv) || _isPlainObj(raw.v78s) || _isPlainObj(raw.v78r) || _isPlainObj(raw.v70s) || _isPlainObj(raw.v70e) || _isPlainObj(raw.v67l) || _isPlainObj(raw.v78l) || _isPlainObj(raw.v75u)){
     rawProf = raw;
   } else {
     return {ok:false, error:'File JSON không phải bản lưu của Trường Rubik 2D.'};
   }
   const migrated = migrateProfile(rawProf, accHint || rawProf.name || ACC_NAME || 'HocSinh');
+  return {ok:true, raw, migrated, accHint, fileAuth};
+}
+function backupBeforeOverwrite(){
+  const snap = exportProfileData();
+  if(!snap) return null;
+  try { localStorage.setItem('truong-backup-pre-restore-v1', JSON.stringify(snap)); } catch(e){}
+  return exportProfileJson(true);
+}
+async function importProfileData(raw, opts){
+  opts = _isPlainObj(opts) ? opts : {};
+  const parsed = parseBackupRaw(raw);
+  if(!parsed.ok) return parsed;
+  const { migrated, accHint, fileAuth } = parsed;
   const all = accLoad(); all.users = all.users || {};
-  const hasActiveAcc = !!(ACC_NAME && all.users[ACC_NAME]);
-  let target = hasActiveAcc ? ACC_NAME : (accHint || migrated.name || 'HocSinh').trim();
-  if(!/^[\p{L}\p{N}_.\- ]{3,20}$/u.test(target)) target = 'HocSinh';
-  if(!hasActiveAcc){
-    if(all.users[target] && all.users[target].hash){
+  const hasActiveAcc = !!(ACC_NAME && all.users[ACC_NAME] && PROF);
+  const separateMode = opts.mode === 'separate' || !hasActiveAcc;
+  let target = '';
+  let preBackupDone = false;
+  if(!separateMode){
+    if(!opts.confirmOverwrite){
+      return {
+        ok: false, needsConfirm: true,
+        current: {acc:ACC_NAME, name:PROF.name, level:PROF.level, money:PROF.money},
+        incoming: {acc:accHint || migrated.name, name:migrated.name, level:migrated.level, money:migrated.money},
+        error: 'Cần xác nhận trước khi ghi đè hồ sơ đang đăng nhập.'
+      };
+    }
+    target = ACC_NAME;
+    const curU = all.users[target];
+    if(!curU.salt || !curU.hash){
+      const pw = opts.password != null ? String(opts.password) : '';
+      if(pw.length >= 4){
+        const salt = newSalt();
+        curU.salt = salt; curU.hash = await passHash(pw, salt);
+      } else if(fileAuth){
+        curU.salt = fileAuth.salt; curU.hash = fileAuth.hash;
+      } else {
+        return {ok:false, needsPassword:true, error:'Tài khoản hiện tại chưa có mật khẩu. Vui lòng nhập mật khẩu (≥ 4 ký tự) trước khi khôi phục.'};
+      }
+    }
+    delete curU.restoredFromBackup;
+    backupBeforeOverwrite();
+    preBackupDone = true;
+  } else {
+    target = (accHint || migrated.name || 'HocSinh').trim();
+    if(!/^[\p{L}\p{N}_.\- ]{3,20}$/u.test(target)) target = 'HocSinh';
+    if(all.users[target]){
       let idx = 2; while(all.users[`${target.slice(0, 16)}-${idx}`]) idx++;
       target = `${target.slice(0, 16)}-${idx}`;
     }
-    all.users[target] = all.users[target] || {salt:'', hash:'', profile:null, restoredFromBackup:true};
+    const pw = opts.password != null ? String(opts.password) : '';
+    let salt = '', hash = '';
+    if(pw.length > 0 && pw.length < 4){
+      return {ok:false, needsPassword:true, error:'Mật khẩu cần ít nhất 4 ký tự.'};
+    }
+    if(pw.length >= 4){
+      salt = newSalt(); hash = await passHash(pw, salt);
+    } else if(fileAuth){
+      salt = fileAuth.salt; hash = fileAuth.hash;
+    } else {
+      return {ok:false, needsPassword:true, error:'Bản lưu chưa có mật khẩu. Vui lòng đặt mật khẩu mới (ít nhất 4 ký tự) để bảo vệ tài khoản.'};
+    }
+    all.users[target] = {salt, hash, profile:null};
   }
   all.users[target].profile = migrated;
   all.last = target;
@@ -617,30 +680,84 @@ function importProfileData(raw){
   try { if(typeof v70sUi === 'function') v70sUi(); } catch(e){}
   try { if(typeof v70eCheck === 'function') v70eCheck(true); } catch(e){}
   saveProfile();
-  if(openModal && openModal.id === 'mProfile') openProfile();
-  else if(openModal && openModal.id === 'mLogin') hideModal();
-  const msg = `Đã khôi phục hồ sơ ${PROF.name} (Level ${PROF.level} · $${PROF.money}).`;
-  setBackupMsg(msg); toast('📂 ' + msg);
-  return {ok:true, profile:PROF, account:target};
+  if(opts.returnToProfile) openProfile();
+  else if(openModal && (openModal.id === 'mLogin' || openModal.id === 'mBackupConfirm' || openModal.id === 'mSet')) hideModal();
+  const baseMsg = `Đã khôi phục hồ sơ ${PROF.name} (TK: ${target} · Level ${PROF.level} · $${PROF.money})${preBackupDone ? ' và đã tự sao lưu hồ sơ cũ.' : '.'}`;
+  setBackupMsg(baseMsg); toast('📂 ' + baseMsg);
+  const cloudRes = await syncProfileToCloud();
+  const cloudNote = cloudRes.ok
+    ? ' ☁️ Đã đồng bộ lên mây.'
+    : (cloudRes.reason === 'offline' || cloudRes.reason === 'error'
+      ? ' (Đã lưu trên máy; chưa có kết nối mây để đồng bộ trực tuyến.)'
+      : (cloudRes.reason === 'no_password' ? ' (⚠️ Chưa có mật khẩu nên chưa đồng bộ lên mây.)' : ''));
+  if(cloudNote) setBackupMsg(baseMsg + cloudNote);
+  return {ok:true, profile:PROF, account:target, preBackupDone, cloud:cloudRes};
 }
-function importProfileJsonText(text){
+async function importProfileJsonText(text, opts){
   let parsed = null;
   try { parsed = JSON.parse(String(text || '')); }
   catch(e){ const err = 'Không đọc được file JSON (cú pháp không hợp lệ).'; setBackupMsg(err); toast(err); return {ok:false, error:err}; }
-  const res = importProfileData(parsed);
-  if(!res.ok){ setBackupMsg(res.error); toast(res.error); }
+  const res = await importProfileData(parsed, opts);
+  if(!res.ok && !res.needsConfirm && !res.needsPassword){ setBackupMsg(res.error); toast(res.error); }
   return res;
+}
+var _pendingImport = null;
+function openBackupConfirmModal(parsed, returnModalId){
+  const { migrated, accHint, fileAuth } = parsed;
+  const all = accLoad(); all.users = all.users || {};
+  const hasActiveAcc = !!(ACC_NAME && all.users[ACC_NAME] && PROF);
+  _pendingImport = {parsed, returnModalId, stepSeparate: !hasActiveAcc};
+  const cmp = $('#bkCompare'), warn = $('#bkWarn'), pwWrap = $('#bkPassWrap'), pwIn = $('#bkPass'), pwHint = $('#bkPassHint');
+  const btnOver = $('#bkConfirmOverwrite'), btnNew = $('#bkConfirmNew'), errEl = $('#bkErr');
+  if(!cmp || !btnOver || !btnNew){
+    return;
+  }
+  cmp.innerHTML = '';
+  const addRow = (k, v) => { const d = el('div', {className:'pfrow'}); d.innerHTML = '<span></span><b></b>'; d.firstChild.textContent = k; d.lastChild.textContent = v; cmp.appendChild(d); };
+  if(hasActiveAcc){
+    $('#mBackupConfirmT').textContent = 'Xác nhận khôi phục bản lưu';
+    addRow('Hồ sơ hiện tại', `${PROF.name} (TK: ${ACC_NAME}) · Lv.${PROF.level} · $${PROF.money}`);
+    addRow('Bản lưu sắp nhập', `${migrated.name}${accHint ? ' (TK: ' + accHint + ')' : ''} · Lv.${migrated.level} · $${migrated.money}`);
+    warn.textContent = 'Chọn "Sao lưu cũ & Khôi phục đè" sẽ tự tải xuống file .json của hồ sơ hiện tại (và giữ bản dự phòng cục bộ) trước khi thay thế. Hoặc chọn "Nhập thành tài khoản riêng" để giữ nguyên hồ sơ cũ.';
+    btnOver.hidden = false;
+    btnNew.textContent = '🆕 Nhập thành tài khoản riêng';
+    btnNew.className = '';
+    pwWrap.hidden = true;
+  } else {
+    $('#mBackupConfirmT').textContent = 'Khôi phục hồ sơ & Bảo vệ tài khoản';
+    addRow('Hồ sơ khôi phục', `${migrated.name}${accHint ? ' (TK: ' + accHint + ')' : ''} · Lv.${migrated.level} · $${migrated.money}`);
+    addRow('Phiên bản dữ liệu', 'v' + (migrated.schemaVer || PROF_SCHEMA_VER));
+    warn.textContent = 'Tài khoản khôi phục sẽ được bảo vệ bằng mật khẩu trên máy này và đồng bộ lên mây khi có mạng.';
+    btnOver.hidden = true;
+    btnNew.textContent = '📂 Xác nhận khôi phục';
+    btnNew.className = 'primary';
+    pwWrap.hidden = false;
+  }
+  if(pwIn) pwIn.value = '';
+  if(pwHint){
+    pwHint.textContent = fileAuth
+      ? 'Bản lưu đã có mã mật khẩu gốc. Để trống để giữ mật khẩu cũ của bản lưu, hoặc nhập mật khẩu mới (≥ 4 ký tự).'
+      : 'Bắt buộc: đặt mật khẩu (ít nhất 4 ký tự) để bảo vệ tài khoản trên máy dùng chung và đồng bộ mây.';
+  }
+  if(errEl) errEl.textContent = '';
+  showModal('mBackupConfirm');
+  if(!pwWrap.hidden && pwIn) setTimeout(() => pwIn.focus(), 60);
 }
 function triggerProfileImport(){
   const inp = $('#profImportFile'); if(!inp) return;
+  inp.dataset.fromModal = openModal ? openModal.id : '';
   inp.value = ''; inp.click();
 }
 function openProfile(){
   if(!PROF){ openLogin(); return; } showModal('mProfile');
   PROF = migrateProfile(PROF, ACC_NAME || PROF.name);
   const n = needExp(PROF.level);
+  const all = accLoad(); const u = (ACC_NAME && all.users) ? all.users[ACC_NAME] : null;
+  const cloudStatus = !(u && u.salt && u.hash)
+    ? 'Chưa bật (cần đặt mật khẩu)'
+    : (CLOUD.lastSync && CLOUD.lastSync.ok ? 'Đã đồng bộ ☁️' : (CLOUD.db && CLOUD.uid ? 'Sẵn sàng đồng bộ ☁️' : 'Lưu trên máy (ngoại tuyến)'));
   $('#pfInfo').innerHTML = '';
-  const rows = [['Tên', PROF.name], ['Level', PROF.level], ['Kinh nghiệm', `${PROF.exp} / ${n} EXP (tổng ${totalExp()})`], ['Tiền', '$' + PROF.money], ['Mini game đã chơi', PROF.stats.games], ['Sách đã hoàn thành', Object.keys(PROF.books).length], ['Cá đã câu', PROF.stats.catches], ['Huy chương Olympic', PROF.stats.medals], ['Phong cách', PROF.look.preset || ''], ['Phiên bản dữ liệu', 'v' + (PROF.schemaVer || PROF_SCHEMA_VER)]];
+  const rows = [['Tên', PROF.name], ['Level', PROF.level], ['Kinh nghiệm', `${PROF.exp} / ${n} EXP (tổng ${totalExp()})`], ['Tiền', '$' + PROF.money], ['Mini game đã chơi', PROF.stats.games], ['Sách đã hoàn thành', Object.keys(PROF.books).length], ['Cá đã câu', PROF.stats.catches], ['Huy chương Olympic', PROF.stats.medals], ['Phong cách', PROF.look.preset || ''], ['Phiên bản dữ liệu', 'v' + (PROF.schemaVer || PROF_SCHEMA_VER)], ['Đồng bộ mây', cloudStatus]];
   rows.forEach(([k, v]) => { const d = el('div', {className:'pfrow'}); d.innerHTML = '<span></span><b></b>'; d.firstChild.textContent = k; d.lastChild.textContent = v; $('#pfInfo').appendChild(d); });
   const inv = $('#pfInv'); inv.innerHTML = ''; const own = SHOP.filter(i => has(i.id)); if(!own.length) inv.textContent = 'Túi đồ trống. Kiếm tiền từ mini game rồi vào Cửa hàng nhé!';
   own.forEach(i => { const s = el('span', {className:'chipi'}); s.textContent = i.n + (equipSlot(i) && PROF.equip[equipSlot(i)] === i.id ? ' ✓' : ''); inv.appendChild(s); });
@@ -662,19 +779,52 @@ function ext7Init(){
   $('#prof').onclick = () => PROF ? openProfile() : openLogin();
   $('#pfShop').onclick = () => openShop(); $('#pfLogout').onclick = () => { hideModal(); logout(); };
   const bind = (id, fn) => { const el2 = $('#' + id); if(el2) el2.onclick = fn; };
-  bind('pfExport', exportProfileJson); bind('pfImport', triggerProfileImport);
-  bind('stExport', exportProfileJson); bind('stImport', triggerProfileImport);
+  bind('pfExport', () => exportProfileJson(false)); bind('pfImport', triggerProfileImport);
+  bind('stExport', () => exportProfileJson(false)); bind('stImport', triggerProfileImport);
   bind('lgImport', triggerProfileImport);
+  bind('bkConfirmOverwrite', async () => {
+    if(!_pendingImport) return;
+    const { parsed, returnModalId } = _pendingImport;
+    const res = await importProfileData(parsed.raw, { confirmOverwrite: true, returnToProfile: returnModalId === 'mProfile' });
+    if(!res.ok){ if($('#bkErr')) $('#bkErr').textContent = res.error || 'Khôi phục thất bại.'; return; }
+    _pendingImport = null;
+  });
+  bind('bkConfirmNew', async () => {
+    if(!_pendingImport) return;
+    const { parsed, returnModalId, stepSeparate } = _pendingImport;
+    const pwWrap = $('#bkPassWrap'), pwIn = $('#bkPass'), errEl = $('#bkErr');
+    if(!stepSeparate){
+      _pendingImport.stepSeparate = true;
+      if(pwWrap) pwWrap.hidden = false;
+      const btnNew = $('#bkConfirmNew');
+      if(btnNew){ btnNew.textContent = '📂 Xác nhận nhập thành tài khoản riêng'; btnNew.className = 'primary'; }
+      if(errEl) errEl.textContent = '';
+      if(pwIn) setTimeout(() => pwIn.focus(), 50);
+      return;
+    }
+    const pass = pwIn ? pwIn.value : '';
+    const res = await importProfileData(parsed.raw, { mode: 'separate', password: pass, returnToProfile: returnModalId === 'mProfile' });
+    if(!res.ok){ if(errEl) errEl.textContent = res.error || 'Khôi phục thất bại.'; if(res.needsPassword && pwIn) pwIn.focus(); return; }
+    _pendingImport = null;
+  });
   const pfInp = $('#profImportFile');
   if(pfInp) pfInp.onchange = e => {
     const f = e.target.files && e.target.files[0]; if(!f) return;
+    const fromModal = pfInp.dataset.fromModal || '';
     const rd = new FileReader();
-    rd.onload = () => { const res = importProfileJsonText(rd.result); if(!res.ok && $('#lgMsg')) $('#lgMsg').textContent = res.error; };
+    rd.onload = () => {
+      let raw = null;
+      try { raw = JSON.parse(String(rd.result || '')); }
+      catch(err){ const m = 'Không đọc được file JSON (cú pháp không hợp lệ).'; setBackupMsg(m); toast(m); if($('#lgMsg')) $('#lgMsg').textContent = m; return; }
+      const parsed = parseBackupRaw(raw);
+      if(!parsed.ok){ setBackupMsg(parsed.error); toast(parsed.error); if($('#lgMsg')) $('#lgMsg').textContent = parsed.error; return; }
+      openBackupConfirmModal(parsed, fromModal);
+    };
     rd.onerror = () => { const err = 'Không đọc được file bản lưu.'; setBackupMsg(err); toast(err); };
     rd.readAsText(f);
   };
   if(['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)){
-    window.__rsSave = {PROF_SCHEMA_VER, migrateProfile, exportProfileData, exportProfileJson, importProfileData, importProfileJsonText, getProf:() => PROF, getAcc:() => ACC_NAME};
+    window.__rsSave = {PROF_SCHEMA_VER, migrateProfile, parseBackupRaw, exportProfileData, exportProfileJson, importProfileData, importProfileJsonText, syncProfileToCloud, getProf:() => PROF, getAcc:() => ACC_NAME};
   }
   $('#pfRestyle').onclick = () => { CR.look = Object.assign({}, PROF.look); CR.preset = Math.max(0, PRESETS.findIndex(p => p.n === PROF.look.preset)); showModal('mCreator'); renderCreator(); crAnim(); $('#crDone').onclick = () => { PROF.look = Object.assign({}, CR.look, {preset:PRESETS[CR.preset].n}); afterEquip(); hideModal(); $('#crDone').onclick = finishCreator; }; };
   const B = (id, f) => { const b = $('#' + id); if(b) b.onclick = f; };
