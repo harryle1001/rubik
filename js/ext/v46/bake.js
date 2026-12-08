@@ -109,10 +109,12 @@ function v46Tile(lod, i, j){
   return c;
 }
 function v46Overview(){
-  if(V46T.ov) return V46T.ov; const c = document.createElement('canvas'), N = 2048; c.width = c.height = N; const g = c.getContext('2d'), s = V46T.OVS;
+  if(V46T.ov) return V46T.ov; const sc = document.createElement('canvas'), N = 2048; sc.width = sc.height = N; const g = sc.getContext('2d', {willReadFrequently:true}), s = V46T.OVS;
   g.setTransform(s, 0, 0, s, 0, 0); const prev = ctx; ctx = g;
   try { v46Paint(g, 0, 0, V46L.W, V46L.H, 2); v46OverviewBuildings(g); } catch(e){ console.warn('v46 overview', e); }
-  ctx = prev; V46T.ov = c; return c;
+  ctx = prev;
+  const c = document.createElement('canvas'); c.width = c.height = N; c.getContext('2d').drawImage(sc, 0, 0); sc.width = sc.height = 0;
+  V46T.ov = c; return c;
 }
 // draw the static island under the camera: tiles when close, the small overview when far
 function v46DrawGround(VBn){

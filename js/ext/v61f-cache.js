@@ -8,12 +8,13 @@ const V61F_STRIP = 700;    // 700 đơn vị thế giới = đúng 128 px ảnh 
 
 // ---------- các bước dựng ảnh toàn cảnh theo dải (dùng chung) ----------
 function* v61fOvSteps(out){
-  const N = 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+  const N = 2048, s = V46T.OVS, sc = document.createElement('canvas'); sc.width = sc.height = N; const g = sc.getContext('2d', {willReadFrequently:true});
   for(let y0 = 0; y0 < V46L.H; y0 += V61F_STRIP){ const h = Math.min(V61F_STRIP, V46L.H - y0), prev = ctx; ctx = g;
     try { g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, y0, V46L.W, h); g.clip(); v46Paint(g, 0, y0, V46L.W, h, 2); } catch(e){ console.warn('v61f ov', e); } finally { g.restore(); ctx = prev; }
     yield; }
   const prev = ctx; ctx = g; try { g.setTransform(s, 0, 0, s, 0, 0); v46OverviewBuildings(g); } catch(e){ console.warn('v61f ovb', e); } finally { g.setTransform(1, 0, 0, 1, 0, 0); ctx = prev; }
   yield 'ovb';
+  const c = document.createElement('canvas'); c.width = c.height = N; c.getContext('2d').drawImage(sc, 0, 0); sc.width = sc.height = 0;
   // các lớp bọc v46Overview (v57p vẽ sân bay lên ảnh lần đầu dùng) chạy luôn ở đây, trước khi làm nóng
   { const keep = V46T.ov; V46T.ov = c; try { v61fOv0(); } catch(e){} finally { V46T.ov = keep; } }
   out.ov = c; yield* v61fWarm([c]);
