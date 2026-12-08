@@ -450,13 +450,6 @@ function v86bMo(npcId, extra){
 
 // ---------- Vẽ 3 NPC bổ sung + Điểm E trên đảo ----------
 function v86bHookDraw(){
-  if(typeof v46DrawRaw === 'function'){
-    const dr0 = v46DrawRaw;
-    v46DrawRaw = function(a){
-      const r = dr0.apply(this, arguments);
-      return r;
-    };
-  }
   if(typeof v47wWorld === 'function'){
     const w0 = v47wWorld;
     v47wWorld = function(VBn){

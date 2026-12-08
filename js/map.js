@@ -731,11 +731,19 @@ function drawBolts(){
     rect('rgba(255,240,150,.6)', b.x-14, b.y-4, 28, 8);
   });
 }
+const _lblW = new Map();
 function drawLabels(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
   const small = cam.z < .5;
-  const pill = (sx, sy, text, bg, fg) => { ctx.font = (small ? '14px' : '16px') + ' VT323, monospace'; const w = ctx.measureText(text).width + 10; ctx.fillStyle = bg; ctx.fillRect(sx - w/2, sy - 8, w, 16); ctx.fillStyle = fg; ctx.fillText(text, sx, sy); };
+  const fnt = (small ? '14px' : '16px') + ' VT323, monospace';
+  const pill = (sx, sy, text, bg, fg) => {
+    ctx.font = fnt;
+    const k = (small ? 's:' : 'b:') + text;
+    let w = _lblW.get(k);
+    if(w === undefined){ w = ctx.measureText(text).width + 10; if(_lblW.size > 600) _lblW.clear(); _lblW.set(k, w); }
+    ctx.fillStyle = bg; ctx.fillRect(sx - w/2, sy - 8, w, 16); ctx.fillStyle = fg; ctx.fillText(text, sx, sy);
+  };
   for(const a of agents){
     if(!a.visible || a.inSub) continue;
     const [sx, sy] = toScreen(a.x, a.y - (a.y > 880 ? 44 : 50) - (typeof v72Lift === 'function' ? v72Lift(a) : 0) - (a.flying ? a.lift : 0));
@@ -743,7 +751,10 @@ function drawLabels(){
     if(v35Name(a) && (!small || a === selected || !a.student)) pill(sx, sy, a.name + (a.saoDo && !small ? ' ★' : ''), a === PLAYER ? 'rgba(20,90,60,.9)' : a.student ? 'rgba(15,21,48,.85)' : 'rgba(60,20,70,.88)', '#fff');
     if(a.bubble && realT < a.bubbleT){
       ctx.font = '16px VT323, monospace';
-      const w = Math.min(230, ctx.measureText(a.bubble).width + 14), by = sy - 24;
+      const bk = 'u:' + a.bubble;
+      let bw = _lblW.get(bk);
+      if(bw === undefined){ bw = Math.min(230, ctx.measureText(a.bubble).width + 14); if(_lblW.size > 600) _lblW.clear(); _lblW.set(bk, bw); }
+      const w = bw, by = sy - 24;
       ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - w/2, by - 10, w, 20);
       ctx.beginPath(); ctx.moveTo(sx-5, by+10); ctx.lineTo(sx+5, by+10); ctx.lineTo(sx, by+16); ctx.fill();
       ctx.strokeStyle = '#0f1530'; ctx.lineWidth = 2; ctx.strokeRect(sx - w/2, by - 10, w, 20);

@@ -31,7 +31,11 @@ function v61lOvBuild(ov0){
   // bước 1..n: nền từng khu (v47wPatch, có cache sẵn) · bước cuối: đúng thân hàm v46Overview gốc (bake.js), nay nhẹ vì nền khu đã có
   const plan = () => { c = document.createElement('canvas'); c.width = c.height = N; g = c.getContext('2d'); g0 = gen();
     const d = z => { try { return Math.hypot((z.n.x0 + z.n.x1)/2 - cam.x, (z.n.y0 + z.n.y1)/2 - cam.y); } catch(e){ return 0; } };   // khu gần camera trước
-    steps = V46.Z.filter(z => !z.flip).sort((a, b) => d(a) - d(b)).map(z => () => v47wPatch(z));
+    steps = [];
+    V46.Z.filter(z => !z.flip).sort((a, b) => d(a) - d(b)).forEach(z => {
+      steps.push(() => v47wPatch(z));
+      steps.push(() => { try { if(typeof v46ZoneCache === 'function' && !V46ZC[z.id]) v46ZoneCache(z); } catch(e){} });
+    });
     for(let y0 = 0; y0 < L.H; y0 += 700){ const hh = Math.min(700, L.H - y0);
       steps.push(() => { g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, y0, L.W, hh); g.clip(); v46Paint(g, 0, y0, L.W, hh, 2); g.restore(); }); }
     steps.push(() => { g.save(); g.setTransform(s, 0, 0, s, 0, 0); v46OverviewBuildings(g); g.restore(); }); };   // 2 task riêng, cùng 1 context → y hệt gốc
@@ -54,7 +58,7 @@ function v61lInit(){
   // ảnh toàn cảnh: dựng dần (xem trên)
   if(typeof V46T !== 'undefined' && !V46T.ov && typeof v46Paint === 'function'){ const ov0 = v46Overview; V61L.warm = true;
     v46Overview = function(){ if(!V61L.warm || V46T.ov) return ov0(); try { v46CheckCaches(); } catch(e){} return V61L.warm && !V46T.ov ? v61lOvTemp() : ov0(); };
-    v61lOvBuild(ov0); setTimeout(() => { if(V61L.warm){ V61L.warm = false; if(!V46T.ov && typeof V61F === 'object' && !V61F.lastOv && V61L.tmp){ V61F.lastOv = V61L.tmp; V61L.tmp = null; } else { if(V61L.tmp){ V61L.tmp.width = V61L.tmp.height = 1; V61L.tmp = null; } } } }, 20000);
+    v61lOvBuild(ov0); setTimeout(() => { if(V61L.warm){ V61L.warm = false; if(!V46T.ov && typeof V61F === 'object' && !V61F.lastOv && V61L.tmp){ V61F.lastOv = V61L.tmp; V61L.tmp = null; } else { if(V61L.tmp){ V61L.tmp.width = V61L.tmp.height = 1; V61L.tmp = null; } } } }, 45000);
     // lúc khởi động: 3 khung đầu chưa dựng ô nền (nền khu gần camera được dựng sẵn giữa các khung), sau đó tối đa 1 ô mới/khung
     // (gốc: 6 ô ngay khung đầu → khung đầu ~2 s trên máy yếu)
     const t0 = v46Tile; V61L.fr = 0; V61L.tb = -1;

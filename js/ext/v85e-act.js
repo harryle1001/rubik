@@ -356,6 +356,7 @@ function v85eEnsureCss(){
     'body.v32phone.v85e-has #stage #mBtnE:active{transform:scale(.92)}' +
     'body.v32phone.v85e-has.v85e-play #stage #mBtnE{background:#fff8e6;color:#3a2410;border-color:#ffd23f;font-size:16px;font-weight:800}' +
     '@media (orientation:landscape) and (max-height:500px){body.v32phone.v85e-has #stage #mBtnE{width:58px;height:58px;font-size:20px}}' +
+    '@media (max-width:480px){body.v32phone.v85e-has #v70eGo.v53cEnter{left:calc(50% - 40px);max-width:calc(100vw - 110px);padding:8px 14px;font-size:16px;overflow:hidden;text-overflow:ellipsis}}' +
     '@keyframes v85ePop{from{transform:scale(.82);opacity:.5}to{transform:scale(1);opacity:1}}';
   document.head.appendChild(st);
   const el = V85E.pill = document.createElement('div'); el.id = 'v85ePill'; document.body.appendChild(el);

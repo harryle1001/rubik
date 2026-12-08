@@ -28,7 +28,7 @@ function v46ZoneCache(z, force){
 function v46ZoneContent(z, dt, withLife){
   const id = z.id;
   if(withLife){ const c = V46ZC[z.id]; if(c){ c.seenT = realT; ctx.drawImage(c.cv, z.e.x0, z.e.y0); V46.seen.push(z); } else v46ZoneStatic(z); }
-  else v46ZoneStatic(z);
+  else { const c = V46ZC[z.id]; if(c) ctx.drawImage(c.cv, z.e.x0, z.e.y0); else v46ZoneStatic(z); }
   if(cracks.length){ ctx.strokeStyle = '#2a1e14'; ctx.lineWidth = 3; cracks.forEach(c => { ctx.beginPath(); c.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }); }
   if(z.o.y < 0){ try { drawNorthDyn(); } catch(e){} }
   if(z.o.x >= 2636 && z.o.y >= 0){ try { drawForestDyn(); } catch(e){} }

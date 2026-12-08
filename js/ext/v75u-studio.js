@@ -551,7 +551,9 @@ function v75uFabPos(){
   ['#v32MisBtn', '#v32LogBtn', '#v70sIc', '#v41Col'].forEach(q => { const e = document.querySelector(q); if(!e || !e.getClientRects().length) return; const r = e.getBoundingClientRect();
     if(r.left > sr.left + sr.width/2 && (q !== '#v41Col' || (sr.height > 500 && r.bottom + 8 + 46 <= sr.bottom - 86)) && r.bottom > y){ y = r.bottom; x = sr.right - r.right; } });
   if(y){ // chỗ mặc định: dưới cột nút phải; đè khối khác → thử sang trái từng 54px
-    const others = v75uBoxes().filter(o => o.k !== 'studio'), W = 46; let bx = sr.right - x - W, by = y + 8;
+    const others = v75uBoxes().filter(o => o.k !== 'studio');
+    ['#v41Col', '#v56pBtn'].forEach(q => { const el = document.querySelector(q); if(el && el.getClientRects().length){ const r = el.getBoundingClientRect(); others.push({x:r.left, y:r.top, w:r.width, h:r.height}); } });
+    const W = 46; let bx = sr.right - x - W, by = y + 8;
     for(let i = 0; i < 6 && others.some(o => v75uHit({x:bx, y:by, w:W, h:W}, o, 2)); i++) bx -= 54;
     const v = Math.round(by - sr.top) + 'px', h = Math.round(sr.right - bx - W) + 'px'; if(b.style.top !== v) b.style.top = v; if(b.style.right !== h) b.style.right = h; }
   else if(b.style.top){ b.style.top = ''; b.style.right = ''; }

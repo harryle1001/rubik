@@ -360,7 +360,7 @@
     const joy = vis('mJoy');
     const btns = ['mBtnE', 'mBtnJump', 'mBtnFly', 'mBtnMap'].map(vis).filter(Boolean);
     const pill = vis('v85ePill');
-    const enters = ['v50Enter', 'v51tEnter'].map(vis).filter(Boolean);
+    const enters = ['v50Enter', 'v51tEnter', 'v70eGo', 'v53cEnter'].map(vis).filter(Boolean);
     const blockers = [joy, ...btns, pill, ...enters].filter(Boolean);
     if(!blockers.length) return;
 
@@ -582,6 +582,8 @@
           if(d !== lastBarDisp){ lastBarDisp = d; need = true; }
         } else if(t && (WATCH_IDS[t.id] || t === document.body)){
           need = true;
+        } else if(m.addedNodes && m.addedNodes.length){
+          for(const an of m.addedNodes){ if(an && (WATCH_IDS[an.id] || an.id === 'v70eGo' || an.id === 'v53cEnter')){ need = true; break; } }
         }
       }
       if(need && !neScheduled){
@@ -589,7 +591,8 @@
         requestAnimationFrame(() => { neScheduled = false; v85uNeTranh(); });
       }
     });
-    mo.observe(document.body, {subtree:true, attributes:true, attributeFilter:['class', 'style']});
+    mo.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class', 'style', 'hidden']});
+    setTimeout(v85uNeTranh, 400);
   } catch(e){}
   if(V85B.el && typeof v85bVe === 'function') v85bVe();
 })();
