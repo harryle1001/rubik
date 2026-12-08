@@ -51,6 +51,16 @@ v46Walk = function(x, y){ if(v52wWalk0(x, y)) return true; if(!V52W.on) return f
 function v52wAddBlock(b){ V52W.blocks.push(b); const x0 = b.r ? b.x - b.r : b.x0, x1 = b.r ? b.x + b.r : b.x1, y0 = b.r ? b.y - b.r : b.y0, y1 = b.r ? b.y + b.r : b.y1;
   for(let gx = Math.floor(x0/400); gx <= Math.floor(x1/400); gx++) for(let gy = Math.floor(y0/400); gy <= Math.floor(y1/400); gy++){ const k = gx + ',' + gy; if(!V52W.bcell.has(k)) V52W.bcell.set(k, []); V52W.bcell.get(k).push(b); } }
 function v52wInStreet(x, y){ const S = V52W.A && V52W.A.street; return !!S && x > S.x0 && x < S.x1 && y > S.y0 && y < S.y1; }
+function v52wAreaAt(x, y){
+  const A = V52W.A; if(!V52W.on || !A) return null;
+  const M = A.mall; if(M && x >= M.x0 - 120 && x <= M.x1 + 120 && y >= M.y0 - 80 && y <= M.y1 + 240) return {id:'mall', name:'TTTM Cầu Vồng', pt:[M.cx, (M.y0 + M.y1)/2]};
+  const S = A.street; if(S && x >= S.x0 - 80 && x <= S.x1 + 80 && y >= S.y0 && y <= S.y1 + 80) return {id:'street', name:'Phố đi bộ Hoa Phượng', pt:[S.cx, A.fountain ? A.fountain.y : (S.y0 + S.y1)/2]};
+  const V = A.village; if(V && Math.hypot(x - V.x, y - V.y) <= 780) return {id:'village', name:'Làng Gió Xanh', pt:[V.x, V.y - 40]};
+  const C = A.camp; if(C && Math.hypot(x - C.x, y - C.y) <= 320) return {id:'camp', name:'Rừng Thông Reo', pt:[C.x, C.y]};
+  const P = A.peak; if(P && Math.hypot(x - P.x, y - P.y) <= 520) return {id:'hill', name:'Đồi Mây', pt:[P.x, P.y]};
+  const G = A.guard; if(G && Math.hypot(x - G[0], y - G[1]) <= 460) return {id:'beach', name:'Bãi Cát Vàng', pt:[G[0], G[1]]};
+  return null;
+}
 
 // ---------- dựng: đường, cầu, sông, đồng, đồi, làng, phố, cây ----------
 function v52wLine(P, w, k, o){ const l = Object.assign({P, closed:false, w, k, v52:1}, o || {}); V52W.lines.push(l); return l; }

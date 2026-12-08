@@ -50,9 +50,9 @@ function v78sClearGuide(){ try { if(typeof GUIDE !== 'undefined' && GUIDE && Str
 
 // ---------- camera: lia tới điểm, giữ trong lúc thoại, rồi trả về nhân vật ----------
 const v78sEase = u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2;
-function v78sCamGo(pt){
+function v78sCamGo(pt, dur){
   if(!pt || typeof cam === 'undefined') return; const from = V78S.cam ? V78S.cam.cur : [cam.x, cam.y], T = performance.now();
-  const C = V78S.cam = {from, to:pt, T, cur:from.slice(), dur:1100, back:false}; followCam = false;
+  const C = V78S.cam = {from, to:pt, T, cur:from.slice(), dur:dur || 1100, back:false}; followCam = false;
   const step = now => {
     if(V78S.cam !== C) return; if(followCam && !C.back){ V78S.cam = null; return; }
     const u = Math.min(1, (now - C.T)/C.dur), e = v78sEase(u), to = C.back ? v78sMeCam() : C.to;
@@ -72,11 +72,103 @@ function v78sScene(steps, done){
     if(over) return; if(i >= steps.length){ fin(); return; } const st = steps[i];
     if(Array.isArray(st)){ const run = []; while(i < steps.length && Array.isArray(steps[i])) run.push(steps[i++]); v70sLines(run, step); v78sSkipAll(fin); return; }
     i++;
-    if(st.pan){ v78sCamGo(v78sZonePt(st.pan)); step(); return; }
+    if(st.pan){ const pt = Array.isArray(st.pan) ? st.pan : typeof st.pan === 'function' ? st.pan() : v78sZonePt(st.pan); if(pt) v78sCamGo(pt, st.dur); step(); return; }
     if(st.ask){ v70sChoice(st.ask, st.q, st.o.map(o => o[0]), k => { if(st.key) V78S.pick[st.key] = k; const r = st.o[k][1] || []; if(r.length){ v70sLines(r, step); v78sSkipAll(fin); } else step(); }); return; }
     step();
   };
   step();
+}
+
+// ---------- cutscene kích hoạt theo vùng khi lần đầu đặt chân (lưu PROF.seenAreas) ----------
+function v78sTreasureIsle(){
+  if(typeof V55S === 'undefined' || !V55S.on || !Array.isArray(V55S.isl)) return null;
+  return V55S.isl.find(s => s.k === 'isle' && s.light) || V55S.isl.find(s => s.k === 'isle') || null;
+}
+function v78sTreasurePos(){
+  const ti = v78sTreasureIsle(); if(ti) return [ti.x, ti.y];
+  if(typeof ISLANDS !== 'undefined'){ const isl = ISLANDS.find(i => i.n === 'Đảo Kho Báu'); if(isl) return [isl.x, isl.y]; }
+  return null;
+}
+const FIRST_VISIT_SCENES = [
+  {id:'mall', name:'TTTM Cầu Vồng',
+    pan:() => (typeof V52W !== 'undefined' && V52W.A && V52W.A.mall) ? [V52W.A.mall.cx, (V52W.A.mall.y0 + V52W.A.mall.y1)/2] : null,
+    lines:[
+      ['rubi', 'Chào mừng em tới TTTM Cầu Vồng — trung tâm mua sắm ba tầng sầm uất nhất đất liền!'],
+      ['ha', 'Trong này có đủ điện máy, hiệu sách, thời trang, khu ẩm thực và cả rạp chiếu phim nữa đấy.']
+    ]},
+  {id:'street', name:'Phố đi bộ Hoa Phượng',
+    pan:() => (typeof V52W !== 'undefined' && V52W.A && V52W.A.fountain) ? [V52W.A.fountain.x, V52W.A.fountain.y] : null,
+    lines:[
+      ['bo', 'Phố đi bộ Hoa Phượng rộn ràng quá! Giữa phố có đài phun nước mát rượi và nhiều xe đồ ăn ngon.'],
+      ['tun', 'Cuối tuần còn có nghệ sĩ chơi đàn, tung bóng và hoạ sĩ vẽ chân dung ngoài trời nữa!']
+    ]},
+  {id:'village', name:'Làng Gió Xanh',
+    pan:() => (typeof V52W !== 'undefined' && V52W.A && V52W.A.village) ? [V52W.A.village.x, V52W.A.village.y - 40] : null,
+    lines:[
+      ['ha', 'Đây là Làng Gió Xanh yên bình với cây đa cổ thụ, giếng làng và những nếp nhà ấm áp.'],
+      ['bo', 'Nhà cô bác trong làng luôn mở cửa đón khách — em nhớ ghé thăm và trò chuyện với mọi người nhé!']
+    ]},
+  {id:'tower81', name:'Tháp Rubik 81',
+    pan:() => { try { const G = v53cGeo('tower81'); return [G.cx, G.gy - 320]; } catch(e){ return null; } },
+    lines:[
+      ['thay', 'Đây là Tháp Rubik 81 — toà tháp bó tre cao 81 tầng giữ Khối Rubik Ánh Sáng trên đỉnh cao.'],
+      ['rubi', 'Em có thể đi thang máy lên Nhà hàng Mây tầng 61 hoặc Đài quan sát tầng 81 để ngắm toàn đảo!']
+    ]},
+  {id:'airport', name:'Sân bay Quốc tế Rubik',
+    pan:() => { if(typeof V57P !== 'undefined' && V57P.A && V57P.A.term){ const t = V57P.A.term; return [(t[0] + t[2])/2, (t[1] + t[3])/2]; } return typeof v51pAp === 'function' ? v51pAp(0, 4880) : null; },
+    lines:[
+      ['tun', 'Sân bay Quốc tế Rubik đây rồi! Có tận bốn đường băng dài và cả hangar máy bay xịn sò.'],
+      ['ha', 'Từ đây em có thể lái máy bay tập, trực thăng hoặc thuỷ phi cơ ra khám phá các đảo nhỏ ngoài khơi!']
+    ]},
+  {id:'treasure', name:'Đảo Kho Báu',
+    pan:() => v78sTreasurePos(),
+    lines:[
+      ['rubi', 'Oa, em đã tới Đảo Kho Báu ngoài khơi xa! Ngọn hải đăng cổ đứng sừng sững giữa biển khơi.'],
+      ['tun', 'Xung quanh vùng biển này còn có thuyền hải tặc Râu Cam và nhiều loài cá quý hiếm đang chờ khám phá!']
+    ]}
+];
+function v78sSeenAreas(){
+  if(typeof PROF !== 'undefined' && PROF){
+    if(!Array.isArray(PROF.seenAreas)) PROF.seenAreas = [];
+    return PROF.seenAreas;
+  }
+  if(!V78S.guestSeen){
+    try { V78S.guestSeen = JSON.parse(localStorage.getItem('truong-seen-areas-guest') || '[]'); } catch(e){ V78S.guestSeen = []; }
+    if(!Array.isArray(V78S.guestSeen)) V78S.guestSeen = [];
+  }
+  return V78S.guestSeen;
+}
+function v78sSaveSeenAreas(){
+  try {
+    if(typeof PROF !== 'undefined' && PROF){ saveProfile(); return; }
+    localStorage.setItem('truong-seen-areas-guest', JSON.stringify(V78S.guestSeen || []));
+  } catch(e){}
+}
+function v78sFirstScene(key){
+  if(!key) return null;
+  return FIRST_VISIT_SCENES.find(s => s.id === key || s.name === key) || null;
+}
+function v78sFirstVisitBusy(){
+  if(V70S.busy || V78S.cam || !v78sFree()) return true;
+  if(typeof V46 !== 'undefined' && V46.sky) return true;
+  if(typeof V51P !== 'undefined' && V51P.on) return true;
+  if(typeof V53C !== 'undefined' && V53C.mode) return true;
+  if(typeof V52LD !== 'undefined' && V52LD.on) return true;
+  if(typeof V56P !== 'undefined' && V56P.on) return true;
+  if(typeof PLAYER !== 'undefined' && PLAYER && PLAYER.v16fly) return true;
+  return false;
+}
+function v78sFirstVisit(key){
+  const sc = v78sFirstScene(key); if(!sc) return false;
+  const seen = v78sSeenAreas(); if(seen.includes(sc.id)) return false;
+  if(v78sFirstVisitBusy()) return false;
+  seen.push(sc.id); v78sSaveSeenAreas();
+  try { if(typeof cancelAuto === 'function') cancelAuto(); } catch(e){}
+  try { if(typeof keys !== 'undefined') keys.up = keys.down = keys.left = keys.right = false; } catch(e){}
+  const pt = typeof sc.pan === 'function' ? sc.pan() : sc.pan;
+  const steps = pt ? [{pan:pt, dur:1618}, ...sc.lines] : sc.lines.slice();
+  v78sScene(steps, () => v78sUiSync());
+  return true;
 }
 function v78sUndefer(){ if(!V78S.defer || V78S.deferT) return; V78S.deferT = setInterval(() => { const a = V78S.defer; if(!a){ clearInterval(V78S.deferT); V78S.deferT = 0; return; } if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden) || (V78S.ui.map && !V78S.ui.map.hidden)) return; clearInterval(V78S.deferT); V78S.deferT = 0; V78S.defer = null; try { v70eOpen.apply(null, a); } catch(e){} }, 1000); }
 function v78sSkipAll(fin){
@@ -261,6 +353,13 @@ function v78sWrap(){
   if(typeof v70eOpen === 'function'){ const o0 = v70eOpen; v70eOpen = function(){ if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden) || (V78S.ui.map && !V78S.ui.map.hidden)){ V78S.defer = [...arguments]; return; } return o0.apply(this, arguments); }; }
   if(typeof trackRender === 'function'){ const r0 = trackRender; trackRender = function(){ const r = r0.apply(this, arguments); try { v78sTrack(); } catch(e){} return r; }; }
   if(typeof v32Items === 'function'){ const mi = v32Items; v32Items = function(){ const L = mi(); L.push({ic:'map', en:'Story chapters', vi:'🗺️ Bản đồ chương', grp:'world', f:() => v78sMap()}); return L; }; }
+  if(typeof v26AreaName === 'function'){
+    const an0 = v26AreaName;
+    v26AreaName = function(x, y){
+      try { if(typeof v26LandmarkName === 'function'){ const lm = v26LandmarkName(x, y); if(lm) return lm; } } catch(e){}
+      return an0.apply(this, arguments);
+    };
+  }
 }
 function v78sInit(){
   if(V78S.ready) return; V78S.ready = true; V78S.t0 = performance.now();

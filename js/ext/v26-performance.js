@@ -20,11 +20,37 @@ function v26Res(){
   if(li === V26.li) return; V26.li = li; V26.dpr = Math.min(V26.native, V26.levels[li]); try { resize(); } catch(e){}
 }
 // area title card: shows the name of the area you just walked into
-function v26AreaName(x, y){ let best = null; for(const k in R){ const r = R[k]; if(r && r.name && r.w && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h && (!best || r.w*r.h < best.w*best.h)) best = r; }
+function v26LandmarkName(x, y){
+  try {
+    const raw = typeof v46Raw === 'function' && v46Raw(x);
+    const wx = raw ? x - V46E : x, wy = y;
+    if(typeof V46 !== 'undefined' && V46.on){
+      if(typeof v52wAreaAt === 'function'){ const a = v52wAreaAt(wx, wy); if(a) return a.name; }
+      if(typeof V53C_Z !== 'undefined' && V53C_Z.tower81 && typeof v53cGeo === 'function'){
+        const G = v53cGeo('tower81'); if(G && wx >= G.x0 - 140 && wx <= G.x1 + 140 && wy >= G.y0 - 120 && wy <= G.y1 + 160) return 'Tháp Rubik 81';
+      }
+      if(typeof v57pInAp === 'function' && v57pInAp(wx, wy, 80)) return 'Sân bay Quốc tế Rubik';
+      if(typeof v51pC === 'function' && typeof V51P_AP !== 'undefined'){
+        const C = v51pC(), A = V51P_AP; if(wx > C[0] + A.rx0 - 200 && wx < C[0] + A.rx1 + 200 && wy > C[1] + 4560 && wy < C[1] + 5120) return 'Sân bay Quốc tế Rubik';
+      }
+      if(typeof v78sTreasureIsle === 'function'){ const ti = v78sTreasureIsle(); if(ti && Math.hypot(wx - ti.x, wy - ti.y) <= ti.r + 180) return 'Đảo Kho Báu'; }
+    } else if(typeof onIsland === 'function'){ const isl = onIsland(x, y); if(isl && isl.n) return isl.n; }
+  } catch(e){}
+  return null;
+}
+function v26AreaName(x, y){
+  const lm = v26LandmarkName(x, y); if(lm) return lm;
+  let best = null; for(const k in R){ const r = R[k]; if(r && r.name && r.w && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h && (!best || r.w*r.h < best.w*best.h)) best = r; }
   if(best && best.w*best.h < 4e6) return best.name; if(y < NY) return typeof skyLayerAt === 'function' && skyLayerAt(y) ? skyLayerAt(y).n : 'Bầu trời'; if(y > 1010){ const o = typeof oceanAt === 'function' && oceanAt(y); return o ? o.n : 'Biển'; } return null; }
 function v26Area(){
-  if(!PLAYER || !PLAYER.visible) return; const n = v26AreaName(PLAYER.x, PLAYER.y); if(!V26.started){ V26.started = true; V26.area = n; return; } if(!n || n === V26.area) return; V26.area = n;
-  const b = $('#v26Area'); if(!b) return; b.querySelector('b').textContent = n; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+  if(!PLAYER || !PLAYER.visible) return;
+  const n = v26AreaName(PLAYER.x, PLAYER.y);
+  if(!V26.started){ V26.started = true; V26.area = n; if(n && typeof v78sFirstVisit === 'function') v78sFirstVisit(n); return; }
+  if(n && n !== V26.area){
+    V26.area = n;
+    const b = $('#v26Area'); if(b){ b.querySelector('b').textContent = n; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
+  } else if(!n) V26.area = null;
+  if(n && typeof v78sFirstVisit === 'function') v78sFirstVisit(n);
 }
 function v26Update(){ V26.fr++; if((V26.fr & 15) === 0) v26Area(); if((V26.fr & 127) === 0) v26Res(); }
 // phone menu sheet: grouped sections, opened at the top of the screen
