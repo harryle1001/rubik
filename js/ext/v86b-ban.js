@@ -90,10 +90,18 @@ function v86bLaSinhNhat(id){
   return !!(n && n.sinh && n.sinh.mua === h.mua && n.sinh.ngay === h.ngay);
 }
 function v86bMuaTen(m){ return ({xuan:'Xuân', ha:'Hạ', thu:'Thu', dong:'Đông'})[m] || m; }
+const V86B_KHU_TEN = {
+  houses: 'Khu nhà vườn',
+  lighthouse: 'Ngọn hải đăng',
+  pier: 'Cầu tàu bến cảng',
+  harbor: 'Bến cảng',
+  'nong-trai-dao': 'Nông trại Đảo',
+  'thu-vien': 'Thư viện'
+};
 function v86bKhuTen(id){
   try { if(typeof v83fName === 'function'){ const n = v83fName(id); if(n && n !== id) return n; } } catch(e){}
   try { if(typeof R === 'object' && R[id] && R[id].name) return R[id].name; } catch(e){}
-  return id;
+  return V86B_KHU_TEN[id] || id;
 }
 function v86bSfx(k){ try { if(typeof v78fSfx === 'function') v78fSfx(k || 'pop'); } catch(e){} }
 
@@ -127,14 +135,27 @@ function v86bExtras(){
     ag.khu = d.khu;
     out.push(ag);
   }
-  if(out.length) V86B.extras = out;
+  if(out.length === V86B_EXTRA_DEF.length) V86B.extras = out;
   return out;
 }
 
+function v86bNormTen(s){ return String(s || '').toLowerCase().replace('hoạ', 'họa').trim(); }
+function v86bIdByTen(ten){
+  const t = v86bNormTen(ten);
+  if(!t) return null;
+  const dl = v86bDl();
+  for(const id in dl){ if(v86bNormTen(dl[id].ten) === t) return id; }
+  return null;
+}
+function v86bDangCamQua(){
+  const cam = typeof v85bCamGoc === 'function' ? v85bCamGoc() : null;
+  const meta = cam ? v86bDoInfo(cam) : null;
+  return !!(cam && meta && !meta.dc);
+}
 function v86bHostByTen(ten){
   if(typeof V36 !== 'object' || !Array.isArray(V36.hosts)) return null;
-  const norm = s => String(s || '').toLowerCase().replace('hoạ', 'họa');
-  return V36.hosts.find(h => norm(h.name) === norm(ten)) || null;
+  const t = v86bNormTen(ten);
+  return V36.hosts.find(h => v86bNormTen(h.name) === t) || null;
 }
 
 function v86bNpcNewPos(a){
@@ -267,6 +288,7 @@ function v86bTangQua(id, itemId){
   }
   const okTru = typeof v85bBo === 'function' ? v85bBo(itemId, 1) : ((PROF && PROF.bag && PROF.bag[itemId] > 0) ? (PROF.bag[itemId]--, true) : false);
   if(!okTru) return {ok:false, msg:'Không lấy được quà từ túi.'};
+  try { if(typeof v85bLuuNgay === 'function') v85bLuuNgay(); } catch(e){}
 
   const thich = Array.isArray(dl.thich) && dl.thich.includes(itemId);
   const ghet = Array.isArray(dl.ghet) && dl.ghet.includes(itemId);
@@ -523,9 +545,7 @@ function v86bDiem(){
   if(!V86B.on || typeof PLAYER === 'undefined' || !PLAYER) return [];
   const p = typeof v46Pos === 'function' ? v46Pos(PLAYER) : [PLAYER.x, PLAYER.y];
   const out = [], dl = v86bDl();
-  const cam = typeof v85bCamGoc === 'function' ? v85bCamGoc() : null;
-  const camMeta = cam ? v86bDoInfo(cam) : null;
-  const dangCamQua = !!(cam && camMeta && !camMeta.dc);
+  const dangCamQua = v86bDangCamQua();
 
   // 3 NPC bổ sung + Cô Ngọc + Bạn Minh luôn có điểm E; các host V36 khác hiện điểm E khi đang cầm quà
   const luonCo = new Set(['ban-han', 'co-tu', 'ong-do', 'co-ngoc', 'ban-minh']);
@@ -598,16 +618,53 @@ function v86bHookLich(){
   });
 }
 
+function v86bHookTalk(){
+  if(typeof v36Talk === 'function'){
+    const t0 = v36Talk;
+    v36Talk = function(h){
+      if(V86B.on && h && v86bDangCamQua()){
+        const id = v86bIdByTen(h.name);
+        if(id){
+          try { keys.up = keys.down = keys.left = keys.right = false; } catch(e){}
+          v86bSfx('pop');
+          v86bMo(id, true);
+          return;
+        }
+      }
+      return t0.apply(this, arguments);
+    };
+  }
+  if(typeof doorUpdate === 'function'){
+    const du0 = doorUpdate;
+    doorUpdate = function(){
+      const r = du0.apply(this, arguments);
+      try {
+        if(V86B.on && typeof NEAR_DOOR !== 'undefined' && NEAR_DOOR && NEAR_DOOR.host && v86bDangCamQua()){
+          const id = v86bIdByTen(NEAR_DOOR.host.name);
+          const btn = document.getElementById('hEnter');
+          if(id && btn && !btn.hidden) btn.textContent = `💞 Tặng quà / Gặp ${NEAR_DOOR.host.name} (E)`;
+        }
+      } catch(e){}
+      return r;
+    };
+  }
+}
+
 function v86bInit(){
   if(/[?&]nov86b/.test(location.search)){ V86B.on = false; return; }
   v86bExtras();
   v86bHookDraw();
+  v86bHookTalk();
   v86bHookLich();
   if(typeof v85ActNguon === 'function') v85ActNguon(v86bDiem);
   window.addEventListener('keydown', e => {
     if(e.code === 'Escape'){
       const cm = document.getElementById('v86bCanhModal');
-      if(cm){ e.preventDefault(); e.stopImmediatePropagation(); cm.remove(); return; }
+      if(cm){
+        e.preventDefault(); e.stopImmediatePropagation(); cm.remove();
+        if(V86B.el && typeof V86B._ve === 'function') V86B._ve();
+        return;
+      }
       const m = document.getElementById('v86bModal');
       if(m){ e.preventDefault(); e.stopImmediatePropagation(); m.remove(); V86B.el = null; V86B._ve = null; }
     }
