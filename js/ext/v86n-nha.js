@@ -135,8 +135,12 @@ function v86nNghiSuc(){
   if(v86nLaBanDem() && typeof v86dNgu === 'function'){
     const started = v86dNgu(false);
     if(started) v86nDong();
+    else if(typeof PROF !== 'object' || !PROF){
+      try { toast('🛏️ Đăng nhập để ngủ qua đêm và lưu tiến trình nhé.'); } catch(e){}
+    }
     return !!started;
   }
+  const req = V86N.req;
   const max = typeof V86D_MAX === 'number' ? V86D_MAX : 178;
   const cur = typeof v86dSuc === 'function' ? v86dSuc() : max;
   if(cur >= max){
@@ -158,6 +162,7 @@ function v86nNghiSuc(){
     requestAnimationFrame(() => fade.classList.add('on'));
   }
   const xong = () => {
+    if(req !== V86N.req || !V86N.cur){ V86N.resting = false; return; }
     if(typeof v86dDoiSuc === 'function') v86dDoiSuc(gain, 'nghi');
     if(typeof clock === 'number' && clock >= 360 && clock < 1080){
       clock = Math.min(1079, clock + 60);
@@ -238,7 +243,7 @@ function v86nMoNangCap(){
         <div class="v86n-sub">Góc nhà kính trồng 6 chậu cây quanh năm, không héo khi sang mùa, tốc độ ×1,618.</div>
       </div>
     </div>
-    <div id="v86nUpMsg" class="v86n-sub" style="margin-top:10px"></div>
+    <div id="v86nUpMsg" class="v86n-sub" style="margin-top:10px;color:#b42318;font-weight:800"></div>
     <div class="v86n-ft">
       ${next ? `<button type="button" class="v86n-btn go" data-up>🔨 Nâng cấp ${next.ten} ($${next.gia})</button>` : '<span class="v86n-sub">✨ Đã mở hết toàn bộ bậc nhà!</span>'}
       <button type="button" class="v86n-btn" data-x>Đóng</button>
@@ -347,6 +352,8 @@ function v86nCss(){
 .v86n-ov.v86n-top{z-index:212}
 .v86n-card{background:linear-gradient(180deg,#fff9ea,#f6e6c3);color:#3b2a1a;border:3px solid #6b4a2a;box-shadow:inset 0 0 0 2px #dfb97a,0 14px 36px rgba(0,0,0,.55);border-radius:16px;padding:16px;width:min(96vw,760px);max-height:92dvh;overflow:auto;font:700 16px/1.618 Nunito,system-ui,sans-serif;box-sizing:border-box}
 .v86n-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.v86n-top .v86n-hd{flex-wrap:nowrap;align-items:flex-start}
+.v86n-top .v86n-hd > div:first-child{min-width:0;flex:1}
 .v86n-hd h3{margin:0;font-size:clamp(18px,4.2vw,26px);line-height:1.25}
 .v86n-sub{font-size:14px;line-height:1.45;color:#7a5230}
 .v86n-btn{min-height:44px;min-width:44px;padding:8px 16px;border-radius:10px;border:2px solid #8a5a2b;background:#fff;color:#3b2a1a;font:800 14px/1.2 Nunito,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:none;transition:transform 162ms ease,background 162ms ease}
@@ -460,6 +467,7 @@ function v86nThucHienDiem(d){
 }
 
 function v86nDong(){
+  V86N.req++;
   cancelAnimationFrame(V86N.raf);
   V86N.raf = 0;
   V86N.cur = null;
@@ -598,9 +606,9 @@ function v86nDrawWorld(){
   ctx.font = '800 14px Nunito, sans-serif'; ctx.textAlign = 'center';
   const tw = ctx.measureText('🏠 ' + ten).width + 12;
   ctx.fillStyle = 'rgba(59,42,26,.85)';
-  ctx.fillRect(Math.round(gx - tw/2), Math.round(gy - 96), Math.round(tw), 19);
+  ctx.fillRect(Math.round(gx - tw/2), Math.round(gy - 102), Math.round(tw), 19);
   ctx.fillStyle = '#fff8e6';
-  ctx.fillText('🏠 ' + ten, gx, gy - 82);
+  ctx.fillText('🏠 ' + ten, gx, gy - 88);
   ctx.restore();
 }
 
