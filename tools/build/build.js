@@ -70,9 +70,23 @@ const sig = list => { let h = 5381; const s = list.join('|'); for(let i = 0; i <
   new vm.Script(out, {filename:'bundle.js'});
   const fn = `game.${hash(out)}.js`; fs.writeFileSync(path.join(DIST, fn), out);
   // 3. xoá bản cũ trong dist/
-  // v74l: bảng băm ảnh/css
+  // v74l: bảng băm ảnh/css (v87: chỉ băm định dạng được chọn trong V87_MAP + tài nguyên không có bản thay thế)
+  const v87Skip = new Set();
+  try {
+    const v87Src = fs.readFileSync(path.join(ROOT, 'js/ext/v87-img-opt.js'), 'utf8');
+    const v87Match = v87Src.match(/const V87_MAP = ([\s\S]*?);\nconst V87_FMT/);
+    if (v87Match) {
+      const map = vm.runInNewContext('(' + v87Match[1] + ')');
+      for (const [orig, mode] of Object.entries(map)) {
+        const stem = orig.replace(/\.(png|jpe?g)$/i, '');
+        v87Skip.add(orig); // fallback PNG/JPG vẫn qua swr() của SW, không cần phình manifest
+        if (!mode.includes('a')) v87Skip.add(stem + '.avif');
+        if (!mode.includes('w')) v87Skip.add(stem + '.webp');
+      }
+    }
+  } catch (e) {}
   const man = {}; const walk = d => { if(!fs.existsSync(path.join(ROOT, d))) return; for(const e of fs.readdirSync(path.join(ROOT, d), {withFileTypes:true})){ const r = d + '/' + e.name;
-    if(e.isDirectory()) walk(r); else if(MAN_EXT.test(e.name)) man[r] = hash(fs.readFileSync(path.join(ROOT, r))).slice(0, 8); } };
+    if(e.isDirectory()) walk(r); else if(MAN_EXT.test(e.name) && !v87Skip.has(r)) man[r] = hash(fs.readFileSync(path.join(ROOT, r))).slice(0, 8); } };
   MAN_DIRS.forEach(walk); let manFn = '';
   if(Object.keys(man).length){ const j = JSON.stringify(man); manFn = `assets.${hash(j)}.json`; fs.writeFileSync(path.join(DIST, manFn), j); }
   const keep = new Set([fn, manFn, ...Object.values(lazy).map(u => u.slice(5))]);
