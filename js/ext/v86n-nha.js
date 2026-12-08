@@ -490,7 +490,8 @@ function v86nDrawWorld(){
   const b = v86nBac(), ten = V86N_BAC[b - 1].ten + (v86nCoKinh() ? ' 🌿' : '');
   ctx.save();
   ctx.font = '800 13px Nunito, sans-serif'; ctx.textAlign = 'center';
-  const tw = ctx.measureText('🏠 ' + ten).width + 10;
+  if(V86N._lblK !== ten){ V86N._lblK = ten; V86N._lblW = ctx.measureText('🏠 ' + ten).width + 10; }
+  const tw = V86N._lblW;
   ctx.fillStyle = 'rgba(59,42,26,.85)';
   ctx.fillRect(Math.round(gx - tw/2), Math.round(gy - 94), Math.round(tw), 17);
   ctx.fillStyle = '#fff8e6';

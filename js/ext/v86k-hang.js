@@ -34,19 +34,31 @@ function v86kTang(n){
   const i = Math.max(1, Math.min(b.tang.length, n | 0)) - 1;
   return b.tang[i] || null;
 }
+function v86kNgayIdx(){
+  try { if(typeof v86lHom === 'function') return v86lHom().i; } catch(e){}
+  if(typeof PROF === 'object' && PROF && PROF.v86 && typeof PROF.v86.ngay === 'number') return PROF.v86.ngay - 1;
+  return typeof day === 'number' ? day : 0;
+}
 function v86kS(){
+  const hom = v86kNgayIdx();
+  const norm = h => {
+    if(!h.cao) h.cao = 1;
+    if(!h.giai || typeof h.giai !== 'object') h.giai = {};
+    if(!h.ruong || typeof h.ruong !== 'object') h.ruong = {};
+    if(!h.moDao || typeof h.moDao !== 'object') h.moDao = {};
+    if(h.moNgay !== hom){ h.moNgay = hom; h.moDao = {}; }
+    return h;
+  };
   if(typeof PROF === 'object' && PROF){
     const v = PROF.v86 || (PROF.v86 = {});
-    if(!v.hang || typeof v.hang !== 'object') v.hang = {cao:1, giai:{}, daDao:0};
-    if(!v.hang.cao) v.hang.cao = 1;
-    if(!v.hang.giai) v.hang.giai = {};
-    return v.hang;
+    if(!v.hang || typeof v.hang !== 'object') v.hang = {cao:1, giai:{}, daDao:0, ruong:{}, moNgay:hom, moDao:{}};
+    return norm(v.hang);
   }
   if(!V86K_RT.guest){
-    try { V86K_RT.guest = JSON.parse(localStorage.getItem(V86K_KHACH_KEY) || 'null') || {cao:1, giai:{}, daDao:0}; }
-    catch(e){ V86K_RT.guest = {cao:1, giai:{}, daDao:0}; }
+    try { V86K_RT.guest = JSON.parse(localStorage.getItem(V86K_KHACH_KEY) || 'null') || {cao:1, giai:{}, daDao:0, ruong:{}, moNgay:hom, moDao:{}}; }
+    catch(e){ V86K_RT.guest = {cao:1, giai:{}, daDao:0, ruong:{}, moNgay:hom, moDao:{}}; }
   }
-  return V86K_RT.guest;
+  return norm(V86K_RT.guest);
 }
 function v86kLuu(){
   try {
@@ -79,11 +91,104 @@ function v86kBlocked(m, x, y){
   }
   return false;
 }
-function v86kSinhMo(m, tangObj){
+function v86kSinhTangNgauNhien(baseMap, tang, hom){
+  const tw = baseMap.tw, th = baseMap.th, W = baseMap.W, H = baseMap.H;
+  const pw = baseMap.pw, ph = baseMap.ph;
+  let seed = ((tang * 2654435761) ^ ((hom + 17) * 2246822519)) >>> 0;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const flipX = rnd() < 0.5, flipY = rnd() < 0.5;
+
+  const vc = baseMap.vc.map(o => {
+    const ow = o.width || tw, oh = o.height || th;
+    return {
+      x: flipX ? (pw - o.x - ow) : o.x,
+      y: flipY ? (ph - o.y - oh) : o.y,
+      width: ow,
+      height: oh
+    };
+  });
+  const diem = baseMap.diem.map(d => {
+    const x = flipX ? (pw - d.x - d.w) : d.x;
+    const y = flipY ? (ph - d.y - d.h) : d.y;
+    return Object.assign({}, d, { x, y, cx: x + d.w / 2, cy: y + d.h / 2 });
+  });
+
+  const cv = document.createElement('canvas');
+  cv.width = pw; cv.height = ph;
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.save();
+  g.translate(flipX ? pw : 0, flipY ? ph : 0);
+  g.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+  g.drawImage(baseMap.bg, 0, 0);
+  g.restore();
+
+  const cua = diem.find(d => d.loai === 'cua') || diem[0];
+  const reachAll = (candVc) => {
+    if(!cua) return true;
+    const mTmp = { pw, ph, vc: candVc };
+    const vis = new Uint8Array(W * H);
+    const sx = Math.max(0, Math.min(W - 1, Math.floor(cua.cx / tw)));
+    const sy = Math.max(0, Math.min(H - 1, Math.floor(cua.cy / th)));
+    const q = [sy * W + sx];
+    vis[sy * W + sx] = 1;
+    for(let qi = 0; qi < q.length; qi++){
+      const cur = q[qi], cx = cur % W, cy = (cur / W) | 0;
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+      for(const [dx, dy] of dirs){
+        const nx = cx + dx, ny = cy + dy;
+        if(nx < 1 || nx >= W - 1 || ny < 1 || ny >= H - 1) continue;
+        const idx = ny * W + nx;
+        if(vis[idx]) continue;
+        if(v86kBlocked(mTmp, nx * tw + tw / 2, ny * th + th / 2)) continue;
+        vis[idx] = 1;
+        q.push(idx);
+      }
+    }
+    return diem.every(d => {
+      const tx = Math.max(0, Math.min(W - 1, Math.floor(d.cx / tw)));
+      const ty = Math.max(0, Math.min(H - 1, Math.floor(d.cy / th)));
+      return !!vis[ty * W + tx];
+    });
+  };
+
+  // Sinh thêm khối đá ngẫu nhiên theo tầng & ngày, đảm bảo BFS thông mọi điểm tương tác
+  const rocks = [];
+  const targetRocks = 6 + Math.floor(rnd() * 5);
+  for(let tries = 0; tries < 50 && rocks.length < targetRocks; tries++){
+    const tx = 2 + Math.floor(rnd() * (W - 4));
+    const ty = 2 + Math.floor(rnd() * (H - 4));
+    const rx = tx * tw, ry = ty * th, cx = rx + tw / 2, cy = ry + th / 2;
+    if(v86kBlocked({ pw, ph, vc }, cx, cy)) continue;
+    if(diem.some(d => Math.hypot(d.cx - cx, d.cy - cy) < 42)) continue;
+    if(rocks.some(r => Math.hypot(r.x + 8 - cx, r.y + 8 - cy) < 28)) continue;
+    const obs = { x: rx, y: ry, width: tw, height: th };
+    vc.push(obs);
+    if(reachAll(vc)){
+      rocks.push(obs);
+    } else {
+      vc.pop();
+    }
+  }
+  for(const r of rocks){
+    g.fillStyle = 'rgba(0,0,0,.3)';
+    g.fillRect(r.x + 2, r.y + 11, 12, 4);
+    g.fillStyle = '#5a5046';
+    g.fillRect(r.x + 2, r.y + 4, 12, 9);
+    g.fillStyle = '#7d7063';
+    g.fillRect(r.x + 3, r.y + 3, 10, 6);
+    g.fillStyle = '#a39484';
+    g.fillRect(r.x + 4, r.y + 4, 5, 2);
+  }
+
+  return { file: baseMap.file, tang, flipX, flipY, rocks: rocks.length, tw, th, W, H, pw, ph, bg: cv, vc, diem };
+}
+
+function v86kSinhMo(m, tangObj, hom, dugMap){
   const nodes = [];
   const cd = tangObj ? tangObj.chu_de : 'hang-da-voi';
   const ic = cd === 'tinh-the' ? '💎' : cd === 'mach-quang' ? '🟡' : cd === 'long-nui-lua-nguoi' ? '🌋' : '🪨';
-  let seed = ((tangObj ? tangObj.so : 1) * 9301 + Date.now()) >>> 0;
+  let seed = (((tangObj ? tangObj.so : 1) * 9301) ^ ((hom + 31) * 49297)) >>> 0;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   for(let tries = 0; tries < 220 && nodes.length < 13; tries++){
     const tx = 2 + Math.floor(rnd() * (m.W - 4));
@@ -92,7 +197,8 @@ function v86kSinhMo(m, tangObj){
     if(v86kBlocked(m, x, y)) continue;
     if(m.diem.some(d => Math.hypot(d.cx - x, d.cy - y) < 34)) continue;
     if(nodes.some(n => Math.hypot(n.x - x, n.y - y) < 34)) continue;
-    nodes.push({x, y, ic, gem:rnd() < .26, dug:false});
+    const idx = nodes.length;
+    nodes.push({x, y, ic, gem:rnd() < .26, dug:!!(dugMap && dugMap[idx])});
   }
   return nodes;
 }
@@ -121,6 +227,8 @@ function v86kDao(idx){
   node.dug = true;
   const s = v86kS();
   s.daDao = (s.daDao || 0) + 1;
+  const dTang = s.moDao[c.tang] || (s.moDao[c.tang] = {});
+  dTang[idx] = 1;
   const drop = v86kChonQuang(c.t);
   const sl = 1 + (Math.random() < .382 ? 1 : 0);
   v86kThem(drop, sl);
@@ -140,7 +248,10 @@ function v86kDao(idx){
 
 function v86kMoRuong(dIdx){
   const c = V86K_RT.cur; if(!c) return false;
-  if(c.chests[dIdx]){ try { toast('📦 Rương tầng này đã mở rồi.'); } catch(e){} return false; }
+  const s = v86kS();
+  const rTang = s.ruong[c.tang] || (s.ruong[c.tang] = {});
+  if(rTang[dIdx] || c.chests[dIdx]){ try { toast('📦 Rương tầng này đã mở rồi.'); } catch(e){} return false; }
+  rTang[dIdx] = 1;
   c.chests[dIdx] = 1;
   const q1 = v86kChonQuang(c.t);
   v86kThem(q1, 2);
@@ -382,9 +493,19 @@ function v86kThucHienNear(near){
   if(d.loai === 'thung'){ v86kMoRuong(near.idx); return; }
   if(d.loai === 'cau-do'){ v86kMoCauDo(); return; }
   if(d.loai === 'loi-ra'){
-    if(!c.unlocked && !v86kS().giai[c.tang] && v86kCo('thang-day') <= 0){
-      try { toast('🧩 Hãy giải câu đố ở trụ Rubik trong tầng này (hoặc mang Thang dây) để mở lối xuống!'); } catch(e){}
-      return;
+    const s = v86kS();
+    if(!c.unlocked && !s.giai[c.tang]){
+      if(v86kCo('thang-day') <= 0){
+        try { toast('🧩 Hãy giải câu đố ở trụ Rubik trong tầng này (hoặc mang Thang dây) để mở lối xuống!'); } catch(e){}
+        return;
+      }
+      v86kThem('thang-day', -1);
+      c.unlocked = true;
+      s.giai[c.tang] = 1;
+      if(c.tang < 21 && s.cao < c.tang + 1) s.cao = c.tang + 1;
+      v86kLuu();
+      v86kSfx('sparkle');
+      try { toast('🪜 Đã dùng 1 Thang dây để mở lối xuống!'); } catch(e){}
     }
     if(c.tang < 21) v86kVao(c.tang + 1);
     else { v86kDong(); try { toast('🌋 Chúc mừng bạn đã thám hiểm hết 21 tầng Hang đá Rubik!'); } catch(e){} }
@@ -408,17 +529,19 @@ async function v86kVao(tang){
   if(!tObj) return false;
   if(typeof v86nLoadMap !== 'function'){ try { toast('Thiếu bộ nạp bản đồ v86n.'); } catch(e){} return false; }
 
-  const mapIdx = ((n - 1) % 5) + 1;
-  let m;
-  try { m = await v86nLoadMap(`hang-tang-${mapIdx}.tmj`); }
+  const hom = v86kNgayIdx();
+  const mapIdx = (((n - 1) + ((hom * 2 + Math.floor((n - 1) / 5)) % 5)) % 5) + 1;
+  let baseMap;
+  try { baseMap = await v86nLoadMap(`hang-tang-${mapIdx}.tmj`); }
   catch(e){ try { toast('Không tải được hang: ' + e.message); } catch(_){} return false; }
 
+  const m = v86kSinhTangNgauNhien(baseMap, n, hom);
   if(n > s.cao){ s.cao = n; v86kLuu(); }
   const cua = m.diem.find(d => d.loai === 'cua') || {cx:48, cy:48};
   const b = v86kBang(), cd = b && b.chu_de && b.chu_de[tObj.chu_de] || {ten:tObj.chu_de, ic:'🪨', mau:'#d6cbb8'};
   V86K_RT.cur = {
     tang:n, t:tObj, cd, m, x:cua.cx, y:cua.cy, dir:1, walk:0, near:null,
-    nodes:v86kSinhMo(m, tObj), chests:{}, unlocked:!!s.giai[n]
+    nodes:v86kSinhMo(m, tObj, hom, s.moDao[n]), chests:Object.assign({}, s.ruong[n] || {}), unlocked:!!s.giai[n]
   };
   V86K_RT.keys = {};
 

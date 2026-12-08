@@ -74,7 +74,8 @@ async function run() {
   const args = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...(gpuInfo ? [`--use-adapter-luid=${gpuInfo.luid}`] : [])];
   const srv = await startServer(DIR, PORT);
   const browser = await chromium.launch({ headless: true, args });
-  const report = { url: URL_BASE, errors: [], checks: {} };
+  const gitCommit = (() => { try { return execFileSync('git', ['-C', DIR, 'log', '-n', '1', '--oneline'], { encoding: 'utf8' }).trim(); } catch { return '?'; } })();
+  const report = { url: URL_BASE, commit: gitCommit, bundle: null, errors: [], checks: {} };
 
   try {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
@@ -101,6 +102,7 @@ async function run() {
 
     const uname = 'qa4loi' + (Date.now() % 10000);
     await loginFresh(page, uname);
+    report.bundle = await page.evaluate(() => window.V61L_BUILD || null);
 
     // 1. Check V86B (NPC Friendship)
     const bRes = await page.evaluate(() => window.__dbg(`(() => {
@@ -182,7 +184,35 @@ async function run() {
     const potOk = await page.evaluate(() => window.__dbg(`!!(PROF.v86.nha.pots[0] && PROF.v86.nha.pots[0].c === 'hoa-tulip')`));
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
-    report.checks.v86n = { n1, nUp, t2Point, potOk, ok: n1.bac === 1 && n1.file === 'choi.tmj' && nUp.u2.ok && nUp.u3.ok && nUp.u4.ok && nUp.bac === 3 && nUp.kinh && t2Point.lbl === '🌿 Nhà kính 4 mùa' && t2Point.modalOpen && potOk };
+    // Kiểm tra Bếp (tầng 1) và Phòng ngủ / Giường (tầng 2) của Nhà 2 tầng
+    await page.evaluate(() => window.__dbg(`v86nVao('nha-2-tang-t1.tmj')`));
+    await sleep(450);
+    const bepCheck = await page.evaluate(() => window.__dbg(`(() => {
+      const hasBep = !!(V86N.cur && V86N.cur.m && V86N.cur.m.diem.some(d => d.loai === 'bep'));
+      const lbl = v86nDiemLabel({loai:'bep'});
+      v86nThucHienDiem({loai:'bep'});
+      const cookOpen = !!document.querySelector('#v85kM.on, #mCook:not([hidden])');
+      return { hasBep, lbl, cookOpen };
+    })()`));
+    await sleep(250);
+    if (bepCheck.cookOpen) await page.screenshot({ path: path.join(OUT, 'v86n-bep.png') });
+    await page.evaluate(() => { try { window.__dbg('if(typeof v85kDong==="function") v85kDong()'); } catch {} }).catch(() => {});
+    await page.evaluate(() => window.__dbg(`v86nVao('nha-2-tang-t2.tmj')`));
+    await sleep(450);
+    await page.screenshot({ path: path.join(OUT, 'v86n-phongngu.png') });
+    const nguCheck = await page.evaluate(() => window.__dbg(`(() => {
+      const hasGiuong = !!(V86N.cur && V86N.cur.m && V86N.cur.m.diem.some(d => d.loai === 'giuong'));
+      const lbl = v86nDiemLabel({loai:'giuong'});
+      v86dDoiSuc(-40, 'test-bed');
+      const sucBefore = v86dSuc();
+      const dayBefore = v86lHom().i;
+      v86nThucHienDiem({loai:'giuong'});
+      return { hasGiuong, lbl, sucBefore, sucAfter: v86dSuc(), dayBefore, dayAfter: v86lHom().i };
+    })()`));
+    await sleep(250);
+    const bepOk = !!(bepCheck.hasBep && bepCheck.lbl === '🍳 Nấu ăn' && bepCheck.cookOpen);
+    const nguOk = !!(nguCheck.hasGiuong && nguCheck.lbl === '🛏️ Đi ngủ tới sáng' && nguCheck.sucAfter > nguCheck.sucBefore);
+    report.checks.v86n = { n1, nUp, t2Point, potOk, bepCheck, nguCheck, bepOk, nguOk, ok: n1.bac === 1 && n1.file === 'choi.tmj' && nUp.u2.ok && nUp.u3.ok && nUp.u4.ok && nUp.bac === 3 && nUp.kinh && t2Point.lbl === '🌿 Nhà kính 4 mùa' && t2Point.modalOpen && potOk && bepOk && nguOk };
 
     // 3. Check V86C (Crafting + Auto-watering + Jam + Fresh Box)
     const cRes = await page.evaluate(() => window.__dbg(`(() => {
@@ -225,7 +255,7 @@ async function run() {
     await page.keyboard.press('Escape');
     report.checks.v86c = { ...cRes, ok: cRes.ctCount === 25 && cRes.vatRegistered && cRes.rIngot && cRes.rSprink && cRes.rJam && cRes.rBox && cRes.rWood && cRes.watered >= 1 && cRes.wValOk && cRes.jamOk && cRes.jamCount >= 1 && cRes.sucGain >= 39 };
 
-    // 4. Check V86K (21-floor Cave + Mining + Puzzles)
+    // 4. Check V86K (21-floor Cave + Mining + Chest/Ore/Ladder persistence + Random floor + All 4 Puzzles via real UI clicks)
     const kSpace = await page.evaluate(() => window.__dbg(`({
       trong: v83fTrong(V86K_KHU.dx, V86K_KHU.dy, V86K_KHU.w, V86K_KHU.h),
       quai: V86K.quy_tac.quai,
@@ -238,31 +268,174 @@ async function run() {
     const kPlay = await page.evaluate(() => window.__dbg(`(() => {
       const dao = v86kDao(0);
       const ruong = v86kMoRuong(1);
-      v86kMoCauDo();
-      return { daoOk: dao.ok, got: dao.got, ruong, hasPuz: !!document.getElementById('v86kPuzModal') };
+      const rocks = V86K_RT.cur && V86K_RT.cur.m && V86K_RT.cur.m.rocks || 0;
+      const layout1 = V86K_RT.cur && V86K_RT.cur.m ? `${V86K_RT.cur.m.file}|${V86K_RT.cur.m.flipX}|${V86K_RT.cur.m.flipY}|${rocks}` : '';
+      return { daoOk: dao.ok, got: dao.got, ruong, rocks, layout1 };
+    })()`));
+    // Kiểm tra chống mở rương vô hạn & chống đào mỏ lại trong cùng ngày, nhưng mỏ hồi sang ngày mới
+    await page.evaluate(() => window.__dbg(`(v86kDong(), v86kVao(1))`));
+    await sleep(300);
+    const kAntiFarm = await page.evaluate(() => window.__dbg(`(() => {
+      const ruongLai = v86kMoRuong(1);
+      const daoLaiCungNgay = v86kDao(0).ok;
+      const homTruoc = v86kNgayIdx();
+      v86lDat(homTruoc + 1);
+      v86kDong();
+      v86kVao(1);
+      return { ruongLai, daoLaiCungNgay };
     })()`));
     await sleep(300);
-    await page.screenshot({ path: path.join(OUT, 'v86k-caudo.png') });
-    await page.evaluate(() => window.__dbg(`(v86kGiaiXong(), document.getElementById('v86kPuzModal')?.remove())`));
-    // Test tầng 2 (xep-hinh), tầng 3 (rubik-2x2), tầng 9 (rubik-3x3-1mat), tầng 21 (long-nui-lua-nguoi)
-    const puzTypes = [];
-    for (const fl of [2, 3, 9]) {
-      await page.evaluate(f => window.__dbg(`(v86kVao(${f}), setTimeout(() => v86kMoCauDo(), 250))`), fl);
-      await sleep(500);
-      const hasP = await page.evaluate(() => !!document.getElementById('v86kPuzModal'));
-      puzTypes.push({ fl, hasP });
-      await page.evaluate(() => window.__dbg(`(v86kGiaiXong(), document.getElementById('v86kPuzModal')?.remove())`));
+    const kNextDay = await page.evaluate(() => window.__dbg(`(() => {
+      const daoNgayMoi = v86kDao(0).ok;
+      const ruongNgayMoi = v86kMoRuong(1);
+      return { daoNgayMoi, ruongNgayMoi };
+    })()`));
+
+    // Giải thật 4 dạng câu đố qua giao diện UI (#v86kPuzModal)
+    async function solveCurrentPuzzleUI() {
+      await page.evaluate(() => window.__dbg(`v86kMoCauDo()`));
+      await page.locator('#v86kPuzModal').waitFor({ state: 'visible', timeout: 3000 });
+      const meta = await page.evaluate(() => window.__dbg(`({
+        tang: V86K_RT.cur && V86K_RT.cur.tang,
+        loai: V86K_RT.cur && V86K_RT.cur.t && V86K_RT.cur.t.cau_do && V86K_RT.cur.t.cau_do.loai,
+        title: document.querySelector('#v86kPuzModal h3')?.textContent?.trim() || ''
+      })`));
+      if (meta.loai === 'tim-mau') {
+        const total = await page.locator('#v86kPuzModal [data-i]').count();
+        const seen = new Map();
+        for (let i = 0; i < total; i++) {
+          const isOk = await page.locator(`#v86kPuzModal [data-i="${i}"]`).evaluate(b => b.classList.contains('ok'));
+          if (isOk) continue;
+          await page.locator(`#v86kPuzModal [data-i="${i}"]`).click();
+          const matchedNow = await page.locator(`#v86kPuzModal [data-i="${i}"]`).evaluate(b => b.classList.contains('ok'));
+          if (matchedNow) continue;
+          const bg = await page.locator(`#v86kPuzModal [data-i="${i}"]`).evaluate(b => getComputedStyle(b).backgroundColor);
+          if (seen.has(bg) && seen.get(bg) !== i) {
+            const j = seen.get(bg);
+            const jOk = await page.locator(`#v86kPuzModal [data-i="${j}"]`).evaluate(b => b.classList.contains('ok'));
+            if (!jOk) {
+              await page.locator(`#v86kPuzModal [data-i="${j}"]`).click();
+              const bothOk = await page.locator(`#v86kPuzModal [data-i="${i}"]`).evaluate(b => b.classList.contains('ok'));
+              if (!bothOk) await page.locator(`#v86kPuzModal [data-i="${i}"]`).click();
+            }
+          } else {
+            seen.set(bg, i);
+          }
+        }
+        // Fallback nếu cặp đầu bị chọn lệch pha
+        const rem = await page.evaluate(() => [...document.querySelectorAll('#v86kPuzModal [data-i]:not(.ok)')].map(b => +b.dataset.i));
+        if (rem.length) {
+          const pairs = new Map();
+          for (const idx of rem) {
+            await page.locator(`#v86kPuzModal [data-i="${idx}"]`).click();
+            const bg = await page.locator(`#v86kPuzModal [data-i="${idx}"]`).evaluate(b => getComputedStyle(b).backgroundColor);
+            if (!pairs.has(bg)) pairs.set(bg, []);
+            pairs.get(bg).push(idx);
+          }
+          for (const [, idxs] of pairs) {
+            if (idxs.length >= 2) {
+              await page.locator(`#v86kPuzModal [data-i="${idxs[0]}"]`).click();
+              await page.locator(`#v86kPuzModal [data-i="${idxs[1]}"]`).click();
+            }
+          }
+        }
+      } else if (meta.loai === 'xep-hinh') {
+        const total = await page.locator('#v86kPuzModal [data-i]').count();
+        for (let i = 0; i < total; i++) {
+          for (let k = 0; k < 4; k++) {
+            const isOk = await page.locator(`#v86kPuzModal [data-i="${i}"]`).evaluate(b => b.classList.contains('ok'));
+            if (isOk) break;
+            await page.locator(`#v86kPuzModal [data-i="${i}"]`).click();
+          }
+        }
+      } else if (meta.loai === 'rubik-2x2' || meta.loai === 'rubik-3x3-1mat') {
+        const moves = await page.evaluate(() => {
+          const box = document.getElementById('v86kPuzModal');
+          const spans = [...box.querySelectorAll('div[style*="inline-grid"] span')];
+          const n = Math.round(Math.sqrt(spans.length));
+          const tgt = spans.map(s => s.style.backgroundColor);
+          const cells = [...box.querySelectorAll('.v86k-rcell')].map(c => c.style.backgroundColor);
+          const slide = (arr, row, idx, dir) => {
+            const a = arr.slice();
+            if (row) {
+              const s = idx * n;
+              if (dir > 0) { const last = a[s + n - 1]; for (let x = n - 1; x > 0; x--) a[s + x] = a[s + x - 1]; a[s] = last; }
+              else { const first = a[s]; for (let x = 0; x < n - 1; x++) a[s + x] = a[s + x + 1]; a[s + n - 1] = first; }
+            } else {
+              if (dir > 0) { const last = a[(n - 1) * n + idx]; for (let y = n - 1; y > 0; y--) a[y * n + idx] = a[(y - 1) * n + idx]; a[idx] = last; }
+              else { const first = a[idx]; for (let y = 0; y < n - 1; y++) a[y * n + idx] = a[(y + 1) * n + idx]; a[(n - 1) * n + idx] = first; }
+            }
+            return a;
+          };
+          const ops = [];
+          for (let i = 0; i < n; i++) { ops.push(['r', i, -1], ['r', i, 1], ['c', i, -1], ['c', i, 1]); }
+          const goal = tgt.join('|');
+          const start = cells.join('|');
+          if (start === goal) return [];
+          const vis = new Set([start]);
+          const q = [{ st: cells, path: [] }];
+          for (let qi = 0; qi < q.length && qi < 15000; qi++) {
+            const cur = q[qi];
+            if (cur.path.length >= 4) continue;
+            for (const op of ops) {
+              const nx = slide(cur.st, op[0] === 'r', op[1], op[2]);
+              const key = nx.join('|');
+              if (vis.has(key)) continue;
+              const np = cur.path.concat([op.join(',')]);
+              if (key === goal) return np;
+              vis.add(key);
+              q.push({ st: nx, path: np });
+            }
+          }
+          return null;
+        });
+        if (!Array.isArray(moves)) throw new Error('Không tìm thấy lời giải BFS cho ' + meta.loai);
+        for (const mv of moves) {
+          await page.locator(`#v86kPuzModal [data-mv="${mv}"]`).click();
+        }
+      }
+      if (meta.tang === 1) await page.screenshot({ path: path.join(OUT, 'v86k-caudo.png') });
+      if (meta.tang === 9) await page.screenshot({ path: path.join(OUT, 'v86k-caudo-3x3.png') });
+      await page.locator('#v86kPuzModal [data-win]').waitFor({ state: 'visible', timeout: 2000 });
+      await page.locator('#v86kPuzModal [data-win]').click();
+      const solved = await page.evaluate(t => window.__dbg(`!!v86kS().giai[${t}]`), meta.tang);
+      return { ...meta, solved };
     }
+
+    const puzTypes = [];
+    for (const fl of [1, 2, 3, 9]) {
+      if (fl > 1) {
+        await page.evaluate(f => window.__dbg(`v86kVao(${f})`), fl);
+        await sleep(350);
+      }
+      puzTypes.push(await solveCurrentPuzzleUI());
+    }
+    // Kiểm tra trừ 1 Thang dây khi vượt cửa tầng khoá (tầng 4 -> tầng 5)
+    await page.evaluate(() => window.__dbg(`v86kVao(4)`));
+    await sleep(350);
+    const ladderCheck = await page.evaluate(() => window.__dbg(`(() => {
+      v85bThem('thang-day', 1, 1);
+      const before = v86kCo('thang-day');
+      v86kThucHienNear({kind:'diem', d:{loai:'loi-ra'}});
+      return { before, after: v86kCo('thang-day'), newTang: V86K_RT.cur && V86K_RT.cur.tang, unlocked4: !!v86kS().giai[4] };
+    })()`));
+    await sleep(300);
+
     await page.evaluate(() => window.__dbg(`v86kVao(21)`));
     await sleep(500);
     await page.screenshot({ path: path.join(OUT, 'v86k-hang21.png') });
     const k21 = await page.evaluate(() => window.__dbg(`({
       tang: V86K_RT.cur && V86K_RT.cur.tang,
       chuDe: V86K_RT.cur && V86K_RT.cur.t && V86K_RT.cur.t.chu_de,
-      cao: v86kS().cao
+      cao: v86kS().cao,
+      rocks: V86K_RT.cur && V86K_RT.cur.m && V86K_RT.cur.m.rocks || 0,
+      layout21: V86K_RT.cur && V86K_RT.cur.m ? `${V86K_RT.cur.m.file}|${V86K_RT.cur.m.flipX}|${V86K_RT.cur.m.flipY}|${V86K_RT.cur.m.rocks}` : ''
     })`));
     await page.keyboard.press('Escape');
-    report.checks.v86k = { ...kSpace, ...kPlay, puzTypes, k21, ok: kSpace.trong && !kSpace.quai && !kSpace.thua && kSpace.tangCount === 21 && kPlay.daoOk && kPlay.ruong && kPlay.hasPuz && puzTypes.every(x => x.hasP) && k21.tang === 21 && k21.chuDe === 'long-nui-lua-nguoi' };
+    const antiFarmOk = !kAntiFarm.ruongLai && !kAntiFarm.daoLaiCungNgay && kNextDay.daoNgayMoi && !kNextDay.ruongNgayMoi;
+    const ladderOk = ladderCheck.before === 1 && ladderCheck.after === 0 && ladderCheck.newTang === 5 && ladderCheck.unlocked4;
+    const puzOk = puzTypes.length === 4 && ['tim-mau', 'xep-hinh', 'rubik-2x2', 'rubik-3x3-1mat'].every((t, i) => puzTypes[i].loai === t && puzTypes[i].solved);
+    report.checks.v86k = { ...kSpace, ...kPlay, kAntiFarm, kNextDay, antiFarmOk, ladderCheck, ladderOk, puzTypes, puzOk, k21, ok: kSpace.trong && !kSpace.quai && !kSpace.thua && kSpace.tangCount === 21 && kPlay.daoOk && kPlay.ruong && antiFarmOk && ladderOk && puzOk && k21.tang === 21 && k21.chuDe === 'long-nui-lua-nguoi' && kPlay.rocks >= 1 && kPlay.layout1 !== k21.layout21 };
 
     // 5. Mobile portrait responsive check (390x844)
     await page.setViewportSize({ width: 390, height: 844 });

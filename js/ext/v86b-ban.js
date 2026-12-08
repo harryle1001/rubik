@@ -472,10 +472,11 @@ function v86bHookDraw(){
           ag.x = p[0]; ag.y = p[1];
           try { if(typeof drawPerson === 'function') drawPerson(ag); } finally { ag.x = sx; ag.y = sy; }
           const sn = v86bLaSinhNhat(ag.npcId);
+          const tag = (sn ? '🎂 ' : '💞 ') + ag.name;
+          if(ag._tagK !== tag){ ag._tagK = tag; ctx.font = '800 13px Nunito, sans-serif'; ag._tagW = ctx.measureText(tag).width + 10; }
+          const tw = ag._tagW;
           ctx.save();
           ctx.font = '800 13px Nunito, sans-serif'; ctx.textAlign = 'center';
-          const tag = (sn ? '🎂 ' : '💞 ') + ag.name;
-          const tw = ctx.measureText(tag).width + 10;
           ctx.fillStyle = 'rgba(59,42,26,.85)'; ctx.fillRect(Math.round(p[0] - tw/2), Math.round(p[1] - 58), Math.round(tw), 17);
           ctx.fillStyle = '#fff8e6'; ctx.fillText(tag, p[0], p[1] - 45);
           ctx.restore();
