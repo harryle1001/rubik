@@ -91,6 +91,428 @@ function v18Init(){
   
   const ct = $('#camToggle'); if(ct && ct.getAttribute('aria-expanded') === 'true') ct.click();
   setInterval(() => { trackRender(); guideUpdate(); if(!$('#mBigMap').hidden) bmDraw(); }, 500); trackRender();
+  try { v18CompassInit(); } catch(e){ console.warn('v18Compass', e); }
+}
+// ---------- exploration compass (8 directions + undiscovered POIs within 2600px, <= 10 Hz) ----------
+const V18_COMP_R = 2600;
+const V18_COMP_MS = 162; // ~6.17 Hz (golden ratio 162 ms, <= 10 Hz)
+const V18_COMP_VISIT_R = 220;
+const V18_DIRS = ['Đ', 'ĐN', 'N', 'TN', 'T', 'TB', 'B', 'ĐB'];
+const V18_DIR_ARW = {Đ:'→', ĐN:'↘', N:'↓', TN:'↙', T:'←', TB:'↖', B:'↑', ĐB:'↗'};
+const V18_DIR_FULL = {Đ:'Đông', ĐN:'Đông Nam', N:'Nam', TN:'Tây Nam', T:'Tây', TB:'Tây Bắc', B:'Bắc', ĐB:'Đông Bắc'};
+const V18C = {
+  on: true,
+  head: -Math.PI / 2,
+  px: null, py: null,
+  lastDraw: 0,
+  lastKey: '',
+  vis: false,
+  near: [],
+  best: null,
+  seen: null,
+  seenId: '',
+  seenSaveT: 0,
+  el: null,
+  cv: null,
+  ring: null,
+  updates: 0
+};
+function v18WrapPi(a){
+  while(a > Math.PI) a -= Math.PI * 2;
+  while(a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+function v18Dir8(rad){
+  const i = ((Math.round(rad / (Math.PI / 4)) % 8) + 8) % 8;
+  return V18_DIRS[i];
+}
+function v18PlayerPos(){
+  if(typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible) return null;
+  if(typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof v46Pos === 'function') return v46Pos(PLAYER);
+  return [PLAYER.x, PLAYER.y];
+}
+function v18PoiSeenMap(){
+  const id = (typeof PROF !== 'undefined' && PROF && PROF.id) ? String(PROF.id) : 'guest';
+  if(V18C.seen && V18C.seenId === id) return V18C.seen;
+  let m = {};
+  try { m = JSON.parse(localStorage.getItem('truong-v18-poi-' + id) || '{}') || {}; } catch(e){ m = {}; }
+  V18C.seen = m;
+  V18C.seenId = id;
+  return m;
+}
+function v18PoiIsVisited(p){
+  if(!p) return false;
+  if(p.secKey){
+    return !!(typeof PROF !== 'undefined' && PROF && PROF.v78r && PROF.v78r.sec && PROF.v78r.sec[p.secKey]);
+  }
+  if(typeof PROF !== 'undefined' && PROF){
+    if(PROF.poi && PROF.poi[p.k]) return true;
+    if(PROF.v70e && PROF.v70e.pl && PROF.v70e.pl[p.k]) return true;
+  }
+  return !!v18PoiSeenMap()[p.k];
+}
+function v18PoiMarkVisited(p){
+  if(!p || p.secKey || !p.k) return false;
+  const m = v18PoiSeenMap();
+  if(m[p.k]) return false;
+  m[p.k] = 1;
+  const now = performance.now();
+  if(now - V18C.seenSaveT > 400){
+    V18C.seenSaveT = now;
+    try { localStorage.setItem('truong-v18-poi-' + V18C.seenId, JSON.stringify(m)); } catch(e){}
+  }
+  return true;
+}
+function v18PoiList(){
+  const out = [], seen = new Set();
+  const base = typeof mapPlaces === 'function' ? mapPlaces() : [];
+  for(let i = 0; i < base.length; i++){
+    const p = base[i];
+    if(!p || p.small || p.x == null || p.y == null || !p.name) continue;
+    const k = p.k || p.name;
+    if(seen.has(k)) continue;
+    seen.add(k);
+    out.push({k, name:String(p.name).trim(), ic:p.ic || '📍', x:p.x, y:p.y, door:p.door || null});
+  }
+  if(typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof V78R_SEC === 'object' && typeof v46Gate === 'function'){
+    const G = v46Gate();
+    Object.keys(V78R_SEC).forEach(sk => {
+      const S = V78R_SEC[sk];
+      if(!S) return;
+      const k = 'sec_' + sk;
+      if(seen.has(k)) return;
+      seen.add(k);
+      out.push({k, secKey:sk, name:S.n, ic:S.ic || '🗝️', x:G[0] + S.dx, y:G[1] + S.dy});
+    });
+  }
+  return out;
+}
+function v18CompassVisible(){
+  if(!V18C.on) return false;
+  if(typeof stage === 'undefined' || !stage || stage.classList.contains('nomini')) return false;
+  if(typeof SETTINGS !== 'undefined' && SETTINGS && !SETTINGS.minimap) return false;
+  if(typeof openModal !== 'undefined' && openModal) return false;
+  if(typeof V32 !== 'undefined' && (V32.menuOpen || V32.mapOpen)) return false;
+  const b = document.body;
+  if(!b || b.classList.contains('v51pOn') || b.classList.contains('v53cOn')) return false;
+  if(document.querySelector('.app.immersive')) return false;
+  const dlgs = document.querySelectorAll('.modal:not([hidden]), [role="dialog"]:not([hidden]), #v70ePanel:not([hidden]), #v78sMap:not([hidden]), #v78lOv:not([hidden]), #v70sDlg:not([hidden]), #v78rPanel:not([hidden]), #v62kDlg:not([hidden]), #v78sCard:not([hidden]), #v70sCard:not([hidden])');
+  for(let i = 0; i < dlgs.length; i++){
+    const d = dlgs[i];
+    if(d.id === 'v18Compass') continue;
+    const s = getComputedStyle(d);
+    if(s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0 && d.offsetWidth > 0 && d.offsetHeight > 0) return false;
+  }
+  if(typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible) return false;
+  const mc = typeof miniCv !== 'undefined' ? miniCv : $('#miniCv');
+  if(!mc) return false;
+  const r = mc.getBoundingClientRect();
+  return r.width > 0 && r.height > 0;
+}
+function v18CompassScan(){
+  const pos = v18PlayerPos();
+  if(!pos){ V18C.near = []; V18C.best = null; return null; }
+  const px = pos[0], py = pos[1];
+  if(V18C.px != null){
+    const dx = px - V18C.px, dy = py - V18C.py;
+    if(dx * dx + dy * dy > 4) V18C.head = Math.atan2(dy, dx);
+  } else if(typeof PLAYER !== 'undefined' && PLAYER){
+    V18C.head = (PLAYER.dir || 1) < 0 ? Math.PI : 0;
+  }
+  V18C.px = px;
+  V18C.py = py;
+  const all = v18PoiList(), near = [], undisc = [];
+  for(let i = 0; i < all.length; i++){
+    const p = all[i], d = Math.hypot(p.x - px, p.y - py);
+    if(d > V18_COMP_R) continue;
+    if(d <= V18_COMP_VISIT_R) v18PoiMarkVisited(p);
+    const vis = v18PoiIsVisited(p);
+    const ang = Math.atan2(p.y - py, p.x - px);
+    const item = {k:p.k, secKey:p.secKey || '', name:p.name, ic:p.ic, x:p.x, y:p.y, door:p.door || null, d, ang, dir:v18Dir8(ang), visited:vis};
+    near.push(item);
+    if(!vis) undisc.push(item);
+  }
+  near.sort((a, b) => a.d - b.d);
+  undisc.sort((a, b) => a.d - b.d);
+  V18C.near = near;
+  V18C.undisc = undisc;
+  V18C.best = undisc[0] || near[0] || null;
+  return pos;
+}
+function v18CompassDrawStrip(){
+  const cv = V18C.cv, el = V18C.el;
+  if(!cv || !el) return;
+  const Wc = el.clientWidth || 256, Hc = el.clientHeight || 44;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if(cv.width !== Math.round(Wc * dpr) || cv.height !== Math.round(Hc * dpr)){
+    cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr);
+  }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, Wc, Hc);
+
+  const head = V18C.head, best = V18C.best, undisc = V18C.undisc || [];
+  const headDir = v18Dir8(head);
+  const padX = 14, span = Wc / 2 - padX, midX = Wc / 2;
+
+  // top band: 8-direction tape + POI markers along bearing relative to player heading
+  g.strokeStyle = 'rgba(255,210,63,0.22)';
+  g.lineWidth = 1;
+  g.beginPath(); g.moveTo(10, 21); g.lineTo(Wc - 10, 21); g.stroke();
+
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for(let k = 0; k < 8; k++){
+    const a = k * (Math.PI / 4);
+    const rel = v18WrapPi(a - head);
+    const x = midX + (rel / Math.PI) * span;
+    const lbl = V18_DIRS[k];
+    const active = Math.abs(rel) < Math.PI / 8;
+    const isNorth = lbl === 'B';
+    g.strokeStyle = active ? '#ffd23f' : 'rgba(255,255,255,0.28)';
+    g.beginPath(); g.moveTo(x, 17); g.lineTo(x, 21); g.stroke();
+    g.font = (active ? '800 11px' : '700 10px') + ' Nunito, sans-serif';
+    g.fillStyle = isNorth ? '#ff7b72' : (active ? '#ffd23f' : 'rgba(232,238,255,0.78)');
+    g.fillText(lbl, x, 10);
+  }
+
+  // center heading indicator caret
+  g.fillStyle = '#ffd23f';
+  g.beginPath(); g.moveTo(midX, 20); g.lineTo(midX - 4, 15); g.lineTo(midX + 4, 15); g.closePath(); g.fill();
+
+  // undiscovered POI markers along the compass tape (up to 6 nearest)
+  const showPois = undisc.slice(0, 6);
+  for(let i = showPois.length - 1; i >= 0; i--){
+    const p = showPois[i];
+    const rel = v18WrapPi(p.ang - head);
+    const x = Math.max(12, Math.min(Wc - 12, midX + (rel / Math.PI) * span));
+    const isTop = i === 0;
+    if(isTop){
+      g.fillStyle = 'rgba(255,210,63,0.95)';
+      g.beginPath(); g.arc(x, 12, 8.5, 0, Math.PI * 2); g.fill();
+      g.font = '11px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      g.fillText(p.ic, x, 12.5);
+    } else {
+      g.fillStyle = 'rgba(38,198,218,0.88)';
+      g.beginPath(); g.arc(x, 17, 3.2, 0, Math.PI * 2); g.fill();
+    }
+  }
+
+  // bottom band: nearest POI icon + name + distance + direction
+  g.textBaseline = 'middle';
+  if(best){
+    const dm = Math.max(1, Math.round(best.d / 8));
+    const arw = V18_DIR_ARW[best.dir] || '•';
+    const tag = best.visited ? '✓' : (undisc.length > 1 ? `+${undisc.length}` : '★');
+    const dirTxt = `${best.dir}${arw}`;
+    g.textAlign = 'left';
+    g.font = '800 12px Nunito, sans-serif';
+    g.fillStyle = '#ffd23f';
+    g.fillText(dirTxt, 10, 33);
+
+    const rightTxt = `${dm}m · ${tag}`;
+    g.textAlign = 'right';
+    g.font = '700 12px Nunito, sans-serif';
+    g.fillStyle = best.visited ? '#9be7b4' : '#7ee7f7';
+    const rw = g.measureText(rightTxt).width;
+    g.fillText(rightTxt, Wc - 10, 33);
+
+    const nameMax = Math.max(40, Wc - 56 - rw);
+    let nm = `${best.ic} ${best.name}`;
+    g.textAlign = 'left';
+    g.font = '700 12.5px Nunito, sans-serif';
+    if(g.measureText(nm).width > nameMax){
+      while(nm.length > 4 && g.measureText(nm + '…').width > nameMax) nm = nm.slice(0, -1);
+      nm += '…';
+    }
+    g.fillStyle = '#f7f5ef';
+    g.fillText(nm, 44, 33);
+    el.setAttribute('aria-label', `La bàn hướng ${V18_DIR_FULL[headDir] || headDir}. POI gần nhất: ${best.name}, hướng ${V18_DIR_FULL[best.dir] || best.dir}, cách ${dm} mét.`);
+    el.dataset.dir = headDir;
+    el.dataset.poi = best.k;
+    el.dataset.dist = String(Math.round(best.d));
+    el.dataset.count = String(undisc.length);
+  } else {
+    g.textAlign = 'center';
+    g.font = '700 12px Nunito, sans-serif';
+    g.fillStyle = '#cfd8ff';
+    g.fillText(`🧭 Hướng ${V18_DIR_FULL[headDir] || headDir} · Quét ${V18_COMP_R}px`, midX, 33);
+    el.setAttribute('aria-label', `La bàn hướng ${V18_DIR_FULL[headDir] || headDir}. Không có POI trong ${V18_COMP_R} px.`);
+    el.dataset.dir = headDir;
+    el.dataset.poi = '';
+    el.dataset.dist = '';
+    el.dataset.count = '0';
+  }
+}
+function v18CompassDrawRing(){
+  const ring = V18C.ring, mc = $('#mini');
+  if(!ring || !mc || typeof stage === 'undefined' || !stage) return;
+  const sr = stage.getBoundingClientRect(), mr = mc.getBoundingClientRect();
+  if(!mr.width || !sr.width) return;
+  const pad = Math.max(4, Math.min(10, Math.floor(mr.top - sr.top), Math.floor(sr.right - mr.right)));
+  const size = Math.round(mr.width + pad * 2);
+  ring.style.left = Math.round(mr.left - sr.left - pad) + 'px';
+  ring.style.top = Math.round(mr.top - sr.top - pad) + 'px';
+  ring.style.width = size + 'px';
+  ring.style.height = size + 'px';
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if(ring.width !== Math.round(size * dpr) || ring.height !== Math.round(size * dpr)){
+    ring.width = Math.round(size * dpr); ring.height = Math.round(size * dpr);
+  }
+  const g = ring.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, size, size);
+
+  const cx = size / 2, cy = size / 2, R0 = mr.width / 2 + Math.max(2, pad * 0.45);
+  // 8 direction ticks on bezel
+  for(let k = 0; k < 8; k++){
+    const a = k * (Math.PI / 4), card = (k % 2 === 0);
+    const r1 = R0 - (card ? 3 : 2), r2 = R0 + (card ? 3 : 1.5);
+    g.strokeStyle = k === 6 ? '#ff7b72' : (card ? 'rgba(255,210,63,0.85)' : 'rgba(255,255,255,0.45)');
+    g.lineWidth = card ? 2 : 1.2;
+    g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.stroke();
+  }
+  // undiscovered POI markers on minimap perimeter
+  const undisc = V18C.undisc || [];
+  for(let i = Math.min(undisc.length - 1, 7); i >= 1; i--){
+    const p = undisc[i], x = cx + Math.cos(p.ang) * R0, y = cy + Math.sin(p.ang) * R0;
+    g.fillStyle = '#26c6da';
+    g.strokeStyle = '#0a0f22';
+    g.lineWidth = 1.5;
+    g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI * 2); g.fill(); g.stroke();
+  }
+  // golden compass needle for nearest POI
+  const best = V18C.best;
+  if(best){
+    const a = best.ang, tx = cx + Math.cos(a) * (R0 + 3), ty = cy + Math.sin(a) * (R0 + 3);
+    const bx = cx + Math.cos(a) * (R0 - 5), by = cy + Math.sin(a) * (R0 - 5);
+    const nx = -Math.sin(a) * 4.5, ny = Math.cos(a) * 4.5;
+    g.fillStyle = best.visited ? '#9be7b4' : '#ffd23f';
+    g.strokeStyle = '#0a0f22';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(tx, ty);
+    g.lineTo(bx + nx, by + ny);
+    g.lineTo(bx - nx, by - ny);
+    g.closePath();
+    g.fill();
+    g.stroke();
+  }
+}
+function v18CompassTick(force){
+  const now = performance.now();
+  if(!force && now - V18C.lastDraw < V18_COMP_MS - 8) return;
+  const vis = v18CompassVisible();
+  if(V18C.el) V18C.el.hidden = !vis;
+  if(V18C.ring) V18C.ring.hidden = !vis;
+  V18C.vis = vis;
+  if(!vis) return;
+  const pos = v18CompassScan();
+  if(!pos) return;
+  const best = V18C.best;
+  const key = `${Math.round(pos[0] / 4)},${Math.round(pos[1] / 4)},${Math.round(V18C.head * 20)},${best ? best.k + ':' + Math.round(best.d / 8) : ''},${(V18C.undisc || []).length},${window.innerWidth}x${window.innerHeight}`;
+  if(!force && key === V18C.lastKey) return;
+  V18C.lastKey = key;
+  V18C.lastDraw = now;
+  V18C.updates++;
+  v18CompassDrawStrip();
+  v18CompassDrawRing();
+}
+function v18CompassGo(){
+  const best = V18C.best;
+  if(!best){
+    try { toast('🧭 Chưa có điểm khám phá mới trong bán kính 2600px.'); } catch(e){}
+    return;
+  }
+  let tx = best.door ? best.door[0] : best.x, ty = best.door ? best.door[1] : best.y;
+  if(typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof v46ToOld === 'function'){
+    const o = v46ToOld(best.x, best.y); tx = o[0]; ty = o[1];
+  }
+  if(typeof v32Nav === 'function'){
+    v32Nav(tx, ty, best.name, false);
+    try { toast(`🧭 La bàn đang chỉ đường tới ${best.ic} ${best.name} (${Math.round(best.d / 8)}m)`); } catch(e){}
+  } else if(typeof setGuide === 'function'){
+    setGuide(tx, ty, best.name);
+  }
+}
+function v18CompassToggle(on){
+  V18C.on = on == null ? !V18C.on : !!on;
+  try { localStorage.setItem('truong-v18-compass', V18C.on ? '1' : '0'); } catch(e){}
+  const cb = $('#stCompass');
+  if(cb) cb.checked = V18C.on;
+  V18C.lastKey = '';
+  v18CompassTick(true);
+}
+function v18CompassInit(){
+  try {
+    const saved = localStorage.getItem('truong-v18-compass');
+    if(saved === '0') V18C.on = false;
+  } catch(e){}
+  if(!$('#v18CompCss')){
+    const st = document.createElement('style');
+    st.id = 'v18CompCss';
+    st.textContent =
+      '#v18Compass{position:absolute;z-index:4;top:48px;right:230px;width:262px;height:44px;min-width:44px;min-height:44px;padding:0;border:1.5px solid rgba(255,210,63,.58);border-radius:16px;background:rgba(10,15,34,.86);box-shadow:0 4px 14px rgba(0,0,0,.38);overflow:hidden;cursor:pointer;display:block}' +
+      '#v18Compass[hidden],#v18MiniRing[hidden]{display:none!important}' +
+      '#v18CompassCv{display:block;width:100%;height:100%;pointer-events:none}' +
+      '#v18MiniRing{position:absolute;z-index:5;pointer-events:none}' +
+      '#stage.v32idle #v18Compass,#stage.v32idle #v18MiniRing{opacity:.25;transition:opacity .8s}' +
+      '@media (max-width:1100px){body:not(.v32phone) #v18Compass{top:116px;right:172px}}' +
+      'body.v32phone #v18Compass{left:50%;right:auto;transform:translateX(-50%);width:256px;top:calc(var(--v32t, 6px) + 98px)}' +
+      '@media (orientation:landscape){body.v32phone #v18Compass{top:var(--v32t, 6px);width:256px}}' +
+      'body.v51pOn #v18Compass,body.v51pOn #v18MiniRing,body.v53cOn #v18Compass,body.v53cOn #v18MiniRing,.app.immersive #v18Compass,.app.immersive #v18MiniRing{display:none!important}';
+    document.head.appendChild(st);
+  }
+  if(typeof stage !== 'undefined' && stage){
+    if(!$('#v18Compass')){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'v18Compass';
+      b.hidden = true;
+      b.title = 'La bàn khám phá · Bấm để chỉ đường tới điểm gần nhất';
+      b.innerHTML = '<canvas id="v18CompassCv"></canvas>';
+      b.onclick = e => { e.stopPropagation(); v18CompassGo(); };
+      stage.appendChild(b);
+      V18C.el = b;
+      V18C.cv = $('#v18CompassCv');
+    }
+    if(!$('#v18MiniRing')){
+      const r = document.createElement('canvas');
+      r.id = 'v18MiniRing';
+      r.hidden = true;
+      stage.appendChild(r);
+      V18C.ring = r;
+    }
+  }
+  const sm = $('#stMini');
+  if(sm && !$('#stCompass')){
+    const row = document.createElement('label');
+    row.className = 'strow';
+    row.innerHTML = '<span>Chế độ khám phá (la bàn &amp; POI)</span><input type="checkbox" id="stCompass">';
+    sm.closest('.strow').after(row);
+    const cb = $('#stCompass');
+    cb.checked = V18C.on;
+    cb.onchange = () => v18CompassToggle(cb.checked);
+  }
+  if(typeof showModal === 'function'){
+    const sm0 = showModal;
+    showModal = function(){ const r = sm0.apply(this, arguments); try { v18CompassTick(true); } catch(e){} return r; };
+  }
+  if(typeof hideModal === 'function'){
+    const hm0 = hideModal;
+    hideModal = function(){ const r = hm0.apply(this, arguments); try { v18CompassTick(true); } catch(e){} return r; };
+  }
+  if(typeof applyDisplay === 'function'){
+    const ad0 = applyDisplay;
+    applyDisplay = function(){ const r = ad0.apply(this, arguments); try { v18CompassTick(true); } catch(e){} return r; };
+  }
+  ['v32Map', 'v32Menu', 'v78sMap', 'v78lOv', 'v70sDlg', 'v78rPanel', 'v62kDlg'].forEach(id => {
+    const el = $('#' + id);
+    if(el) new MutationObserver(() => v18CompassTick(true)).observe(el, {attributes:true, attributeFilter:['hidden']});
+  });
+  if(V18C.timer) clearInterval(V18C.timer);
+  V18C.timer = setInterval(() => v18CompassTick(false), V18_COMP_MS);
+  window.addEventListener('resize', () => { V18C.lastKey = ''; v18CompassTick(true); });
+  if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v18c = V18C;
 }
 // ---------- open world: walk anywhere and the world follows — north edge lifts you into the sky, the shore puts you on a boat ----------
 const OW = {prevY:null, cool:0};

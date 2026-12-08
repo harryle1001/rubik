@@ -62,7 +62,7 @@ function v32NavTick(){
   const N = V32.nav; if(!N || !GUIDE || !PLAYER || !PLAYER.visible) { $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; return; }
   const P = PLAYER, pts = GUIDE.pts; while(pts.length > 1 && Math.hypot(pts[0][0] - P.x, pts[0][1] - P.y) < 30) pts.shift();
   const dT = Math.hypot(N.x - P.x, N.y - P.y);
-  if(dT < 46){ const cb = N.onArrive; toast(`Đã tới ${N.name} 🎉`); blipSfx(1320); GUIDE = null; V32.nav = null; V32.walk = null; $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; if(cb) setTimeout(cb, 120); return; }
+  if(dT < 46){ const cb = N.onArrive; toast(`Đã tới ${N.name} 🎉`); blipSfx(1320); GUIDE = null; V32.nav = null; V32.walk = null; $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; try { if(typeof v18CompassTick === 'function') v18CompassTick(true); } catch(e){} if(cb) setTimeout(cb, 120); return; }
   // off the route by more than 3 cells: find the way again
   if(realT - N.t > 1.2 && pts.length && onLandBand(P.x, P.y)){ const a = pts[0], dseg = Math.hypot(a[0] - P.x, a[1] - P.y); if(dseg > 3*NAVG.C*4 && !V32.walk){ N.t = realT; GUIDE.pts = navFind(P.x, P.y, N.x, N.y); } }
   // instruction card
@@ -165,7 +165,7 @@ function v32Chips(){ const c = $('#v32Chips'); if(!c) return; const ic = {xuan:'
   c.innerHTML = ''; [[`${ic} ${SEASONS[season].name}`, 'season'], [WEATHERS[weather].name, 'season'], [`🕒 ${String(Math.floor(clock/60) % 24).padStart(2, '0')}:${String(Math.floor(clock % 60)).padStart(2, '0')} · ×${V25.mode === 'stop' ? '0' : V25.mode.slice(1)}`, 'time']].forEach(([t, k]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'v32chip'; b.textContent = t; b.onclick = () => v32Sub(k); c.appendChild(b); }); }
 function v32Sub(kind){ const titles = {games:'🎮 Mini game', events:'🎪 Sự kiện', time:'🕒 Thời gian', season:'🍂 Mùa & thời tiết', owner:'🛠️ Chủ game'}; $('#v32Back').hidden = false; $('#v32Title').textContent = titles[kind] || ''; v32Grid($('#v32Grid'), v32SubItems(kind)); }
 function v32Home(){ $('#v32Back').hidden = true; $('#v32Title').textContent = ''; v32Chips(); v32Grid($('#v32Grid'), v32Items()); }
-function v32MenuToggle(on){ const m = $('#v32Menu'); V32.menuOpen = on == null ? !V32.menuOpen : on; m.hidden = !V32.menuOpen; if(V32.menuOpen){ m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); requestAnimationFrame(v32Home); } }
+function v32MenuToggle(on){ const m = $('#v32Menu'); V32.menuOpen = on == null ? !V32.menuOpen : on; m.hidden = !V32.menuOpen; if(V32.menuOpen){ m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); requestAnimationFrame(v32Home); } try { if(typeof v18CompassTick === 'function') v18CompassTick(true); } catch(e){} }
 function v32MenuInit(){
   const m = document.createElement('div'); m.id = 'v32Menu'; m.hidden = true; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Menu');
   m.innerHTML = '<div class="v32mh"><button type="button" id="v32Back" hidden aria-label="Quay lại">←</button><img id="v32LogoImg" alt="The Rubik School"><button type="button" id="v32Close" aria-label="Đóng menu">✕</button></div><div id="v32Chips"></div><h3 id="v32Title"></h3><div id="v32Grid"></div>';
@@ -234,10 +234,10 @@ function mapList(q){ const box = $('#v32MapList'); box.textContent = ''; const g
   Object.keys(groups).forEach(cat => { const list = mapPlaces().filter(p => p.cat === cat && (!ql || p.name.toLowerCase().includes(ql))).map(p => [p, PLAYER ? Math.hypot(p.x - PLAYER.x, p.y - PLAYER.y) : 0]).sort((a, b) => a[1] - b[1]); if(!list.length) return;
     const h = document.createElement('h4'); h.textContent = groups[cat]; box.appendChild(h); list.forEach(([p, d]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${p.ic} ${p.name} · ${Math.round(d/8)}m`; b.onclick = () => { MAP.cx = p.x; MAP.cy = p.y; MAP.z = Math.max(MAP.z, .2); mapCard(p); box.hidden = true; }; box.appendChild(b); }); }); }
 function v32MapOpen(){
-  mapBake(); const m = $('#v32Map'); m.hidden = false; V32.mapOpen = true; const cv = $('#v32MapCv'); MAP.z = cv.clientWidth/W*2.2; if(PLAYER && PLAYER.visible){ MAP.cx = PLAYER.x; MAP.cy = PLAYER.y; } else { MAP.cx = W/2; MAP.cy = 300; }
+  mapBake(); const m = $('#v32Map'); m.hidden = false; V32.mapOpen = true; try { if(typeof v18CompassTick === 'function') v18CompassTick(true); } catch(e){} const cv = $('#v32MapCv'); MAP.z = cv.clientWidth/W*2.2; if(PLAYER && PLAYER.visible){ MAP.cx = PLAYER.x; MAP.cy = PLAYER.y; } else { MAP.cx = W/2; MAP.cy = 300; }
   $('#v32MapCard').hidden = true; $('#v32MapList').hidden = true; cancelAnimationFrame(MAP.raf); MAP.raf = requestAnimationFrame(mapDraw);
 }
-function v32MapClose(){ $('#v32Map').hidden = true; V32.mapOpen = false; cancelAnimationFrame(MAP.raf); }
+function v32MapClose(){ $('#v32Map').hidden = true; V32.mapOpen = false; cancelAnimationFrame(MAP.raf); try { if(typeof v18CompassTick === 'function') v18CompassTick(true); } catch(e){} }
 function v32MapInit(){
   const m = document.createElement('div'); m.id = 'v32Map'; m.hidden = true; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Bản đồ');
   m.innerHTML = '<canvas id="v32MapCv" aria-label="Bản đồ: kéo để di chuyển, chụm để phóng to, chạm một địa điểm"></canvas><div class="v32mtop"><input id="v32MapQ" placeholder="🔎 Tìm địa điểm…" autocomplete="off"><button type="button" id="v32MapListBtn">☰ Địa điểm</button><button type="button" id="v32MapClose" aria-label="Đóng bản đồ">✕</button></div><div id="v32MapList" hidden></div><button type="button" id="v32MapMe">📍 Vị trí của tôi</button><div id="v32MapCard" hidden><b></b><span></span><div class="row"><button type="button" class="primary" id="v32MapNav">🧭 Chỉ đường</button><button type="button" id="v32MapWalk">🚶 Tự đi tới</button></div></div>';
