@@ -229,7 +229,7 @@ const sig = list => { let h = 5381; const s = list.join('|'); for(let i = 0; i <
   }
   const chunkDeclList = [...allChunkExports].filter(n => !coreDeclared.has(n));
   // hàm của chunk ở core = "vỏ": *Init → không làm gì (v74lAfterChunk gọi lại sau khi nạp); hàm khác → nạp chunk rồi gọi thật
-  const stubHelper = chunkDeclList.length ? `function __v74lCS(c,n,t,a){(window.__v74lCSlog||(window.__v74lCSlog=[])).push(c+':'+n);if(/Init$|^(v45Lab|v45Rubik|v51aMagicHooks|v70eCss)$/.test(n)||typeof v74lStream!=='function')return;v74lStream(c).then(()=>{const f=eval(n);if(typeof f==='function'&&!f.__v74lStub)f.apply(t,a)})}\n` : '';
+  const stubHelper = chunkDeclList.length ? `function __v74lCS(c,n,t,a){(window.__v74lCSlog||(window.__v74lCSlog=[])).push(c+':'+n);if(/Init$|^(v45Lab|v45Rubik|v51aMagicHooks|v70eCss)$/.test(n)||typeof v74lStream!=='function')return;v74lStream(c).then(ok=>{if(!ok)return;const f=eval(n);if(typeof f==='function'&&!f.__v74lStub)f.apply(t,a)})}\n` : '';
   const chunkDecls = chunkDeclList.length ? stubHelper + `let ${chunkDeclList.map(n => chunkFnOf.has(n) ? `${n}=function(){return __v74lCS(${JSON.stringify(chunkFnOf.get(n))},${JSON.stringify(n)},this,arguments)}` : n).join(',')};\n` + chunkDeclList.filter(n => chunkFnOf.has(n)).map(n => `${n}.__v74lStub=1;`).join('') + '\n' : '';
   const varOnly = chunkDeclList.filter(n => chunkVarOf.has(n));
   if(varOnly.length) console.log('v74l: biến chunk (undefined tới khi nạp): ' + varOnly.map(n => chunkVarOf.get(n) + ':' + n).join(' '));

@@ -10,7 +10,7 @@ function v74lChunkReady(n){ const B = window.V61L_BUILD; return !!window.V61L_FI
 function v74lStream(n){
   if(v74lChunkReady(n)) return Promise.resolve(true);
   if(V74L.chunkP[n]) return V74L.chunkP[n];
-  if((n === 'cave' || n === 'v86data') && !v74lChunkReady('living')) return v74lStream('living').then(() => v74lStream(n));
+  if((n === 'cave' || n === 'v86data') && !v74lChunkReady('living')) return v74lStream('living').then(ok => ok ? v74lStream(n) : false);
   return (V74L.chunkP[n] = v61lAsset('chunk-' + n).then(() => {
     V74L.chunks[n] = true; V74L.stat.chunks.push(n); v74lAfterChunk(n); return true;
   }, e => { V74L.chunkP[n] = null; console.warn('v74l chunk ' + n, e); return false; }));
@@ -94,7 +94,7 @@ function v74lAfterChunk(n){
     try { if(!v74lChunkReady('v86data')){
       [['v86bMo', 'Đang tải sổ bạn bè…'], ['v86bMoCanh', 'Đang tải cảnh truyện…'], ['v86cMo', 'Đang tải công thức chế tạo…'], ['v86lMoLich', 'Đang tải lịch…']].forEach(([fn, m]) => {
         try { const orig = eval(fn); if(typeof orig === 'function' && !orig.__v74lStub){
-          const w = function(){ const a = arguments; if(v74lChunkReady('v86data')) return orig.apply(this, a); try { toast(m); } catch(e){} return v74lStream('v86data').then(() => orig.apply(this, a)); };
+          const w = function(){ const a = arguments; if(v74lChunkReady('v86data')) return orig.apply(this, a); try { toast(m); } catch(e){} return v74lStream('v86data').then(ok => ok ? orig.apply(this, a) : false); };
           eval(fn + ' = w');
         } } catch(e){}
       });
@@ -131,7 +131,7 @@ function v74lStreamSetup(){
     return function(){
       const args = arguments;
       if(msg) try { toast(msg); } catch(e){}
-      return v74lStream(chunk).then(() => { const fn = eval(fnName); return typeof fn === 'function' ? fn.apply(this, args) : undefined; });
+      return v74lStream(chunk).then(ok => { if(!ok) return false; const fn = eval(fnName); return typeof fn === 'function' ? fn.apply(this, args) : undefined; });
     };
   };
   if(L['chunk-mainland'] && !v74lChunkReady('mainland')){
@@ -147,14 +147,14 @@ function v74lStreamSetup(){
   if(L['chunk-books'] && !v74lChunkReady('books')){
     renderVnBooks = function(box, filter){
       try { const c = $('#libCount'); if(c) c.textContent = 'Đang tải tủ sách…'; } catch(e){}
-      return v74lStream('books').then(() => { if(box) box.innerHTML = ''; return renderVnBooks(box, filter); });
+      return v74lStream('books').then(ok => { if(!ok) return false; if(box) box.innerHTML = ''; return renderVnBooks(box, filter); });
     };
     openReader = function(id, meta){
       try { showModal('mReader'); $('#rdTitle').textContent = 'Đang tải sách…'; $('#rdText').textContent = ''; $('#rdAuthor').textContent = ''; } catch(e){}
-      return v74lStream('books').then(() => openReader(id, meta));
+      return v74lStream('books').then(ok => ok ? openReader(id, meta) : false);
     };
     openComic = wrap('openComic', 'books', 'Đang tải truyện tranh…');
-    loadTexts = () => v74lStream('books').then(() => loadTexts());
+    loadTexts = () => v74lStream('books').then(ok => ok ? loadTexts() : false);
     readerKey = () => false; comicKey = () => false;
     if(typeof renderLib === 'function'){ const rl0 = renderLib; renderLib = function(){ v74lStream('books'); return rl0.apply(this, arguments); }; }
   }
@@ -174,11 +174,11 @@ function v74lStreamSetup(){
     openArcade = function(id, mode){
       if((id === 'ski' || id === 'football' || id === 'tanks') && L['chunk-sports'] && !v74lChunkReady('sports')){
         try { toast('Đang tải trò chơi thể thao…'); } catch(e){}
-        return v74lStream('sports').then(() => openArcade(id, mode));
+        return v74lStream('sports').then(ok => ok ? openArcade(id, mode) : false);
       }
       if(!GAMES[id] && L['chunk-arcade'] && !v74lChunkReady('arcade')){
         try { toast('Đang tải mini game…'); } catch(e){}
-        return v74lStream('arcade').then(() => openArcade(id, mode));
+        return v74lStream('arcade').then(ok => ok ? openArcade(id, mode) : false);
       }
       return oa0.apply(this, arguments);
     };
@@ -193,7 +193,7 @@ function v74lStreamSetup(){
   if(L['chunk-story'] && !v74lChunkReady('story')){
     v70eClose = () => {};
     v70eOpen = wrap('v70eOpen', 'story', 'Đang tải lễ hội & thành tựu…');
-    v78sMap = function(){ return v74lStream('story').then(() => { v74lStream('levels'); return typeof v78sMap === 'function' ? v78sMap() : undefined; }); };
+    v78sMap = function(){ return v74lStream('story').then(ok => { if(!ok) return false; v74lStream('levels'); return typeof v78sMap === 'function' ? v78sMap() : undefined; }); };
     window.v78sMap = v78sMap;
   }
   if(L['chunk-planet'] && !v74lChunkReady('planet')){
@@ -229,7 +229,7 @@ function v74lStreamSetup(){
       openArcade = function(id, mode){
         if((id === 'v53sfish' || id === 'v53spir') && !v74lChunkReady('living')){
           try { toast('Đang tải câu cá biển…'); } catch(e){}
-          return v74lStream('living').then(() => openArcade(id, mode));
+          return v74lStream('living').then(ok => ok ? openArcade(id, mode) : false);
         }
         return oaf0.apply(this, arguments);
       };
