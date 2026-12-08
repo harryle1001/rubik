@@ -7,7 +7,7 @@ const V70F_DPR = [.85, 1.5, 2];               // trần mật độ điểm ản
 const V70F = {on:false, q:1, auto:true, fps:60, ema:16.7, last:0, slow:0, down:0, autoN:0, px:0, py:0, tr:null, trT:0, stat:{}};
 
 function v70fGuess(){ const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4, touch = typeof MOB === 'object' && MOB && MOB.touch;
-  if(mem <= 2 || cores <= 2) return 0; return touch || mem <= 4 ? 1 : 2; }
+  if(touch || mem <= 2 || cores <= 2) return 0; return mem <= 4 ? 1 : 2; }
 function v70fLoad(){ let s = {}; try { s = JSON.parse(localStorage.getItem(V70F_KEY) || '{}') || {}; } catch(e){}
   V70F.q = (s.q === 0 || s.q === 1 || s.q === 2) ? s.q : v70fGuess(); V70F.auto = s.auto !== false; }
 function v70fSave(){ try { localStorage.setItem(V70F_KEY, JSON.stringify({q:V70F.q, auto:V70F.auto})); } catch(e){} }
