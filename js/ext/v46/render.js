@@ -4,9 +4,10 @@ const V46SCHOOL = {rubik:1, chess:1, music:1, hall:1, rubikyard:1, office:1, att
 const V46O = {
   on: typeof location !== 'undefined' ? !/[?&]noocc/.test(location.search) : true,
   boxes: [],
+  cz: null,
   hooked: false,
-  frame: {tested:0, culled:0, boxes:0},
-  stat: {tested:0, culled:0, frames:0, boxes:0, lastCulled:0, lastTested:0}
+  frame: {tested:0, behind:0, culled:0, boxes:0},
+  stat: {tested:0, behind:0, culled:0, frames:0, boxes:0, lastCulled:0, lastBehind:0, lastTested:0}
 };
 function v46OccAdd(b){
   if(!b || b.x1 <= b.x0 || b.y1 <= b.y0) return;
@@ -16,15 +17,21 @@ function v46OccTest(x0, y0, x1, y1, y, pass, zoneId){
   if(!V46O.on) return false;
   V46O.frame.tested++; V46O.stat.tested++;
   const B = V46O.boxes;
+  let hitBehind = false;
   for(let i = 0; i < B.length; i++){
     const b = B[i];
     if(b.pass !== 1 && b.pass < pass) continue;
     if(b.pass === 2 && b.zone !== zoneId) continue;
-    if(y < b.y && x0 >= b.x0 && x1 <= b.x1 && y0 >= b.y0 && y1 <= b.y1){
-      V46O.frame.culled++; V46O.stat.culled++;
-      return true;
+    if(y < b.y && x1 > b.x0 && x0 < b.x1 && y1 > b.y0 && y0 < b.y1){
+      hitBehind = true;
+      if(x0 >= b.x0 && x1 <= b.x1 && y0 >= b.y0 && y1 <= b.y1){
+        V46O.frame.behind++; V46O.stat.behind++;
+        V46O.frame.culled++; V46O.stat.culled++;
+        return true;
+      }
     }
   }
+  if(hitBehind){ V46O.frame.behind++; V46O.stat.behind++; }
   return false;
 }
 function v46OccV52wBox(s){
@@ -44,6 +51,25 @@ function v46OccV52wBox(s){
   }
   return null;
 }
+function v46OccV65cBox(p){
+  if(!p) return null;
+  switch(p.k){
+    case 'tree':  return [p.x - 34, p.y - 62, p.x + 34, p.y + 10];
+    case 'pine':  return [p.x - 35, p.y - 98, p.x + 35, p.y + 9];
+    case 'old':   return [p.x - 74, p.y - 140, p.x + 74, p.y + 18];
+    case 'bush':  return [p.x - 18, p.y - 30, p.x + 18, p.y + 6];
+    case 'lamp':  return [p.x - 14, p.y - 62, p.x + 14, p.y + 6];
+    case 'bench': return [p.x - 38, p.y - 28, p.x + 38, p.y + 8];
+    case 'bed':   return [p.x - 38, p.y - 32, p.x + 38, p.y + 8];
+    case 'tent':  return [p.x - 24, p.y - 34, p.x + 24, p.y + 7];
+    case 'lant':  return [p.x - 14, p.y - 50, p.x + 14, p.y + 5];
+    case 'bam':   return [p.x - 19, p.y - 100, p.x + 19, p.y + 6];
+    case 'rock':  return p.i ? [p.x - 19, p.y - 34, p.x + 19, p.y + 7] : [p.x - 35, p.y - 64, p.x + 35, p.y + 10];
+    case 'hay':   return [p.x - 20, p.y - 28, p.x + 20, p.y + 6];
+    case 'scare': return [p.x - 19, p.y - 34, p.x + 19, p.y + 5];
+  }
+  return null;
+}
 function v46OccEnsureHooks(){
   if(V46O.hooked) return; V46O.hooked = true;
   if(typeof v52wDrawSp === 'function'){
@@ -56,11 +82,43 @@ function v46OccEnsureHooks(){
       return ds0.apply(this, arguments);
     };
   }
+  if(typeof v83fDraw === 'function'){
+    const fd0 = v83fDraw;
+    v83fDraw = function(g, t, lod){
+      const z = V46O.cz;
+      if(V46O.on && z && g === ctx && t && !t.nen && t.w > 0 && t.h > 0){
+        const hw = Math.max(t.w*.5 + 2, t.w*.5/1.61803 + 5), sb = t.bong ? Math.ceil(Math.max(2, t.w*.1)) + 2 : 2;
+        if(v46OccTest(t.x - hw + z.d[0], t.y - t.h - 2 + z.d[1], t.x + hw + z.d[0], t.y + sb + z.d[1], t.y + z.d[1], 2, z.id)) return;
+      }
+      return fd0.apply(this, arguments);
+    };
+  }
+  if(typeof v65bSprDraw === 'function'){
+    const bd0 = v65bSprDraw;
+    v65bSprDraw = function(s){
+      const z = V46O.cz;
+      if(V46O.on && z && s && !s.live && s.w > 0 && s.h > 0){
+        if(v46OccTest(s.x - 1 + z.d[0], s.y - 1 + z.d[1], s.x + s.w + 1 + z.d[0], s.y + s.h + 1 + z.d[1], s.base + z.d[1], 2, z.id)) return;
+      }
+      return bd0.apply(this, arguments);
+    };
+  }
+  if(typeof v65cDrawProp === 'function'){
+    const cd0 = v65cDrawProp;
+    v65cDrawProp = function(g, p){
+      const z = V46O.cz;
+      if(V46O.on && z && g === ctx && p){
+        const bb = v46OccV65cBox(p);
+        if(bb && v46OccTest(bb[0] + z.d[0], bb[1] + z.d[1], bb[2] + z.d[0], bb[3] + z.d[1], p.y + z.d[1], 2, z.id)) return;
+      }
+      return cd0.apply(this, arguments);
+    };
+  }
   if(typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) window.__v46o = V46O;
 }
 function v46OccBegin(VBn){
   v46OccEnsureHooks();
-  V46O.boxes.length = 0; V46O.frame.tested = 0; V46O.frame.culled = 0; V46O.frame.boxes = 0;
+  V46O.boxes.length = 0; V46O.frame.tested = 0; V46O.frame.behind = 0; V46O.frame.culled = 0; V46O.frame.boxes = 0;
   if(!V46O.on) return;
   // 1. Tháp Rubik 81, Trạm cứu hoả, Đồn cảnh sát (v53c)
   if(typeof V53C === 'object' && typeof V53C.occBoxes === 'function'){
@@ -107,6 +165,7 @@ function v46OccEnd(){
   V46O.stat.frames++;
   V46O.stat.boxes = V46O.frame.boxes;
   V46O.stat.lastTested = V46O.frame.tested;
+  V46O.stat.lastBehind = V46O.frame.behind;
   V46O.stat.lastCulled = V46O.frame.culled;
 }
 function v46TileStatics(){}
@@ -152,10 +211,13 @@ function v46ZoneContent(z, dt, withLife){
   if(inVB(ball.x, ball.y)) sp.push({y:ball.y, occ:[ball.x - 12, ball.y - 20, ball.x + 12, ball.y + 12], f:drawBall});
   if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
   sp.sort((p, q) => p.y - q.y);
-  sp.forEach(s => {
-    if(V46O.on && s.occ && v46OccTest(s.occ[0] + dx, s.occ[1] + dy, s.occ[2] + dx, s.occ[3] + dy, s.y + dy, 2, id)) return;
-    try { s.f(); } catch(e){}
-  });
+  V46O.cz = z;
+  try {
+    sp.forEach(s => {
+      if(V46O.on && s.occ && v46OccTest(s.occ[0] + dx, s.occ[1] + dy, s.occ[2] + dx, s.occ[3] + dy, s.y + dy, 2, id)) return;
+      try { s.f(); } catch(e){}
+    });
+  } finally { V46O.cz = null; }
 }
 // refresh the cached zones in turns: slow cadence when static, faster during concerts
 function v46ZoneCaches(){
