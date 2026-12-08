@@ -4,7 +4,7 @@ const V32 = {phone:false, idleT:0, walk:null, nav:null, navT:0, logo:null, joyFl
 const v32Phone = () => MOB.touch && Math.min(innerWidth, innerHeight) <= 900;
 // ---------- 6. logo (drawn once, reused as image) ----------
 function v32Logo(){
-  if(V32.logo) return V32.logo; const c = document.createElement('canvas'), W0 = 720, H0 = 260; c.width = W0; c.height = H0; const g = c.getContext('2d');
+  const c = document.createElement('canvas'), W0 = 720, H0 = 260; c.width = W0; c.height = H0; const g = c.getContext('2d');
   const col = ['#ef4b4b', '#ffd23f', '#3d7bff', '#2fbf71', '#f4f4f4', '#ff8a2b'];
   const cx = 130, cy = 140, s = 26, iso = (x, y, z) => [cx + (x - y)*s*.87, cy + (x + y)*s*.5 - z*s];
   const face = (pts, fill) => { g.fillStyle = fill; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); g.strokeStyle = '#0a0f22'; g.lineWidth = 3; g.stroke(); };
@@ -16,7 +16,7 @@ function v32Logo(){
   g.fillStyle = '#fff8e1'; g.fillRect(rx - 22, ry - 6, 44, 12); g.strokeRect(rx - 22, ry - 6, 44, 12); g.fillStyle = '#5d4037'; g.fillRect(rx - 4, ry - 4, 8, 10); g.fillStyle = '#0a0f22'; g.fillRect(rx - 1, ry - 58, 2, 26); g.fillStyle = '#ef4b4b'; g.fillRect(rx + 1, ry - 58, 16, 10);
   g.textBaseline = 'middle'; g.font = '46px Bungee, "Arial Black", sans-serif';
   [['THE RUBIK', 104], ['SCHOOL', 164]].forEach(([t, y], k) => { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillText(t, 262, y + 6); g.lineWidth = 9; g.strokeStyle = '#0a0f22'; g.strokeText(t, 256, y); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.fillStyle = k ? '#E8C27A' : '#F7F5EF'; g.fillText(t, 256, y); g.shadowColor = 'transparent'; });
-  V32.logoCv = c; V32.logo = c.toDataURL('image/png'); return V32.logo;
+  return c;
 }
 // ---------- 4. A* navigation on a walkable grid built once from the game's own movement rules ----------
 const NAVG = {C:24, x0:0, y0:-530, y1:1000, cols:0, rows:0, ok:null, g:null, f:null, from:null, heap:null, closed:null};
@@ -165,7 +165,7 @@ function v32Chips(){ const c = $('#v32Chips'); if(!c) return; const ic = {xuan:'
   c.innerHTML = ''; [[`${ic} ${SEASONS[season].name}`, 'season'], [WEATHERS[weather].name, 'season'], [`🕒 ${String(Math.floor(clock/60) % 24).padStart(2, '0')}:${String(Math.floor(clock % 60)).padStart(2, '0')} · ×${V25.mode === 'stop' ? '0' : V25.mode.slice(1)}`, 'time']].forEach(([t, k]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'v32chip'; b.textContent = t; b.onclick = () => v32Sub(k); c.appendChild(b); }); }
 function v32Sub(kind){ const titles = {games:'🎮 Mini game', events:'🎪 Sự kiện', time:'🕒 Thời gian', season:'🍂 Mùa & thời tiết', owner:'🛠️ Chủ game'}; $('#v32Back').hidden = false; $('#v32Title').textContent = titles[kind] || ''; v32Grid($('#v32Grid'), v32SubItems(kind)); }
 function v32Home(){ $('#v32Back').hidden = true; $('#v32Title').textContent = ''; v32Chips(); v32Grid($('#v32Grid'), v32Items()); }
-function v32MenuToggle(on){ const m = $('#v32Menu'); V32.menuOpen = on == null ? !V32.menuOpen : on; m.hidden = !V32.menuOpen; if(V32.menuOpen){ const li = $('#v32LogoImg'); if(li && !li.src) li.src = v32Logo(); m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); requestAnimationFrame(v32Home); } }
+function v32MenuToggle(on){ const m = $('#v32Menu'); V32.menuOpen = on == null ? !V32.menuOpen : on; m.hidden = !V32.menuOpen; if(V32.menuOpen){ m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); requestAnimationFrame(v32Home); } }
 function v32MenuInit(){
   const m = document.createElement('div'); m.id = 'v32Menu'; m.hidden = true; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Menu');
   m.innerHTML = '<div class="v32mh"><button type="button" id="v32Back" hidden aria-label="Quay lại">←</button><img id="v32LogoImg" alt="The Rubik School"><button type="button" id="v32Close" aria-label="Đóng menu">✕</button></div><div id="v32Chips"></div><h3 id="v32Title"></h3><div id="v32Grid"></div>';
@@ -302,19 +302,26 @@ function v32Tick(){
 }
 function v32Init(){
   V32.phone = v32Phone(); try { V32.joyFloat = !!JSON.parse(localStorage.getItem('truong-v32') || '{}').joyFloat; } catch(e){}
-  const setFav = () => {
-    let l = document.querySelector('link[rel="icon"]'); if(!l){ l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); }
-    const c = document.createElement('canvas'); c.width = c.height = 64;
-    if(V32.logoCv){ c.getContext('2d').drawImage(V32.logoCv, 0, 0, 260, 260, 0, 0, 64, 64); l.href = c.toDataURL(); }
-  };
   const applyLogo = () => {
-    const src = v32Logo();
-    const im = $('#v32LogoImg'); if(im) im.src = src;
-    document.querySelectorAll('.v32logo').forEach(i => { if(i.src !== src) i.src = src; });
-    setFav();
+    const logo = v32Logo();
+    logo.toBlob(blob => {
+      if(!blob) return;
+      V32.logo = URL.createObjectURL(blob);
+      document.querySelectorAll('#v32LogoImg, .v32logo').forEach(img => { img.src = V32.logo; });
+    });
+    const icon = document.createElement('canvas');
+    icon.width = icon.height = 64;
+    icon.getContext('2d').drawImage(logo, 0, 0, 260, 260, 0, 0, icon.width, icon.height);
+    icon.toBlob(blob => {
+      if(!blob) return;
+      let link = document.querySelector('link[rel="icon"]');
+      if(!link){ link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
+      link.href = URL.createObjectURL(blob);
+    });
   };
   const lg = $('#mLogin .mbox'); if(lg && !lg.querySelector('.v32logo')){ const im = document.createElement('img'); im.className = 'v32logo'; im.alt = 'The Rubik School'; lg.insertBefore(im, lg.firstChild); }
-  setTimeout(() => { try { applyLogo(); document.fonts && document.fonts.load('46px Bungee').then(() => { V32.logo = null; V32.logoCv = null; applyLogo(); }); } catch(e){} }, 120);
+  const font = document.fonts?.load('46px Bungee') || Promise.resolve();
+  font.then(applyLogo, applyLogo);
   v32Ui(); v32JoyInit(); v32TapInit(); v32MenuInit(); v32MapInit();
   const big = document.createElement('div'); big.id = 'v32Big'; stage.appendChild(big);
   openBigMap = v32MapOpen; setGuide = (x, y, name) => v32Nav(x, y, name, false);

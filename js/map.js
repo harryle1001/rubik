@@ -161,7 +161,7 @@ function drawPine(x, y, i){
 let groundCache = null, groundSeason = null;
 function buildGround(){
   const c = document.createElement('canvas'); c.width = W; c.height = 790;
-  const prev = ctx; ctx = c.getContext('2d');
+  const prev = ctx; ctx = c.getContext('2d', {willReadFrequently:true});
   const se = S();
   rect(se.grass, 0, 0, W, 790);
   ctx.fillStyle = se.grass2;
@@ -1065,7 +1065,7 @@ let northCache = null, northSeason = null;
 const BALLOONS = Array.from({length:5}, (_, i) => ({x:i*1100 + 200, y:-480 + (i%3)*120, v:8 + i*2, c:[['#ef4b4b','#ffd23f'],['#3d7bff','#f4f4f4'],['#2fbf71','#ff8a2b'],['#b06bff','#ffd23f'],['#ff6f91','#26c6da']][i]}));
 function buildNorth(){
   const c = document.createElement('canvas'); c.width = W; c.height = -NY;
-  const prev = ctx; ctx = c.getContext('2d'); ctx.translate(0, -NY);
+  const prev = ctx; ctx = c.getContext('2d', {willReadFrequently:true}); ctx.translate(0, -NY);
   const se = S(), dong = season === 'dong';
   rect(se.grass, 0, NY, W, -NY); ctx.fillStyle = se.grass2; for(let y=NY; y<0; y+=20) for(let x=((y - NY)/20)%2*20; x<2636; x+=40) ctx.fillRect(x, y, 20, 20);
   rect('#b9b2a3', 40, -64, 1540, 40); for(let x=40; x<1580; x+=32) rect('#aaa294', x, -64 + ((x/32)%2)*20, 16, 20);

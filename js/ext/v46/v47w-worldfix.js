@@ -5,26 +5,54 @@ const V47W_FEATHER = 55;   // school yard margin kept around buildings, faded ov
 const V47W_BIG = {sail:1, navy:1, pirate2:1, cargo:1, tour:1, fish:1};   // tàu lớn: chạy vòng quanh đảo ngoài khơi
 
 // ---------- 1. nền khu: bỏ màu cỏ cũ (để cỏ mới của đảo lộ ra) + bỏ dải đường cũ ở lề khu ----------
+const V47W_LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 function v47wPatch(z){
   const k = season + '|' + (groundCache ? 1 : 0) + (northCache ? 1 : 0); if(V47W.key !== k){ V47W.key = k; V47W.pc = {}; }
   let c = V47W.pc[z.id]; if(c) return c;
   const e = z.e, w = Math.ceil(e.x1 - e.x0), h = Math.ceil(e.y1 - e.y0); c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', {willReadFrequently:true});
-  const src = (cv, sy0, sy1, oy) => { if(!cv) return; const ya = Math.max(e.y0, sy0), yb = Math.min(e.y1, sy1), xa = Math.max(0, e.x0), xb = Math.min(W, e.x1); if(yb <= ya || xb <= xa) return; g.drawImage(cv, xa, ya - oy, xb - xa, yb - ya, xa - e.x0, ya - e.y0, xb - xa, yb - ya); };
+  const school = V46SCHOOL[z.id] && !!(R[z.id] && R[z.id].walls), o = z.o;   // v62f: khu không tường (điểm danh, sân bóng) không giữ dải gạch cũ ở lề
+  const ix0 = o.x - e.x0 - 1, ix1 = o.x + o.w - e.x0, iy0 = o.y - e.y0 - 1, iy1 = o.y + o.h - e.y0;
+  const pad = school ? V47W_FEATHER : 0;
+  const rx0 = Math.max(0, Math.floor(ix0 - pad) + (school ? 0 : 1)), rx1 = Math.min(w, Math.ceil(ix1 + pad));
+  const ry0 = Math.max(0, Math.floor(iy0 - pad) + (school ? 0 : 1)), ry1 = Math.min(h, Math.ceil(iy1 + pad));
+  const rw = rx1 - rx0, rh = ry1 - ry0;
+  if(rw <= 0 || rh <= 0){ V47W.pc[z.id] = c; return c; }
+  const wx0 = e.x0 + rx0, wx1 = e.x0 + rx1, wy0 = e.y0 + ry0, wy1 = e.y0 + ry1;
+  const src = (cv, sy0, sy1, oy) => { if(!cv) return; const ya = Math.max(wy0, sy0), yb = Math.min(wy1, sy1), xa = Math.max(0, wx0), xb = Math.min(W, wx1); if(yb <= ya || xb <= xa) return; g.drawImage(cv, xa, ya - oy, xb - xa, yb - ya, xa - e.x0, ya - e.y0, xb - xa, yb - ya); };
   src(groundCache, 0, 790, 0); src(northCache, NY, 0, NY);
   try {
     const se = S(), hx = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
-    const G = [hx(se.grass), hx(se.grass2)], school = V46SCHOOL[z.id] && !!(R[z.id] && R[z.id].walls), o = z.o;   // v62f: khu không tường (điểm danh, sân bóng) không giữ dải gạch cũ ở lề
-    const im = g.getImageData(0, 0, w, h), d = im.data, eq = (i, q) => d[i] === q[0] && d[i + 1] === q[1] && d[i + 2] === q[2];
-    // outside the real rect (the cut margin) only old world shows (roads, fences) → gone, except at the school (yards, doors)
-    const ix0 = o.x - e.x0 - 1, ix1 = o.x + o.w - e.x0, iy0 = o.y - e.y0 - 1, iy1 = o.y + o.h - e.y0;
-    for(let y = 0; y < h; y++){ const inY = y > iy0 && y < iy1;
-      for(let x = 0, i = y*w*4; x < w; x++, i += 4){ if(!d[i + 3]) continue;
-        if(eq(i, G[0]) || eq(i, G[1]) || (!school && !(inY && x > ix0 && x < ix1))){ d[i + 3] = 0; continue; }
-        // school yards: keep the old paving only close to the building and fade it out softly (no hard cut edges)
-        if(school){ const ox = x < ix0 ? ix0 - x : x > ix1 ? x - ix1 : 0, oy = y < iy0 ? iy0 - y : y > iy1 ? y - iy1 : 0, dd = Math.max(ox, oy);
-          if(dd > V47W_FEATHER) d[i + 3] = 0; else if(dd > 0) d[i + 3] = Math.round(d[i + 3]*(1 - dd/V47W_FEATHER)); } } }   // v62f: mờ dần ngay từ mép nhà (không còn dải gạch xám cứng)
-    g.putImageData(im, 0, 0);
+    const G0 = hx(se.grass), G1 = hx(se.grass2);
+    const im = g.getImageData(rx0, ry0, rw, rh);
+    if(V47W_LE){
+      const u = new Uint32Array(im.data.buffer);
+      const q0 = (G0[2] << 16) | (G0[1] << 8) | G0[0], q1 = (G1[2] << 16) | (G1[1] << 8) | G1[0];
+      const invF = school ? 1 / V47W_FEATHER : 0;
+      for(let y = 0; y < rh; y++){
+        const py = ry0 + y, row = y * rw, oy = py < iy0 ? iy0 - py : py > iy1 ? py - iy1 : 0;
+        for(let x = 0; x < rw; x++){
+          const i = row + x, p = u[i]; if(!(p >>> 24)) continue;
+          const rgb = p & 0x00ffffff;
+          if(rgb === q0 || rgb === q1){ u[i] = 0; continue; }
+          if(school){
+            const px = rx0 + x, ox = px < ix0 ? ix0 - px : px > ix1 ? px - ix1 : 0, dd = ox > oy ? ox : oy;
+            if(dd > V47W_FEATHER) u[i] = 0;
+            else if(dd > 0){ const a = Math.round((p >>> 24)*(1 - dd*invF)); u[i] = (a << 24) | rgb; }
+          }
+        }
+      }
+    } else {
+      const d = im.data, eq = (i, q) => d[i] === q[0] && d[i + 1] === q[1] && d[i + 2] === q[2];
+      for(let y = 0; y < rh; y++){
+        const py = ry0 + y, oy = py < iy0 ? iy0 - py : py > iy1 ? py - iy1 : 0;
+        for(let x = 0, i = y*rw*4; x < rw; x++, i += 4){ if(!d[i + 3]) continue;
+          if(eq(i, G0) || eq(i, G1)){ d[i + 3] = 0; continue; }
+          if(school){ const px = rx0 + x, ox = px < ix0 ? ix0 - px : px > ix1 ? px - ix1 : 0, dd = Math.max(ox, oy);
+            if(dd > V47W_FEATHER) d[i + 3] = 0; else if(dd > 0) d[i + 3] = Math.round(d[i + 3]*(1 - dd/V47W_FEATHER)); } }
+      }
+    }
+    g.putImageData(im, rx0, ry0);
   } catch(err){}
   V47W.pc[z.id] = c; return c;
 }
