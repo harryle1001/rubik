@@ -17,7 +17,7 @@ const V86N_BAC = [
   {bac:3, ten:'Nhà 2 tầng',     gia:2618, map:'nha-2-tang-t1.tmj', mota:'Nhà lớn 2 tầng có cầu thang, bàn chế tạo và góc nhà kính tầng 2.'}
 ];
 const V86N_KINH_GIA = 6854;
-const V86N = {on:true, guest:null, maps:{}, ts:null, tsImg:null, tsLoad:0, cur:null, raf:0, last:0, keys:{}, el:null, req:0, resting:false};
+const V86N = {on:true, guest:null, maps:{}, ts:null, tsImg:null, tsLoad:0, cur:null, raf:0, last:0, keys:{}, el:null, req:0, resting:false, hintUntil:0};
 
 function v86nEsc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -45,6 +45,11 @@ function v86nLuu(){
 function v86nBac(){ return Math.max(1, Math.min(3, v86nS().bac | 0)); }
 function v86nCoKinh(){ return !!(v86nS().kinh); }
 function v86nSfx(k){ try { if(typeof v78fSfx === 'function') v78fSfx(k || 'pop'); } catch(e){} }
+function v86nNoi(msg){
+  try { toast(msg); } catch(e){}
+  const h = document.getElementById('v86nHint');
+  if(h && V86N.cur){ h.textContent = msg; V86N.hintUntil = performance.now() + 2618; }
+}
 
 // ---------- Nạp & vẽ bản đồ Tiled (.tmj) dùng chung cho v86n & v86k ----------
 function v86nLoadTileset(){
@@ -136,7 +141,7 @@ function v86nNghiSuc(){
     const started = v86dNgu(false);
     if(started) v86nDong();
     else if(typeof PROF !== 'object' || !PROF){
-      try { toast('🛏️ Đăng nhập để ngủ qua đêm và lưu tiến trình nhé.'); } catch(e){}
+      v86nNoi('🛏️ Đăng nhập để ngủ qua đêm và lưu tiến trình nhé.');
     }
     return !!started;
   }
@@ -144,7 +149,7 @@ function v86nNghiSuc(){
   const max = typeof V86D_MAX === 'number' ? V86D_MAX : 178;
   const cur = typeof v86dSuc === 'function' ? v86dSuc() : max;
   if(cur >= max){
-    try { toast(`⚡ Sức lực đang đầy (${cur}/${max}) — từ 18:00 mới ngủ qua đêm được nhé.`); } catch(e){}
+    v86nNoi(`⚡ Sức lực đang đầy (${cur}/${max}) — từ 18:00 mới ngủ qua đêm được nhé.`);
     return false;
   }
   const b = v86nBac();
@@ -171,7 +176,7 @@ function v86nNghiSuc(){
     v86nLuu();
     v86nSfx('sparkle');
     const sau = typeof v86dSuc === 'function' ? v86dSuc() : Math.min(max, cur + gain);
-    try { toast(`🛏️ Nghỉ ngơi ở ${V86N_BAC[b - 1].ten}: +${gain} sức (${sau}/${max})!`); } catch(e){}
+    v86nNoi(`🛏️ Nghỉ ngơi ở ${V86N_BAC[b - 1].ten}: +${gain} sức (${sau}/${max})!`);
     try { window.dispatchEvent(new CustomEvent('v86:nghi', {detail:{bac:b, gain, suc:sau}})); } catch(e){}
     if(fade){
       fade.classList.remove('on');
@@ -349,7 +354,7 @@ function v86nCss(){
   st.id = 'v86nCss';
   st.textContent = `
 .v86n-ov{position:fixed;inset:0;z-index:206;background:rgba(16,12,8,.72);display:flex;align-items:center;justify-content:center;padding:10px}
-.v86n-ov.v86n-top{z-index:212}
+.v86n-ov.v86n-top,body:has(#v86nModal) #v85kM.on,body:has(#v86nModal) #v86dThung,body:has(#v86nModal) #v86cModal{z-index:212}
 .v86n-card{background:linear-gradient(180deg,#fff9ea,#f6e6c3);color:#3b2a1a;border:3px solid #6b4a2a;box-shadow:inset 0 0 0 2px #dfb97a,0 14px 36px rgba(0,0,0,.55);border-radius:16px;padding:16px;width:min(96vw,760px);max-height:92dvh;overflow:auto;font:700 16px/1.618 Nunito,system-ui,sans-serif;box-sizing:border-box}
 .v86n-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .v86n-top .v86n-hd{flex-wrap:nowrap;align-items:flex-start}
@@ -441,12 +446,15 @@ function v86nThucHienDiem(d){
   }
   if(d.loai === 'bep'){
     V86N.keys = {};
-    if(typeof v85kMo === 'function') v85kMo('home');
-    else try { toast('🍳 Bếp sẵn sàng!'); } catch(e){}
+    if(typeof PROF !== 'object' || !PROF){ v86nNoi('🍳 Đăng nhập để nấu ăn tại bếp nhé.'); return; }
+    if(typeof v85kMoBep === 'function') v85kMoBep('home');
+    else if(typeof v85kMo === 'function') v85kMo('home');
+    else v86nNoi('🍳 Bếp sẵn sàng!');
     return;
   }
   if(d.loai === 'thung'){
     V86N.keys = {};
+    if(typeof PROF !== 'object' || !PROF){ v86nNoi('📦 Đăng nhập để dùng thùng bán nông sản nhé.'); return; }
     if(typeof v86dThung === 'function') v86dThung();
     return;
   }
@@ -473,12 +481,16 @@ function v86nDong(){
   V86N.cur = null;
   V86N.keys = {};
   V86N.resting = false;
+  V86N.hintUntil = 0;
   if(V86N.el){ V86N.el.remove(); V86N.el = null; }
 }
 
 async function v86nVao(mapFile, fromFile){
   v86nCss();
   const req = ++V86N.req;
+  cancelAnimationFrame(V86N.raf);
+  V86N.raf = 0;
+  V86N.hintUntil = 0;
   const b = v86nBac();
   const file = mapFile || V86N_BAC[b - 1].map;
   let m;
@@ -566,7 +578,7 @@ async function v86nVao(mapFile, fromFile){
     c.near = v86nNearDiem(c);
     const lbl = v86nDiemLabel(c.near);
     if(actBtn){ actBtn.disabled = !c.near || V86N.resting; actBtn.textContent = c.near ? 'E · ' + lbl : 'E · Tương tác'; }
-    if(hintEl) hintEl.textContent = c.near ? lbl : 'Đi tới giường, bếp, thùng, cầu thang hoặc cửa ra';
+    if(hintEl && !(V86N.hintUntil > now)) hintEl.textContent = c.near ? lbl : 'Đi tới giường, bếp, thùng, cầu thang hoặc cửa ra';
 
     g.setTransform(2, 0, 0, 2, 0, 0);
     g.imageSmoothingEnabled = false;
@@ -624,9 +636,12 @@ function v86nDiem(){
 }
 
 function v86nCoModalCon(){
+  const man = document.getElementById('v86dMan');
+  const kM = document.getElementById('v85kM');
   return !!(document.getElementById('v86nUpModal') || document.getElementById('v86nKinhModal')
-    || document.getElementById('v86dThung') || document.getElementById('v86dMan')
-    || document.getElementById('v86cModal') || document.querySelector('.v85k-ov, #mCook'));
+    || document.getElementById('v86dThung') || (man && man.classList.contains('mo'))
+    || document.getElementById('v86cModal') || (kM && kM.classList.contains('on'))
+    || document.querySelector('.v85k-ov, #mCook'));
 }
 function v86nKey(e, down){
   if(!V86N.cur) return;
