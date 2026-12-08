@@ -136,13 +136,51 @@ function v39Hooks(){
   v35Chips = function(){};
 }
 
-// ---------- mentor: a small card on the left that folds into an avatar bubble ----------
+// ---------- mentor: a small card on the left that auto-hides cleanly without empty .mini box ----------
 function v39Mentor(){
-  const m = $('#mentor'); if(!m) return; m.classList.add('v39m'); if(!m.querySelector('.v39x')){ const x = document.createElement('button'); x.type = 'button'; x.className = 'v39x'; x.setAttribute('aria-label', 'Đóng lời dạy'); x.textContent = '✕'; m.appendChild(x); x.addEventListener('click', e => { e.stopPropagation(); m.hidden = true; m.classList.remove('mini'); }); }
-  const setMini = on => { m.classList.toggle('mini', on); if(!m.hidden && typeof v75uPlace === 'function') v75uPlace('mentor', true); };
-  m.addEventListener('click', e => { if(m.classList.contains('mini')){ e.stopImmediatePropagation(); e.preventDefault(); setMini(false); clearTimeout(V39.mT); V39.mT = setTimeout(() => setMini(true), 6000); } }, true);
-  new MutationObserver(() => { if(!m.hidden){ setMini(false); clearTimeout(V39.mT); V39.mT = setTimeout(() => setMini(true), 6000); } }).observe(m, {attributes:true, attributeFilter:['hidden']});
-  const sayOld = mentorSay; mentorSay = function(){ const r = sayOld.apply(this, arguments); clearTimeout(MENT.hideT); MENT.hideT = setTimeout(() => { m.hidden = true; }, 40000); return r; };
+  const m = $('#mentor'); if(!m) return; m.classList.add('v39m');
+  if(!document.getElementById('v39MentorFixCss')){
+    const st = document.createElement('style'); st.id = 'v39MentorFixCss';
+    st.textContent = '#mentor.v39m.mini .mtx,#mentor.v39m.mini .v39x{display:none!important}' +
+      '#mentor.v39m.mini canvas{margin:0 auto!important;display:block!important}' +
+      '#mentor.v39m .mtx{-webkit-line-clamp:3!important}' +
+      'body:has(#v78fOnb:not([hidden]),#v78sCard:not([hidden]),#v70sCard:not([hidden]),#v70sDlg:not([hidden]),#v70sBook:not([hidden]),#v78sMap:not([hidden]),#v78lOv:not([hidden]),#v32Map:not([hidden]),#v32Menu:not([hidden]),#v70ePanel:not([hidden]),.modal:not([hidden])) #mentor.mentor{display:none!important}';
+    document.head.appendChild(st);
+  }
+  if(!m.querySelector('.v39x')){ const x = document.createElement('button'); x.type = 'button'; x.className = 'v39x'; x.setAttribute('aria-label', 'Đóng lời dạy'); x.textContent = '✕'; m.appendChild(x); x.addEventListener('click', e => { e.stopPropagation(); clearTimeout(V39.mT); m.hidden = true; m.classList.remove('mini'); }); }
+  const hasText = () => !!((($('#mtName') && $('#mtName').textContent) || '').trim() || (($('#mtLine') && $('#mtLine').textContent) || '').trim());
+  const placeClean = () => {
+    try {
+      if(typeof V75U === 'object' && V75U.S && V75U.S.lay){
+        const pm = V75U.S.lay.phone && V75U.S.lay.phone.mentor;
+        if(pm && ((pm.fy < 0.25 && (!pm.fw || pm.fw <= 230)) || pm.fy > 0.77)){ pm.fx = 0.08; pm.fy = 0.765; pm.fw = 314; pm.fh = 88; }
+        const lm = V75U.S.lay.land && V75U.S.lay.land.mentor;
+        if(lm && lm.fw && lm.fw < 240){ lm.fx = 0.5; lm.fy = 0.92; lm.fw = 300; lm.fh = 78; }
+        const dm = V75U.S.lay.desk && V75U.S.lay.desk.mentor;
+        if(dm && ((dm.fw && dm.fw < 280) || (dm.fh && dm.fh < 72))){ dm.fw = 320; dm.fh = 84; }
+      }
+      if(!m.hidden && typeof v75uPlace === 'function') v75uPlace('mentor', true);
+    } catch(e){}
+  };
+  const hideClean = () => { clearTimeout(V39.mT); clearTimeout(MENT.hideT); m.hidden = true; m.classList.remove('mini'); };
+  const scheduleHide = () => { clearTimeout(V39.mT); clearTimeout(MENT.hideT); V39.mT = MENT.hideT = setTimeout(hideClean, 9500); };
+  m.addEventListener('click', e => { if(m.classList.contains('mini')){ e.stopImmediatePropagation(); e.preventDefault(); m.classList.remove('mini'); placeClean(); scheduleHide(); } }, true);
+  new MutationObserver(() => {
+    if(m.hidden) return;
+    if(!hasText() || (m.classList.contains('mini') && !document.body.classList.contains('v32phone'))){ hideClean(); return; }
+    if(typeof v78fUiBusy === 'function' && v78fUiBusy('mentor')){ hideClean(); return; }
+    if(!m.classList.contains('mini')) placeClean();
+  }).observe(m, {attributes:true, attributeFilter:['hidden', 'class']});
+  const sayOld = mentorSay;
+  mentorSay = function(){
+    if(typeof v78fUiBusy === 'function' && v78fUiBusy('mentor')) return;
+    const r = sayOld.apply(this, arguments);
+    m.classList.remove('mini');
+    if(!hasText()){ hideClean(); return r; }
+    placeClean();
+    scheduleHide();
+    return r;
+  };
 }
 
 // ---------- sound files (CC0) through Web Audio ----------
