@@ -5,10 +5,10 @@ const V47W_FEATHER = 55;   // school yard margin kept around buildings, faded ov
 const V47W_BIG = {sail:1, navy:1, pirate2:1, cargo:1, tour:1, fish:1};   // tàu lớn: chạy vòng quanh đảo ngoài khơi
 
 // ---------- 1. nền khu: bỏ màu cỏ cũ (để cỏ mới của đảo lộ ra) + bỏ dải đường cũ ở lề khu ----------
-function v47wPatch(z){
+function* v47wPatchGen(z, rows){
   const k = season + '|' + (groundCache ? 1 : 0) + (northCache ? 1 : 0); if(V47W.key !== k){ V47W.key = k; V47W.pc = {}; }
   let c = V47W.pc[z.id]; if(c) return c;
-  const e = z.e, w = Math.ceil(e.x1 - e.x0), h = Math.ceil(e.y1 - e.y0); c = document.createElement('canvas'); c.width = w; c.height = h;
+  const e = z.e, w = Math.ceil(e.x1 - e.x0), h = Math.ceil(e.y1 - e.y0); c = document.createElement('canvas'); c.width = w; c.height = h; c._rf = 1;
   const g = c.getContext('2d', {willReadFrequently:true});
   const school = V46SCHOOL[z.id] && !!(R[z.id] && R[z.id].walls), o = z.o;   // v62f: khu không tường (điểm danh, sân bóng) không giữ dải gạch cũ ở lề
   const ix0 = o.x - e.x0 - 1, ix1 = o.x + o.w - e.x0, iy0 = o.y - e.y0 - 1, iy1 = o.y + o.h - e.y0;
@@ -20,23 +20,33 @@ function v47wPatch(z){
     const wx0 = e.x0 + rx0, wx1 = e.x0 + rx1, wy0 = e.y0 + ry0, wy1 = e.y0 + ry1;
     const src = (cv, sy0, sy1, oy) => { if(!cv) return; const ya = Math.max(wy0, sy0), yb = Math.min(wy1, sy1), xa = Math.max(0, wx0), xb = Math.min(W, wx1); if(yb <= ya || xb <= xa) return; g.drawImage(cv, xa, ya - oy, xb - xa, yb - ya, xa - e.x0, ya - e.y0, xb - xa, yb - ya); };
     src(groundCache, 0, 790, 0); src(northCache, NY, 0, NY);
+    if(rows && rows < rh) yield;
     try {
       const se = S(), hx = s => (0xff000000 | (parseInt(s.slice(5, 7), 16) << 16) | (parseInt(s.slice(3, 5), 16) << 8) | parseInt(s.slice(1, 3), 16)) >>> 0;
       const g0 = hx(se.grass), g1 = hx(se.grass2), im = g.getImageData(rx0, ry0, rw, rh), u = new Uint32Array(im.data.buffer), d = im.data;
-      for(let yy = 0; yy < rh; yy++){
-        const y = ry0 + yy, oy = !school ? 0 : y < iy0 ? iy0 - y : y > iy1 ? y - iy1 : 0, row = yy*rw;
-        for(let xx = 0; xx < rw; xx++){
-          const x = rx0 + xx, p = row + xx, px = u[p]; if((px & 0xff000000) === 0) continue;
-          const rgb = (px | 0xff000000) >>> 0;
-          if(rgb === g0 || rgb === g1 || (!school && !(y > iy0 && y < iy1 && x > ix0 && x < ix1))){ u[p] = 0; continue; }
-          if(school){ const ox = x < ix0 ? ix0 - x : x > ix1 ? x - ix1 : 0, dd = ox > oy ? ox : oy;
-            if(dd > V47W_FEATHER) u[p] = 0; else if(dd > 0) d[p*4 + 3] = Math.round(d[p*4 + 3]*(1 - dd/V47W_FEATHER)); }
+      const step = rows && rows > 0 ? rows : rh;
+      if(rows && rows < rh) yield;
+      for(let yStart = 0; yStart < rh; yStart += step){
+        const yEnd = Math.min(rh, yStart + step);
+        for(let yy = yStart; yy < yEnd; yy++){
+          const y = ry0 + yy, oy = !school ? 0 : y < iy0 ? iy0 - y : y > iy1 ? y - iy1 : 0, row = yy*rw;
+          for(let xx = 0; xx < rw; xx++){
+            const x = rx0 + xx, p = row + xx, px = u[p]; if((px & 0xff000000) === 0) continue;
+            const rgb = (px | 0xff000000) >>> 0;
+            if(rgb === g0 || rgb === g1 || (!school && !(y > iy0 && y < iy1 && x > ix0 && x < ix1))){ u[p] = 0; continue; }
+            if(school){ const ox = x < ix0 ? ix0 - x : x > ix1 ? x - ix1 : 0, dd = ox > oy ? ox : oy;
+              if(dd > V47W_FEATHER) u[p] = 0; else if(dd > 0) d[p*4 + 3] = Math.round(d[p*4 + 3]*(1 - dd/V47W_FEATHER)); }
+          }
         }
+        if(yEnd < rh) yield;
       }
       g.putImageData(im, rx0, ry0);
     } catch(err){}
   }
   V47W.pc[z.id] = c; return c;
+}
+function v47wPatch(z){
+  const it = v47wPatchGen(z, 0); let r; do { r = it.next(); } while(!r.done); return r.value;
 }
 
 // ---------- 2. phố nhà & cửa hàng người chơi: nhà rút gọn khi nhìn xa, quầy hàng + người đi lại ----------

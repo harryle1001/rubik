@@ -45,7 +45,8 @@ function v46ZoneContent(z, dt, withLife){
 }
 // refresh the cached zones in turns: close up ~8×/s, far away ~1×/s
 function v46ZoneCaches(){
-  const list = V46.seen, near = cam.z >= .8, age = near ? .12 : .9; let n = near ? 2 : 1;
+  if((typeof V61F === 'object' && V61F.job) || (typeof V80A === 'object' && V80A.spent > 0)) return;
+  const list = V46.seen, near = cam.z >= .8, age = near ? .5 : 1.5; let n = 1;
   list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => { if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); } });
 }
 function v46ZonePass(z, VBn, dt){

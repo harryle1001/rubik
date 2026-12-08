@@ -8,7 +8,7 @@ const V78WD_TS = 'assets/cc0/tiny-swords/Deco/';
 const v78wdRnd = (s => () => (s = (s*16807) % 2147483647) / 2147483647);
 function v78wdImg(){
   if(V78WD.tsN) return; V78WD.tsN = 1;
-  ['01', '02', '03'].forEach(k => { const im = new Image(); im.onload = () => { V78WD.ts[k] = im; if(++V78WD.tsN === 4) v78wdRebake(); }; im.src = V78WD_TS + k + '.png'; });
+  ['01', '02', '03'].forEach(k => { const im = new Image(); im.decoding = 'async'; im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { V78WD.ts[k] = im; if(++V78WD.tsN === 4) v78wdRebake(); }); }; im.src = V78WD_TS + k + '.png'; });
 }
 function v78wdRebake(){ try { V46T.L0.clear(); V46T.L1.clear(); } catch(e){} }
 function v78wdRoad(x, y, m){
@@ -65,7 +65,7 @@ function v78wdBuild(){
   return out;
 }
 // ---------- vẽ từng món ----------
-function v78wdN(g, sx, sy, sw, sh, x, y, s){ const im = typeof V64S === 'object' && V64S.img && V64S.img.N; if(!im || !im.complete) return false; g.drawImage(im, sx, sy, sw, sh, Math.round(x), Math.round(y), sw*s, sh*s); return true; }
+function v78wdN(g, sx, sy, sw, sh, x, y, s){ const im = typeof V64S === 'object' && (typeof v64sSrc === 'function' ? v64sSrc(g, 'N') : (V64S.img && V64S.img.N)); if(!im || (im.complete === false)) return false; g.drawImage(im, sx, sy, sw, sh, Math.round(x), Math.round(y), sw*s, sh*s); return true; }
 function v78wdShadow(g, x, y, w){ g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(x, y, w, w*.32, 0, 0, Math.PI*2); g.fill(); }
 const V78WD_FRUIT = {xuan:0, ha:48, thu:144, dong:96};      // TilesetNature hàng dưới (3×3 ô): hồng · xanh · trắng tuyết · cam
 const V78WD_TUFT = [[0, 160], [16, 160], [32, 160], [48, 160], [64, 160], [80, 160], [112, 160], [128, 160]];

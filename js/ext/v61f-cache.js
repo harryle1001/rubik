@@ -3,12 +3,12 @@
 // NGAY TRONG MỘT KHUNG: nền cũ buildGround + buildNorth, ~40 miếng nền khu v47wPatch (getImageData), ảnh toàn cảnh 2048²
 // và 6 ô nền 1024² → một khung 1–2 giây. Giờ: vẫn vẽ cache cũ, dựng cache mới từng phần trong nền (≤ ~8 ms mỗi khung),
 // xong thì đổi một lần. Ảnh toàn cảnh bị xoá vì lý do khác (đổi mẫu nhà, sân bay…) cũng dựng lại từng dải như vậy.
-const V61F = {job:null, ovJob:null, bg:[], slack:22, skip:0, lastOv:null, budget:8, stat:{steps:0, jobs:0, ovJobs:0}};
+const V61F = {job:null, ovJob:null, bg:[], slack:22, skip:0, lastOv:null, budget:4, stat:{steps:0, jobs:0, ovJobs:0}};
 const V61F_STRIP = 700;    // 700 đơn vị thế giới = đúng 128 px ảnh toàn cảnh → ghép dải không lộ mép
 
 // ---------- các bước dựng ảnh toàn cảnh theo dải (dùng chung) ----------
 function* v61fOvSteps(out){
-  const N = 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', {willReadFrequently:true});
+  const N = 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; c._rf = 1; const g = c.getContext('2d', {willReadFrequently:true});
   for(let y0 = 0; y0 < V46L.H; y0 += V61F_STRIP){
     const h = Math.min(V61F_STRIP, V46L.H - y0);
     const clipped = draw => {
@@ -39,7 +39,9 @@ function* v61fSeasonJob(J){
   { const o = old(); try { buildGround(); N.gc = groundCache; } finally { put(o); } } yield 'ground';
   { const o = old(); try { buildNorth(); N.nc = northCache; } finally { put(o); } } yield 'north';
   N.tg = N.gc; N.tn = N.nc; N.wk = s + '|' + (N.gc ? 1 : 0) + (N.nc ? 1 : 0);
-  for(const z of V46.Z){ if(z.flip) continue; inNew(() => v47wPatch(z)); yield 'patch'; }
+  for(const z of V46.Z){ if(z.flip) continue;
+    if(typeof V65E === 'object' && V65E.ok && (z.id === 'library' || z.id === 'academy')){ inNew(() => v47wPatch(z)); yield 'patch'; continue; }
+    const pt = v47wPatchGen(z, 128); for(;;){ let d; inNew(() => { d = pt.next().done; }); if(d) break; yield 'patch'; } }
   // ảnh toàn cảnh mới: mỗi dải chạy trong bối cảnh cache mùa mới
   const R2 = {}, it = v61fOvSteps(R2); for(;;){ let d; inNew(() => { d = it.next().done; }); if(d) break; yield 'ov'; }
   N.ov = R2.ov;

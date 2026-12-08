@@ -43,11 +43,11 @@ const XHOT = [
   {r:R.art, f:() => openPaint()},
   {r:R.farm, f:() => openFarm()}
 ].concat(TENTS.map(([tx, ty]) => ({r:{x:tx - 26, y:ty - 24, w:76, h:44}, f:() => openArcade('bbq')})));
-function openPaint(){ showModal('mPaint'); renderGallery(); }
+function openPaint(){ paintInit(); showModal('mPaint'); renderGallery(); }
 function extInit(){
   initTables(); if(!FARM) farmInit(); easelInit(); loadGallery();
   try { chessDragInit(); } catch(e){}
-  arcInit(); paintInit(); musicInit();
+  arcInit(); musicInit();
   const cc = $('#caroCv'); cc.width = cc.height = 480; cc.addEventListener('click', caroClick);
   const gc = $('#goCv'); gc.width = gc.height = 480; gc.addEventListener('click', goClick);
   document.querySelectorAll('#caroModes button').forEach(b => b.onclick = () => { CARO.mode = b.dataset.m; document.querySelectorAll('#caroModes button').forEach(x => x.setAttribute('aria-pressed', x === b)); caroNew(); });

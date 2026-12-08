@@ -29,7 +29,7 @@ const V64S_LAY = [
   {k:'court', x:-330,  y:-560,  w:850, h:450, n:'Sân trường', ic:'🧱'}
 ];
 const V64S_OLD = [[-440, -690], [280, -1420], [1500, -360], [-1320, 330], [320, 1000], [-1290, -1010], [-780, -760]];   // cây cổ thụ
-const V64S = {ok:false, img:{}, ch:{}, pat:{}, spr:{}, n:0, need:0, R:1700, C:[0, 0], fac:[], props:[], lamps:[], fence:[], block:[], zin:{}, zs:false, tap:null, near:null, my:null, tk:0};
+const V64S = {ok:false, img:{}, cpu:{}, ch:{}, pat:{}, spr:{}, n:0, need:0, R:1700, C:[0, 0], fac:[], props:[], lamps:[], fence:[], block:[], zin:{}, zs:false, tap:null, near:null, my:null, tk:0};
 function v64sAbs(f){ return {x0:V46L.CX + f.x, y0:V46L.CY + f.y, x1:V46L.CX + f.x + f.w, y1:V46L.CY + f.y + f.h}; }
 const v64sHit = (r, x, y, m) => x > r.x0 - (m || 0) && x < r.x1 + (m || 0) && y > r.y0 - (m || 0) && y < r.y1 + (m || 0);
 const v64sOv = (a, b, m) => a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.y0 < b.y1 + m && a.y1 > b.y0 - m;
@@ -39,9 +39,18 @@ function v64sHash(s){ let h = 2166136261; s = String(s); for(let i = 0; i < s.le
 function v64sLoad(){
   if(V64S.need) return; const keys = Object.keys(V64S_SRC); V64S.need = keys.length;
   keys.forEach(k => { const im = new Image(); im.decoding = 'async';
-    im.onload = () => { V64S.img[k] = im; v64sDone(); }; im.onerror = () => { console.warn('v64s: không tải được', V64S_SRC[k]); v64sDone(); };
+    im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { V64S.img[k] = im; v64sDone(); }); };
+    im.onerror = () => { console.warn('v64s: không tải được', V64S_SRC[k]); v64sDone(); };
     im.src = V64S_NA + V64S_SRC[k]; });
 }
+function v64sCpu(k){
+  if(V64S.cpu[k]) return V64S.cpu[k];
+  const im = V64S.img[k]; if(!im || !im.complete || !im.naturalWidth) return im;
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c._rf = 1;
+  c.getContext('2d', {willReadFrequently:true}).drawImage(im, 0, 0);
+  return (V64S.cpu[k] = c);
+}
+const v64sSrc = (g, k) => (g && g.canvas && (g.canvas._v80aCpu || g.canvas._rf)) ? v64sCpu(k) : V64S.img[k];
 function v64sDone(){
   if(++V64S.n < V64S.need) return;
   const core = ['F', 'FI', 'H', 'N', 'W', 'FL'].every(k => V64S.img[k]);
@@ -49,20 +58,23 @@ function v64sDone(){
 }
 function v64sChar(name){   // nhân vật: tải khi cần lần đầu
   let c = V64S.ch[name]; if(c) return c.ok ? c.im : null;
-  c = V64S.ch[name] = {ok:false, im:new Image()}; c.im.onload = () => { c.ok = true; }; c.im.onerror = () => { c.bad = true; };
+  c = V64S.ch[name] = {ok:false, im:new Image()}; c.im.decoding = 'async';
+  c.im.onload = () => { (c.im.decode ? c.im.decode() : Promise.resolve()).catch(() => {}).then(() => { c.ok = true; }); };
+  c.im.onerror = () => { c.bad = true; };
   c.im.src = V64S_NA + 'Actor/Characters/' + name + '/SpriteSheet.png'; return null;
 }
 // vẽ một mảnh tile: sheet, cột, hàng (ô 16px), rộng/cao theo ô, tỉ lệ s
 function v64sT(g, k, c, r, x, y, w, h, s){
-  const im = V64S.img[k]; if(!im) return; w = w || 1; h = h || 1; s = s || 2;
+  const im = v64sSrc(g, k); if(!im) return; w = w || 1; h = h || 1; s = s || 2;
   g.drawImage(im, c*16, r*16, w*16, h*16, x, y, w*16*s, h*16*s);
 }
 // mảnh tự do theo pixel ảnh gốc
-function v64sP(g, k, sx, sy, sw, sh, x, y, s, dw, dh){ const im = V64S.img[k]; if(!im) return; s = s || 2; g.drawImage(im, sx, sy, sw, sh, x, y, dw || sw*s, dh || sh*s); }
+function v64sP(g, k, sx, sy, sw, sh, x, y, s, dw, dh){ const im = v64sSrc(g, k); if(!im) return; s = s || 2; g.drawImage(im, sx, sy, sw, sh, x, y, dw || sw*s, dh || sh*s); }
 // mẫu lát nền (pattern) từ 1 ô, phóng s lần; gốc mẫu = gốc thế giới nên các ô nền nướng sẵn khớp nhau
 function v64sPat(g, k, c, r, s){
-  s = s || 2; const key = k + c + '_' + r + '_' + s; let cv = V64S.pat[key];
-  if(!cv){ const im = V64S.img[k]; if(!im) return '#7cad4a'; cv = document.createElement('canvas'); cv.width = cv.height = 16*s; const q = cv.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(im, c*16, r*16, 16, 16, 0, 0, 16*s, 16*s); V64S.pat[key] = cv; }
+  s = s || 2; const rf = !!(g && g.canvas && (g.canvas._v80aCpu || g.canvas._rf)), key = k + c + '_' + r + '_' + s + (rf ? '_c' : ''); let cv = V64S.pat[key];
+  if(!cv){ const im = rf ? v64sCpu(k) : V64S.img[k]; if(!im) return '#7cad4a'; cv = document.createElement('canvas'); cv.width = cv.height = 16*s; if(rf) cv._rf = 1;
+    const q = cv.getContext('2d', rf ? {willReadFrequently:true} : undefined); q.imageSmoothingEnabled = false; q.drawImage(im, c*16, r*16, 16, 16, 0, 0, 16*s, 16*s); V64S.pat[key] = cv; }
   return g.createPattern(cv, 'repeat');
 }
 

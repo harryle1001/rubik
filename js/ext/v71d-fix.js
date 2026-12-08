@@ -119,12 +119,22 @@ function v71dFix(e){
   if(!txt && tg !== 'INPUT' && tg !== 'SELECT' && tg !== 'TEXTAREA') return;
   const fs = parseFloat(getComputedStyle(e).fontSize); if(fs >= 6 && fs < 15.95) e.style.setProperty('font-size', '16px', 'important');
 }
-function v71dSweep(root){ if(!v71dDesk()) return; v71dFix(root); if(root.querySelectorAll) root.querySelectorAll('*').forEach(v71dFix); }
+function v71dSweep(root){
+  if(!v71dDesk() || !root) return;
+  if(root.nodeType === 1 && root.hidden && (root.classList.contains('modal') || root.id === 'v32Menu' || root.id === 'v32Map')){ V71D.hidden.add(root); return; }
+  v71dFix(root);
+  if(!root.querySelectorAll) return;
+  for(const el of root.children || []) v71dSweep(el);
+}
 function v71dFonts(){
-  v71dSweep(document.body);
-  new MutationObserver(ms => { if(!v71dDesk()) return; for(const m of ms) m.addedNodes.forEach(n => { if(n.nodeType === 1) V71D.q.push(n); else if(n.nodeType === 3 && n.parentElement){ V71D.seen.delete(n.parentElement); V71D.q.push(n.parentElement); } });
+  V71D.hidden = new WeakSet();
+  requestAnimationFrame(() => v71dSweep(document.body));
+  new MutationObserver(ms => { if(!v71dDesk()) return; for(const m of ms){
+      if(m.type === 'attributes'){ if(m.target && !m.target.hidden && V71D.hidden.has(m.target)){ V71D.hidden.delete(m.target); V71D.q.push(m.target); } continue; }
+      m.addedNodes.forEach(n => { if(n.nodeType === 1) V71D.q.push(n); else if(n.nodeType === 3 && n.parentElement){ V71D.seen.delete(n.parentElement); V71D.q.push(n.parentElement); } });
+    }
     if(V71D.q.length && !V71D.qT) V71D.qT = requestAnimationFrame(() => { V71D.qT = 0; const q = V71D.q; V71D.q = []; q.forEach(n => { if(n.isConnected) v71dSweep(n); }); }); })
-    .observe(document.body, {childList:true, subtree:true});
+    .observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['hidden']});
 }
 
 function v71dInit(){
@@ -132,6 +142,9 @@ function v71dInit(){
   if(!document.getElementById('v71dCss')){ const s = document.createElement('style'); s.id = 'v71dCss'; s.textContent = V71D_CSS; document.head.appendChild(s); }
   const step = (n, f) => { try { f(); } catch(e){ console.warn('v71d ' + n, e); } };
   step('treas', v71dTreas); step('day', v71dDayNote); step('menu', v71dMenu); step('labels', v71dLabels); step('fonts', v71dFonts);
-  step('toast', v71dToastPos); setInterval(() => { try { v71dToastPos(); v71dChipTick(); } catch(e){} }, 500);
+  step('toast', v71dToastPos);
+  window.addEventListener('resize', v71dToastPos); window.addEventListener('orientationchange', () => setTimeout(v71dToastPos, 150));
+  if(typeof toast === 'function'){ const t0 = toast; toast = function(){ try { v71dToastPos(); } catch(e){} return t0.apply(this, arguments); }; }
+  setInterval(() => { try { v71dChipTick(); } catch(e){} }, 500);
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v71d = {V71D, v71dTreasLeft};
 }

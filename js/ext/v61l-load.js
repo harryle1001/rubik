@@ -26,12 +26,20 @@ function v61lOvTemp(){
   V61L.tmp = c; V61L.tmpK = k; return c;
 }
 function v61lOvBuild(ov0){
-  const N = 2048, s = V46T.OVS, L = V46L, gen = () => V46T.key + '|' + (V46T.gc ? 1 : 0) + (V46T.nc ? 1 : 0) + '|' + V46T.deco.length + '|' + V80A.ok;
-  let c = null, g = null, g0 = '', steps = [];
-  // bước 1..n: nền từng khu (v47wPatch, có cache sẵn) · bước cuối: đúng thân hàm v46Overview gốc (bake.js), nay nhẹ vì nền khu đã có
-  const plan = () => { c = document.createElement('canvas'); c.width = c.height = N; g = c.getContext('2d', {willReadFrequently:true}); g0 = gen();
+  const N = 2048, s = V46T.OVS, L = V46L;
+  const gen = () => V46T.key + '|' + (V46T.gc ? 1 : 0) + (V46T.nc ? 1 : 0) + '|' + V46T.deco.length + '|' + V80A.ok + '|' + (typeof V64S === 'object' && V64S.ok ? 1 : 0) + (typeof V65E === 'object' && V65E.ok ? 1 : 0) + (typeof V81B === 'object' && V81B.ok ? 1 : 0);
+  let c = null, g = null, g0 = '', steps = [], fontsOk = !(document.fonts && document.fonts.ready);
+  if(!fontsOk) document.fonts.ready.then(() => { fontsOk = true; });
+  // bước 0: buildGround + buildNorth ở 2 lượt riêng sau khi font sẵn sàng; tiếp theo: từng dải v47wPatch; cuối: v46Paint + v46OverviewBuildings
+  const plan = () => { c = document.createElement('canvas'); c.width = c.height = N; c._rf = 1; g = c.getContext('2d', {willReadFrequently:true}); g0 = gen();
     const d = z => { try { return Math.hypot((z.n.x0 + z.n.x1)/2 - cam.x, (z.n.y0 + z.n.y1)/2 - cam.y); } catch(e){ return 0; } };   // khu gần camera trước
-    steps = V46.Z.filter(z => !z.flip).sort((a, b) => d(a) - d(b)).map(z => () => v47wPatch(z));
+    steps = [];
+    for(const z of V46.Z.filter(z => !z.flip).sort((a, b) => d(a) - d(b))){
+      if(typeof V65E === 'object' && V65E.ok && (z.id === 'library' || z.id === 'academy')){ steps.push(() => v47wPatch(z)); continue; }
+      const it = v47wPatchGen(z, 128);
+      const runP = () => { if(!it.next().done) steps.unshift(runP); };
+      steps.push(runP);
+    }
     const paint = v80aOverviewPaint(() => { g.setTransform(s, 0, 0, s, 0, 0); v46Paint(g, 0, 0, L.W, L.H, 2); });
     const advance = () => { if(!paint.next().done) steps.unshift(advance); };
     steps.push(advance, () => v46OverviewBuildings(g));
@@ -39,9 +47,13 @@ function v61lOvBuild(ov0){
   const done = () => { V61L.warm = false; V61L.tmp = null; };
   const step = () => {
     if(!V61L.warm) return; if(V46T.ov){ done(); return; }
+    if(!fontsOk){ requestAnimationFrame(() => setTimeout(step, 0)); return; }
+    if(!groundCache || groundSeason !== season){ try { buildGround(); } catch(e){} requestAnimationFrame(() => setTimeout(step, 0)); return; }
+    if(!northCache || northSeason !== season){ try { buildNorth(); } catch(e){} requestAnimationFrame(() => setTimeout(step, 0)); return; }
+    if(V46T.key !== season || V46T.gc !== groundCache || V46T.nc !== northCache){ V46T.key = season; V46T.gc = groundCache; V46T.nc = northCache; }
     if(!c || gen() !== g0) plan();
     const t0 = performance.now(); const prev = ctx; ctx = g;
-    try { while(steps.length && performance.now() - t0 < 12) steps.shift()(); } catch(e){ ctx = prev; console.warn('v61l ov', e); done(); return; }
+    try { while(steps.length && performance.now() - t0 < 4) steps.shift()(); } catch(e){ ctx = prev; console.warn('v61l ov', e); done(); return; }
     ctx = prev;
     if(steps.length){ requestAnimationFrame(() => setTimeout(step, 0)); return; }
     if(gen() !== g0){ c = null; requestAnimationFrame(() => setTimeout(step, 0)); return; }
@@ -62,9 +74,7 @@ function v61lInit(){
     const t0 = v46Tile; V61L.fr = 0; V61L.tb = -1;
     const fr = () => { V61L.fr++; if(V61L.warm) requestAnimationFrame(fr); }; requestAnimationFrame(fr);
     v46Tile = function(lod, i, j){ if(!V61L.warm) return t0(lod, i, j); const M = lod ? V46T.L1 : V46T.L0;
-      if(!M.has(i + ',' + j)){ if(V61L.fr < 3 || V61L.tb === V61L.fr) return null; V61L.tb = V61L.fr; } return t0(lod, i, j); };
-    // cache nền cũ (buildGround/buildNorth) dựng ở task riêng ngay sau khi font sẵn sàng, không dồn vào khung hình đầu
-    try { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { try { v46CheckCaches(); } catch(e){} }, 0)); } catch(e){} }
+      if(!M.has(i + ',' + j)){ if(V61L.fr < 3 || V61L.tb === V61L.fr) return null; V61L.tb = V61L.fr; } return t0(lod, i, j); }; }
   // sách lớn (thư viện): chỉ tải ~3 MB khi mở sách lần đầu
   if(TEXT_GZ === null){ const o = loadTexts;
     loadTexts = function(){ if(TEXT_GZ !== null) return o(); return v61lAsset('books').then(s => { TEXT_GZ = s; return o(); }, e => { console.warn('v61l books', e); return {}; }); }; }

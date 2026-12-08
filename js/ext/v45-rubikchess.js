@@ -151,12 +151,12 @@ function v45R3Arrow(S, ov, now){
 }
 
 // ---------- world: Rubik statue plaza (rubikpark) ----------
-function v45Off(w, h){ const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; }
-function v45With(c, f){ const prev = ctx; ctx = c.getContext('2d'); try { f(ctx); } finally { ctx = prev; } }
+function v45Off(w, h, rf){ const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); if(rf) c._rf = 1; return c; }
+function v45With(c, f){ const prev = ctx; ctx = c.getContext('2d', c._rf ? {willReadFrequently:true} : undefined); try { f(ctx); } finally { ctx = prev; } }
 const v45Rr = (c, x, y, w, h, r) => { c.beginPath(); if(c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
 function v45ParkGeo(r){ const cx = r.x + r.w/2, base = r.y + r.h/RC_PHI + r.h/(RC_PHI**4), R1 = r.w/2 - 24; return {cx, base, R1, R2:R1/RC_PHI, R3:R1/RC_PHI/RC_PHI, stepsW:r.w/RC_PHI}; }
 function v45BuildPark(r){
-  const g = v45ParkGeo(r), c = v45Off(r.w, r.h), dong = season === 'dong', se = S();
+  const g = v45ParkGeo(r), c = v45Off(r.w, r.h, typeof V46 === 'object'), dong = season === 'dong', se = S();
   v45With(c, x => { x.translate(-r.x, -r.y);
     // lawn with rounded corners (the soft hedge around the zone stays visible)
     x.fillStyle = se.grass; v45Rr(x, r.x + 10, r.y + 10, r.w - 20, r.h - 20, 34); x.fill();
@@ -261,7 +261,7 @@ function v45MiniCube(x, y, a){ const cw = 2*a*Math.cos(Math.PI/6), Fc = [x, y - 
 // ---------- world: giant chess board (redrawn) ----------
 function v45BoardGeo(r){ const s = (typeof GBOARD !== 'undefined' && GBOARD.s) || 48; return {s, bw:s*8, x:r.x + 140, y:r.y + 60}; }
 function v45BuildBoard(r){
-  const g = v45BoardGeo(r), m = 30, c = v45Off(r.w, r.h), dong = season === 'dong', se = S();
+  const g = v45BoardGeo(r), m = 30, c = v45Off(r.w, r.h, typeof V46 === 'object'), dong = season === 'dong', se = S();
   v45With(c, x => { x.translate(-r.x, -r.y);
     x.fillStyle = se.grass; v45Rr(x, r.x + 4, r.y + 2, r.w - 8, r.h - 6, 34); x.fill();
     // stone terrace around the board

@@ -25,7 +25,7 @@ function v81bHouse(g, sty, x, y, wT, rT, wlT, doors, s){
   let key = V81B_MAP.sty && V81B_MAP.sty[sty]; if(!V81B.ok || !key) return null;
   const alt = V81B_MAP.alt && V81B_MAP.alt[sty]; if(alt && V81B.seed != null && v81bH(V81B.seed % 99991, Math.round(x/8), sty) < .5) key = alt;   // biến thể: nửa số nhà
   s = s || 2; const T0 = 16*s, T = V81B_MAP.set[T0] ? T0 : 32, k = T0/T, S = V81B_MAP.set[T][key], R = S.roof, im = V81B.img;
-  const D = (sx, sy, sw, sh, dx, dy) => g.drawImage(im, sx, sy, sw, sh, dx, dy, sw*k, sh*k);
+  const D = (sx, sy, sw, sh, dx, dy) => g.drawImage((g && g.canvas && (g.canvas._v80aCpu || g.canvas._rf) && V81B.cpuImg) ? V81B.cpuImg : im, sx, sy, sw, sh, dx, dy, sw*k, sh*k);
   const Wpx = wT*T0, nMid = Math.max(0, Math.round((rT*16 - 24)/8)), mCols = Math.max(0, wT - 3);
   const rows = [[0, .75*T]]; for(let i = 0; i < nMid; i++) rows.push([.75*T, .5*T]); rows.push([1.25*T, .75*T]);
   let yy = y;
@@ -61,7 +61,7 @@ function v81bLut(){
 }
 function v81bSnap(cv){
   if(!cv || cv._v81b || !V81B.ok || !cv.width || !cv.height) return; cv._v81b = 1; const t0 = performance.now();
-  try { v81bLut(); const g = cv.getContext('2d'), D = g.getImageData(0, 0, cv.width, cv.height), d = D.data, N = V81B.near, P = V81B.pal;
+  try { v81bLut(); const g = cv.getContext('2d', {willReadFrequently:true}), D = g.getImageData(0, 0, cv.width, cv.height), d = D.data, N = V81B.near, P = V81B.pal;
     for(let o = 0; o < d.length; o += 4){ if(d[o + 3] !== 255) continue; const c = P[N[((d[o] >> 3) << 10) | ((d[o + 1] >> 3) << 5) | (d[o + 2] >> 3)]]; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; }
     g.putImageData(D, 0, 0); } catch(e){}
   V81B.snapN++; V81B.snapMs += performance.now() - t0;
@@ -177,7 +177,12 @@ function v81bReady(){
 function v81bInit(){
   if(/[?&]nov81b/.test(location.search) || typeof v64sHouse !== 'function') return;
   v81bHook();
-  const im = new Image(); im.onload = () => { V81B.img = im; try { v81bReady(); } catch(e){ V81B.ok = false; V81B.why = 'lỗi dựng'; console.warn('v81b', e); } };
+  const im = new Image(); im.decoding = 'async';
+  im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => {
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c._rf = 1;
+    c.getContext('2d', {willReadFrequently:true}).drawImage(im, 0, 0); V81B.cpuImg = c;
+    V81B.img = im; try { v81bReady(); } catch(e){ V81B.ok = false; V81B.why = 'lỗi dựng'; console.warn('v81b', e); }
+  }); };
   im.onerror = () => { V81B.why = 'không tải được atlas'; };
   im.src = 'assets/art-v81b/atlas.png';
   if(/^(localhost|127\.0\.0\.[12])$/.test(location.hostname)) window.__v81b = V81B;

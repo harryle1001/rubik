@@ -11,11 +11,12 @@ function v81aOk(){ return typeof V80A === 'object' && V80A.ok && V80A.img; }
 function v81aFit(g, name, x, y, w, h, s){
   const r = V80A_MAP.spr[name]; if(!r) return false; s = s || 1; const dw = r[2]*s, dh = r[3]*s;
   const ys = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
-  g.drawImage(V80A.img, r[0], r[1], r[2], r[3], Math.round(x + (w - dw)/2), Math.round(y + h - dh), dw, dh); g.imageSmoothingEnabled = ys; return true;
+  const src = (g && g.canvas && (g.canvas._v80aCpu || g.canvas._rf) && V80A.cpuImg) ? V80A.cpuImg : V80A.img;
+  g.drawImage(src, r[0], r[1], r[2], r[3], Math.round(x + (w - dw)/2), Math.round(y + h - dh), dw, dh); g.imageSmoothingEnabled = ys; return true;
 }
 // canvas đệm theo khoá (khoá có mùa → đổi mùa tự dựng ảnh mới; tối đa 80 ảnh)
 function v81aCv(key, w, h, draw){
-  let c = V81A.cv.get(key); if(c) return c; c = document.createElement('canvas'); c.width = w; c.height = h;
+  let c = V81A.cv.get(key); if(c) return c; c = document.createElement('canvas'); c.width = w; c.height = h; c._rf = 1;
   const g = c.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; try { draw(g); } catch(e){ console.warn('v81a', e); }
   if(V81A.cv.size > 80) V81A.cv.clear(); V81A.cv.set(key, c); return c;
 }

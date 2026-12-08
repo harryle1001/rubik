@@ -68,6 +68,7 @@ function renderGallery(){
 var PAINT = {tool:'brush', col:'#ef4b4b', size:10, undo:[], drawing:false, lx:0, ly:0, npc:null};
 const PCOLS = ['#111111','#ffffff','#9e9e9e','#ef4b4b','#ff8a2b','#ffd23f','#2fbf71','#26c6da','#3d7bff','#1d2c52','#b06bff','#ff6f91','#8d5a3a','#f2c9a0','#7cb342','#004d40'];
 function paintInit(){
+  if(PAINT.inited) return; PAINT.inited = true;
   const cv = $('#paintCv'), c = cv.getContext('2d', {willReadFrequently:true}); cv.width = 720; cv.height = 480; c.fillStyle = '#fff'; c.fillRect(0, 0, 720, 480);
   const pal = $('#ppal'); PCOLS.forEach(col => { const b = el('button', {type:'button', className:'swatch'}); b.style.background = col; b.setAttribute('aria-label', 'Màu ' + col); b.onclick = () => { PAINT.col = col; $('#pcolor').value = col; pal.querySelectorAll('.swatch').forEach(x => x.setAttribute('aria-pressed', x === b)); }; pal.appendChild(b); });
   $('#pcolor').oninput = e => { PAINT.col = e.target.value; };

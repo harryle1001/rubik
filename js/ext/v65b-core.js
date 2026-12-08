@@ -12,7 +12,8 @@ const v65bDong = () => season === 'dong';
 function v65bH(i, j){ return v64sHash(i*7919 + j*104729); }
 // mẫu lát tự vẽ (ô s×s), cache theo khoá; gốc mẫu = gốc toạ độ đang vẽ
 function v65bPat(g, key, s, fn){
-  let c = V65B.pat[key]; if(!c){ c = document.createElement('canvas'); c.width = c.height = s; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; try { fn(q, s); } catch(e){} V65B.pat[key] = c; }
+  const rf = !!(g && g.canvas && (g.canvas._v80aCpu || g.canvas._rf)), k = key + (rf ? '_c' : '');
+  let c = V65B.pat[k]; if(!c){ c = document.createElement('canvas'); c.width = c.height = s; if(rf) c._rf = 1; const q = c.getContext('2d', rf ? {willReadFrequently:true} : undefined); q.imageSmoothingEnabled = false; try { fn(q, s); } catch(e){} V65B.pat[k] = c; }
   return g.createPattern(c, 'repeat');
 }
 // cỏ NA theo mùa (giống khuôn viên v64s)
@@ -38,7 +39,7 @@ function v65bPlot(g, z, lod, fill){
 // ---------- sprite công trình: cache theo mùa, mật độ ×k cho màn hình nét ----------
 function v65bSprCv(s){
   const key = s.k + '|' + season; let c = V65B.spr[s.k]; if(c && c.key === key) return c;
-  const k = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), cv = document.createElement('canvas'); cv.width = Math.ceil(s.w*k); cv.height = Math.ceil(s.h*k);
+  const k = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), cv = document.createElement('canvas'); cv.width = Math.ceil(s.w*k); cv.height = Math.ceil(s.h*k); cv._rf = 1;
   const g = cv.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; g.scale(k, k);
   try { s.draw(g, s.w, s.h); } catch(e){ console.warn('v65b spr', s.k, e); }
   c = V65B.spr[s.k] = {cv, key}; return c;

@@ -20,7 +20,7 @@ const v65cR = id => R[id];
 
 // ---------- 1. ảnh phụ (thú, cối xay, thuyền…): tải ngầm, thiếu thì dùng hình cũ / tự vẽ ----------
 function v65cLoad(){
-  Object.keys(V65C_SRC).forEach(k => { const im = new Image(); im.decoding = 'async'; im.onload = () => { V65C.img[k] = im; }; im.onerror = () => {}; im.src = V65C_NA + V65C_SRC[k]; });
+  Object.keys(V65C_SRC).forEach(k => { const im = new Image(); im.decoding = 'async'; im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { V65C.img[k] = im; }); }; im.onerror = () => {}; im.src = V65C_NA + V65C_SRC[k]; });
 }
 const v65cI = k => V65C.img[k] || null;
 const v65cDong = () => season === 'dong', v65cThu = () => season === 'thu', v65cXuan = () => season === 'xuan';
@@ -30,7 +30,7 @@ function v65cHash(a, b){ let h = (a*73856093) ^ (b*19349663); h = Math.imul(h ^ 
 // draw(g) vẽ theo "điểm ảnh NA"; trả về {cv, w, h} với w, h = cỡ thế giới
 function v65cSpr(key, pw, ph, draw){
   let c = V65C.spr[key]; if(c) return c;
-  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(pw)); cv.height = Math.max(1, Math.ceil(ph)); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(pw)); cv.height = Math.max(1, Math.ceil(ph)); cv._rf = 1; const g = cv.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false;
   try { draw(g, cv); } catch(e){ console.warn('v65c spr', key, e); }
   c = V65C.spr[key] = {cv, w:cv.width*2, h:cv.height*2}; return c;
 }

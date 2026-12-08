@@ -7,7 +7,7 @@ const V65E = {ok:false, se:'', spr:{}, tries:0, t0:0};
 const V65E_O = '#2b1a10', V65E_O2 = '#1d1622';                                          // viền đậm kiểu NA
 const V65E_RUBIK = ['#e8453c', '#ffd23f', '#3d7bff', '#2fbf71', '#f4f4f4', '#ff8a2b'];
 const v65eDong = () => season === 'dong';
-function v65eCv(w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); const g = c.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; return [c, g]; }
+function v65eCv(w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); c._rf = 1; const g = c.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; return [c, g]; }
 // sprite cache theo mùa: build(g) vẽ vào canvas w×h; trả canvas (có thể gắn thêm thuộc tính neo ox/oy…)
 function v65eSpr(key, w, h, build){
   const k = key + '|' + season; let c = V65E.spr[k]; if(c) return c;
@@ -56,8 +56,8 @@ function v65eSteps(g, cx, y, w, n){ for(let i = 0; i < n; i++){ const ww = w + i
 // cỏ / lát nền / cây / bụi / hoa / đèn / ghế (theo mùa)
 function v65eGrass(g, x, y, w, h){ g.save(); g.fillStyle = v64sPat(g, 'FL', 1, v65eDong() ? 13 : 4, 2); g.fillRect(x, y, w, h); g.restore(); }
 function v65eBlockPat(g, k, c, r, w, h){   // mẫu lát từ khối w×h ô (hoa văn lớn liền mạch), phóng ×2
-  const key = 'B' + k + c + '_' + r + '_' + w + 'x' + h; let cv = V64S.pat[key];
-  if(!cv){ const im = V64S.img[k]; if(!im) return '#d9c49a'; cv = document.createElement('canvas'); cv.width = w*32; cv.height = h*32; const q = cv.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(im, c*16, r*16, w*16, h*16, 0, 0, w*32, h*32); V64S.pat[key] = cv; }
+  const rf = !!(g && g.canvas && (g.canvas._v80aCpu || g.canvas._rf)), key = 'B' + k + c + '_' + r + '_' + w + 'x' + h + (rf ? '_c' : ''); let cv = V64S.pat[key];
+  if(!cv){ const im = rf ? v64sCpu(k) : V64S.img[k]; if(!im) return '#d9c49a'; cv = document.createElement('canvas'); cv.width = w*32; cv.height = h*32; if(rf) cv._rf = 1; const q = cv.getContext('2d', rf ? {willReadFrequently:true} : undefined); q.imageSmoothingEnabled = false; q.drawImage(im, c*16, r*16, w*16, h*16, 0, 0, w*32, h*32); V64S.pat[key] = cv; }
   return g.createPattern(cv, 'repeat');
 }
 function v65ePave(g, x, y, w, h, k){

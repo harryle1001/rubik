@@ -18,7 +18,7 @@ function v64sBoard(g, cx, y, text, big){
 function v64sBuildSpr(it){
   const key = it.k + '|' + season; let c = V64S.spr['B' + it.k]; if(c && c.key === key) return c;
   const r = it.r, f = it.f, b = f.b || {}, w = r.x1 - r.x0, top = b.shed ? 10 : 34, h = r.y1 - r.y0 + top + 8, k = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-  const cv = document.createElement('canvas'); cv.width = Math.ceil(w*k); cv.height = Math.ceil(h*k); const g = cv.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; g.scale(k, k);
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(w*k); cv.height = Math.ceil(h*k); cv._rf = 1; const g = cv.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; g.scale(k, k);
   const wT = Math.round(w/32), cx = w/2;
   try {
     if(b.shed){   // nhà xe: mái đỏ trên cột gỗ, xe đạp xếp hàng
@@ -44,7 +44,7 @@ function v64sBuildSpr(it){
 // cổng trường: hai cột đá + mái ngói đỏ + bảng tên (tỷ lệ vàng: cao cột = rộng nhịp / φ)
 function v64sGateSpr(){
   const key = 'gate|' + season; let c = V64S.spr.gate; if(c && c.key === key) return c;
-  const G = V64S.gate, w = 340, h = 190, k = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), cv = document.createElement('canvas'); cv.width = w*k; cv.height = h*k;
+  const G = V64S.gate, w = 340, h = 190, k = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), cv = document.createElement('canvas'); cv.width = w*k; cv.height = h*k; cv._rf = 1;
   const g = cv.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; g.scale(k, k);
   try {
     const cx = w/2, base = h - 4, ph = Math.round(240/V64S_PHI);
