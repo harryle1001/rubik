@@ -20,13 +20,78 @@ function v32Logo(){
 }
 // ---------- 4. A* navigation on a walkable grid built once from the game's own movement rules ----------
 const NAVG = {C:24, x0:0, y0:-530, y1:1000, cols:0, rows:0, ok:null, g:null, f:null, from:null, heap:null, closed:null};
+const NAVM = {N:48, ok:new Uint8Array(2304), g:new Float32Array(2304), f:new Float32Array(2304), from:new Int32Array(2304), closed:new Uint8Array(2304), heap:new Int32Array(2304*4)};
+function navMicro(ax, ay, bx, by, walkFn, lineFn){
+  if(lineFn(ax, ay, bx, by)) return [[ax, ay], [bx, by]];
+  const N = NAVM.N, {ok, g, f, from, closed, heap} = NAVM;
+  const span = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+  if(span > 1650) return null;
+  const C = Math.max(22, Math.min(36, Math.ceil((span + 560)/N)));
+  const x0 = (ax + bx)/2 - (N/2)*C, y0 = (ay + by)/2 - (N/2)*C;
+  for(let j=0;j<N;j++) for(let i=0;i<N;i++) ok[j*N + i] = walkFn(x0 + (i + .5)*C, y0 + (j + .5)*C) ? 1 : 0;
+  const xy = k => [x0 + ((k % N) + .5)*C, y0 + (Math.floor(k/N) + .5)*C];
+  const snap = (px, py) => {
+    const i0 = Math.max(0, Math.min(N - 1, Math.floor((px - x0)/C))), j0 = Math.max(0, Math.min(N - 1, Math.floor((py - y0)/C)));
+    let best = -1, bd = 1e18, los = -1, ld = 1e18;
+    const canP = walkFn(px, py);
+    for(let r=0;r<=10;r++){
+      for(let dj=-r;dj<=r;dj++) for(let di=-r;di<=r;di++){
+        if(r && Math.abs(di) !== r && Math.abs(dj) !== r) continue;
+        const ii = i0 + di, jj = j0 + dj; if(ii < 0 || jj < 0 || ii >= N || jj >= N) continue;
+        const k = jj*N + ii; if(!ok[k]) continue;
+        const [cx, cy] = xy(k), d2 = (cx - px)**2 + (cy - py)**2;
+        if(d2 < bd){ bd = d2; best = k; }
+        if(canP && d2 < ld && lineFn(px, py, cx, cy)){ ld = d2; los = k; }
+      }
+      if(los >= 0 || (best >= 0 && (!canP || r >= 3))) break;
+    }
+    return los >= 0 ? los : best;
+  };
+  const s = snap(ax, ay), t = snap(bx, by); if(s < 0 || t < 0) return null;
+  g.fill(1e9); closed.fill(0); let hn = 0; const [txc, tyc] = xy(t);
+  const push = k => { let i = hn++; heap[i] = k; while(i > 0){ const p = (i - 1) >> 1; if(f[heap[p]] <= f[heap[i]]) break; const tmp = heap[p]; heap[p] = heap[i]; heap[i] = tmp; i = p; } };
+  const pop = () => { const top = heap[0]; heap[0] = heap[--hn]; let i = 0; for(;;){ const l = i*2 + 1, r = l + 1; let m = i; if(l < hn && f[heap[l]] < f[heap[m]]) m = l; if(r < hn && f[heap[r]] < f[heap[m]]) m = r; if(m === i) break; const tmp = heap[m]; heap[m] = heap[i]; heap[i] = tmp; i = m; } return top; };
+  g[s] = 0; f[s] = Math.hypot(txc - x0 - ((s % N) + .5)*C, tyc - y0 - (Math.floor(s/N) + .5)*C); from[s] = -1; push(s);
+  let found = false;
+  while(hn){
+    const k = pop(); if(closed[k]) continue; closed[k] = 1; if(k === t){ found = true; break; }
+    const [kx, ky] = xy(k), ki = k % N, kj = (k - ki)/N;
+    for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){
+      if(!di && !dj) continue; const ii = ki + di, jj = kj + dj;
+      if(ii < 0 || jj < 0 || ii >= N || jj >= N) continue;
+      if(di && dj && (!ok[kj*N + ii] || !ok[jj*N + ki])) continue;
+      const q = jj*N + ii; if(!ok[q] || closed[q]) continue;
+      const [qx, qy] = xy(q); if(!walkFn((kx + qx)/2, (ky + qy)/2)) continue;
+      const ng = g[k] + Math.hypot(di, dj)*C;
+      if(ng < g[q] && hn < heap.length - 8){ g[q] = ng; from[q] = k; f[q] = ng + Math.hypot(txc - qx, tyc - qy); push(q); }
+    }
+  }
+  if(!found) return null;
+  const raw = []; for(let k = t; k >= 0; k = from[k]) raw.push(xy(k)); raw.reverse();
+  if(walkFn(ax, ay) && lineFn(ax, ay, raw[0][0], raw[0][1])) raw.unshift([ax, ay]);
+  const last = raw[raw.length - 1];
+  if(walkFn(bx, by) && lineFn(last[0], last[1], bx, by)) raw.push([bx, by]);
+  const out = [raw[0]]; let i = 0;
+  while(i < raw.length - 1){
+    let j = raw.length - 1;
+    while(j > i + 1 && !lineFn(raw[i][0], raw[i][1], raw[j][0], raw[j][1])) j--;
+    out.push(raw[j]); i = j;
+  }
+  return out;
+}
 function navBuild(){
   if(NAVG.ok) return; NAVG.cols = Math.ceil(W/NAVG.C); NAVG.rows = Math.ceil((NAVG.y1 - NAVG.y0)/NAVG.C); const n = NAVG.cols*NAVG.rows;
   NAVG.ok = new Uint8Array(n); NAVG.g = new Float32Array(n); NAVG.f = new Float32Array(n); NAVG.from = new Int32Array(n); NAVG.closed = new Uint8Array(n); NAVG.heap = new Int32Array(n*4);
   for(let j=0;j<NAVG.rows;j++) for(let i=0;i<NAVG.cols;i++){ const x = i*NAVG.C + NAVG.C/2, y = NAVG.y0 + j*NAVG.C + NAVG.C/2; NAVG.ok[j*NAVG.cols + i] = canMove(x, y, x, y) ? 1 : 0; }
 }
 const navXY = k => [(k % NAVG.cols)*NAVG.C + NAVG.C/2, NAVG.y0 + Math.floor(k/NAVG.cols)*NAVG.C + NAVG.C/2];
-const onLandBand = (x, y) => y > NY + 20 && y < 1005 && x > 4 && x < W - 4;
+const onLandBand = (x, y) => {
+  if(typeof V46 !== 'undefined' && V46.on && !V46.sky){
+    const p = typeof v46ToNewSafe === 'function' ? v46ToNewSafe(x, y) : [x, y];
+    return typeof v46NavWalk === 'function' ? v46NavWalk(p[0], p[1]) : (typeof v46Walk === 'function' && v46Walk(p[0], p[1]));
+  }
+  return y > NY + 20 && y < 1005 && x > 4 && x < W - 4;
+};
 function navCell(x, y){ let i = Math.max(0, Math.min(NAVG.cols - 1, Math.floor(x/NAVG.C))), j = Math.max(0, Math.min(NAVG.rows - 1, Math.floor((y - NAVG.y0)/NAVG.C)));
   for(let r=0;r<6;r++) for(let dj=-r;dj<=r;dj++) for(let di=-r;di<=r;di++){ const ii = i + di, jj = j + dj; if(ii < 0 || jj < 0 || ii >= NAVG.cols || jj >= NAVG.rows) continue; if(NAVG.ok[jj*NAVG.cols + ii]) return jj*NAVG.cols + ii; } return -1; }
 function navLine(ax, ay, bx, by){ const d = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(d/12)); let px = ax, py = ay; for(let k=1;k<=n;k++){ const x = ax + (bx - ax)*k/n, y = ay + (by - ay)*k/n; if(!canMove(px, py, x, y)) return false; px = x; py = y; } return true; }
@@ -48,10 +113,28 @@ function navFind(sx, sy, tx, ty){
   return out;
 }
 // one navigation system for the map, events, "Tự đi tới…" and taps
+function v32PlaceName(x, y){
+  if(typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof v46ToNewSafe === 'function'){
+    const p = v46ToNewSafe(x, y);
+    if(typeof v46ZoneNew === 'function'){ const z = v46ZoneNew(p[0], p[1]); if(z && R[z.id] && R[z.id].name) return R[z.id].name; }
+    if(typeof V52W !== 'undefined' && V52W.on && Array.isArray(V52W.places)){
+      let best = null, bd = 260; for(const q of V52W.places){ const d = Math.hypot(q.x - p[0], q.y - p[1]); if(d < bd){ bd = d; best = q.name; } }
+      if(best) return best;
+    }
+    return 'Điểm đã chọn';
+  }
+  return placeName(x, y);
+}
 function v32Nav(x, y, name, walk, onArrive){
-  const me = PLAYER && PLAYER.visible ? PLAYER : null; const pts = me ? navFind(me.x, me.y, x, y) : [[x, y]];
-  GUIDE = {x, y, pts, name: name || placeName(x, y)}; V32.nav = {x, y, name:GUIDE.name, onArrive, t:realT};
-  if(walk && me) v32Walk(pts, x, y, GUIDE.name); try { mprog('map'); } catch(e){}
+  if(typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof v46IsNewCoord === 'function' && v46IsNewCoord(x, y)){
+    const o = typeof v46ToOld === 'function' ? v46ToOld(x, y) : [x + V46E, y]; x = o[0]; y = o[1];
+  }
+  const me = PLAYER && PLAYER.visible ? PLAYER : null;
+  let pts = me ? navFind(me.x, me.y, x, y) : [[x, y]]; if(!pts || !pts.length) pts = [[x, y]];
+  GUIDE = {x, y, pts, name: name || v32PlaceName(x, y)}; V32.nav = {x, y, name:GUIDE.name, onArrive, t:realT};
+  if(walk && me) v32Walk(pts, x, y, GUIDE.name);
+  try { v32NavTick(); } catch(e){}
+  try { mprog('map'); } catch(e){}
 }
 function v32Walk(pts, x, y, name){
   const P = PLAYER; if(!P) return; if(P.boat) leaveBoat(P); if(P.mount) dismount(P, true); if(P.v16fly) return;
@@ -60,19 +143,23 @@ function v32Walk(pts, x, y, name){
 }
 function v32NavTick(){
   const N = V32.nav; if(!N || !GUIDE || !PLAYER || !PLAYER.visible) { $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; return; }
-  const P = PLAYER, pts = GUIDE.pts; while(pts.length > 1 && Math.hypot(pts[0][0] - P.x, pts[0][1] - P.y) < 30) pts.shift();
-  const dT = Math.hypot(N.x - P.x, N.y - P.y);
+  const P = PLAYER, pts = GUIDE.pts, useNew = typeof V46 !== 'undefined' && V46.on && !V46.sky;
+  const toN = pt => useNew && typeof v46ToNewSafe === 'function' ? v46ToNewSafe(pt[0], pt[1]) : pt;
+  const pN = useNew && typeof v46Pos === 'function' ? v46Pos(P) : [P.x, P.y];
+  const nN = toN([N.x, N.y]);
+  while(pts.length > 1){ const q = toN(pts[0]); if(Math.hypot(q[0] - pN[0], q[1] - pN[1]) < 30) pts.shift(); else break; }
+  const dT = Math.hypot(nN[0] - pN[0], nN[1] - pN[1]);
   if(dT < 46){ const cb = N.onArrive; toast(`Đã tới ${N.name} 🎉`); blipSfx(1320); GUIDE = null; V32.nav = null; V32.walk = null; $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; if(cb) setTimeout(cb, 120); return; }
-  // off the route by more than 3 cells: find the way again
-  if(realT - N.t > 1.2 && pts.length && onLandBand(P.x, P.y)){ const a = pts[0], dseg = Math.hypot(a[0] - P.x, a[1] - P.y); if(dseg > 3*NAVG.C*4 && !V32.walk){ N.t = realT; GUIDE.pts = navFind(P.x, P.y, N.x, N.y); } }
+  // off the route: find the way again
+  if(realT - N.t > 1.2 && pts.length && onLandBand(P.x, P.y)){ const a = toN(pts[0]), dseg = Math.hypot(a[0] - pN[0], a[1] - pN[1]); if(dseg > (useNew ? 900 : 3*NAVG.C*4) && !V32.walk){ N.t = realT; GUIDE.pts = navFind(P.x, P.y, N.x, N.y); } }
   // instruction card
-  let total = 0, px = P.x, py = P.y; pts.forEach(([x, y]) => { total += Math.hypot(x - px, y - py); px = x; py = y; });
-  const p0 = pts[0], p1 = pts[1]; let turn = '↑ Đi thẳng', dm = Math.round(Math.hypot(p0[0] - P.x, p0[1] - P.y)/8);
-  if(p1){ const ax = p0[0] - P.x, ay = p0[1] - P.y, bx = p1[0] - p0[0], by = p1[1] - p0[1], cr = ax*by - ay*bx, ang = Math.abs(Math.atan2(cr, ax*bx + ay*by)); if(ang > .5) turn = cr > 0 ? '↱ Rẽ phải' : '↰ Rẽ trái'; }
+  let total = 0, px = pN[0], py = pN[1]; pts.forEach(pt => { const [x, y] = toN(pt); total += Math.hypot(x - px, y - py); px = x; py = y; });
+  const p0 = toN(pts[0]), p1 = pts[1] ? toN(pts[1]) : null; let turn = '↑ Đi thẳng', dm = Math.round(Math.hypot(p0[0] - pN[0], p0[1] - pN[1])/8);
+  if(p1){ const ax = p0[0] - pN[0], ay = p0[1] - pN[1], bx = p1[0] - p0[0], by = p1[1] - p0[1], cr = ax*by - ay*bx, ang = Math.abs(Math.atan2(cr, ax*bx + ay*by)); if(ang > .5) turn = cr > 0 ? '↱ Rẽ phải' : '↰ Rẽ trái'; }
   else turn = '◎ Điểm đến';
   const mins = Math.max(1, Math.round(total/140/60)); const el = $('#v32Nav'); el.hidden = false; el.querySelector('b').textContent = `${turn}${p1 ? ' sau ' + dm + 'm' : ' ' + dm + 'm'}`; el.querySelector('span').textContent = `${N.name} · ${Math.round(total/8)}m · ${mins} phút`;
   // compass arrow on the screen edge when the destination is off-screen
-  const sx = (N.x - cam.x)*cam.z + cw/2, sy = (N.y - cam.y)*cam.z + ch/2, ar = $('#v32Arrow');
+  const sx = (nN[0] - cam.x)*cam.z + cw/2, sy = (nN[1] - cam.y)*cam.z + ch/2, ar = $('#v32Arrow');
   if(sx < 20 || sx > cw - 20 || sy < 20 || sy > ch - 20){ const a = Math.atan2(sy - ch/2, sx - cw/2), R0 = Math.min(cw, ch)/2 - 40; ar.hidden = false; ar.style.left = (cw/2 + Math.cos(a)*Math.min(cw/2 - 34, R0*1.6) ) + 'px'; ar.style.top = Math.max(110, Math.min(ch - 40, ch/2 + Math.sin(a)*Math.min(ch/2 - 34, R0*1.6))) + 'px'; ar.style.transform = `translate(-50%,-50%) rotate(${a}rad)`; }
   else ar.hidden = true;
 }
@@ -253,7 +340,7 @@ function v32MapInit(){
     const dr = MAP.drag; if(!dr) return; const dx = e.clientX - dr.lx, dy = e.clientY - dr.ly; if(Math.hypot(e.clientX - dr.x, e.clientY - dr.y) > 8) dr.moved = true; MAP.cx -= dx/MAP.z; MAP.cy -= dy/MAP.z; MAP.vx = dx; MAP.vy = dy; dr.lx = e.clientX; dr.ly = e.clientY; });
   const up = e => { MAP.pins.delete(e.pointerId); if(MAP.pins.size < 2) MAP.pinch = 0; const dr = MAP.drag; MAP.drag = null; if(!dr || dr.moved) return;
     const [wx, wy] = mapToWorld(e.clientX, e.clientY); let best = null, bd = 30/MAP.z; mapPlaces().forEach(p => { if(p.small && MAP.z < .16) return; const d = Math.hypot(p.x - wx, p.y - wy); if(d < bd){ bd = d; best = p; } });
-    if(!best) best = {name:placeName(wx, wy), x:wx, y:wy, ic:'📍', desc:'Điểm bạn chọn'}; mapCard(best); };
+    if(!best) best = {name:v32PlaceName(wx, wy), x:wx, y:wy, ic:'📍', desc:'Điểm bạn chọn'}; mapCard(best); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   window.addEventListener('keydown', e => { if(V32.mapOpen && e.key === 'Escape'){ e.stopImmediatePropagation(); v32MapClose(); } }, true);
 }
@@ -321,4 +408,5 @@ function v32Init(){
   // control hints whenever a mini game window opens
   Object.keys(MGH).forEach(id => { const m = $('#' + id); if(m) new MutationObserver(() => { if(!m.hidden) mghShow(id); }).observe(m, {attributes:true, attributeFilter:['hidden']}); });
   setInterval(v32Tick, 250); setInterval(v32NavTick, 200);
+  if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v32 = {V32, v32Nav:(...a) => v32Nav(...a), navFind:(...a) => navFind(...a), v46Route:(...a) => v46Route(...a), GUIDE:() => GUIDE};
 }

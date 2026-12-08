@@ -55,30 +55,125 @@ function v46Graph(){
     l.P.forEach((p, i) => { nodes.push(p); adj.push([]); owner.push(li); const k = key(p[0], p[1]); (cell[k] = cell[k] || []).push(base + i);
       if(i){ adj[base + i].push(base + i - 1); adj[base + i - 1].push(base + i); } });
     if(l.closed){ const a = base, b = base + l.P.length - 1; adj[a].push(b); adj[b].push(a); } });
-  // join different roads where they meet
+  // join different roads where they meet (must stay walkable at midpoint)
   nodes.forEach((p, i) => { const cx = Math.floor(p[0]/100), cy = Math.floor(p[1]/100);
     for(let gx = cx - 1; gx <= cx + 1; gx++) for(let gy = cy - 1; gy <= cy + 1; gy++) (cell[gx + ',' + gy] || []).forEach(j => {
-      if(j <= i || owner[j] === owner[i]) return; if(Math.hypot(nodes[j][0] - p[0], nodes[j][1] - p[1]) < 64){ adj[i].push(j); adj[j].push(i); } }); });
+      if(j <= i || owner[j] === owner[i]) return; if(Math.hypot(nodes[j][0] - p[0], nodes[j][1] - p[1]) < 64){
+        if(typeof V46 !== 'undefined' && V46.ready && !v46NavWalk((p[0] + nodes[j][0])/2, (p[1] + nodes[j][1])/2)) return;
+        adj[i].push(j); adj[j].push(i); } }); });
   V46R.nodes = nodes; V46R.adj = adj; V46R.cell = cell;
 }
 function v46Nearest(x, y){
-  const cx = Math.floor(x/100), cy = Math.floor(y/100); let best = -1, bd = 1e18;
-  for(let rad = 1; rad < 60 && best < 0; rad += 3){ for(let gx = cx - rad; gx <= cx + rad; gx++) for(let gy = cy - rad; gy <= cy + rad; gy++) (V46R.cell[gx + ',' + gy] || []).forEach(j => { const d = (V46R.nodes[j][0] - x)**2 + (V46R.nodes[j][1] - y)**2; if(d < bd){ bd = d; best = j; } }); }
+  const cx = Math.floor(x/100), cy = Math.floor(y/100); let best = -1, bd = 1e18, hit = -1;
+  for(let rad = 1; rad < 60; rad += 2){
+    for(let gx = cx - rad; gx <= cx + rad; gx++) for(let gy = cy - rad; gy <= cy + rad; gy++) (V46R.cell[gx + ',' + gy] || []).forEach(j => { const d = (V46R.nodes[j][0] - x)**2 + (V46R.nodes[j][1] - y)**2; if(d < bd){ bd = d; best = j; } });
+    if(best >= 0){ if(hit < 0) hit = rad; else if(rad > hit + 1) break; }
+  }
   return best < 0 ? 0 : best;
 }
-// shortest road route between two new-space points (list of points, ends included)
+// coordinate space & unified walkability in 24400 x 24400 world
+function v46IsNewCoord(x, y){
+  if(typeof V46 === 'undefined' || !V46.on || v46Raw(x)) return false;
+  if(typeof v46ZoneOld === 'function' && v46ZoneOld(x, y)) return false;
+  return x > W + 100 || y > H + 50 || (y > 1020 && v46Walk(x, y));
+}
+function v46ToNewSafe(x, y){
+  if(v46Raw(x)) return [x - V46E, y];
+  if(v46IsNewCoord(x, y)) return [x, y];
+  return v46ToNew(x, y);
+}
+function v46NavWalk(x, y){
+  const L = V46L; if(x < 24 || x > L.W - 24 || y < 24 || y > L.H - 24) return false;
+  if(!v46Walk(x, y)) return false;
+  if(typeof v46ZoneNew === 'function'){ const z = v46ZoneNew(x, y); if(z && typeof v46O === 'function' && typeof v46OldFree === 'function'){ const o = v46O(z, x, y); if(!v46OldFree(z, o[0], o[1])) return false; } }
+  if(typeof V53CW !== 'undefined' && typeof v53cIds === 'function' && typeof v53cGeo === 'function'){
+    for(const id of v53cIds()){ const G = v53cGeo(id); if(x > G.b.x0 - 4 && x < G.b.x1 + 4 && y > G.b.y0 - 6 && y < G.gy + 4) return false; }
+  }
+  if(typeof V66T !== 'undefined' && V66T.on && typeof v66tSolid === 'function' && v66tSolid(x, y)) return false;
+  return true;
+}
+function v46NavLine(ax, ay, bx, by){
+  const d = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(d/10));
+  for(let k = 0; k <= n; k++) if(!v46NavWalk(ax + (bx - ax)*k/n, ay + (by - ay)*k/n)) return false;
+  return true;
+}
+function v46SnapWalk(x, y){
+  if(v46NavWalk(x, y)) return [x, y];
+  for(let r = 18; r <= 240; r += 18) for(let k = 0; k < 16; k++){
+    const a = k/16*Math.PI*2, px = x + Math.cos(a)*r, py = y + Math.sin(a)*r;
+    if(v46NavWalk(px, py)) return [px, py];
+  }
+  return [x, y];
+}
+function v46NearestNodes(x, y, maxK){
+  const cx = Math.floor(x/100), cy = Math.floor(y/100), out = [], seen = new Set(); let stopR = 60;
+  for(let rad = 1; rad <= stopR; rad += 2){
+    for(let gx = cx - rad; gx <= cx + rad; gx++) for(let gy = cy - rad; gy <= cy + rad; gy++) (V46R.cell[gx + ',' + gy] || []).forEach(j => {
+      if(seen.has(j)) return; seen.add(j); const p = V46R.nodes[j]; out.push([j, (p[0] - x)**2 + (p[1] - y)**2]);
+    });
+    if(out.length >= maxK && stopR === 60) stopR = rad + 3;
+  }
+  out.sort((u, v) => u[1] - v[1]);
+  return out.slice(0, maxK).map(u => u[0]);
+}
+function v46ConnectNode(p){
+  const N = V46R.nodes; if(!N.length) return {node:0, seg:[p]};
+  const cands = v46NearestNodes(p[0], p[1], 16);
+  if(!cands.length){ const q = v46Nearest(p[0], p[1]); return {node:q, seg:[p, N[q]]}; }
+  const d0 = Math.hypot(N[cands[0]][0] - p[0], N[cands[0]][1] - p[1]);
+  for(const q of cands){
+    const n = N[q], d = Math.hypot(n[0] - p[0], n[1] - p[1]);
+    if(d > d0 + 650) break;
+    if(v46NavLine(p[0], p[1], n[0], n[1])) return {node:q, seg:[p, n]};
+  }
+  if(typeof navMicro === 'function'){
+    let best = null, bestLen = 1e18;
+    for(const q of cands.slice(0, 6)){
+      const n = N[q], m = navMicro(p[0], p[1], n[0], n[1], v46NavWalk, v46NavLine);
+      if(!m || m.length < 2) continue;
+      let len = 0; for(let i = 1; i < m.length; i++) len += Math.hypot(m[i][0] - m[i - 1][0], m[i][1] - m[i - 1][1]);
+      if(len < bestLen){ bestLen = len; best = {node:q, seg:m}; }
+    }
+    if(best) return best;
+  }
+  for(const q of cands){ const n = N[q]; if(v46NavLine(p[0], p[1], n[0], n[1])) return {node:q, seg:[p, n]}; }
+  return {node:cands[0], seg:[p, N[cands[0]]]};
+}
+function v46MacroPath(s, t){
+  const ck = s + ':' + t; let mid = V46RC.get(ck);
+  if(mid) return mid;
+  const N = V46R.nodes, dist = new Float64Array(N.length).fill(1e18), prev = new Int32Array(N.length).fill(-1);
+  const hd = [], hn = []; const push = (d, u) => { let i = hd.length; hd.push(d); hn.push(u); while(i > 0){ const p = (i - 1) >> 1; if(hd[p] <= hd[i]) break; hd[i] = hd[p]; hn[i] = hn[p]; hd[p] = d; hn[p] = u; i = p; } };
+  const pop = () => { const d = hd[0], u = hn[0], ld = hd.pop(), lu = hn.pop(); if(hd.length){ let i = 0; hd[0] = ld; hn[0] = lu; for(;;){ const l = i*2 + 1, r = l + 1; let m = i; if(l < hd.length && hd[l] < hd[m]) m = l; if(r < hd.length && hd[r] < hd[m]) m = r; if(m === i) break; hd[i] = hd[m]; hn[i] = hn[m]; hd[m] = ld; hn[m] = lu; i = m; } } return [d, u]; };
+  dist[s] = 0; push(0, s);
+  while(hd.length){ const [d, u] = pop(); if(d > dist[u]) continue; if(u === t) break;
+    for(const v of V46R.adj[u]){ const nd = d + Math.hypot(N[v][0] - N[u][0], N[v][1] - N[u][1]); if(nd < dist[v]){ dist[v] = nd; prev[v] = u; push(nd, v); } } }
+  if(s !== t && prev[t] < 0) return null;
+  mid = []; for(let u = t; u >= 0; u = prev[u]){ mid.push(N[u]); if(u === s) break; } mid.reverse();
+  if(V46RC.size > 600) V46RC.clear(); V46RC.set(ck, mid);
+  return mid;
+}
+// shortest macro+micro route between two new-space points (list of points, ends included)
 const V46RC = new Map();
 function v46Route(a, b){
-  if(Math.hypot(b[0] - a[0], b[1] - a[1]) < 420) return [a, b];
-  const s = v46Nearest(a[0], a[1]), t = v46Nearest(b[0], b[1]), ck = s + ':' + t;
-  let mid = V46RC.get(ck);
-  if(!mid){ const N = V46R.nodes, dist = new Float64Array(N.length).fill(1e18), prev = new Int32Array(N.length).fill(-1), heap = [[0, s]]; dist[s] = 0;
-    while(heap.length){ let bi = 0; for(let i = 1; i < heap.length; i++) if(heap[i][0] < heap[bi][0]) bi = i; const [d, u] = heap[bi]; heap[bi] = heap[heap.length - 1]; heap.pop();
-      if(d > dist[u]) continue; if(u === t) break;
-      for(const v of V46R.adj[u]){ const nd = d + Math.hypot(N[v][0] - N[u][0], N[v][1] - N[u][1]); if(nd < dist[v]){ dist[v] = nd; prev[v] = u; heap.push([nd, v]); } } }
-    mid = []; for(let u = t; u >= 0; u = prev[u]){ mid.push(N[u]); if(u === s) break; } mid.reverse();
-    if(V46RC.size > 600) V46RC.clear(); V46RC.set(ck, mid); }
-  return [a].concat(mid, [b]);
+  const sa = v46SnapWalk(a[0], a[1]), sb = v46SnapWalk(b[0], b[1]);
+  if(v46NavLine(sa[0], sa[1], sb[0], sb[1])) return [sa, sb];
+  if(Math.hypot(sb[0] - sa[0], sb[1] - sa[1]) < 1200 && typeof navMicro === 'function'){
+    const m = navMicro(sa[0], sa[1], sb[0], sb[1], v46NavWalk, v46NavLine);
+    if(m && m.length >= 2) return m;
+  }
+  const ca = v46ConnectNode(sa), cb = v46ConnectNode(sb);
+  const mid = v46MacroPath(ca.node, cb.node);
+  if(!mid){
+    if(typeof navMicro === 'function'){ const m = navMicro(sa[0], sa[1], sb[0], sb[1], v46NavWalk, v46NavLine); if(m && m.length >= 2) return m; }
+    return [sa, sb];
+  }
+  const out = [];
+  const add = pt => { const last = out[out.length - 1]; if(!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 1) out.push(pt); };
+  ca.seg.forEach(add);
+  for(let i = 1; i < mid.length - 1; i++) add(mid[i]);
+  for(let i = cb.seg.length - 1; i >= 0; i--) add(cb.seg[i]);
+  return out.length >= 2 ? out : [sa, sb];
 }
 // open land you can walk on (outside the zones)
 function v46Walk(x, y){ const L = V46L; return Math.hypot(x - L.CX, y - L.CY) < L.ISLAND - 40; }

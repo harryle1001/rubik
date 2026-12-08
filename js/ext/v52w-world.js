@@ -151,6 +151,17 @@ function v52wBuild(){
 function v52wGraph(){
   if(!V52W.isle) V52W.isle = V46R.lines.filter(l => !l.v52);
   V46R.lines = V52W.isle.concat(V52W.lines); v46Graph(); V46RC.clear();
+  if(typeof navFind === 'function' && !navFind._v52w){
+    const nfPrev = navFind;
+    navFind = function(sx, sy, tx, ty){
+      if(typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof v46IsNewCoord === 'function'){
+        if(v46IsNewCoord(sx, sy)){ const o = v46ToOld(sx, sy); sx = o[0]; sy = o[1]; }
+        if(v46IsNewCoord(tx, ty)){ const o = v46ToOld(tx, ty); tx = o[0]; ty = o[1]; }
+      }
+      return nfPrev(sx, sy, tx, ty);
+    };
+    navFind._v52w = true;
+  }
 }
 // land area (sampled): before = island disc, after = island + mainland
 function v52wArea(){ let n = 0, m = 0; const st = 60; for(let i = 0; i < 720; i++){ const a = i/720*Math.PI*2; m += (v52wRout(a)**2 - v52wRin(a)**2)/2*(Math.PI*2/720); }
