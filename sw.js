@@ -6,10 +6,10 @@
 //  • ảnh trong assets/: bảng băm nội dung dist/assets.<hash>.json (build.js tạo) → ảnh không đổi thì không bao giờ hỏi lại máy chủ,
 //    ảnh đổi nội dung thì khoá cache đổi theo → tải bản mới. Ảnh lạ (không có trong bảng): dùng cache, hỏi lại ở nền.
 //  • cài bản mới: nạp sẵn bản gói + trang + css; ảnh đã có trong cache HTTP thì chép sang (không tải lại).
-const VER = 'v61l-f71761ec4b';
-const PRE = ["dist/game.8a365d8e70.js","dist/lazy.524caa2031.json","dist/cat.3e417e9e52.json"];                 // bản gói hiện tại + dữ liệu nhỏ: nạp sẵn khi cài
-const MAN = 'dist/assets.901df1144a.json';               // bảng băm ảnh/css (rỗng nếu thư mục không có assets/)
-const DIST = ["dist/game.8a365d8e70.js","dist/piano.666dfec6ba.json","dist/cat.3e417e9e52.json","dist/books.ac53496e42.json","dist/lazy.524caa2031.json"];               // mọi file dist/ của phiên bản này (bản gói + dữ liệu tải lười)
+const VER = 'v61l-712cbeb1e8';
+const PRE = ["dist/game.c38e41aec9.js","dist/lazy.524caa2031.json","dist/cat.3e417e9e52.json"];                 // bản gói hiện tại + dữ liệu nhỏ: nạp sẵn khi cài
+const MAN = 'dist/assets.aef1eb2419.json';               // bảng băm ảnh/css (rỗng nếu thư mục không có assets/)
+const DIST = ["dist/game.c38e41aec9.js","dist/piano.666dfec6ba.json","dist/cat.3e417e9e52.json","dist/books.ac53496e42.json","dist/lazy.524caa2031.json"];               // mọi file dist/ của phiên bản này (bản gói + dữ liệu tải lười)
 const IMM = 'v74l-imm', RT = 'v74l-rt', META = 'v74l-meta';
 const IMMUTABLE = [/\/dist\/[\w-]+\.[0-9a-f]{8,}\.(js|json)$/, /\/js\/vendor\//, /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\//, /^https:\/\/fonts\.gstatic\.com\//];
 const SWR = [/^https:\/\/fonts\.googleapis\.com\/css2?\?/];
@@ -29,7 +29,7 @@ self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil((async (
   await Promise.all(['index.html', 'css/style.css'].map(p => fetch(BASE + p, {cache:'no-cache'}).then(r => r.ok ? (p === 'index.html' ? put(rt, PAGE(), r) : man().then(m => put(rt, m[p] ? keyOf(p, m[p]) : BASE + p, r))) : 0).catch(() => {})));
   // ảnh lần đầu chơi đã tải (đang nằm trong cache HTTP): chép sang cache của SW, không tốn mạng
   const m = await man(), have = new Set((await rt.keys()).map(q => q.url));
-  await Promise.all(Object.keys(m).filter(p => /\.png$/.test(p) && !have.has(keyOf(p, m[p]))).map(p => fetch(BASE + p, {cache:'only-if-cached', mode:'same-origin'}).then(r => r.ok && put(rt, keyOf(p, m[p]), r)).catch(() => {})));
+  await Promise.all(Object.keys(m).filter(p => /\.(png|webp|avif)$/.test(p) && !have.has(keyOf(p, m[p]))).map(p => fetch(BASE + p, {cache:'only-if-cached', mode:'same-origin'}).then(r => r.ok && put(rt, keyOf(p, m[p]), r)).catch(() => {})));
 })()); });
 
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -63,7 +63,7 @@ self.addEventListener('fetch', e => {
   if(SWR.some(r => r.test(u))){ e.respondWith(caches.open(RT).then(c => swr(q, q, c))); return; }
   const p = rel(u); if(p == null || q.headers.has('range')) return;
   if(isPage(q) && !/[?&](nobundle|bundle|nosw)/.test(u)){ e.respondWith(caches.open(RT).then(c => swr(q, PAGE(), c, true))); return; }
-  if(/^(assets|css)\/.*\.(png|gif|jpe?g|webp|svg|css)$/.test(p)) e.respondWith((async () => {
+  if(/^(assets|css)\/.*\.(png|gif|jpe?g|webp|avif|svg|css)$/.test(p)) e.respondWith((async () => {
     const c = await caches.open(RT), m = await man(), h = m[p];
     if(h){ const k = keyOf(p, h), hit = await c.match(k); if(hit) return hit;
       const r = await fetch(q.url, {cache:'no-cache'}).catch(() => null); if(r && r.ok) await put(c, k, r.clone()); return r || Response.error(); }

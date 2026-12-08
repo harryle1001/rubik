@@ -16,7 +16,7 @@ const LAZY = {'js/data/books-text.js':{key:'books', name:'TEXT_GZ'}, 'js/data/pi
 // js/ext/v74l-load.js nạp lúc rảnh sau khi hiện màn đăng nhập (hoặc ngay khi mở thư viện). Không thấy mẫu → giữ nguyên, chỉ báo.
 const LAZY_CONST = {'js/games/library.js':{key:'cat', names:['BOOKS', 'PICBOOKS']}};
 // v74l: bảng băm ảnh/css cho service worker (ảnh không đổi → không bao giờ hỏi lại máy chủ; đổi → tải bản mới)
-const MAN_DIRS = ['assets', 'css'], MAN_EXT = /\.(png|gif|jpe?g|webp|svg|css)$/i;
+const MAN_DIRS = ['assets', 'css'], MAN_EXT = /\.(png|gif|jpe?g|webp|avif|svg|css)$/i;
 const hash = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 10);
 const sig = list => { let h = 5381; const s = list.join('|'); for(let i = 0; i < s.length; i++) h = ((h*33) ^ s.charCodeAt(i)) >>> 0; return h.toString(16); };
 
