@@ -45,27 +45,45 @@ function autoWeatherTick(){
   for(const k in wts){ acc += wts[k]; if(r <= acc){ choice = k; break; } }
   setWeather(choice, false);
 }
-const outdoorVictims = () => agents.filter(a => a.visible && !a.inSub && !a.flying && !indoor(a));
+const BOLT_MAX = 120, BOLT_FREE = [], _outVictims = [];
+let BOLT_RING = 0;
+function outdoorVictims(){
+  _outVictims.length = 0;
+  for(let i = 0; i < agents.length; i++){ const a = agents[i]; if(a.visible && !a.inSub && !a.flying && !indoor(a)) _outVictims.push(a); }
+  return _outVictims;
+}
 function strike(){
   let tx, ty;
   const out = outdoorVictims();
-  const ctrl = out.find(a => a.controlled);
+  let ctrl = null;
+  for(let i = 0; i < out.length; i++){ if(out[i].controlled){ ctrl = out[i]; break; } }
   if(ctrl && Math.random() < .09){ /* 9% of bolts aim at you */ tx = ctrl.x + rnd(-15,15); ty = ctrl.y; }
   else if(out.length && Math.random() < .25){ const v = pick(out); tx = v.x + rnd(-25,25); ty = v.y; }
   else if(Math.random() < .35){ tx = LIGHTHOUSE[0]; ty = 740; }
   else { tx = clamp(rnd(cam.x - cw/cam.z/2, cam.x + cw/cam.z/2), 20, W-20); ty = clamp(rnd(cam.y - ch/cam.z/2, cam.y + ch/cam.z/2), 40, H-40); }
-  const seg = [[tx + rnd(-80,80), ty - 520]];
-  for(let i=1;i<9;i++){ const k = i/9; seg.push([seg[0][0] + (tx - seg[0][0])*k + rnd(-26,26), seg[0][1] + (ty - seg[0][1])*k]); }
-  seg.push([tx, ty]);
-  bolts.push({seg, t:.35, x:tx, y:ty});
+  let b;
+  if(bolts.length < BOLT_MAX){
+    b = BOLT_FREE.pop();
+    if(!b){ const seg = []; for(let i = 0; i < 10; i++) seg.push([0, 0]); b = {seg, t:0, x:0, y:0}; }
+    bolts.push(b);
+  } else {
+    b = bolts[BOLT_RING];
+    BOLT_RING = (BOLT_RING + 1) % BOLT_MAX;
+  }
+  const seg = b.seg, sx = tx + rnd(-80,80), sy = ty - 520;
+  seg[0][0] = sx; seg[0][1] = sy;
+  for(let i = 1; i < 9; i++){ const k = i/9; seg[i][0] = sx + (tx - sx)*k + rnd(-26,26); seg[i][1] = sy + (ty - sy)*k; }
+  seg[9][0] = tx; seg[9][1] = ty;
+  b.t = .35; b.x = tx; b.y = ty;
   if(!RM.matches && realT - lastFlash > 2){ flash = 1; lastFlash = realT; }
-  agents.forEach(a => {
-    if(!a.visible || a.inSub || a.flying || indoor(a) || dist(a.x,a.y,tx,ty) > 45) return;
+  for(let i = 0; i < agents.length; i++){
+    const a = agents[i];
+    if(!a.visible || a.inSub || a.flying || indoor(a) || dist(a.x,a.y,tx,ty) > 45) continue;
     a.shocked = realT + 1.8; knock(a, clock + 6);
     say(a, 'Bzzzt!');
     dayStats.hazards.push(`${a.name} bị sét đánh gần, giật điện (${fmt(clock)})`);
     log('hazard', `Sét đánh gần ${a.name}! ${a.name} bị giật điện và ngã xuống. Cô Ngọc đưa đi kiểm tra sức khỏe.`, a.id);
-  });
+  }
 }
 function updateHazards(dtR){
   agents.forEach(a => {
@@ -118,7 +136,15 @@ function updateHazards(dtR){
   shake = Math.max(0, shake - dtR*1.4);
   const rate = {samset:.55, bao:.12, sieubao:.35}[weather] || 0;
   if(rate && Math.random() < dtR*rate) strike();
-  bolts = bolts.filter(b => (b.t -= dtR) > 0);
+  for(let i = 0; i < bolts.length; ){
+    const b = bolts[i];
+    b.t -= dtR;
+    if(b.t > 0){ i++; continue; }
+    const last = bolts.pop();
+    if(i < bolts.length) bolts[i] = last;
+    if(BOLT_FREE.length < BOLT_MAX) BOLT_FREE.push(b);
+  }
+  if(BOLT_RING >= bolts.length) BOLT_RING = 0;
 }
 
 // ================= SIMULATION =================

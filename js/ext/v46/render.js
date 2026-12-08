@@ -1,10 +1,28 @@
 // ================= v46 · 5/9 RENDER: vẽ đảo + dán từng khu (translate + clip) + biển phía bắc (lật dọc) =================
 const V46SCHOOL = {rubik:1, chess:1, music:1, hall:1, rubikyard:1, office:1, attend:1, elec:1, field:1};
 function v46TileStatics(){}
+function v46Rec(sp, y, fn, arg, b){
+  const rec = V46._rec || (V46._rec = []);
+  let r = rec[V46._recN];
+  if(!r) r = rec[V46._recN] = {y:0, fn:null, arg:null, b:0, f:null};
+  V46._recN++;
+  r.y = y; r.fn = fn; r.arg = arg; r.b = b; r.f = null;
+  sp.push(r);
+}
+function v46CallRec(s){ if(s.fn) s.fn(s.arg, s.b); else if(s.f) s.f(); }
+function v46DrawFTree(t, i){ return t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i); }
+function v46DrawShipAt(s, sx){ ctx.translate(sx - s.x, 0); drawShip(s); }
+function v46SortAsc(p, q){ return p.y - q.y; }
+function v46SortDesc(p, q){ return q.y - p.y; }
+function v46SortZoneY(a, b){ return a.n.y0 - b.n.y0; }
+function v46SortAgentY(a, b){ return a.y - b.y; }
 function v46OldVB(z, V){
   const n = z.n, a = Math.max(V.x0, n.x0), b = Math.min(V.x1, n.x1), c = Math.max(V.y0, n.y0), d = Math.min(V.y1, n.y1);
-  if(z.flip) return {x0:a - z.d[0], x1:b - z.d[0], y0:z.d[1] - d, y1:z.d[1] - c};
-  return {x0:a - z.d[0], x1:b - z.d[0], y0:c - z.d[1], y1:d - z.d[1]};
+  const o = V46._vb1 || (V46._vb1 = {x0:0, x1:0, y0:0, y1:0});
+  o.x0 = a - z.d[0]; o.x1 = b - z.d[0];
+  if(z.flip){ o.y0 = z.d[1] - d; o.y1 = z.d[1] - c; }
+  else { o.y0 = c - z.d[1]; o.y1 = d - z.d[1]; }
+  return o;
 }
 // static-ish part of a zone (buildings, rooms, soft corners) — cached per zone, refreshed in turns
 function v46ZoneStatic(z){
@@ -29,25 +47,32 @@ function v46ZoneContent(z, dt, withLife){
   const id = z.id;
   if(withLife){ const c = V46ZC[z.id]; if(c){ c.seenT = realT; ctx.drawImage(c.cv, z.e.x0, z.e.y0); V46.seen.push(z); } else v46ZoneStatic(z); }
   else v46ZoneStatic(z);
-  if(cracks.length){ ctx.strokeStyle = '#2a1e14'; ctx.lineWidth = 3; cracks.forEach(c => { ctx.beginPath(); c.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }); }
+  if(cracks.length){ ctx.strokeStyle = '#2a1e14'; ctx.lineWidth = 3; for(let i = 0; i < cracks.length; i++){ const cr = cracks[i]; ctx.beginPath(); for(let j = 0; j < cr.length; j++){ const p = cr[j]; if(j) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); } ctx.stroke(); } }
   if(z.o.y < 0){ try { drawNorthDyn(); } catch(e){} }
   if(z.o.x >= 2636 && z.o.y >= 0){ try { drawForestDyn(); } catch(e){} }
   if(!withLife) return;
-  const sp = [], far = cam.z < .3;
-  TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); });
-  FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
-  agents.forEach(a => { if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
-  npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); });
-  if(id === 'attend' && season === 'dong') sp.push({y:452, f:drawXmasTree});
-  if(inVB(truck.x, truck.y)) sp.push({y:truck.y + 6, f:drawTruck});
-  if(inVB(ball.x, ball.y)) sp.push({y:ball.y, f:drawBall});
+  const sp = V46.sp || (V46.sp = []), far = cam.z < .3;
+  sp.length = 0; V46._recN = 0;
+  for(let i = 0; i < TREES.length; i++){ const t = TREES[i]; if(inVB(t[0], t[1])) v46Rec(sp, t[1], drawTree, t, i); }
+  for(let i = 0; i < FOREST_TREES.length; i++){ const t = FOREST_TREES[i]; if(inVB(t[0], t[1])) v46Rec(sp, t[1], v46DrawFTree, t, i); }
+  for(let i = 0; i < agents.length; i++){ const a = agents[i]; if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) v46Rec(sp, a.y, drawPerson, a, 0); }
+  for(let i = 0; i < npcs.length; i++){ const n = npcs[i]; if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) v46Rec(sp, n.y, drawNpc, n, 0); }
+  if(id === 'attend' && season === 'dong') v46Rec(sp, 452, drawXmasTree, null, 0);
+  if(inVB(truck.x, truck.y)) v46Rec(sp, truck.y + 6, drawTruck, null, 0);
+  if(inVB(ball.x, ball.y)) v46Rec(sp, ball.y, drawBall, null, 0);
   if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
-  sp.sort((p, q) => p.y - q.y); sp.forEach(s => { try { s.f(); } catch(e){} });
+  sp.sort(v46SortAsc);
+  for(let i = 0; i < sp.length; i++){ try { v46CallRec(sp[i]); } catch(e){} }
 }
 // refresh the cached zones in turns: slow cadence when static, faster during concerts
 function v46ZoneCaches(){
-  const list = V46.seen, near = cam.z >= .8, age = near ? (typeof concert !== 'undefined' && concert ? .382 : 4.236) : 6.854; let n = 1;
-  list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => { if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); } });
+  const list = V46.seen, near = cam.z >= .8, age = near ? (typeof concert !== 'undefined' && concert ? .382 : 4.236) : 6.854;
+  let oldest = null, oldestT = 1e18;
+  for(let i = 0; i < list.length; i++){
+    const z = list[i], c = V46ZC[z.id];
+    if(c && realT - c.t > age && c.t < oldestT){ oldestT = c.t; oldest = z; }
+  }
+  if(oldest) v46ZoneCache(oldest, true);
 }
 function v46ZonePass(z, VBn, dt){
   const vb = VB; ctx.save(); v46ClipZone(ctx, z, 0);
@@ -68,17 +93,19 @@ function v46HarborPass(z, dt){
   rect('#7a4b2a', 1298, 820, 44, 156); for(let y = 822; y < 976; y += 10) rect('#5a3418', 1298, y, 44, 2);
   rect('#4a2c16', 1296, 830, 4, 150); rect('#4a2c16', 1340, 830, 4, 150);
   ctx.restore();
-  v46Up(z, 830, () => { ctx.font = "700 15px 'Be Vietnam Pro', sans-serif"; ctx.fillStyle = '#fff'; ctx.fillText('Bến tàu ngầm', 1350, 830); });
-  v46Up(z, 806, () => { rect('#e8e2d0', 772, 806, 4, 26); rect('#e8e2d0', 792, 806, 4, 26); rect('#ef4b4b', 768, 800, 32, 8); rect('#ffd23f', 770, 790, 28, 10); });
-  v46Up(z, 800, () => drawFlagPlaza());
-  const sp = [];
-  ships.forEach(s => { if(v47wBigShip(s)) return; const sx = v46ShipX(s); if(sx > VB.x0 - 200 && sx < VB.x1 + 200 && s.y > VB.y0 - 60 && s.y < VB.y1 + 200) sp.push({y:s.y, f:() => { ctx.translate(sx - s.x, 0); drawShip(s); }}); });
-  sp.push({y:sub.y, f:drawSub}); sp.push({y:LIGHTHOUSE[1], f:drawLighthouse});
-  agents.forEach(a => { if(a.visible && !a.inSub && a._z === 'harbor' && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
-  npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); });
-  const ext = []; try { extSprites(ext); } catch(e){}
-  ext.forEach(s => { if(s.y < 1e8 && s.y > VB.y0 - 100 && s.y < VB.y1 + 100) sp.push(s); });
-  sp.sort((p, q) => q.y - p.y); sp.forEach(s => v46Up(z, s.y, s.f));
+  ctx.save(); ctx.translate(z.d[0], z.d[1] - 1660); try { ctx.font = "700 15px 'Be Vietnam Pro', sans-serif"; ctx.fillStyle = '#fff'; ctx.fillText('Bến tàu ngầm', 1350, 830); } catch(e){} ctx.restore();
+  ctx.save(); ctx.translate(z.d[0], z.d[1] - 1612); try { rect('#e8e2d0', 772, 806, 4, 26); rect('#e8e2d0', 792, 806, 4, 26); rect('#ef4b4b', 768, 800, 32, 8); rect('#ffd23f', 770, 790, 28, 10); } catch(e){} ctx.restore();
+  ctx.save(); ctx.translate(z.d[0], z.d[1] - 1600); try { drawFlagPlaza(); } catch(e){} ctx.restore();
+  const sp = V46.sp || (V46.sp = []), ext = V46._ext || (V46._ext = []);
+  sp.length = 0; V46._recN = 0; ext.length = 0;
+  for(let i = 0; i < ships.length; i++){ const s = ships[i]; if(v47wBigShip(s)) continue; const sx = v46ShipX(s); if(sx > VB.x0 - 200 && sx < VB.x1 + 200 && s.y > VB.y0 - 60 && s.y < VB.y1 + 200) v46Rec(sp, s.y, v46DrawShipAt, s, sx); }
+  v46Rec(sp, sub.y, drawSub, null, 0); v46Rec(sp, LIGHTHOUSE[1], drawLighthouse, null, 0);
+  for(let i = 0; i < agents.length; i++){ const a = agents[i]; if(a.visible && !a.inSub && a._z === 'harbor' && !v46Raw(a.x) && inVB(a.x, a.y)) v46Rec(sp, a.y, drawPerson, a, 0); }
+  for(let i = 0; i < npcs.length; i++){ const n = npcs[i]; if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) v46Rec(sp, n.y, drawNpc, n, 0); }
+  try { extSprites(ext); } catch(e){}
+  for(let i = 0; i < ext.length; i++){ const s = ext[i]; if(s.y < 1e8 && s.y > VB.y0 - 100 && s.y < VB.y1 + 100) sp.push(s); }
+  sp.sort(v46SortDesc);
+  for(let i = 0; i < sp.length; i++){ const s = sp[i]; ctx.save(); ctx.translate(z.d[0], z.d[1] - 2*s.y); try { v46CallRec(s); } catch(e){} ctx.restore(); }
 }
 // agents walking on the island roads (raw new coordinates): drawn at a safe old "road" spot, then moved
 function v46DrawRaw(a){
@@ -86,10 +113,10 @@ function v46DrawRaw(a){
   ctx.save(); ctx.translate(Math.round(P[0] - 1605), Math.round(P[1] - 400)); try { drawPerson(a); } catch(e){} ctx.restore(); a.x = ox; a.y = oy;
 }
 function v46Shore(VBn){
-  const L = V46L, C = [L.CX, L.CY], w = WEATHERS[weather], amp = 6 + w.wind*8, R0 = L.ISLAND, z = V46.ZI.harbor.n;
-  const cxA = Math.max(VBn.x0, C[0] - R0 - 40), cxB = Math.min(VBn.x1, C[0] + R0 + 40); if(cxA >= cxB) return;
+  const L = V46L, cx = L.CX, cy = L.CY, w = WEATHERS[weather], amp = 6 + w.wind*8, R0 = L.ISLAND, z = V46.ZI.harbor.n;
+  const cxA = Math.max(VBn.x0, cx - R0 - 40), cxB = Math.min(VBn.x1, cx + R0 + 40); if(cxA >= cxB) return;
   ctx.fillStyle = 'rgba(255,255,255,.7)';
-  for(let i = 0; i < 720; i++){ const a = i/720*Math.PI*2, x = C[0] + Math.cos(a)*R0, y = C[1] + Math.sin(a)*R0;
+  for(let i = 0; i < 720; i++){ const a = i/720*Math.PI*2, x = cx + Math.cos(a)*R0, y = cy + Math.sin(a)*R0;
     if(x < VBn.x0 || x > VBn.x1 || y < VBn.y0 || y > VBn.y1 || v46In(z, x, y)) continue;
     const o = Math.sin(a*60 + realT*1.6)*amp*.5 + Math.sin(a*170 - realT)*2; ctx.fillRect(x + Math.cos(a)*o - 5, y + Math.sin(a)*o - 1, 10, 3); }
 }
@@ -101,9 +128,10 @@ function v46Lighting(VBn){
   if(d > 0 && !v25Dark(d)){ ctx.fillStyle = `rgba(12,18,48,${d})`; ctx.fillRect(x0, y0, w, h); }
   const z = V46.ZI.harbor, beamA = Math.max(.07, d*.9, weather === 'suongmu' ? .5 : 0, isStorm() ? .35 : 0);
   if(v26Beam(beamA)){ const lx = LIGHTHOUSE[0] + z.d[0], ly = z.d[1] - LIGHTHOUSE[1] - 206; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const la = v47wLhAng(); [la, la + Math.PI].forEach((ang, k) => { if(k === 1 && pirate) return; const L = 2600, sp = .2, g = ctx.createRadialGradient(lx, ly, 10, lx, ly, L);
+    const la = v47wLhAng();
+    for(let k = 0; k < 2; k++){ if(k === 1 && pirate) continue; const ang = k ? la + Math.PI : la, L = 2600, sp = .2, g = ctx.createRadialGradient(lx, ly, 10, lx, ly, L);
       g.addColorStop(0, `rgba(255,240,170,${beamA})`); g.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(lx, ly);
-      ctx.lineTo(lx + Math.cos(ang - sp)*L, ly + Math.sin(ang - sp)*L*.75); ctx.lineTo(lx + Math.cos(ang + sp)*L, ly + Math.sin(ang + sp)*L*.75); ctx.closePath(); ctx.fill(); });
+      ctx.lineTo(lx + Math.cos(ang - sp)*L, ly + Math.sin(ang - sp)*L*.75); ctx.lineTo(lx + Math.cos(ang + sp)*L, ly + Math.sin(ang + sp)*L*.75); ctx.closePath(); ctx.fill(); }
     if(d > .05){ const gl = ctx.createRadialGradient(lx, ly, 0, lx, ly, 560); gl.addColorStop(0, `rgba(255,236,160,${Math.min(.45, d*.6)})`); gl.addColorStop(1, 'rgba(255,236,160,0)'); ctx.fillStyle = gl; ctx.fillRect(lx - 560, ly - 560, 1120, 1120); }   // v47: quầng sáng rộng quanh hải đăng
     ctx.restore(); }
   if(flash > 0){ ctx.fillStyle = `rgba(235,240,255,${flash*.22})`; ctx.fillRect(x0, y0, w, h); }
@@ -111,31 +139,49 @@ function v46Lighting(VBn){
 }
 // run fn while agents/sub/ships/lighthouse hold their NEW coordinates (for code that only reads positions)
 function v46WithNew(fn){
-  const keep = [], hz = V46.ZI.harbor;
-  agents.forEach(a => { const p = v46Pos(a); keep.push(a.x, a.y); a.x = p[0]; a.y = p[1]; });
-  const sx = sub.x, sy = sub.y, lx = LIGHTHOUSE[0], ly = LIGHTHOUSE[1], shp = ships.map(s => [s.x, s.y]);
+  const keep = V46._keep || (V46._keep = []), shp = V46._shp || (V46._shp = []), hz = V46.ZI.harbor;
+  keep.length = 0; shp.length = 0;
+  for(let i = 0; i < agents.length; i++){ const a = agents[i], p = v46Pos(a); keep.push(a.x, a.y); a.x = p[0]; a.y = p[1]; }
+  const sx = sub.x, sy = sub.y, lx = LIGHTHOUSE[0], ly = LIGHTHOUSE[1];
+  for(let i = 0; i < ships.length; i++){ const s = ships[i]; shp.push(s.x, s.y); const p = v47wBigShip(s) ? v47wShipPos(s) : v46N(hz, v46ShipX(s), s.y); s.x = p[0]; s.y = p[1]; }
   const sp = v46N(hz, sub.x, sub.y); sub.x = sp[0]; sub.y = sp[1]; LIGHTHOUSE[0] = lx + hz.d[0]; LIGHTHOUSE[1] = hz.d[1] - ly;
-  ships.forEach(s => { const p = v47wBigShip(s) ? v47wShipPos(s) : v46N(hz, v46ShipX(s), s.y); s.x = p[0]; s.y = p[1]; });
   V46.raw = true;
-  try { fn(); } finally { V46.raw = false; let i = 0; agents.forEach(a => { a.x = keep[i++]; a.y = keep[i++]; }); sub.x = sx; sub.y = sy; LIGHTHOUSE[0] = lx; LIGHTHOUSE[1] = ly; ships.forEach((s, k) => { s.x = shp[k][0]; s.y = shp[k][1]; }); }
+  try { fn(); } finally {
+    V46.raw = false;
+    let j = 0; for(let i = 0; i < agents.length; i++){ const a = agents[i]; a.x = keep[j++]; a.y = keep[j++]; }
+    sub.x = sx; sub.y = sy; LIGHTHOUSE[0] = lx; LIGHTHOUSE[1] = ly;
+    j = 0; for(let i = 0; i < ships.length; i++){ const s = ships[i]; s.x = shp[j++]; s.y = shp[j++]; }
+  }
 }
 function v46OverviewBuildings(g){
   const vb = VB; V46.Z.forEach(z => { if(z.flip) return; g.save(); v46ClipZone(g, z, 0); g.translate(z.d[0], z.d[1]); VB = {x0:z.e.x0, y0:z.e.y0, x1:z.e.x1, y1:z.e.y1}; try { v46ZoneContent(z, 0, false); } catch(e){} g.restore(); }); VB = vb;
   const z = V46.ZI.harbor; g.save(); g.translate(z.d[0], z.d[1]); g.scale(1, -1); g.fillStyle = '#7a4b2a'; g.fillRect(1298, 820, 44, 156); g.restore();
 }
-function v46View(){ return {x0:cam.x - cw/cam.z/2 - 140, x1:cam.x + cw/cam.z/2 + 140, y0:cam.y - ch/cam.z/2 - 160, y1:cam.y + ch/cam.z/2 + 180}; }
+function v46View(){
+  const o = V46._vb0 || (V46._vb0 = {x0:0, x1:0, y0:0, y1:0});
+  o.x0 = cam.x - cw/cam.z/2 - 140; o.x1 = cam.x + cw/cam.z/2 + 140;
+  o.y0 = cam.y - ch/cam.z/2 - 160; o.y1 = cam.y + ch/cam.z/2 + 180;
+  return o;
+}
 function v46Render(dt){
   const sh = (shake > 0 && !RM.matches) ? shake*7 : 0, ox = rnd(-sh, sh), oy = rnd(-sh, sh);
   ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), Math.round(DPR*(ch/2 - cam.y*cam.z + oy)));
   ctx.imageSmoothingEnabled = false;
   const VBn = v46View(); VB = VBn; V46.VBn = VBn;
   v46DrawGround(VBn); v46Shore(VBn);
-  const far = cam.z < .2; V46.seen = [];
-  if(!far) V46.Z.filter(z => z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1).sort((a, b) => a.n.y0 - b.n.y0).forEach(z => v46ZonePass(z, VBn, dt));
+  const far = cam.z < .2, seen = V46.seen || (V46.seen = []), visZ = V46._visZ || (V46._visZ = []), raw = V46._raw || (V46._raw = []);
+  seen.length = 0; visZ.length = 0; raw.length = 0;
+  if(!far){
+    for(let i = 0; i < V46.Z.length; i++){ const z = V46.Z[i]; if(z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1) visZ.push(z); }
+    visZ.sort(v46SortZoneY);
+    for(let i = 0; i < visZ.length; i++) v46ZonePass(visZ[i], VBn, dt);
+  }
   VB = VBn; try { v46ZoneCaches(); } catch(e){}
-  V46.Z.forEach(z => { if(!V46ZC[z.id] && !far && z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1 && !z.flip && !V46.zcBuilt){ V46.zcBuilt = 1; v46ZoneCache(z); } }); V46.zcBuilt = 0;
-  const raw = agents.filter(a => a.visible && !a.inSub && v46Raw(a.x)).map(a => [v46Pos(a), a]).filter(([p]) => p[0] > VBn.x0 && p[0] < VBn.x1 && p[1] > VBn.y0 && p[1] < VBn.y1);
-  raw.sort((p, q) => p[0][1] - q[0][1]).forEach(([, a]) => v46DrawRaw(a));
+  for(let i = 0; i < V46.Z.length; i++){ const z = V46.Z[i]; if(!V46ZC[z.id] && !far && z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1 && !z.flip && !V46.zcBuilt){ V46.zcBuilt = 1; v46ZoneCache(z); } }
+  V46.zcBuilt = 0;
+  for(let i = 0; i < agents.length; i++){ const a = agents[i]; if(!a.visible || a.inSub || !v46Raw(a.x)) continue; const rx = a.x - V46E; if(rx > VBn.x0 && rx < VBn.x1 && a.y > VBn.y0 && a.y < VBn.y1) raw.push(a); }
+  raw.sort(v46SortAgentY);
+  for(let i = 0; i < raw.length; i++) v46DrawRaw(raw[i]);
   v47wWorld(VBn);   // v47: tàu vòng quanh đảo + chợ phố người chơi
   try { v46DrawGuide(); } catch(e){}
   try { drawParticles(dt); } catch(e){} try { drawMapClouds(); } catch(e){}

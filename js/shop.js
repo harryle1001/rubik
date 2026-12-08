@@ -333,12 +333,30 @@ function levelUp(){
   confetti(); log('event', `🎉 ${PROF.name} lên Level ${L}!`);
 }
 function floatText(t, col){ const s = $('#stage'), d = el('div', {className:'floater'}); d.textContent = t; d.style.color = col; d.style.left = (40 + Math.random()*20) + '%'; s.appendChild(d); setTimeout(() => d.remove(), 1800); }
-var CONF = [];
-function confetti(){ if(RM.matches) return; for(let i=0;i<120;i++) CONF.push({x:Math.random(), y:-Math.random()*.3, vx:(Math.random() - .5)*.2, vy:.2 + Math.random()*.4, r:Math.random()*6, c:['#ef4b4b','#ffd23f','#3d7bff','#2fbf71','#ff8a2b','#fff'][i % 6], t:3}); }
+const CONF_MAX = 120, CONF_COLS = ['#ef4b4b','#ffd23f','#3d7bff','#2fbf71','#ff8a2b','#fff'], CONF_FREE = [];
+var CONF = [], CONF_RING = 0;
+function confetti(){
+  if(RM.matches) return;
+  for(let i = 0; i < CONF_MAX; i++){
+    let p;
+    if(CONF.length < CONF_MAX){ p = CONF_FREE.pop() || {x:0, y:0, vx:0, vy:0, r:0, c:'', t:0}; CONF.push(p); }
+    else { p = CONF[CONF_RING]; CONF_RING = (CONF_RING + 1) % CONF_MAX; }
+    p.x = Math.random(); p.y = -Math.random()*.3; p.vx = (Math.random() - .5)*.2; p.vy = .2 + Math.random()*.4; p.r = Math.random()*6; p.c = CONF_COLS[i % 6]; p.t = 3;
+  }
+}
 function drawConfetti(dt){
   if(!CONF.length) return; const c = mainCtx; c.save(); c.setTransform(DPR, 0, 0, DPR, 0, 0);
-  CONF.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.t -= dt; p.r += dt*8; c.fillStyle = p.c; c.save(); c.translate(p.x*cw, p.y*ch); c.rotate(p.r); c.fillRect(-4, -2, 8, 4); c.restore(); });
-  CONF = CONF.filter(p => p.t > 0 && p.y < 1.1); c.restore();
+  for(let i = 0; i < CONF.length; ){
+    const p = CONF[i];
+    p.x += p.vx*dt; p.y += p.vy*dt; p.t -= dt; p.r += dt*8;
+    c.fillStyle = p.c; c.save(); c.translate(p.x*cw, p.y*ch); c.rotate(p.r); c.fillRect(-4, -2, 8, 4); c.restore();
+    if(p.t > 0 && p.y < 1.1){ i++; continue; }
+    const last = CONF.pop();
+    if(i < CONF.length) CONF[i] = last;
+    if(CONF_FREE.length < CONF_MAX) CONF_FREE.push(p);
+  }
+  if(CONF_RING >= CONF.length) CONF_RING = 0;
+  c.restore();
 }
 function renderProfHud(){
   const h = $('#prof'); if(!h) return;

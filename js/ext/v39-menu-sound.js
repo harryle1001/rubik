@@ -194,6 +194,7 @@ function v39BoatInput(){
   const up = e => { const S = V39.steer; if(!S || e.pointerId !== S.id) return; e.stopImmediatePropagation(); if(!S.drag && performance.now() - S.t < 300){ const r = cvs.getBoundingClientRect(), [wx, wy] = toWorld(e.clientX - r.left, e.clientY - r.top); if(wy > 905){ V39.boatGoal = [wx, wy]; v39Sfx('select', .4); } } V39.steer = null; };
   window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
 }
+const V39_TRAIL_MAX = 120;
 function v39BoatMove(c, dt){
   const b = c.boat, S = V39.steer, G = V39.boatGoal; let want = null, pow = 0;
   if(S && S.drag){ const dx = S.x - S.x0, dy = S.y - S.y0, L = Math.hypot(dx, dy); want = Math.atan2(dy/.75, dx); pow = Math.min(1, L/120); }
@@ -207,8 +208,22 @@ function v39BoatMove(c, dt){
   const nx = c.x + Math.cos(b.h)*b.v*dt, ny = c.y + Math.sin(b.h)*b.v*dt*.75;
   if(ok(nx, ny)){ c.x = nx; c.y = ny; } else if(ok(nx, c.y)){ c.x = nx; b.v *= .96; } else if(ok(c.x, ny)){ c.y = ny; b.v *= .96; } else b.v *= .5;
   c.dir = Math.cos(b.h) < 0 ? -1 : 1; c.moving = Math.abs(b.v) > 5; if(c.y > 1500) mprog('boat');
-  b.trail = b.trail || []; if(Math.abs(b.v) > 30 && Math.random() < .6) b.trail.push({x:c.x - Math.cos(b.h)*24 + (Math.random() - .5)*6, y:c.y - Math.sin(b.h)*18, t:1.4});
-  b.trail.forEach(p => p.t -= dt); b.trail = b.trail.filter(p => p.t > 0);
+  const tr = b.trail || (b.trail = []), tpool = V39.trailPool || (V39.trailPool = []);
+  if(Math.abs(b.v) > 30 && Math.random() < .6){
+    let p;
+    if(tr.length < V39_TRAIL_MAX){ p = tpool.pop() || {x:0, y:0, t:0}; tr.push(p); }
+    else { p = tr[b._trailRing = ((b._trailRing || 0) % V39_TRAIL_MAX)]; b._trailRing = (b._trailRing + 1) % V39_TRAIL_MAX; }
+    p.x = c.x - Math.cos(b.h)*24 + (Math.random() - .5)*6; p.y = c.y - Math.sin(b.h)*18; p.t = 1.4;
+  }
+  for(let i = 0; i < tr.length; ){
+    const p = tr[i];
+    p.t -= dt;
+    if(p.t > 0){ i++; continue; }
+    const last = tr.pop();
+    if(i < tr.length) tr[i] = last;
+    if(tpool.length < V39_TRAIL_MAX) tpool.push(p);
+  }
+  if((b._trailRing || 0) >= tr.length) b._trailRing = 0;
 }
 let v39BoatBase = null;
 function v39BoatDraw(){
@@ -251,7 +266,8 @@ function v39Update(dt){
   if(P && V39.idleT > 6 && Math.floor((V39.idleT - 6)/3.5) % 4 === 0 && !V39.waved){ const n = agents.find(a => a !== P && a.visible && a.moving && Math.abs(a.x - P.x) < 70 && Math.abs(a.y - P.y) < 50); if(n){ V39.waved = true; v39Emote('wave'); setTimeout(() => V39.waved = false, 20000); } }
   v39Steps(dt);
   V39.chatT = (V39.chatT || 0) - dt; if(V39.chatT <= 0){ V39.chatT = 2.5;
-    const vis = agents.filter(a => a.visible && !a.controlled && !a.inSub && inVB(a.x, a.y) && !a.moving);
+    const vis = V39._vis || (V39._vis = []); vis.length = 0;
+    for(let i = 0; i < agents.length; i++){ const a = agents[i]; if(a.visible && !a.controlled && !a.inSub && inVB(a.x, a.y) && !a.moving) vis.push(a); }
     for(let i=0;i<vis.length;i++) for(let j=i+1;j<vis.length;j++){ const A = vis[i], B = vis[j]; if(Math.abs(A.x - B.x) < 46 && Math.abs(A.y - B.y) < 22 && !(A.bubble && realT < A.bubbleT) && Math.random() < .35){ A.dir = B.x > A.x ? 1 : -1; B.dir = -A.dir; A.bubble = V39_CHAT[Math.floor(Math.random()*V39_CHAT.length)]; A.bubbleT = realT + 2.6; setTimeout(() => { B.bubble = V39_CHAT[Math.floor(Math.random()*V39_CHAT.length)]; B.bubbleT = realT + 2.6; }, 1300); return; } } }
 }
 
