@@ -25,18 +25,22 @@ const V78R_SEC = {
   wild:   {ab:4, n:'Bạn Muông Thú',     ic:'🐿️', dx:-869, dy:233},
   lagoon: {ab:5, n:'Cồn Cát Giữa Hồ',   ic:'🏝️', dx:1160, dy:-1958, r:130, ri:46}
 };
-// muông thú (vẽ trên đảo, gặp là ghi vào sổ; có năng lực Xanh lá thì nói chuyện được)
+// muông thú (vẽ trên đảo, tuần hoàn nhỏ trong bãi cỏ, trú ẩn khi mưa bão; có năng lực Xanh lá thì nói chuyện được)
 const V78R_ANI = [
   {id:'soc', ic:'🐿️', n:'Bạn Sóc', dx:-869, dy:233,
+    patrol:{rx:42, ry:26, sp:.42, ph:.3}, sh:[-34, -22], shKind:'hollow',
     hi:'Tớ đánh rơi 3 hạt dẻ quanh đây, em tìm giúp tớ nhé! Hạt dẻ nằm trong bãi cỏ gần gốc cây.',
     tip:'Sóc nhớ chỗ giấu hàng trăm hạt để ăn trong mùa đông. Hạt quên lấy có thể mọc thành cây mới!'},
   {id:'tho', ic:'🐇', n:'Bạn Thỏ', dx:560, dy:759,
+    patrol:{rx:56, ry:34, sp:.36, ph:1.7}, sh:[36, -20], shKind:'burrow',
     hi:'Ở phía nam có hai chiếc chuông gió. Chạm chuông thứ nhất rồi chạy thật nhanh tới chuông thứ hai nhé!',
     tip:'Thỏ có đôi tai dài giúp nghe rất xa, và răng cửa mọc dài suốt đời nên phải gặm cỏ, rau để mài răng.'},
   {id:'cu', ic:'🦉', n:'Bác Cú Mèo', dx:1900, dy:200,
+    patrol:{rx:34, ry:22, sp:.24, ph:2.9}, sh:[-30, -26], shKind:'hollow',
     hi:'Phía đông có khu vườn tường cây, cửa màu đỏ khóa chặt. Ai có Chìa Khóa Đỏ mới vào được.',
     tip:'Cú mèo xoay đầu được khoảng 270 độ và săn mồi ban đêm nhờ đôi mắt to, tai rất thính.'},
   {id:'rua', ic:'🐢', n:'Cụ Rùa', dx:1340, dy:-1958,
+    patrol:{rx:26, ry:18, sp:.14, ph:4.1}, sh:[28, -16], shKind:'rock',
     hi:'Giữa hồ kia có cồn cát nhỏ giấu một ô Rubik. Muốn tới phải bước được trên mặt nước.',
     tip:'Rùa thở bằng phổi. Rùa biển đi rất xa nhưng thường quay về đúng bãi biển nơi mình nở ra để đẻ trứng.'}
 ];

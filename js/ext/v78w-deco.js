@@ -124,10 +124,248 @@ function v78wdSway(){
     else if(t.k === 'tuft' || t.k === 'flower') d = {x:t.x, y:t.y, k:3, s:1, c:(t.x*.031) % 1};
     if(!d) return; const k = Math.floor(d.x/512) + ',' + Math.floor(d.y/512); let a = G.get(k); if(!a) G.set(k, a = []); a.push(d); });
 }
+// ---------- hệ sinh thái Canvas 2D nhẹ (khi v78w GPU tắt, dùng chung pool hạt V81L.P) ----------
+const V78WD_K = {FLY:9, KOI:10, FF:11};
+const V78WD_FCOL = ['#ffd23f', '#ff9fc0', '#8fd3f4', '#ffffff', '#ff8a2b', '#b06bff'];
+const V78WD_KCOL = ['#ff7043', '#e53935', '#ffd23f', '#ffffff'];
+const V78WD_ECO = {
+  birds: Array.from({length:6}, () => ({on:false, x:0, y:0, vx:0, vy:0, s:3.5, ph:0})),
+  waters: null, flowers: null, koiT: 0
+};
+V78WD.eco = V78WD_ECO;
+function v78wdEcoZones(){
+  if(V78WD_ECO.waters || typeof V46 !== 'object' || !V46.ready) return;
+  const W = [], F = [];
+  const addW = (id, old, rx, ry, bridge) => {
+    const z = V46.ZI[id]; if(!z || !old) return;
+    const p = v46N(z, old.cx, old.cy);
+    W.push({x:p[0], y:p[1], rx:old.rx*rx, ry:old.ry*ry, bridge:!!bridge});
+  };
+  if(typeof LAKE === 'object') addW('lake', LAKE, .78, .7, true);
+  if(typeof LOTUS === 'object') addW('lotus', LOTUS, .72, .7, false);
+  if(typeof POND === 'object') addW('pond', POND, .72, .7, false);
+  ['flowerfield', 'garden', 'botanic', 'picnic'].forEach(id => { const z = V46.ZI[id]; if(z && z.nr) F.push(z.nr); });
+  V78WD_ECO.waters = W; V78WD_ECO.flowers = F;
+}
+function v78wdPoolAdd(k, x, y, vx, vy, gy, life, s){
+  if(typeof V81L !== 'object' || !V81L.P) return false;
+  const P = V81L.P; if(P.n >= 600) return false;
+  const i = P.n++;
+  P.k[i] = k; P.x[i] = x; P.y[i] = y; P.vx[i] = vx; P.vy[i] = vy; P.gy[i] = gy; P.t[i] = life; P.s[i] = s;
+  if(V81L.cnt) V81L.cnt[k]++;
+  return true;
+}
+function v78wdPoolKill(i){
+  const P = V81L.P, j = --P.n;
+  if(V81L.cnt) V81L.cnt[P.k[i]]--;
+  if(i !== j){ P.k[i] = P.k[j]; P.x[i] = P.x[j]; P.y[i] = P.y[j]; P.vx[i] = P.vx[j]; P.vy[i] = P.vy[j]; P.gy[i] = P.gy[j]; P.t[i] = P.t[j]; P.s[i] = P.s[j]; }
+}
+function v78wdEcoClear(){
+  const B = V78WD_ECO.birds; for(let i = 0; i < B.length; i++) B[i].on = false;
+  if(typeof V81L === 'object' && V81L.P && V81L.cnt && (V81L.cnt[9] + V81L.cnt[10] + V81L.cnt[11]) > 0){
+    const P = V81L.P; for(let i = P.n - 1; i >= 0; i--) if(P.k[i] >= 9) v78wdPoolKill(i);
+  }
+}
+function v78wdEcoState(){
+  const t = typeof clock === 'number' ? clock : 720, se = typeof season === 'string' ? season : 'ha', wx = typeof weather === 'string' ? weather : 'nang';
+  const storm = typeof isStorm === 'function' && isStorm();
+  const wet = storm || wx === 'mua' || wx === 'muaphun' || wx === 'tuyet';
+  const fog = wx === 'suongmu';
+  const sm = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a)/(b - a))); return u*u*(3 - 2*u); };
+  let night = t < 330 ? 1 : t < 420 ? 1 - sm(330, 420, t) : t < 1050 ? 0 : t < 1120 ? sm(1050, 1120, t) : 1;
+  if(wx === 'nhatthuc') night = Math.max(night, .85);
+  return {t, se, wx, storm, wet, fog, night, day:1 - night, rm:typeof RM === 'object' && RM && RM.matches};
+}
+function v78wdEcoStep(V, dt){
+  if(!dt || dt <= 0 || (typeof paused !== 'undefined' && paused)) return;
+  v78wdEcoZones();
+  const st = v78wdEcoState(), q = typeof V70F === 'object' && V70F ? (V70F.q|0) : 1, rt = typeof realT === 'number' ? realT : 0;
+  const ww = Math.max(100, V.x1 - V.x0), hh = Math.max(100, V.y1 - V.y0), zOk = typeof cam === 'object' ? cam.z >= .32 : true;
+  // 1. đàn chim bay (ngày, không mưa bão/sương mù)
+  const B = V78WD_ECO.birds, birdOn = !st.rm && st.day > .55 && !st.wet && !st.fog && zOk;
+  if(!birdOn){ for(let i = 0; i < B.length; i++) B[i].on = false; }
+  else {
+    let active = 0;
+    for(let i = 0; i < B.length; i++){
+      const b = B[i]; if(!b.on) continue;
+      b.x += b.vx*dt; b.y += b.vy*dt;
+      if(b.x < V.x0 - 200 || b.x > V.x1 + 200 || b.y < V.y0 - 200 || b.y > V.y1 + 200) b.on = false;
+      else active++;
+    }
+    if(active < 4 && Math.random() < dt*.45){
+      const left = Math.random() < .5, n = 1 + Math.floor(Math.random()*3), y0 = V.y0 + 100 + Math.random()*Math.max(80, hh - 240);
+      const sp = (left ? 1 : -1)*(72 + Math.random()*38), vy0 = (Math.random() - .5)*10;
+      let spawned = 0;
+      for(let i = 0; i < B.length && spawned < n; i++){
+        if(B[i].on) continue;
+        const b = B[i]; b.on = true; b.x = (left ? V.x0 - 50 : V.x1 + 50) - Math.sign(sp)*spawned*24;
+        b.y = y0 + spawned*14 - (spawned ? 7 : 0); b.vx = sp; b.vy = vy0; b.s = 3.2 + Math.random()*1.4; b.ph = i*2.1;
+        spawned++;
+      }
+    }
+  }
+  if(typeof V81L !== 'object' || !V81L.P) return;
+  const P = V81L.P, cnt = V81L.cnt, v81On = !!V81L.on;
+  // cập nhật các hạt sinh thái trong pool chung V81L.P
+  for(let i = P.n - 1; i >= 0; i--){
+    const k = P.k[i]; if(k < 9) continue;
+    if(!v81On){
+      P.t[i] -= dt;
+      if(P.t[i] <= 0 || P.x[i] < V.x0 - 240 || P.x[i] > V.x1 + 240 || P.y[i] < V.y0 - 300 || P.y[i] > V.y1 + 120){ v78wdPoolKill(i); continue; }
+    }
+    if(k === V78WD_K.FLY){
+      if(st.wet || st.day < .25 || st.se === 'dong'){ P.t[i] = Math.min(P.t[i], .15); continue; }
+      P.x[i] += (Math.sin(rt*1.3 + P.s[i])*24 + P.vx[i])*dt;
+      P.y[i] += (Math.cos(rt*1.9 + P.s[i]*1.3)*14 + Math.sin(rt*8.5 + P.s[i])*6 + P.vy[i])*dt;
+    } else if(k === V78WD_K.FF){
+      if(st.storm || st.night < .15 || st.se === 'dong'){ P.t[i] = Math.min(P.t[i], .15); continue; }
+      P.s[i] += dt;
+      P.x[i] += Math.sin(P.s[i]*.7 + i)*14*dt;
+      P.y[i] += Math.cos(P.s[i]*.9 + i*1.7)*10*dt;
+    }
+  }
+  // 2. bướm quanh cánh đồng hoa & bãi cỏ (Xuân/Hạ/Thu, ban ngày, không mưa)
+  const flyMul = st.se === 'xuan' ? 1 : st.se === 'ha' ? .9 : st.se === 'thu' ? .45 : 0;
+  if(!st.rm && zOk && !st.wet && st.day > .35 && flyMul > 0){
+    const fl = V78WD_ECO.flowers || [];
+    let nearFl = null;
+    for(let j = 0; j < fl.length; j++){ const r = fl[j]; if(r.x1 > V.x0 && r.x0 < V.x1 && r.y1 > V.y0 && r.y0 < V.y1){ nearFl = r; break; } }
+    const cap = Math.round(((nearFl ? 14 : 6)*(q === 0 ? .55 : 1))*flyMul);
+    const L = typeof V46L === 'object' ? V46L : {CX:5600, CY:5600, GRASS:4700};
+    let tries = 0;
+    while(cnt[V78WD_K.FLY] < cap && tries++ < 4){
+      let fx, fy;
+      if(nearFl && Math.random() < .75){
+        const ax0 = Math.max(V.x0 + 20, nearFl.x0), ax1 = Math.min(V.x1 - 20, nearFl.x1);
+        const ay0 = Math.max(V.y0 + 20, nearFl.y0), ay1 = Math.min(V.y1 - 20, nearFl.y1);
+        if(ax1 > ax0 && ay1 > ay0){ fx = ax0 + Math.random()*(ax1 - ax0); fy = ay0 + Math.random()*(ay1 - ay0); }
+      }
+      if(fx == null){
+        fx = V.x0 + 30 + Math.random()*Math.max(40, ww - 60);
+        fy = V.y0 + 30 + Math.random()*Math.max(40, hh - 60);
+        if((fx - L.CX)**2 + (fy - L.CY)**2 > (L.GRASS - 60)**2) continue;
+      }
+      v78wdPoolAdd(V78WD_K.FLY, fx, fy, (Math.random() - .5)*10, (Math.random() - .5)*6, Math.floor(Math.random()*6), 6 + Math.random()*6, Math.random()*6.283);
+    }
+  }
+  // 3. cá nhảy hồ Koi / đầm sen / hồ câu (không đóng băng, không bão)
+  if(!st.rm && zOk && st.se !== 'dong' && !st.storm && V78WD_ECO.waters){
+    V78WD_ECO.koiT -= dt;
+    if(V78WD_ECO.koiT <= 0 && cnt[V78WD_K.KOI] < 3){
+      const ws = V78WD_ECO.waters, off = Math.floor(Math.random()*ws.length);
+      let spawned = false;
+      for(let t = 0; t < ws.length && !spawned; t++){
+        const w = ws[(t + off) % ws.length];
+        if(w.x + w.rx < V.x0 || w.x - w.rx > V.x1 || w.y + w.ry < V.y0 || w.y - w.ry > V.y1) continue;
+        const ang = Math.random()*Math.PI*2, rr = .15 + Math.random()*.75;
+        const kx = w.x + Math.cos(ang)*w.rx*rr, ky = w.y + Math.sin(ang)*w.ry*rr;
+        if(w.bridge && Math.abs(ky - w.y) < 18) continue;
+        if(kx < V.x0 + 20 || kx > V.x1 - 20 || ky < V.y0 + 20 || ky > V.y1 - 20) continue;
+        const dur = .95, dir = Math.random() < .5 ? -1 : 1;
+        spawned = v78wdPoolAdd(V78WD_K.KOI, kx, ky, dir*(20 + Math.random()*10), 14 + Math.random()*8, dur, dur, Math.floor(Math.random()*4));
+      }
+      V78WD_ECO.koiT = spawned ? 1.1 + Math.random()*1.1 : .25;
+    }
+  }
+  // 4. đom đóm đêm (Xuân/Hạ/Thu, đêm/hoàng hôn, không bão/tuyết; bổ sung cho Mobile q=0 và ven hồ/đồng hoa)
+  const ffSe = {ha:1, xuan:.65, thu:.35, dong:0}[st.se] || 0;
+  if(st.night > .25 && ffSe > 0 && !st.storm && st.wx !== 'tuyet' && st.wx !== 'baotuyet' && (typeof cam !== 'object' || cam.z >= .25)){
+    const v81Ff = typeof V81L === 'object' && V81L.on && V81L.FF ? V81L.FF.n : 0;
+    const cap = Math.round((v81Ff > 0 ? 8 : 20)*ffSe);
+    const L = typeof V46L === 'object' ? V46L : {CX:5600, CY:5600, ISLAND:5200};
+    let tries = 0;
+    while(cnt[V78WD_K.FF] < cap && tries++ < 4){
+      const fx = V.x0 + 20 + Math.random()*Math.max(40, ww - 40);
+      const fy = V.y0 + 20 + Math.random()*Math.max(40, hh - 40);
+      if((fx - L.CX)**2 + (fy - L.CY)**2 > (L.ISLAND - 80)**2) continue;
+      v78wdPoolAdd(V78WD_K.FF, fx, fy, 0, 0, 0, 7 + Math.random()*7, Math.random()*60);
+    }
+  }
+}
+function v78wdEcoDraw(V){
+  const rt = typeof realT === 'number' ? realT : 0, g = ctx;
+  // 1. đàn chim bay + bóng dưới mặt đất
+  const B = V78WD_ECO.birds, L = typeof V46L === 'object' ? V46L : {CX:5600, CY:5600, GRASS:4700};
+  for(let i = 0; i < B.length; i++){
+    const b = B[i]; if(!b.on || b.x < V.x0 - 80 || b.x > V.x1 + 80 || b.y < V.y0 - 80 || b.y > V.y1 + 80) continue;
+    const fl = Math.sin(rt*9 + b.ph)*b.s*.8, w = Math.round(b.s*1.6), x = Math.round(b.x), y = Math.round(b.y);
+    const sea = (b.x - L.CX)**2 + (b.y - L.CY)**2 > L.GRASS*L.GRASS;
+    g.fillStyle = 'rgba(0,0,0,.22)';
+    g.fillRect(x + 46 - w, y + 92 + Math.round(fl*.5), w, 2);
+    g.fillRect(x + 47, y + 92 - Math.round(fl*.5), w, 2);
+    g.fillStyle = sea ? '#f4f8fb' : '#252a38';
+    g.fillRect(x - 1, y, 3, 2);
+    g.fillRect(x - w, y + Math.round(fl), w, 2);
+    g.fillRect(x + 2, y - Math.round(fl), w, 2);
+  }
+  if(typeof V81L !== 'object' || !V81L.P || !V81L.cnt) return;
+  const P = V81L.P;
+  // 2. bướm (k = 9)
+  if(V81L.cnt[V78WD_K.FLY] > 0){
+    for(let i = 0; i < P.n; i++){
+      if(P.k[i] !== V78WD_K.FLY) continue;
+      const x = Math.round(P.x[i]), y = Math.round(P.y[i]);
+      if(x < V.x0 - 20 || x > V.x1 + 20 || y < V.y0 - 20 || y > V.y1 + 20) continue;
+      const w = Math.sin(rt*16 + P.s[i]) > 0 ? 3 : 1;
+      g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(x - 1, y + 7, 3, 1);
+      g.fillStyle = V78WD_FCOL[P.gy[i]|0] || '#ffd23f';
+      g.fillRect(x - w, y - 1, w, 2); g.fillRect(x + 1, y - 1, w, 2);
+      g.fillStyle = '#2b1a10'; g.fillRect(x, y - 1, 1, 3);
+    }
+  }
+  // 3. cá nhảy hồ Koi / đầm sen (k = 10)
+  if(V81L.cnt[V78WD_K.KOI] > 0){
+    for(let i = 0; i < P.n; i++){
+      if(P.k[i] !== V78WD_K.KOI) continue;
+      const dur = P.gy[i] || .95, u = Math.max(0, Math.min(1, 1 - P.t[i]/dur));
+      const x0 = P.x[i], y0 = P.y[i];
+      if(x0 < V.x0 - 50 || x0 > V.x1 + 50 || y0 < V.y0 - 50 || y0 > V.y1 + 50) continue;
+      if(u < .55){
+        const k = u/.55, fx = Math.round(x0 + P.vx[i]*k), fy = Math.round(y0 - Math.sin(k*Math.PI)*P.vy[i]);
+        const dir = P.vx[i] >= 0 ? 1 : -1, col = V78WD_KCOL[P.s[i]|0] || '#ff7043';
+        g.fillStyle = col; g.fillRect(fx - 3, fy - 1, 6, 3);
+        g.fillRect(dir > 0 ? fx - 5 : fx + 3, fy - 2, 2, 5);
+        if(col === '#ffffff'){ g.fillStyle = '#e53935'; g.fillRect(fx - 1, fy - 1, 2, 2); }
+        if(k < .2 || k > .8){ g.fillStyle = 'rgba(235,248,255,.75)'; g.fillRect(fx - 4, Math.round(y0), 8, 2); }
+      } else {
+        const kr = (u - .55)/.45, r = 3 + kr*13, rx = Math.round(x0 + P.vx[i]), ry = Math.round(y0);
+        g.strokeStyle = `rgba(225,245,255,${(.75*(1 - kr)).toFixed(2)})`; g.lineWidth = 1.5;
+        g.beginPath(); g.ellipse(rx, ry, r, r*.45, 0, 0, Math.PI*2); g.stroke();
+      }
+    }
+  }
+}
+function v78wdEcoNight(V){
+  if(typeof V81L !== 'object' || !V81L.P || !V81L.cnt || !V81L.cnt[V78WD_K.FF]) return;
+  const st = v78wdEcoState(); if(st.night < .15 || st.se === 'dong' || st.storm) return;
+  const P = V81L.P, rt = typeof realT === 'number' ? realT : 0, g = ctx, ffSpr = V81L.spr && V81L.spr.ff;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for(let i = 0; i < P.n; i++){
+    if(P.k[i] !== V78WD_K.FF) continue;
+    const x = P.x[i], y = P.y[i];
+    if(x < V.x0 - 20 || x > V.x1 + 20 || y < V.y0 - 20 || y > V.y1 + 20) continue;
+    const b = .5 + .5*Math.sin(rt*2.6 + P.s[i] + i*1.7); if(b < .15) continue;
+    g.globalAlpha = b*Math.min(1, st.night*1.2);
+    if(ffSpr) g.drawImage(ffSpr, Math.round(x) - 6, Math.round(y) - 6);
+    else { g.fillStyle = '#b4e07a'; g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4); g.fillStyle = '#fbf1d3'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2); }
+  }
+  g.restore(); g.globalAlpha = 1;
+}
 function v78wdInit(){
   if(typeof v46Paint !== 'function' || typeof V46 !== 'object' || /[?&]nov78wd/.test(location.search)) return;
   v78wdImg();
   const p0 = v46Paint; v46Paint = function(g, x0, y0, w, h, lod){ p0(g, x0, y0, w, h, lod); try { v78wdPaint(g, x0, y0, w, h, lod); } catch(e){ console.warn('v78wd paint', e); } };
+  // vòng vẽ hệ sinh thái Canvas 2D khi v78w GPU tắt
+  if(typeof drawParticles === 'function'){ const dp0 = drawParticles; drawParticles = function(dt){ const r = dp0.apply(this, arguments);
+    if(V46.on && !V46.sky){ try { const gpuOn = typeof v78wGpuOn === 'function' && v78wGpuOn();
+      if(gpuOn) v78wdEcoClear();
+      else { const V = V46.VBn || VB; if(!(typeof FEED !== 'undefined' && FEED)) v78wdEcoStep(V, dt); v78wdEcoDraw(V); } } catch(e){} }
+    return r; }; }
+  if(typeof v46Lighting === 'function'){ const l0 = v46Lighting; v46Lighting = function(VBn){ const r = l0.apply(this, arguments);
+    if(V46.on && !V46.sky && !(typeof FEED !== 'undefined' && FEED) && !(typeof v78wGpuOn === 'function' && v78wGpuOn())){
+      try { v78wdEcoNight(VBn || V46.VBn || VB); } catch(e){}
+    }
+    return r; }; }
   // lửa trại toả sáng ban đêm (toạ độ đảo mới → V46.raw)
   if(typeof v25Collect === 'function'){ const vc0 = v25Collect; v25Collect = function(dk){ const r = vc0.apply(this, arguments);
     if(V46.on && !V46.sky && V78WD.camps.length){ const on = v25Ramp(clock, 1065, 345); if(on > 0){ V46.raw = true; try { V78WD.camps.forEach((c, i) => v25Push(c.x, c.y - 12, 100*(1 + .05*Math.sin(realT*9 + i*2)), on, 1)); } finally { V46.raw = false; } } }

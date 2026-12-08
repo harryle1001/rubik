@@ -302,9 +302,9 @@ function drawSea(){
   drawSeaAbove();
   drawTsunami();
   if(!FEED && !paused && Math.random() < .01 && fish.length < 3) fish.push({x:rnd(100,W-100), y:rnd(930,1200), t:0});
-  fish = fish.filter(f => f.t < 1);
-  fish.forEach(f => { if(!FEED) f.t += .02; const yy = f.y - Math.sin(f.t*Math.PI)*28; rect('#f2a33a', f.x + f.t*40, yy, 10, 5); rect('#f2a33a', f.x + f.t*40 - 4, yy-1, 4, 7); });
-  gulls.forEach(gl => { if(!paused && !FEED) gl.x += gl.v*.016*(1+w.wind); if(gl.x>W+40) gl.x=-40; if(gl.x<-40) gl.x=W+40; const fl = Math.sin(realT*8+gl.y)*4; ctx.fillStyle='#fff'; ctx.fillRect(gl.x-8, gl.y+fl, 8, 3); ctx.fillRect(gl.x, gl.y-fl, 8, 3); ctx.fillRect(gl.x-1, gl.y, 3, 3); });
+  for(let i = fish.length - 1; i >= 0; i--){ const f = fish[i]; if(!FEED) f.t += .02; if(f.t >= 1){ fish[i] = fish[fish.length - 1]; fish.pop(); continue; }
+    const yy = f.y - Math.sin(f.t*Math.PI)*28; rect('#f2a33a', f.x + f.t*40, yy, 10, 5); rect('#f2a33a', f.x + f.t*40 - 4, yy-1, 4, 7); }
+  if(!(typeof isStorm === 'function' && isStorm())) gulls.forEach(gl => { if(!paused && !FEED) gl.x += gl.v*.016*(1+w.wind); if(gl.x>W+40) gl.x=-40; if(gl.x<-40) gl.x=W+40; const fl = Math.sin(realT*8+gl.y)*4; ctx.fillStyle='#fff'; ctx.fillRect(gl.x-8, gl.y+fl, 8, 3); ctx.fillRect(gl.x, gl.y-fl, 8, 3); ctx.fillRect(gl.x-1, gl.y, 3, 3); });
   rect('#e8e2d0', 772, 806, 4, 26); rect('#e8e2d0', 792, 806, 4, 26); rect('#ef4b4b', 768, 800, 32, 8); rect('#ffd23f', 770, 790, 28, 10);
   drawFlagPlaza();
 }
@@ -853,12 +853,13 @@ const KOI = Array.from({length:14}, (_, i) => ({r:.25 + (i%5)*.14, sp:(.15 + (i%
 const LOTUS_FL = Array.from({length:16}, (_, i) => { const a = i*2.1, r = ((i*53) % 90)/100; return [LOTUS.cx + Math.cos(a)*LOTUS.rx*.8*r, LOTUS.cy + Math.sin(a)*LOTUS.ry*.8*r]; });
 function drawForestDyn(){
   if(VB.x1 < 2636 || VB.y0 > 600) return;
+  const storm = typeof isStorm === 'function' && isStorm();
   if(VB.x1 > LAKE.cx - LAKE.rx && VB.x0 < LAKE.cx + LAKE.rx){
     if(season !== 'dong') KOI.forEach(k => { const a = realT*k.sp + k.ph, x = LAKE.cx + Math.cos(a)*LAKE.rx*k.r, y = LAKE.cy + Math.sin(a)*LAKE.ry*k.r*.9; if(Math.abs(y - LAKE.cy) < 13) return; ctx.fillStyle = k.c; ctx.beginPath(); ctx.ellipse(x, y, 7, 3, a + Math.PI/2*Math.sign(k.sp), 0, Math.PI*2); ctx.fill(); if(k.c === '#ffffff') rect('#e53935', x-2, y-1, 3, 2); });
-    for(let i=0;i<3;i++){ const a = realT*.08 + i*2.1, x = LAKE.cx + Math.cos(a)*LAKE.rx*.75, y = LAKE.cy + Math.sin(a)*LAKE.ry*.6; if(Math.abs(y - LAKE.cy) < 14) continue; const f = Math.sin(a) > 0 ? -1 : 1; rect('#f4f4f4', x-5, y-3, 10, 6); rect('#2e7d32', x + f*7 - 2, y-6, 4, 4); rect('#ff9800', x + f*9 - 1, y-5, 2, 2); }
+    for(let i=0;i<3;i++){ const a = realT*.08 + i*2.1, x = storm ? LAKE.cx - 14 + i*14 : LAKE.cx + Math.cos(a)*LAKE.rx*.75, y = storm ? LAKE.cy - 22 : LAKE.cy + Math.sin(a)*LAKE.ry*.6; if(!storm && Math.abs(y - LAKE.cy) < 14) continue; const f = storm ? 1 : (Math.sin(a) > 0 ? -1 : 1); rect('#f4f4f4', x-5, y-3, 10, 6); rect('#2e7d32', x + f*7 - 2, y-6, 4, 4); rect('#ff9800', x + f*9 - 1, y-5, 2, 2); }
   }
   if(VB.x1 > LOTUS.cx - LOTUS.rx && VB.x0 < LOTUS.cx + LOTUS.rx && season !== 'dong') LOTUS_FL.forEach(([x,y], i) => { const s = Math.sin(realT*1.5 + i); circ(x + s, y - 2, 4, '#f48fb1'); circ(x + s, y - 3, 2, '#fce4ec'); rect('#ffd23f', x + s - .5, y - 3.5, 1.5, 1.5); });
-  TENTS.forEach(([tx, ty], i) => { if(i%2 || isStorm()) return; const fx = tx + 30, fy = ty + 4; if(!inVB(fx, fy)) return; for(let k=0;k<3;k++){ const hh = 6 + Math.sin(realT*10 + k*2 + i)*3; rect(['#ff5722','#ff9800','#ffeb3b'][k], fx - 3 + k*2, fy - hh, 2 + (k === 1 ? 1 : 0), hh); } });
+  TENTS.forEach(([tx, ty], i) => { if(i%2 || storm) return; const fx = tx + 30, fy = ty + 4; if(!inVB(fx, fy)) return; for(let k=0;k<3;k++){ const hh = 6 + Math.sin(realT*10 + k*2 + i)*3; rect(['#ff5722','#ff9800','#ffeb3b'][k], fx - 3 + k*2, fy - hh, 2 + (k === 1 ? 1 : 0), hh); } });
 }
 const CAR_COLORS = ['#e53935','#fdd835','#1e88e5','#43a047','#fb8c00','#8e24aa','#212121','#f5f5f5','#00acc1','#d81b60','#ff6f00','#76ff03'];
 const cars = CAR_COLORS.map((c,i) => ({x:1700 + i*290, lane:i%2, v:240 + (i*53)%180, c, st:i%3}));

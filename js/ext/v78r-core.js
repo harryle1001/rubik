@@ -106,8 +106,20 @@ function v78rGeo(){
   const box = (o) => { const c = P(o.dx, o.dy); return {c, x0:c[0] - o.w/2, x1:c[0] + o.w/2, y0:c[1] - o.h/2, y1:c[1] + o.h/2}; };
   G.fence = box(S.fence); G.red = box(S.red); G.door = G.red.c[0];
   G.lag = P(S.lagoon.dx, S.lagoon.dy);
-  G.ani = V78R_ANI.map(a => ({a, p:P(a.dx, a.dy)})); G.nuts = V78R_NUT.map(q => P(q[0], q[1]));
+  G.ani = V78R_ANI.map(a => { const p = P(a.dx, a.dy), sh = P(a.dx + (a.sh ? a.sh[0] : -30), a.dy + (a.sh ? a.sh[1] : -20)); return {a, p, sh, cur:[p[0], p[1]], dir:1, sheltered:false}; }); G.nuts = V78R_NUT.map(q => P(q[0], q[1]));
   V78R.G = G; return G;
+}
+function v78rAniStorm(){ return typeof isStorm === 'function' && isStorm(); }
+function v78rAniStep(it, t, storm, rm){
+  const a = it.a;
+  if(storm){ it.sheltered = true; it.cur[0] = it.sh[0]; it.cur[1] = it.sh[1]; it.dir = it.sh[0] >= it.p[0] ? -1 : 1; return it.cur; }
+  it.sheltered = false;
+  if(rm || !a.patrol){ it.cur[0] = it.p[0]; it.cur[1] = it.p[1]; it.dir = 1; return it.cur; }
+  const pt = a.patrol, u = t*pt.sp + pt.ph;
+  it.cur[0] = it.p[0] + Math.cos(u)*pt.rx;
+  it.cur[1] = it.p[1] + Math.sin(2*u)*pt.ry*.618;
+  it.dir = Math.sin(u) >= 0 ? -1 : 1;
+  return it.cur;
 }
 const v78rD = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 const v78rIn = (B, x, y) => x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1;
@@ -158,8 +170,11 @@ function v78rTick(){
   // hạt dẻ của Sóc
   if(s.nut.on && !s.sec.wild) G.nuts.forEach((q, i) => { if(!s.nut.got[i] && v78rD(p, q) < 40){ s.nut.got[i] = 1; try { blipSfx(1100 + i*120); floatText('🌰 +1', '#ffd23f'); } catch(e){} v78rSaveSoon();
     if(Object.keys(s.nut.got).length >= G.nuts.length) v78rHint('nut', '🌰 Đủ 3 hạt dẻ rồi! Mang về cho Bạn Sóc nhé.'); } });
-  // muông thú
-  if(!btn) for(const {a, p:q} of G.ani){ const d = v78rD(p, q); if(d < 150) v78rDex(a.id); if(d < 90){ btn = ['ani:' + a.id, `${a.ic} ${v78rHas(4) ? 'Nói chuyện với ' + a.n : a.n}`]; break; } }
+  // muông thú (tuần hoàn trong bãi cỏ, trú ẩn khi mưa bão)
+  const storm = v78rAniStorm(), rt = typeof realT === 'number' ? realT : 0, rm = typeof RM === 'object' && RM && RM.matches;
+  if(!btn) for(let i = 0; i < G.ani.length; i++){ const it = G.ani[i], a = it.a, q = v78rAniStep(it, rt, storm, rm);
+    const d = v78rD(p, q); if(d < 150) v78rDex(a.id);
+    if(d < 90){ btn = ['ani:' + a.id, storm ? `${a.ic} ${a.n} (đang trú bão)` : `${a.ic} ${v78rHas(4) ? 'Nói chuyện với ' + a.n : a.n}`]; break; } }
   // bạn bè (NPC có sẵn)
   if(!btn) for(const F of V78R_FR){ if(F.npc === false) continue; const a = typeof A !== 'undefined' && A[F.id]; if(!a || !a.visible) continue;
     let q; try { q = v46Pos(a); } catch(e){ continue; } if(v78rD(p, q) < 80){ btn = ['fr:' + F.id, `💬 Trò chuyện với ${F.n}`]; break; } }
@@ -177,6 +192,7 @@ function v78rBtnGo(id){
   if(id === 'run'){ V78R.run = null; toast('Đã dừng chạy. Chạm chuông 1 để thử lại.'); return; }
   if(id.indexOf('fr:') === 0) return v78rTalk(id.slice(3));
   if(id.indexOf('ani:') === 0){ const a = V78R_ANI.find(x => x.id === id.slice(4)); if(!a) return; v78rDex(a.id);
+    if(v78rAniStorm()){ v78rPop({ic:a.ic, h:`${a.n} · Đang trú bão`, t:'“Trời đang mưa bão to quá, tớ vào chỗ trú ẩn an toàn rồi. Hết bão mình trò chuyện nhé!”', s:`💡 ${a.tip}`}); return; }
     if(!v78rHas(4)){ v78rPop({ic:a.ic, h:a.n, t:'“' + (a.id === 'soc' ? 'Chít chít, chít!' : a.id === 'cu' ? 'Cú… cú…' : a.id === 'tho' ? '(khụt khịt mũi)' : '(chớp chớp mắt)') + '”', s:'Em chưa hiểu tiếng muông thú. Hoàn thành Chương 5 để mở 🍃 Lời Của Lá nhé!'}); return; }
     if(a.id === 'soc') return v78rSoc(a);
     v78rPop({ic:a.ic, h:a.n, t:`“${a.hi}”`, s:`💡 ${a.tip}`}); }
@@ -195,7 +211,24 @@ function v78rSpr(ic){
   if(V78R_SPR[ic]) return V78R_SPR[ic]; const c = document.createElement('canvas'); c.width = c.height = 20; const g = c.getContext('2d');
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '15px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.fillText(ic, 10, 11); V78R_SPR[ic] = c; return c;
 }
-function v78rSprD(ic, x, y, sc){ const c = v78rSpr(ic), w = 20*sc; ctx.drawImage(c, Math.round(x - w/2), Math.round(y - w), w, w); }
+function v78rSprD(ic, x, y, sc, dir){ const c = v78rSpr(ic), w = 20*sc;
+  if(dir && dir < 0){ ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(-1, 1); ctx.drawImage(c, Math.round(-w/2), Math.round(-w), w, w); ctx.restore(); return; }
+  ctx.drawImage(c, Math.round(x - w/2), Math.round(y - w), w, w); }
+function v78rShelterD(sx, sy, kind, sheltered){
+  const x = Math.round(sx), y = Math.round(sy);
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 16, 6, 0, 0, Math.PI*2); ctx.fill();
+  if(kind === 'hollow'){
+    rect('#5a3418', x - 12, y - 18, 24, 18); rect('#7a4b2a', x - 10, y - 18, 20, 14);
+    rect('#2b1a10', x - 6, y - 10, 12, 10); rect('#3e8045', x - 14, y - 24, 28, 8); rect('#5aa24d', x - 10, y - 28, 20, 6);
+  } else if(kind === 'rock'){
+    ctx.fillStyle = '#6e7690'; ctx.beginPath(); ctx.ellipse(x, y - 8, 16, 11, 0, Math.PI, 0); ctx.fill();
+    rect('#4a5066', x - 16, y - 8, 32, 8); rect('#2b1a10', x - 7, y - 9, 14, 9); rect('#3e8045', x - 11, y - 17, 14, 3);
+  } else {
+    ctx.fillStyle = '#2c5e3b'; ctx.beginPath(); ctx.ellipse(x, y - 8, 16, 11, 0, Math.PI, 0); ctx.fill();
+    rect('#3e8045', x - 13, y - 12, 26, 12); rect('#2b1a10', x - 7, y - 9, 14, 9);
+  }
+  if(sheltered){ rect('#ffd23f', x - 2, y - 26, 4, 2); }
+}
 function v78rTile(x, y, ab, t){ const c = V78R_COL[ab], b = RM.matches ? 0 : Math.sin(t*3)*2; y += b; rect('#1a1a1a', x - 8, y - 18, 16, 16); for(let i = 0; i < 3; i++) for(let j = 0; j < 3; j++) rect(c, x - 7 + i*5, y - 17 + j*5, 4, 4);
   if(!RM.matches && Math.floor(t*2) % 2) rect('#fff', x + 6, y - 22, 2, 2); }
 function v78rVis(VBn, x, y, r){ return x + r > VBn.x0 && x - r < VBn.x1 && y + r > VBn.y0 && y - r < VBn.y1; }
@@ -236,10 +269,22 @@ function v78rGround(VBn){
     if(!RM.matches){ ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.5; const k = (t*.6) % 1; ctx.beginPath(); ctx.ellipse(L[0], L[1], LR.ri + 8 + k*(LR.r - LR.ri - 16), (LR.ri + 8 + k*(LR.r - LR.ri - 16))*.62, 0, 0, Math.PI*2); ctx.stroke(); }
     ctx.fillStyle = '#f2dc9b'; ctx.beginPath(); ctx.ellipse(L[0], L[1], LR.ri, LR.ri*.62, 0, 0, Math.PI*2); ctx.fill();
     v78rSprD('🌴', L[0] - 18, L[1] + 2, 1.6); if(!s.sec.lagoon) v78rTile(L[0] + 14, L[1] + 4, 5, t); }
-  // muông thú
-  G.ani.forEach(({a, p:q}, i) => { if(!v78rVis(VBn, q[0], q[1], 40)) return; const b = RM.matches ? 0 : Math.abs(Math.sin(t*2.2 + i))*3;
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(q[0], q[1], 11, 4, 0, 0, Math.PI*2); ctx.fill(); v78rSprD(a.ic, q[0], q[1] - b, 1.5);
-    if(v78rHas(4) && !(a.id === 'soc' && s.sec.wild)){ rect('#fff', q[0] + 8, q[1] - 40, 14, 11); rect('#2b1a10', q[0] + 11, q[1] - 36, 2, 2); rect('#2b1a10', q[0] + 14, q[1] - 36, 2, 2); rect('#2b1a10', q[0] + 17, q[1] - 36, 2, 2); } });
+  // muông thú (tuần hoàn nhỏ trong bãi cỏ; mưa bão vào hốc trú ẩn)
+  const storm = v78rAniStorm();
+  G.ani.forEach((it, i) => {
+    const a = it.a, q = v78rAniStep(it, t, storm, RM.matches);
+    if(!v78rVis(VBn, it.p[0], it.p[1], 110)) return;
+    v78rShelterD(it.sh[0], it.sh[1], a.shKind, it.sheltered);
+    if(it.sheltered){
+      ctx.save(); ctx.globalAlpha = .72; v78rSprD(a.ic, q[0], q[1] + 2, 1.05, it.dir); ctx.restore();
+      return;
+    }
+    const spd = a.id === 'soc' || a.id === 'tho' ? 5.5 : a.id === 'cu' ? 2.4 : 1.4;
+    const b = RM.matches ? 0 : Math.abs(Math.sin(t*spd + i*1.3))*(a.id === 'rua' ? 1 : 3.5);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(q[0], q[1], 11, 4, 0, 0, Math.PI*2); ctx.fill();
+    v78rSprD(a.ic, q[0], q[1] - b, 1.5, it.dir);
+    if(v78rHas(4) && !(a.id === 'soc' && s.sec.wild)){ rect('#fff', q[0] + 8, q[1] - 40, 14, 11); rect('#2b1a10', q[0] + 11, q[1] - 36, 2, 2); rect('#2b1a10', q[0] + 14, q[1] - 36, 2, 2); rect('#2b1a10', q[0] + 17, q[1] - 36, 2, 2); }
+  });
   if(s.nut.on && !s.sec.wild) G.nuts.forEach((q, i) => { if(!s.nut.got[i] && v78rVis(VBn, q[0], q[1], 20)) v78rSprD('🌰', q[0], q[1], 1); });
 }
 // trên cùng: sương xám (đèn soi khoét lỗ), gợn nước dưới chân khi đi trên mặt hồ
