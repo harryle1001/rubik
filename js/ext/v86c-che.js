@@ -10,8 +10,8 @@ const V86C_PHI = 1.61803;
 const V86C_KHACH_KEY = 'v86c-khach-v1';
 const V86C_DAT_DUOC = new Set([
   'bu-nhin', 'binh-tuoi-tu-dong-1', 'binh-tuoi-tu-dong-2', 'binh-tuoi-tu-dong-3',
-  'may-lam-mut', 'thung-ong', 'hop-giu-tuoi', 'lo-banh', 'den-long', 'ghe-go',
-  'ban-go-tron', 'chuong-gio-thach-anh', 'thung-u-phan', 'hang-rao-da'
+  'may-lam-mut', 'may-ep-dau-hat', 'thung-ong', 'hop-giu-tuoi', 'lo-banh', 'den-long',
+  'ghe-go', 'ban-go-tron', 'chuong-gio-thach-anh', 'thung-u-phan', 'hang-rao-da'
 ]);
 const V86C_TRAI_CAY = [
   'dau-tay-sp', 'tao-sp', 'cam-sp', 'xoai-sp', 'chuoi-sp', 'dao-sp', 'man-sp',
@@ -20,6 +20,12 @@ const V86C_TRAI_CAY = [
 const V86C_RAU_U_PHAN = [
   'lua-sp', 'cai-xanh-sp', 'xa-lach-sp', 'ca-chua-sp', 'ngo-sp', 'hanh-la-sp', 'khoai-tay-sp', 'ca-rot-sp'
 ];
+const V86C_HOA_EP_DAU = [
+  'hoa-hong-sp', 'hoa-huong-duong-sp', 'hoa-tulip-sp', 'hoa-cuc-sp', 'hoa-sen-sp'
+];
+const V86C_VAT_PHU = {
+  'tinh-dau-hoa': {id:'tinh-dau-hoa', ten:'Tinh dầu hoa thơm', ic:'🧴', ngan:'trong', gia:55, mota:'Tinh dầu chiết xuất từ hoa tươi thơm dịu dùng làm quà hoặc bán.'}
+};
 const V86C = {on:true, guest:null, el:null, tab:'tat-ca', hlIdx:-1, hlUntil:0};
 
 function v86cEsc(s){
@@ -59,6 +65,7 @@ function v86cMeta(id){
   if(typeof V85B === 'object' && V85B.do && V85B.do[id]) return V85B.do[id];
   const vat = v86cVat();
   if(vat[id]) return vat[id];
+  if(V86C_VAT_PHU[id]) return V86C_VAT_PHU[id];
   try { if(typeof v85bMeta === 'function') return v85bMeta(id); } catch(e){}
   return {id, ten:id, ic:'📦', gia:0};
 }
@@ -194,8 +201,10 @@ function v86cRangeLabel(id){
   if(id === 'binh-tuoi-tu-dong-2') return 'Tưới 3×3 ô';
   if(id === 'binh-tuoi-tu-dong-3') return 'Tưới 5×5 ô';
   if(id === 'may-lam-mut') return 'Ủ 2 quả → 1 mứt';
+  if(id === 'may-ep-dau-hat') return 'Ép 2 hoa → 1 tinh dầu';
   if(id === 'thung-ong') return 'Tạo mật mỗi 2 ngày';
   if(id === 'thung-u-phan') return 'Ủ 2 rau → 2 phân bón';
+  if(id === 'hop-giu-tuoi') return '+5 sức khi ăn';
   if(id === 'ghe-go') return 'Ngồi nghỉ hồi sức';
   if(id === 'den-long') return 'Tỏa sáng ban đêm';
   return '';
@@ -214,13 +223,15 @@ function v86cTargetPos(x, y){
   };
   if(x != null && y != null) return snapFarm(x, y);
   if(typeof PLAYER === 'object' && PLAYER && typeof v46Pos === 'function'){
-    const p = v46Pos(PLAYER), dir = PLAYER.dir < 0 ? -1 : 1;
+    const p = v46Pos(PLAYER), f = PLAYER._v81f;
+    const dx = f === 'u' || f === 'd' ? 0 : (PLAYER.dir < 0 ? -1 : 1);
+    const dy = f === 'u' ? -1 : (f === 'd' ? 1 : 0);
     // Ưu tiên ô ruộng ngay trước mặt hoặc ngay dưới chân nếu đang đứng trong ruộng
-    const front = snapFarm(p[0] + dir * O, p[1] - 6);
+    const front = snapFarm(p[0] + dx * O, p[1] - 6 + dy * O);
     if(front[2]) return front;
     const under = snapFarm(p[0], p[1] - 6);
     if(under[2]) return under;
-    return [Math.round(p[0] + dir * O), Math.round(p[1]), false];
+    return [Math.round(p[0] + dx * O), Math.round(p[1] + dy * O), false];
   }
   if(typeof V46L === 'object') return [V46L.CX + 2160, V46L.CY - 340, false];
   return [0, 0, false];
@@ -353,44 +364,55 @@ function v86cBuNhinSang(){
   return n;
 }
 
-function v86cLamMut(preferId){
-  const list = preferId ? [preferId, ...V86C_TRAI_CAY.filter(x => x !== preferId)] : V86C_TRAI_CAY;
+// Dùng chung cho các máy chế biến 2 nguyên liệu cùng/khác loại (mứt, phân bón, tinh dầu)
+function v86cCheMay(pool, preferId, allowMixed, outId, outQty, verb, emptyMsg){
+  const list = preferId ? [preferId, ...pool.filter(x => x !== preferId)] : pool;
   const hit = list.find(id => v86cCo(id) >= 2);
+  const outMeta = v86cMeta(outId);
   if(hit){
     if(!v86cBo(hit, 2)) return false;
-    v86cThem('mut-trai-cay', 1);
+    v86cThem(outId, outQty);
     v86cLuu();
     v86cSfx('sparkle');
-    v86cToast(`🏺 Đã ủ 2 ${v86cMeta(hit).ten} → +1 🍓 Mứt trái cây mật ong!`);
+    v86cToast(`✨ Đã ${verb} 2 ${v86cMeta(hit).ten} → +${outQty} ${outMeta.ic} ${outMeta.ten}!`);
     return true;
   }
-  const single = list.filter(id => v86cCo(id) >= 1);
-  if(single.length >= 2){
-    const a = single[0], b = single[1];
-    if(!v86cBo(a, 1)) return false;
-    if(!v86cBo(b, 1)){ v86cThem(a, 1); return false; }
-    v86cThem('mut-trai-cay', 1);
-    v86cLuu();
-    v86cSfx('sparkle');
-    v86cToast(`🏺 Đã ủ ${v86cMeta(a).ten} + ${v86cMeta(b).ten} → +1 🍓 Mứt trái cây mật ong!`);
-    return true;
+  if(allowMixed){
+    const single = list.filter(id => v86cCo(id) >= 1);
+    if(single.length >= 2){
+      const a = single[0], b = single[1];
+      if(!v86cBo(a, 1)) return false;
+      if(!v86cBo(b, 1)){ v86cThem(a, 1); return false; }
+      v86cThem(outId, outQty);
+      v86cLuu();
+      v86cSfx('sparkle');
+      v86cToast(`✨ Đã ${verb} ${v86cMeta(a).ten} + ${v86cMeta(b).ten} → +${outQty} ${outMeta.ic} ${outMeta.ten}!`);
+      return true;
+    }
   }
-  v86cToast('🍓 Cần 2 quả tươi bất kỳ (táo, cam, xoài, dâu tây, chuối…) để ủ thành Mứt trái cây.');
+  v86cToast(emptyMsg);
   return false;
 }
 
-function v86cUPhan(){
-  const hit = V86C_RAU_U_PHAN.find(id => v86cCo(id) >= 2);
-  if(!hit){
-    v86cToast('🪴 Cần 2 rau củ (lúa, cải xanh, cà chua, ngô…) để ủ thành 2 Phân bón hữu cơ.');
-    return false;
-  }
-  if(!v86cBo(hit, 2)) return false;
-  v86cThem('phan-bon-huu-co', 2);
-  v86cLuu();
-  v86cSfx('sparkle');
-  v86cToast(`🪴 Đã ủ 2 ${v86cMeta(hit).ten} → +2 🌱 Phân bón hữu cơ!`);
-  return true;
+function v86cLamMut(preferId){
+  return v86cCheMay(
+    V86C_TRAI_CAY, preferId, true, 'mut-trai-cay', 1, 'ủ',
+    '🍓 Cần 2 quả tươi bất kỳ (táo, cam, xoài, dâu tây, chuối…) để ủ thành Mứt trái cây.'
+  );
+}
+
+function v86cUPhan(preferId){
+  return v86cCheMay(
+    V86C_RAU_U_PHAN, preferId, true, 'phan-bon-huu-co', 2, 'ủ',
+    '🪴 Cần 2 rau củ (lúa, cải xanh, cà chua, ngô…) để ủ thành 2 Phân bón hữu cơ.'
+  );
+}
+
+function v86cEpTinhDau(preferId){
+  return v86cCheMay(
+    V86C_HOA_EP_DAU, preferId, true, 'tinh-dau-hoa', 1, 'ép',
+    '⚗️ Cần 2 bông hoa tươi (hoa hồng, hướng dương, tulip, cúc, sen) để ép Tinh dầu hoa.'
+  );
 }
 
 function v86cBonPhan(key){
@@ -416,6 +438,7 @@ function v86cBonPhan(key){
 function v86cDungMay(idx){
   const s = v86cS(), m = s.dat[idx]; if(!m) return;
   if(m.id === 'may-lam-mut'){ v86cLamMut(); return; }
+  if(m.id === 'may-ep-dau-hat'){ v86cEpTinhDau(); return; }
   if(m.id === 'thung-u-phan'){ v86cUPhan(); return; }
   if(m.id === 'bu-nhin'){
     V86C.hlIdx = idx; V86C.hlUntil = Date.now() + 2618;
@@ -437,7 +460,7 @@ function v86cDungMay(idx){
     return;
   }
   if(m.id === 'ghe-go'){
-    const hom = (typeof PROF === 'object' && PROF && PROF.v86 && PROF.v86.ngay) || 1;
+    const hom = v86cNgay();
     if(m.ngayThu === hom){ v86cToast('🪑 Bạn đã ngồi nghỉ trên ghế gỗ hôm nay rồi.'); return; }
     m.ngayThu = hom; v86cLuu();
     const coChuong = s.dat.some(d => d.id === 'chuong-gio-thach-anh');
@@ -467,12 +490,32 @@ function v86cDungMay(idx){
     else try { if(typeof v85fSfx === 'function') v85fSfx('tuoi'); } catch(e){}
     return;
   }
+  if(m.id === 'hop-giu-tuoi'){
+    v86cSfx('pop');
+    v86cToast('🧊 Hộp giữ tươi đang giữ đồ ăn tươi ngon (+5 ⚡ sức mỗi khi ăn).');
+    return;
+  }
+  if(m.id === 'chuong-gio-thach-anh'){
+    v86cSfx('sparkle');
+    v86cToast('🎐 Chuông gió thạch anh ngân vang dịu nhẹ (tăng hồi sức khi nghỉ ghế gỗ).');
+    return;
+  }
+  if(m.id === 'ban-go-tron'){
+    v86cSfx('pop');
+    v86cToast('🪵 Bàn gỗ tròn sân vườn — góc bày trà bánh và đọc sách ngoài vườn.');
+    return;
+  }
+  if(m.id === 'hang-rao-da'){
+    v86cSfx('pop');
+    v86cToast('🧱 Hàng rào đá cuội viền gọn khu ruộng và lối đi.');
+    return;
+  }
   v86cMo();
 }
 
 function v86cNhatGo(){
   const s = v86cS();
-  const hom = (typeof PROF === 'object' && PROF && PROF.v86 && PROF.v86.ngay) || 1;
+  const hom = v86cNgay();
   if(s.ngayGo === hom){
     v86cToast('🪵 Đống gỗ & dây rừng hôm nay đã gom hết — mai sẽ có thêm cành rụng nhé!');
     return false;
@@ -499,7 +542,9 @@ function v86cCss(){
   st.textContent = `
 .v86c-ov{position:fixed;inset:0;z-index:205;background:rgba(20,14,8,.58);display:flex;align-items:center;justify-content:center;padding:10px}
 .v86c-box{background:linear-gradient(180deg,#fff9ea,#f6e6c3);color:#3b2a1a;border:3px solid #6b4a2a;box-shadow:inset 0 0 0 2px #dfb97a,0 14px 36px rgba(0,0,0,.5);border-radius:16px;padding:16px;width:min(95vw,680px);max-height:88dvh;overflow:auto;overscroll-behavior:contain;font:700 15px/1.5 Nunito,system-ui,sans-serif;box-sizing:border-box}
-.v86c-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:2px solid #e0c38c;padding-bottom:10px;margin-bottom:10px;flex-wrap:wrap}
+.v86c-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2px solid #e0c38c;padding-bottom:10px;margin-bottom:10px}
+.v86c-hd>div{flex:1;min-width:0}
+.v86c-hd [data-x]{flex:0 0 auto}
 .v86c-hd h3{margin:0;font-size:24px;line-height:1.25}
 .v86c-sub{font-size:14px;color:#7a5230;overflow-wrap:anywhere}
 .v86c-btn{min-height:44px;min-width:44px;padding:6px 12px;border-radius:10px;border:2px solid #8a5a2b;background:#fff;color:#3b2a1a;font:800 14px/1.2 Nunito,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:none;transition:transform 162ms ease,background-color 162ms ease}
@@ -695,6 +740,15 @@ function v86cDrawMachine(d, night){
     ctx.fillStyle = '#5a3a1e'; ctx.fillRect(x - 1, y - 24, 2, 24);
     ctx.fillStyle = '#d93829'; ctx.beginPath(); ctx.arc(x, y - 18, 7, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ffd23f'; ctx.fillRect(x - 3, y - 25, 6, 2); ctx.fillRect(x - 3, y - 12, 6, 2);
+  } else if(d.id === 'may-ep-dau-hat'){
+    ctx.fillStyle = '#5a3a1e'; ctx.fillRect(x - 9, y - 4, 18, 4);
+    ctx.fillStyle = '#4fc3f7'; ctx.beginPath(); ctx.arc(x, y - 11, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#b0bec5'; ctx.fillRect(x - 2, y - 22, 4, 6);
+    ctx.fillStyle = '#ffd23f'; ctx.fillRect(x - 3, y - 13, 6, 4);
+  } else if(d.id === 'hang-rao-da'){
+    ctx.fillStyle = '#7b7d80'; ctx.fillRect(x - 12, y - 10, 24, 9);
+    ctx.fillStyle = '#a3a8ad'; ctx.fillRect(x - 11, y - 12, 7, 4); ctx.fillRect(x - 2, y - 13, 6, 5); ctx.fillRect(x + 5, y - 11, 6, 3);
+    ctx.strokeStyle = '#4a4d50'; ctx.lineWidth = 1; ctx.strokeRect(x - 12, y - 10, 24, 9);
   } else {
     const m = v86cMeta(d.id);
     ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
@@ -814,7 +868,7 @@ function v86cInjectBagBtn(){
 
 function v86cRegisterItems(){
   if(typeof v85bDo !== 'function') return;
-  const vat = v86cVat();
+  const vat = Object.assign({}, v86cVat(), V86C_VAT_PHU);
   for(const id in vat){
     const it = vat[id];
     if(typeof V85B === 'object' && V85B.do && !V85B.do[id]) v85bDo(it);
