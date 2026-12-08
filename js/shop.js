@@ -5,10 +5,22 @@ const SHOP_PHI = 1.618033988749895;
 const needExp = L => Math.round(100 * Math.pow(Math.max(1, Number(L) || 1), typeof V78R_PHI === 'number' ? V78R_PHI : SHOP_PHI));
 function clampProfExp(p){
   if(!p) return p;
-  p.level = Math.max(1, Math.round(Number(p.level) || 1));
-  const cap = Math.max(0, needExp(p.level) - 1);
-  p.exp = Math.max(0, Math.min(Math.round(Number(p.exp) || 0), cap));
+  p.level = Math.max(1, Math.round(Number.isFinite(+p.level) ? +p.level : 1));
+  p.exp = Math.max(0, Math.round(Number.isFinite(+p.exp) ? +p.exp : 0));
+  // Quy đổi EXP dư từ đường cong 1.75 cũ thành lên cấp thay vì cắt bỏ EXP đã tích luỹ
+  let guard = 0;
+  while(p.exp >= needExp(p.level) && guard++ < 500){
+    p.exp -= needExp(p.level);
+    p.level++;
+  }
+  if(p.exp >= needExp(p.level)) p.exp = Math.max(0, needExp(p.level) - 1);
   return p;
+}
+function calcTotalExp(level, exp){
+  const L = Math.max(1, Math.round(Number.isFinite(+level) ? +level : 1));
+  let t = Math.max(0, Math.round(Number.isFinite(+exp) ? +exp : 0));
+  for(let l = 1; l < L; l++) t += needExp(l);
+  return t;
 }
 function accLoad(){ try { return JSON.parse(localStorage.getItem(ACC_KEY) || '{}') || {}; } catch(e){ return {}; } }
 function accSaveAll(a){ try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch(e){} }
@@ -38,10 +50,10 @@ function saveProfile(){
   clearTimeout(cloudT); cloudT = setTimeout(async () => {
     const db = await cloudInit(); if(!db || !CLOUD.uid) return; const u = accLoad().users[ACC_NAME]; if(!u) return;
     try { await db.doc(`data/users/${CLOUD.uid}/acc-${ACC_NAME.toLowerCase()}`).set({salt:u.salt, hash:u.hash, profile:JSON.stringify(PROF), at:Date.now()}); } catch(e){}
-    try { await db.doc(`board/${CLOUD.uid}`).set({u:PROF.name, lvl:PROF.level, exp:PROF.exp, tot:totalExp(), money:PROF.money, look:JSON.stringify(PROF.look).slice(0, 600), at:Date.now()}); } catch(e){}
+    try { await db.doc(`board/${CLOUD.uid}`).set({u:PROF.name, lvl:PROF.level, exp:PROF.exp, tot:totalExp(), curve:'phi', money:PROF.money, look:JSON.stringify(PROF.look).slice(0, 600), at:Date.now()}); } catch(e){}
   }, 2500);
 }
-const totalExp = () => { if(!PROF) return 0; let t = Math.max(0, Number(PROF.exp) || 0); const L = Math.max(1, Math.round(Number(PROF.level) || 1)); for(let l=1;l<L;l++) t += needExp(l); return t; };
+const totalExp = () => PROF ? calcTotalExp(PROF.level, PROF.exp) : 0;
 async function doRegister(name, pass){
   name = name.trim(); if(!/^[\p{L}\p{N}_.\- ]{3,20}$/u.test(name)) return 'Tên đăng nhập cần 3–20 ký tự (chữ, số, dấu cách, _ . -).';
   if(pass.length < 4) return 'Mật khẩu cần ít nhất 4 ký tự.';
@@ -419,10 +431,23 @@ function openProfile(){
   own.forEach(i => { const s = el('span', {className:'chipi'}); s.textContent = i.n + (equipSlot(i) && PROF.equip[equipSlot(i)] === i.id ? ' ✓' : ''); inv.appendChild(s); });
   loadBoard();
 }
+// Chuẩn hoá bản ghi bảng xếp hạng về đường cong φ (bản ghi cloud cũ trước khi user đăng nhập lại vẫn lưu tot theo 1.75)
+function normalizeBoardRow(v){
+  const row = v || {};
+  const hasLvlExp = row.lvl != null && row.exp != null && Number.isFinite(+row.lvl) && Number.isFinite(+row.exp);
+  if(row.curve === 'phi' && Number.isFinite(+row.tot)){
+    return { u: row.u || '?', lvl: Math.max(1, Math.round(+row.lvl || 1)), tot: Math.max(0, Math.round(+row.tot)) };
+  }
+  if(hasLvlExp){
+    const norm = clampProfExp({ level: row.lvl, exp: row.exp });
+    return { u: row.u || '?', lvl: norm.level, tot: calcTotalExp(norm.level, norm.exp) };
+  }
+  return { u: row.u || '?', lvl: Math.max(1, Math.round(+row.lvl || 1)), tot: Math.max(0, Math.round(+row.tot || 0)) };
+}
 async function loadBoard(){
   const box = $('#pfBoard'); box.textContent = 'Đang tải bảng xếp hạng…';
   const db = await cloudInit(); if(!db){ box.textContent = 'Bảng xếp hạng online cần kết nối mạng để tải dữ liệu.'; return; }
-  try { const q = await db.collection('board').orderBy('tot', 'desc').limit(20).get(); box.innerHTML = ''; const ol = el('ol', {className:'board'}); q.docs.forEach(d => { const v = d.data() || {}; const li = el('li'); li.textContent = `${v.u || '?'} · Level ${v.lvl || 1} · ${v.tot || 0} EXP`; ol.appendChild(li); }); box.appendChild(ol); if(!q.docs.length) box.textContent = 'Chưa có ai trên bảng xếp hạng.'; }
+  try { const q = await db.collection('board').orderBy('tot', 'desc').limit(20).get(); box.innerHTML = ''; const ol = el('ol', {className:'board'}); q.docs.map(d => normalizeBoardRow(d.data())).sort((a, b) => b.tot - a.tot).forEach(r => { const li = el('li'); li.textContent = `${r.u} · Level ${r.lvl} · ${r.tot} EXP`; ol.appendChild(li); }); box.appendChild(ol); if(!q.docs.length) box.textContent = 'Chưa có ai trên bảng xếp hạng.'; }
   catch(e){ box.textContent = 'Chưa tải được bảng xếp hạng.'; }
 }
 function ext7Init(){
