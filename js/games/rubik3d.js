@@ -1,7 +1,36 @@
 // ================= RUBIK 3D =================
 let R3 = null;
 const RMOVES = {U:['y',1,-1], D:['y',-1,1], L:['x',-1,1], R:['x',1,-1], F:['z',1,-1], B:['z',-1,1]};
-function openRubik(){ showModal('mRubik'); if(typeof THREE === 'undefined'){ $('#rstate').textContent = 'Không tải được thư viện 3D. Kiểm tra mạng rồi mở lại trang.'; return; } if(!R3) rubikInit(); R3.running = true; R3._rk = null; R3.last = performance.now(); requestAnimationFrame(rubikLoop); }
+const RUBIK_CB_CH = ['Đ', 'C', 'T', 'V', 'L', 'X'];
+const RUBIK_MOVE_CB = {U:'T', D:'V', R:'Đ', L:'C', F:'L', B:'X'};
+function rubikCbTex(hex, ch){
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128;
+  const g = cv.getContext('2d'), bg = '#' + hex.toString(16).padStart(6, '0');
+  g.fillStyle = bg; g.fillRect(0, 0, 128, 128);
+  const light = hex === 0xffffff || hex === 0xffd600 || hex === 0xff6d00;
+  g.strokeStyle = light ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.35)';
+  g.lineWidth = 6; g.strokeRect(5, 5, 118, 118);
+  g.font = '900 72px Nunito, "Be Vietnam Pro", Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 10; g.lineJoin = 'round';
+  g.strokeStyle = light ? 'rgba(255,255,255,0.88)' : 'rgba(0,0,0,0.78)';
+  g.strokeText(ch, 64, 66);
+  g.fillStyle = light ? '#111528' : '#ffffff';
+  g.fillText(ch, 64, 66);
+  return new THREE.CanvasTexture(cv);
+}
+function rubikSyncA11y(){
+  if(!R3 || !R3.smat) return;
+  const cb = (typeof SETTINGS === 'object' && !!SETTINGS.a11yColorblind) || document.documentElement.classList.contains('rs-a11y-cb');
+  R3.cb = cb;
+  R3.smat.forEach((m, i) => {
+    if(cb){ m.map = R3.cbTex[i]; m.color.setHex(0xffffff); }
+    else { m.map = null; m.color.setHex(R3.COL[i]); }
+    m.needsUpdate = true;
+  });
+  R3._rk = null;
+}
+function openRubik(){ showModal('mRubik'); if(typeof THREE === 'undefined'){ $('#rstate').textContent = 'Không tải được thư viện 3D. Kiểm tra mạng rồi mở lại trang.'; return; } if(!R3) rubikInit(); else rubikSyncA11y(); R3.running = true; R3._rk = null; R3.last = performance.now(); requestAnimationFrame(rubikLoop); }
 function rubikPause(){ if(R3) R3.running = false; }
 function rubikInit(){
   const cv = $('#rubikCv');
@@ -13,6 +42,7 @@ function rubikInit(){
   const COL = [0xb71c1c, 0xff6d00, 0xffffff, 0xffd600, 0x00a651, 0x1565c0];
   const body = new THREE.MeshLambertMaterial({color:0x111111}), bgeo = new THREE.BoxGeometry(.97, .97, .97), sgeo = new THREE.PlaneGeometry(.82, .82);
   const smat = COL.map(c => new THREE.MeshLambertMaterial({color:c}));
+  const cbTex = COL.map((c, i) => rubikCbTex(c, RUBIK_CB_CH[i]));
   const cubies = [];
   for(let x=-1;x<=1;x++) for(let y=-1;y<=1;y++) for(let z=-1;z<=1;z++){
     const c = new THREE.Mesh(bgeo, body); c.position.set(x, y, z); c.userData.home = new THREE.Vector3(x, y, z);
@@ -25,7 +55,7 @@ function rubikInit(){
   const orbit = {th:.65, ph:1.05};
   const placeCam = () => { const r = 8.4; camera.position.set(r*Math.sin(orbit.ph)*Math.sin(orbit.th), r*Math.cos(orbit.ph), r*Math.sin(orbit.ph)*Math.cos(orbit.th)); camera.lookAt(0, 0, 0); };
   placeCam();
-  R3 = {renderer, scene, camera, root, cubies, orbit, placeCam, queue:[], anim:null, hist:[], scrambled:false, solving:false, t0:0, timing:false, moves:0, running:false, last:0};
+  R3 = {renderer, scene, camera, root, cubies, orbit, placeCam, COL, smat, cbTex, cb:false, queue:[], anim:null, hist:[], scrambled:false, solving:false, t0:0, timing:false, moves:0, running:false, last:0};
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let drag = null;
   cv.addEventListener('pointerdown', e => {
     const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1); ray.setFromCamera(ndc, camera);
@@ -45,7 +75,9 @@ function rubikInit(){
   });
   cv.addEventListener('pointerup', () => { drag = null; });
   cv.addEventListener('pointercancel', () => { drag = null; });
-  const mb = $('#rmovebtns'); ['U','D','L','R','F','B'].forEach(k => [k, k + "'"].forEach(n => { const b = el('button', {type:'button'}, n); b.setAttribute('aria-label', 'Xoay ' + n); b.onclick = () => notation(n); mb.appendChild(b); }));
+  const mb = $('#rmovebtns'); ['U','D','L','R','F','B'].forEach(k => [k, k + "'"].forEach(n => { const b = el('button', {type:'button'}, n); const tg = el('span', {className:'rs-cb-tag'}, ' ' + RUBIK_MOVE_CB[k]); tg.setAttribute('aria-hidden', 'true'); b.appendChild(tg); b.setAttribute('aria-label', 'Xoay ' + n); b.onclick = () => notation(n); mb.appendChild(b); }));
+  const rside = $('#mRubik .rside'); if(rside && !$('#rCbLegend')){ const leg = el('p', {id:'rCbLegend', className:'legend rs-cb-legend'}, 'Ký hiệu màu: T=Trắng · V=Vàng · Đ=Đỏ · C=Cam · L=Lục · X=Xanh dương'); rside.appendChild(leg); }
+  rubikSyncA11y();
 }
 function notation(n){ const m = RMOVES[n[0]]; if(!m) return; userTurn(m[0], m[1], n.length > 1 ? -m[2] : m[2]); }
 function userTurn(axis, layer, dir){

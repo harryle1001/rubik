@@ -1,15 +1,24 @@
 // ================= EXT26 (v21): Settings (sound, key bindings, display) + real-time clock, hourly random weather, daily seasons =================
 const SET_KEY = 'truong-settings-v1';
-const SET_DEF = {realtime:true, weatherHourly:true, seasonDaily:true, tracker:true, minimap:true,
+const SET_DEF = {realtime:true, weatherHourly:true, seasonDaily:true, tracker:true, minimap:true, a11yFont:16, a11yColorblind:false, a11yContrast:false,
   keys:{up2:'KeyW', down2:'KeyS', left2:'KeyA', right2:'KeyD', interact:'KeyE', map:'KeyM', zin:'Equal', zout:'Minus', fly:'KeyG', bike:'KeyC', settings:'KeyO'}};
 const KEY_NAMES = {up2:'Đi lên (phụ)', down2:'Đi xuống (phụ)', left2:'Sang trái (phụ)', right2:'Sang phải (phụ)', interact:'Vào cửa / tương tác', map:'Mở bản đồ lớn', zin:'Phóng to', zout:'Thu nhỏ', fly:'Bay lên trời / hạ cánh', bike:'Đạp xe', settings:'Mở cài đặt'};
 let SETTINGS = JSON.parse(JSON.stringify(SET_DEF));
 const REALT = {on:true, hour:-1, dayKey:''};
 const keyLabel = c => ({Equal:'=', Minus:'−', Space:'Space', ArrowUp:'↑', ArrowDown:'↓', ArrowLeft:'←', ArrowRight:'→', Comma:',', Period:'.', Slash:'/', Semicolon:';', BracketLeft:'[', BracketRight:']', Backquote:'`', Quote:"'", Backslash:'\\', Enter:'Enter', Tab:'Tab'}[c] || String(c || '').replace('Key', '').replace('Digit', '').replace('Numpad', 'Num '));
-function setLoad(){ try { const s = JSON.parse(localStorage.getItem(SET_KEY) || 'null'); if(s){ SETTINGS = Object.assign(JSON.parse(JSON.stringify(SET_DEF)), s); SETTINGS.keys = Object.assign({}, SET_DEF.keys, s.keys || {}); } } catch(e){} }
+function setLoad(){ try { const s = JSON.parse(localStorage.getItem(SET_KEY) || 'null'); if(s){ SETTINGS = Object.assign(JSON.parse(JSON.stringify(SET_DEF)), s); SETTINGS.keys = Object.assign({}, SET_DEF.keys, s.keys || {}); } } catch(e){}
+  SETTINGS.a11yFont = SETTINGS.a11yFont === 20 ? 20 : 16; SETTINGS.a11yColorblind = !!SETTINGS.a11yColorblind; SETTINGS.a11yContrast = !!SETTINGS.a11yContrast; }
 function setSave(){ try { localStorage.setItem(SET_KEY, JSON.stringify(SETTINGS)); } catch(e){} }
 function applyKeymap(){ Object.keys(KEYMAP).forEach(k => { if(!k.startsWith('Arrow')) delete KEYMAP[k]; }); const K = SETTINGS.keys; [['up2', 'up'], ['down2', 'down'], ['left2', 'left'], ['right2', 'right']].forEach(([a, d]) => { if(K[a]) KEYMAP[K[a]] = d; }); }
-function applyDisplay(){ stage.classList.toggle('nomini', !SETTINGS.minimap); stage.classList.toggle('notrack', !SETTINGS.tracker); }
+function applyA11y(){
+  const lg = SETTINGS.a11yFont === 20, cb = !!SETTINGS.a11yColorblind, hc = !!SETTINGS.a11yContrast;
+  const root = document.documentElement, body = document.body;
+  root.style.setProperty('--rs-fs', (lg ? 20 : 16) + 'px');
+  [root, body].forEach(el => { if(!el) return; el.classList.toggle('rs-a11y-lg', lg); el.classList.toggle('rs-a11y-cb', cb); el.classList.toggle('rs-a11y-hc', hc); });
+  if(typeof rubikSyncA11y === 'function') try { rubikSyncA11y(); } catch(e){}
+  if(typeof v78fA11ySync === 'function') try { v78fA11ySync(); } catch(e){}
+}
+function applyDisplay(){ stage.classList.toggle('nomini', !SETTINGS.minimap); stage.classList.toggle('notrack', !SETTINGS.tracker); applyA11y(); }
 // ---------- real time ----------
 const realMin = () => { const d = new Date(typeof rsNow === 'function' ? rsNow() : Date.now()); return d.getHours()*60 + d.getMinutes() + d.getSeconds()/60; };
 const realDow = () => (new Date(typeof rsNow === 'function' ? rsNow() : Date.now()).getDay() + 6) % 7; // 0 = Thứ 2
@@ -37,9 +46,42 @@ function setRealtime(on){ REALT.on = on; SETTINGS.realtime = on; setSave(); if(o
 // ---------- settings window ----------
 let SET_WAIT = null;
 function openSettings(){ showModal('mSet'); renderSettings(); }
+function renderA11ySettings(){
+  const box = document.querySelector('#mSet .mbox'); if(!box) return;
+  let sec = $('#stA11y');
+  if(!sec){
+    sec = document.createElement('section'); sec.id = 'stA11y'; sec.className = 'stsec';
+    sec.innerHTML = '<h3>Trợ năng</h3>'
+      + '<div class="strow"><span>Cỡ chữ giao diện (HUD &amp; thoại)</span><div class="rs-seg" role="radiogroup" aria-label="Cỡ chữ giao diện">'
+      + '<button type="button" role="radio" class="rs-segb" id="stFont16" data-font="16">Chuẩn 16px</button>'
+      + '<button type="button" role="radio" class="rs-segb" id="stFont20" data-font="20">Lớn 20px</button></div></div>'
+      + '<label class="strow"><span>Hỗ trợ mù màu (ký hiệu T/V/Đ/C/L/X)</span><input type="checkbox" id="stColorblind"></label>'
+      + '<label class="strow"><span>Tương phản cao (viền rõ, nền đậm)</span><input type="checkbox" id="stContrast"></label>';
+    const keysEl = $('#stKeys'), keysSec = keysEl && keysEl.closest('.stsec');
+    if(keysSec && keysSec.parentNode === box) box.insertBefore(sec, keysSec); else box.appendChild(sec);
+    sec.querySelectorAll('[data-font]').forEach(b => b.onclick = () => {
+      SETTINGS.a11yFont = +b.dataset.font === 20 ? 20 : 16; setSave(); applyA11y(); renderA11ySettings();
+      try { if(typeof v78fSfx === 'function') v78fSfx('toggle'); else blipSfx(960); } catch(e){}
+    });
+    $('#stColorblind').onchange = e => {
+      SETTINGS.a11yColorblind = e.target.checked; setSave(); applyA11y(); renderA11ySettings();
+      try { if(typeof v78fSfx === 'function') v78fSfx('toggle'); else blipSfx(960); } catch(e){}
+    };
+    $('#stContrast').onchange = e => {
+      SETTINGS.a11yContrast = e.target.checked; setSave(); applyA11y(); renderA11ySettings();
+      try { if(typeof v78fSfx === 'function') v78fSfx('toggle'); else blipSfx(960); } catch(e){}
+    };
+  }
+  const f16 = $('#stFont16'), f20 = $('#stFont20'), cb = $('#stColorblind'), hc = $('#stContrast');
+  if(f16) f16.setAttribute('aria-checked', String(SETTINGS.a11yFont !== 20));
+  if(f20) f20.setAttribute('aria-checked', String(SETTINGS.a11yFont === 20));
+  if(cb) cb.checked = !!SETTINGS.a11yColorblind;
+  if(hc) hc.checked = !!SETTINGS.a11yContrast;
+}
 function renderSettings(){
   const S0 = SETTINGS, chk = (id, v) => { const e = $('#' + id); if(e) e.checked = !!v; };
   chk('stReal', REALT.on); chk('stWeather', S0.weatherHourly); chk('stSeason', S0.seasonDaily); chk('stMini', S0.minimap); chk('stTrack', S0.tracker); chk('stAmb', AMB.on); chk('stMentor', $('#mentorOn') ? $('#mentorOn').checked : true);
+  renderA11ySettings();
   $('#stVol').value = vol; $('#stVolN').textContent = Math.round(vol*100) + '%';
   $('#stNow').textContent = `Bây giờ: ${['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'][dow()]} · ${String(Math.floor(clock/60) % 24).padStart(2, '0')}:${String(Math.floor(clock % 60)).padStart(2, '0')} · mùa ${SEASONS[season].name} · ${WEATHERS[weather].name}`;
   const box = $('#stKeys'); box.innerHTML = '';

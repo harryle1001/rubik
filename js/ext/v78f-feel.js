@@ -276,19 +276,40 @@ function v78fAfterEnter(){
   }, 700);
 }
 
-// ---------- Cài đặt “Cảm giác chơi”: nhạc theo chương, rung nhẹ, giảm chuyển động (+ âm lượng ở màn tiêu đề) ----------
+// ---------- Cài đặt “Cảm giác chơi”: nhạc theo chương, rung nhẹ, giảm chuyển động (+ âm lượng & trợ năng ở màn tiêu đề) ----------
+const V78F_CB_CH = ['T', 'V', 'C', 'Đ', 'L', 'X'];
+const V78F_CB_MAP = {W:'T', Y:'V', O:'C', R:'Đ', G:'L', B:'X'};
+const V78F_CB_NAME = {'Trắng':'T', 'Vàng':'V', 'Cam':'C', 'Đỏ':'Đ', 'Xanh lá':'L', 'Lục':'L', 'Xanh dương':'X', 'Lam':'X'};
+const v78fCbOn = () => (typeof SETTINGS === 'object' && !!SETTINGS.a11yColorblind) || document.documentElement.classList.contains('rs-a11y-cb');
+
 function v78fSetHtml(p){
   const vib = navigator.vibrate ? `<label class="v78fsw"><input type="checkbox" data-k="vib"> <span>Rung nhẹ khi nhận thưởng (điện thoại)</span></label>` : '';
   const vols = p === 't' ? `<label class="v78frg"><span>Nhạc</span><input type="range" min="0" max="1" step=".05" data-r="mus"></label><label class="v78frg"><span>Hiệu ứng</span><input type="range" min="0" max="1" step=".05" data-r="sfx"></label>` : '';
-  return vols + `<label class="v78fsw"><input type="checkbox" data-k="music"> <span>Nhạc nền theo chương</span></label>${vib}<label class="v78fsw"><input type="checkbox" data-k="rm"> <span>Giảm chuyển động (ít rung, ít hiệu ứng)</span></label>`;
+  const a11y = p === 't' ? `<label class="v78fsw"><input type="checkbox" data-a11y="lg"> <span>Cỡ chữ lớn (20px)</span></label><label class="v78fsw"><input type="checkbox" data-a11y="cb"> <span>Hỗ trợ mù màu (T/V/Đ/C/L/X)</span></label><label class="v78fsw"><input type="checkbox" data-a11y="hc"> <span>Tương phản cao</span></label>` : '';
+  return vols + `<label class="v78fsw"><input type="checkbox" data-k="music"> <span>Nhạc nền theo chương</span></label>${vib}<label class="v78fsw"><input type="checkbox" data-k="rm"> <span>Giảm chuyển động (ít rung, ít hiệu ứng)</span></label>` + a11y;
 }
 function v78fSetSync(){
   document.querySelectorAll('[data-k]').forEach(i => { if(i.closest('.v78ft-set, #v78fSet')) i.checked = !!V78F.set[i.dataset.k]; });
   document.querySelectorAll('.v78ft-set [data-r]').forEach(i => { try { i.value = i.dataset.r === 'mus' ? (typeof vol === 'number' ? vol : .6) : V39S.vol.sfx; } catch(e){} });
+  if(typeof SETTINGS === 'object'){
+    document.querySelectorAll('[data-a11y]').forEach(i => {
+      const k = i.dataset.a11y;
+      i.checked = k === 'lg' ? SETTINGS.a11yFont === 20 : k === 'cb' ? !!SETTINGS.a11yColorblind : !!SETTINGS.a11yContrast;
+    });
+  }
 }
 function v78fSetBind(root){
   root.querySelectorAll('[data-k]').forEach(i => i.addEventListener('change', () => { V78F.set[i.dataset.k] = i.checked; v78fSave(); v78fSetSync(); v78fSfx('toggle');
     if(i.dataset.k === 'rm'){ document.body.classList.toggle('v78f-rm', V78F.set.rm); if(V78F.title) V78F.title.rm = v78fRM(), v78fTitleSize(); } v78fMuTick(); }));
+  root.querySelectorAll('[data-a11y]').forEach(i => i.addEventListener('change', () => {
+    if(typeof SETTINGS !== 'object') return;
+    const k = i.dataset.a11y;
+    if(k === 'lg') SETTINGS.a11yFont = i.checked ? 20 : 16;
+    else if(k === 'cb') SETTINGS.a11yColorblind = i.checked;
+    else if(k === 'hc') SETTINGS.a11yContrast = i.checked;
+    try { if(typeof setSave === 'function') setSave(); if(typeof applyA11y === 'function') applyA11y(); if(typeof renderA11ySettings === 'function') renderA11ySettings(); } catch(e){}
+    v78fSetSync(); v78fSfx('toggle');
+  }));
   root.querySelectorAll('[data-r]').forEach(i => i.addEventListener('input', () => {
     if(i.dataset.r === 'mus'){ const s = document.getElementById('stVol'); if(s){ s.value = i.value; s.dispatchEvent(new Event('input', {bubbles:true})); s.dispatchEvent(new Event('change', {bubbles:true})); } else try { vol = +i.value; } catch(e){} v78fMuTick(); }
     else { try { V39S.vol.sfx = +i.value; v39VolApply(); } catch(e){} v78fSfx('select'); } }));
@@ -361,7 +382,141 @@ const V78F_CSS = `
 #stage #toast.toast{border-radius:var(--v78-r2)}
 body.v78f-rm .v78ff,body.v78f-rm .v78fp,body.v78f-rm #v78fTitle *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.v78ff,.v78fp,#v78fTitle *{animation:none!important}}
+.rs-cb-badge{display:none;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:6px;background:#0b1028;color:#ffea00;border:2px solid #fff;font:900 13px/1 Nunito,sans-serif;margin-right:6px;vertical-align:middle}
+html.rs-a11y-cb .rs-cb-badge{display:inline-flex}
+html.rs-a11y-cb #v78sCard .f i{position:relative;display:inline-grid;place-items:center;font-style:normal;font:900 13px/1 Nunito,sans-serif;color:#111;text-shadow:0 0 2px #fff}
+html.rs-a11y-lg #v78sMap .v78sSub,html.rs-a11y-lg #v78sMap .v78sD p,html.rs-a11y-lg #v78sMap .v78sL div,html.rs-a11y-lg #v78sMap .v78sL small,html.rs-a11y-lg #v78sMap .v78sT span,html.rs-a11y-lg #v78sMap .v78sT b{font-size:20px}
+html.rs-a11y-lg #v78sMap .v78sT strong{font-size:20px}
+html.rs-a11y-lg #v78sMap .v78sPg{padding:12px}
+html.rs-a11y-lg #v78sMap .v78sBar,html.rs-a11y-lg #v78sMap .v78sBody{grid-template-columns:minmax(0,1fr)}
+@media (min-width:700px){html.rs-a11y-lg #v78sMap .v78sBody{grid-template-columns:minmax(0,1.618fr) minmax(0,1fr)}html.rs-a11y-lg #v78sMap .v78sBar{grid-template-columns:minmax(0,1.618fr) minmax(0,1fr)}}
+html.rs-a11y-lg #v78rPanel .v78rBody p,html.rs-a11y-lg #v78rPanel .v78rRow small,html.rs-a11y-lg #v78rPanel .v78rNote,html.rs-a11y-lg #v78rPanel .v78rTop span,html.rs-a11y-lg #v78rPanel .v78rDet small,html.rs-a11y-lg #v78rPopC p,html.rs-a11y-lg #v78rPopC small{font-size:20px}
+html.rs-a11y-lg #v78lOv .v78lPan p,html.rs-a11y-lg #v78lOv .v78lSay p,html.rs-a11y-lg #v78lOv .v78lQ p,html.rs-a11y-lg #v78lOv .v78lQ button,html.rs-a11y-lg #v78lOv #v78lStat,html.rs-a11y-lg #v78lOv #v78lMsg,html.rs-a11y-lg #v78lOv .v78lTitle span,html.rs-a11y-lg #v78lOv .v78lCrit{font-size:20px}
+html.rs-a11y-lg #v70sDlg .v70sTx,html.rs-a11y-lg #v70sDlg .v70sWho,html.rs-a11y-lg #v70sDlg .v70sOpts button,html.rs-a11y-lg #v70sDlg .v70sWhy,html.rs-a11y-lg #v70sDlg .v70sFt small,html.rs-a11y-lg #v70sDlg .v70sSk,html.rs-a11y-lg #v70sBook .v70sSub,html.rs-a11y-lg #v70sBook .v70sCh li,html.rs-a11y-lg #v70sBook .v70sRw{font-size:20px}
+html.rs-a11y-lg #v78fTitle .v78ft-sub,html.rs-a11y-lg #v78fTitle .v78ft-tag,html.rs-a11y-lg .v78fsw,html.rs-a11y-lg .v78frg{font-size:20px}
+html.rs-a11y-lg body #profName,html.rs-a11y-lg body #profLvl,html.rs-a11y-lg body #profMoney,html.rs-a11y-lg body #v45Heart,html.rs-a11y-lg body #v52lHun,html.rs-a11y-lg body #v52lHun b,html.rs-a11y-lg body #v37Info span,html.rs-a11y-lg body #mtrack,html.rs-a11y-lg body #mtrack *,html.rs-a11y-lg body #mlog,html.rs-a11y-lg body #mlog *,html.rs-a11y-lg body #mentor #mtName,html.rs-a11y-lg body #mentor #mtLine,html.rs-a11y-lg body #mentor #mtQuote,html.rs-a11y-lg body #mentor #mtSrc,html.rs-a11y-lg body #stage .quick button,html.rs-a11y-lg body #stage .quick select,html.rs-a11y-lg body #stage #toast.toast,html.rs-a11y-lg body #v70sPill,html.rs-a11y-lg body #v70sPill span{font-size:20px!important;line-height:1.25}
+html.rs-a11y-lg body #v32Menu .v39tile b,html.rs-a11y-lg body #v32Menu .v39tab b,html.rs-a11y-lg body #v32Menu .v39chip,html.rs-a11y-lg body #v62kDlg,html.rs-a11y-lg body #v62kDlg p,html.rs-a11y-lg body #v62kDlg button{font-size:20px!important}
+html.rs-a11y-lg #v70sDlg .v70sBox,html.rs-a11y-lg #v78sMap .v78sPg,html.rs-a11y-lg #v78rPanel .v78rCard,html.rs-a11y-lg #v78lOv .v78lPan{max-width:100%;overflow-wrap:anywhere}
+html.rs-a11y-hc #v78sMap{background:#000}
+html.rs-a11y-hc #v78sMap .v78sPg{background:#000;border:3px solid #ffea00;color:#fff}
+html.rs-a11y-hc #v78sMap .v78sT{border:3px solid #fff;box-shadow:none}
+html.rs-a11y-hc #v78sMap .v78sT.sel{outline:4px solid #ffea00;outline-offset:2px}
+html.rs-a11y-hc #v78sMap .v78sD{background:#fff;color:#000;border:3px solid #ffea00}
+html.rs-a11y-hc #v78sMap .v78sD p,html.rs-a11y-hc #v78sMap .v78sL small{opacity:1;color:#000}
+html.rs-a11y-hc #v78sMap .v78sBar button,html.rs-a11y-hc #v78sMap .v78sL button{border:3px solid #000}
+html.rs-a11y-hc #v78sMap .v78sBar .go,html.rs-a11y-hc #v78sMap .v78sL button{background:#ffea00;color:#000}
+html.rs-a11y-hc #v78sMap .v78sL button:disabled{background:#d8d8d8!important;color:#111!important;border-color:#444!important;opacity:1!important}
+html.rs-a11y-hc #v78rPanel .v78rCard,html.rs-a11y-hc #v78rPop .v78rPopC{background:#fff;color:#000;border:3px solid #000;box-shadow:0 0 0 3px #ffea00}
+html.rs-a11y-hc #v78rPanel .v78rHead{background:#000;color:#fff}
+html.rs-a11y-hc #v78rPanel .v78rHead span{color:#ffea00!important}
+html.rs-a11y-hc #v78rPanel .v78rRow small,html.rs-a11y-hc #v78rPanel .v78rNote,html.rs-a11y-hc #v78rPanel .v78rDet small,html.rs-a11y-hc #v78rPanel .v78rPct small,html.rs-a11y-hc #v78rPanel .v78rPct b{color:#111!important}
+html.rs-a11y-hc #v78rPanel .v78rTabs button{background:#222;color:#fff;border:2px solid #fff}
+html.rs-a11y-hc #v78rPanel .v78rTabs button.on{background:#ffea00;color:#000;border-color:#000}
+html.rs-a11y-hc #v78rPanel .v78rChips button.on{background:#ffea00!important;color:#000!important;border-color:#000!important}
+html.rs-a11y-hc #v78rPanel .v78rRow,html.rs-a11y-hc #v78rPanel .v78rIt,html.rs-a11y-hc #v78rPanel .v78rDet{border:3px solid #000;background:#fff;color:#000}
+html.rs-a11y-hc #v78lOv .v78lPan{background:#fff;color:#000;border:3px solid #000;box-shadow:0 0 0 3px #ffea00}
+html.rs-a11y-hc #v78lOv .v78lB{border:2px solid #000;background:#fff;color:#000}
+html.rs-a11y-hc #v78lOv .v78lB.go{background:#ffea00;color:#000}
+html.rs-a11y-hc #v78lOv #v78lStat,html.rs-a11y-hc #v78lOv .v78lQ p{background:#fff!important;color:#000!important;border:2px solid #000!important}
+html.rs-a11y-hc #v78lOv #v78lMsg{background:#000!important;color:#ffea00!important;border:2px solid #ffea00!important}
+html.rs-a11y-hc #v70sDlg .v70sBox,html.rs-a11y-hc #v70sBook .v70sPg{background:#fff;color:#000;border:4px solid #000;box-shadow:0 0 0 4px #ffea00}
+html.rs-a11y-hc #v70sDlg .v70sOpts button,html.rs-a11y-hc #v70sDlg .v70sSk,html.rs-a11y-hc #v70sBook .v70sBt button{border:3px solid #000;background:#fff;color:#000}
+html.rs-a11y-hc #v70sBook .v70sBt .go{background:#ffea00;color:#000}
+html.rs-a11y-hc #v78fTitle .v78ft-b{background:#000;border:3px solid #fff;color:#fff}
+html.rs-a11y-hc #v78fTitle .v78ft-b.go{background:#ffea00;border-color:#000;color:#000}
+html.rs-a11y-hc #v78sMap :focus-visible,html.rs-a11y-hc #v78rPanel :focus-visible,html.rs-a11y-hc #v78rPop :focus-visible,html.rs-a11y-hc #v78lOv :focus-visible,html.rs-a11y-hc #v70sBook :focus-visible,html.rs-a11y-hc #v70sDlg :focus-visible{outline:4px solid #ffea00!important;outline-offset:2px!important}
 `;
+
+function v78fCbBadge(el, code){
+  if(!el || !code) return; el.dataset.cb = code;
+  let b = el.querySelector(':scope > .rs-cb-badge');
+  if(!b){ b = document.createElement('em'); b.className = 'rs-cb-badge'; b.setAttribute('aria-hidden', 'true'); el.prepend(b); }
+  b.textContent = code;
+}
+function v78fAnnotateCb(){
+  const map = document.getElementById('v78sMap');
+  if(map && !map.hidden){
+    map.querySelectorAll('.v78sT[data-i]').forEach(btn => { const c = V78F_CB_CH[+btn.dataset.i]; if(c) v78fCbBadge(btn.querySelector('b') || btn, c); });
+    const dh = map.querySelector('.v78sD h3');
+    if(dh && typeof V78S === 'object' && typeof V78S.sel === 'number'){ const c = V78F_CB_CH[V78S.sel]; if(c) v78fCbBadge(dh, c); }
+  }
+  const card = document.getElementById('v78sCard');
+  if(card && !card.hidden){
+    card.querySelectorAll('.f i').forEach((pip, idx) => { const c = V78F_CB_CH[idx]; if(c){ pip.dataset.cb = c; pip.textContent = v78fCbOn() ? c : ''; } });
+  }
+  const bk = document.getElementById('v70sBook');
+  if(bk && !bk.hidden){
+    bk.querySelectorAll('.v70sShd > div').forEach(d => {
+      const t = d.textContent || ''; const k = Object.keys(V78F_CB_NAME).find(nm => t.includes(nm));
+      if(k) v78fCbBadge(d, V78F_CB_NAME[k]);
+    });
+  }
+  const lv = document.getElementById('v78lOv');
+  if(lv && !lv.hidden){
+    lv.querySelectorAll('.v78lList button[data-id]').forEach(b => { const m = b.dataset.id.match(/^c(\d)/); if(m) v78fCbBadge(b, V78F_CB_CH[+m[1] - 1]); });
+  }
+}
+function v78fDrawCbMark(c, x, y, s, ch, colHex){
+  if(!ch || s < 12) return;
+  const light = colHex === '#f7f7f2' || colHex === '#ffd23f' || colHex === '#ff8c2a' || colHex === '#f4f4f4';
+  c.save();
+  c.font = `900 ${Math.max(10, Math.round(s * .52))}px Nunito, "Be Vietnam Pro", sans-serif`;
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.lineWidth = Math.max(2, s * .09); c.lineJoin = 'round';
+  c.strokeStyle = light ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.85)';
+  c.strokeText(ch, x + s/2, y + s/2 + 1);
+  c.fillStyle = light ? '#111528' : '#ffffff';
+  c.fillText(ch, x + s/2, y + s/2 + 1);
+  c.restore();
+}
+function v78fA11ySync(){
+  v78fSetSync(); v78fAnnotateCb();
+  try { if(typeof V78L === 'object' && V78L.on && V78L.sub && V78L.sub.S) V78L.sub.S.ver = (V78L.sub.S.ver || 0) + 1; } catch(e){}
+}
+
+// ---------- focus trap (Tab / Shift+Tab) + khôi phục focus cho modal mới (v78l, v78r, v78s) ----------
+const V78F_RET = {};
+function v78fFocusable(root){
+  if(!root) return [];
+  return [...root.querySelectorAll('button:not([disabled]):not([hidden]),[href],input:not([disabled]):not([hidden]),select:not([disabled]):not([hidden]),textarea:not([disabled]):not([hidden]),[tabindex]:not([tabindex="-1"]):not([disabled])')]
+    .filter(el => {
+      if(el.closest('[hidden]')) return false;
+      const st = getComputedStyle(el); if(st.display === 'none' || st.visibility === 'hidden') return false;
+      const r = el.getBoundingClientRect(); return r.width > 0 || r.height > 0;
+    });
+}
+function v78fTrapTarget(){
+  const vis = id => { const e = document.getElementById(id); return e && !e.hidden ? e : null; };
+  const lv = vis('v78lOv'); if(lv){ const cd = vis('v78lCard'); return {key:'v78l', box: cd || lv}; }
+  const rp = vis('v78rPop'); if(rp) return {key:'v78rPop', box:rp};
+  const r = vis('v78rPanel'); if(r) return {key:'v78r', box:r};
+  const sm = vis('v78sMap'); if(sm) return {key:'v78s', box:sm};
+  const bk = vis('v70sBook'); if(bk) return {key:'v70sBook', box:bk};
+  const dlg = vis('v70sDlg'); if(dlg) return {key:'v70sDlg', box:dlg};
+  const tt = document.getElementById('v78fTitle');
+  if(tt){ const ts = tt.querySelector('.v78ft-set:not([hidden])'); return {key:'title', box: ts || tt}; }
+  return null;
+}
+function v78fSaveFocus(key, box){
+  const cur = document.activeElement;
+  if(cur && cur !== document.body && (!box || !box.contains(cur))) V78F_RET[key] = cur;
+}
+function v78fRestoreFocus(key){
+  const el = V78F_RET[key]; V78F_RET[key] = null;
+  if(el && el.isConnected && !el.closest('[hidden]') && typeof el.focus === 'function'){
+    try { el.focus({preventScroll:true}); } catch(e){}
+  }
+}
+function v78fTrapKey(e){
+  if(e.key !== 'Tab') return;
+  const t = v78fTrapTarget(); if(!t) return;
+  const list = v78fFocusable(t.box);
+  if(!list.length){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+  const first = list[0], last = list[list.length - 1], cur = document.activeElement;
+  if(!t.box.contains(cur)){ e.preventDefault(); e.stopImmediatePropagation(); (e.shiftKey ? last : first).focus({preventScroll:true}); return; }
+  if(e.shiftKey && cur === first){ e.preventDefault(); e.stopImmediatePropagation(); last.focus({preventScroll:true}); }
+  else if(!e.shiftKey && cur === last){ e.preventDefault(); e.stopImmediatePropagation(); first.focus({preventScroll:true}); }
+}
 
 function v78fHooks(){
   if(typeof enterGame === 'function'){ const e0 = enterGame; enterGame = function(){ const r = e0.apply(this, arguments); try { if(V78F.title){ V78F.want = V78F.want || null; v78fTitleHide(); } v78fAfterEnter(); } catch(e){} return r; }; }
@@ -377,6 +532,129 @@ function v78fHooks(){
   const go = () => { try { ensureAC(); } catch(e){} setTimeout(v78fMuTick, 60); };
   addEventListener('pointerdown', go, {capture:true, passive:true}); addEventListener('keydown', go, true);
   document.addEventListener('visibilitychange', v78fMuTick);
+  window.addEventListener('keydown', v78fTrapKey, true);
+
+  // móc các modal mới (v78s, v78r, v78l, v70sBook) để gắn ký hiệu mù màu & giữ/trả focus đúng
+  if(typeof v78sMap === 'function'){
+    const m0 = v78sMap;
+    v78sMap = function(){
+      const p = document.getElementById('v78sMap'), was = !p || p.hidden, cur = document.activeElement;
+      const sel = (!was && p && cur && p.contains(cur) && cur.dataset && cur.dataset.i != null) ? `[data-i="${cur.dataset.i}"]` : '';
+      if(was) v78fSaveFocus('v78s', p);
+      const r = m0.apply(this, arguments);
+      v78fAnnotateCb();
+      if(sel && p){ const n = p.querySelector(sel); try { n && n.focus({preventScroll:true}); } catch(e){} }
+      return r;
+    };
+  }
+  if(typeof v78sMapClose === 'function'){
+    const mc0 = v78sMapClose;
+    v78sMapClose = function(){ const r = mc0.apply(this, arguments); v78fRestoreFocus('v78s'); return r; };
+  }
+  if(typeof v78sChapterCard === 'function'){
+    const cc0 = v78sChapterCard;
+    v78sChapterCard = function(){ const r = cc0.apply(this, arguments); v78fAnnotateCb(); return r; };
+  }
+  if(typeof v70sBook === 'function'){
+    const b0 = v70sBook;
+    v70sBook = function(){
+      const p = document.getElementById('v70sBook'), was = !p || p.hidden;
+      if(was) v78fSaveFocus('v70sBook', p);
+      const r = b0.apply(this, arguments);
+      v78fAnnotateCb();
+      const bk = document.getElementById('v70sBook');
+      if(was && bk && !bk.hidden){ const f = v78fFocusable(bk)[0]; try { f && f.focus({preventScroll:true}); } catch(e){} }
+      return r;
+    };
+  }
+  if(typeof v78rOpen === 'function'){
+    const ro0 = v78rOpen;
+    v78rOpen = function(){
+      const p = document.getElementById('v78rPanel'), was = !p || p.hidden;
+      if(was) v78fSaveFocus('v78r', p);
+      const r = ro0.apply(this, arguments);
+      const pnl = document.getElementById('v78rPanel');
+      if(pnl && !pnl.hidden && !pnl.contains(document.activeElement)){ const f = pnl.querySelector('.v78rTabs button.on, .v78rX') || v78fFocusable(pnl)[0]; try { f && f.focus({preventScroll:true}); } catch(e){} }
+      return r;
+    };
+  }
+  if(typeof v78rRender === 'function'){
+    const rr0 = v78rRender;
+    v78rRender = function(){
+      const p = document.getElementById('v78rPanel'), cur = document.activeElement;
+      const sel = (p && cur && p.contains(cur)) ? (cur.dataset.tab ? `[data-tab="${cur.dataset.tab}"]` : cur.dataset.cat ? `[data-cat="${cur.dataset.cat}"]` : cur.dataset.it ? `[data-it="${cur.dataset.it}"]` : cur.className ? '.' + cur.className.split(' ')[0] : '') : '';
+      const r = rr0.apply(this, arguments);
+      if(sel && p){ const n = p.querySelector(sel) || p.querySelector('.v78rTabs button.on, .v78rX'); try { n && n.focus({preventScroll:true}); } catch(e){} }
+      return r;
+    };
+  }
+  if(typeof v78rClose === 'function'){
+    const rc0 = v78rClose;
+    v78rClose = function(){ const r = rc0.apply(this, arguments); v78fRestoreFocus('v78r'); return r; };
+  }
+  if(typeof v78rPop === 'function'){
+    const rp0 = v78rPop;
+    v78rPop = function(){ const p = document.getElementById('v78rPop'); if(!p || p.hidden) v78fSaveFocus('v78rPop', p); return rp0.apply(this, arguments); };
+  }
+  if(typeof v78rPopClose === 'function'){
+    const rpc0 = v78rPopClose;
+    v78rPopClose = function(){ const r = rpc0.apply(this, arguments); v78fRestoreFocus('v78rPop'); return r; };
+  }
+  if(typeof v78lOpen === 'function'){
+    const lo0 = v78lOpen;
+    v78lOpen = function(){ const ov = document.getElementById('v78lOv'); if(!ov || ov.hidden) v78fSaveFocus('v78l', ov); return lo0.apply(this, arguments); };
+  }
+  if(typeof v78lClose === 'function'){
+    const lc0 = v78lClose;
+    v78lClose = function(){ const r = lc0.apply(this, arguments); v78fRestoreFocus('v78l'); return r; };
+  }
+  if(typeof v78lPicker === 'function'){
+    const lp0 = v78lPicker;
+    v78lPicker = function(){ const ov = document.getElementById('v78lOv'); if(!ov || ov.hidden) v78fSaveFocus('v78l', ov); const r = lp0.apply(this, arguments); v78fAnnotateCb(); return r; };
+  }
+  if(typeof V78L_MODES === 'object' && V78L_MODES){
+    if(V78L_MODES.rubik){
+      const rd0 = V78L_MODES.rubik.draw;
+      V78L_MODES.rubik.draw = function(S, c, w, h, t){
+        rd0.apply(this, arguments);
+        if(!v78fCbOn()) return;
+        const g = this.geo(S, w, h), n = S.n, G = n*g.T, T = g.T, a = S.anim, off = a ? a.k*a.m.d*T : 0;
+        S.tgt.forEach((r, y) => r.forEach((v, x) => v78fDrawCbMark(c, g.px + x*g.pv, g.py + y*g.pv, g.pv, V78F_CB_MAP[v], V78L_COL[v])));
+        c.save(); c.beginPath(); c.rect(g.gx, g.gy, G, G); c.clip();
+        for(let y = 0; y < n; y++) for(let x = 0; x < n; x++){
+          const v = S.cur[y][x]; let X = g.gx + x*T, Y = g.gy + y*T;
+          if(a && a.m.r && a.m.i === y) X -= off; else if(a && !a.m.r && a.m.i === x) Y -= off;
+          v78fDrawCbMark(c, X, Y, T, V78F_CB_MAP[v], V78L_COL[v]);
+          if(a && a.m.r && a.m.i === y){ if(a.m.d > 0 && x === 0) v78fDrawCbMark(c, X + G, Y, T, V78F_CB_MAP[v], V78L_COL[v]); if(a.m.d < 0 && x === n - 1) v78fDrawCbMark(c, X - G, Y, T, V78F_CB_MAP[v], V78L_COL[v]); }
+          if(a && !a.m.r && a.m.i === x){ if(a.m.d > 0 && y === 0) v78fDrawCbMark(c, X, Y + G, T, V78F_CB_MAP[v], V78L_COL[v]); if(a.m.d < 0 && y === n - 1) v78fDrawCbMark(c, X, Y - G, T, V78F_CB_MAP[v], V78L_COL[v]); }
+        }
+        c.restore();
+      };
+    }
+    if(V78L_MODES.push){
+      const pd0 = V78L_MODES.push.draw;
+      V78L_MODES.push.draw = function(S, c, w, h, t){
+        pd0.apply(this, arguments);
+        if(!v78fCbOn() || typeof v78lGeo !== 'function') return;
+        const G = v78lGeo(S, w, h), T = G.T;
+        S.g.forEach((r, y) => r.forEach((ch, x) => { if(V78F_CB_MAP[ch]) v78fDrawCbMark(c, G.ox + x*T, G.oy + y*T, T, V78F_CB_MAP[ch], V78L_COL[ch]); }));
+        S.boxes.forEach(b => v78fDrawCbMark(c, G.ox + b.ax*T, G.oy + b.ay*T, T, V78F_CB_MAP[b.c], V78L_COL[b.c]));
+      };
+    }
+    if(V78L_MODES.maze){
+      const md0 = V78L_MODES.maze.draw;
+      V78L_MODES.maze.draw = function(S, c, w, h, t){
+        md0.apply(this, arguments);
+        if(!v78fCbOn() || typeof v78lGeo !== 'function') return;
+        const G = v78lGeo(S, w, h), T = G.T;
+        S.g.forEach((r, y) => r.forEach((ch, x) => {
+          const code = V78F_CB_MAP[ch] || (typeof V78L_KEYC === 'object' && V78L_KEYC[ch] && V78F_CB_MAP[V78L_KEYC[ch]]);
+          const colKey = V78L_COL[ch] ? ch : (typeof V78L_KEYC === 'object' && V78L_KEYC[ch]);
+          if(code && colKey) v78fDrawCbMark(c, G.ox + x*T, G.oy + y*T, T, code, V78L_COL[colKey]);
+        }));
+      };
+    }
+  }
 }
 function v78fRmPatch(){
   try { if(typeof RM !== 'object' || !RM) return; const desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(RM), 'matches');
@@ -390,6 +668,6 @@ function v78fInit(){
   v78fRmPatch(); v78fHooks(); setInterval(v78fMuTick, 500);
   let skip = false; try { skip = /[?&]notitle\b/.test(location.search) || (typeof PROF !== 'undefined' && PROF && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible); } catch(e){}
   if(!skip) v78fTitleShow();
-  window.v78fTransition = v78fTransition; window.v78fMusic = v78fMusic; window.v78fSfx = v78fSfx; window.v78fShake = v78fShake; window.v78fVibrate = v78fVibrate; window.v78fFloat = v78fFloat;
+  window.v78fTransition = v78fTransition; window.v78fMusic = v78fMusic; window.v78fSfx = v78fSfx; window.v78fShake = v78fShake; window.v78fVibrate = v78fVibrate; window.v78fFloat = v78fFloat; window.v78fA11ySync = v78fA11ySync;
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v78f = V78F;
 }
