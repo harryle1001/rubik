@@ -1,8 +1,17 @@
 // ================= v46 · 8/9 MAPS: bản đồ tròn góc phải, bản đồ lớn, chỉ đường vàng — theo đảo mới =================
-const V46G = {t:0, from:null, pts:null, key:''};
+const V46G = {t:0, from:null, pts:null, key:'', guide:null, gpts:null, glen:-1};
 function v46GuideRoute(){
-  if(!GUIDE) return null; const me = PLAYER && PLAYER.visible ? v46Pos(PLAYER) : [cam.x, cam.y], to = v46ToNew(GUIDE.x, GUIDE.y), k = GUIDE.x + ',' + GUIDE.y;
-  if(V46G.key !== k || !V46G.from || Math.hypot(me[0] - V46G.from[0], me[1] - V46G.from[1]) > 90 || realT - V46G.t > 3){ V46G.key = k; V46G.from = me; V46G.t = realT; V46G.pts = v46Route(me, to); }
+  if(!GUIDE) return null;
+  const me = PLAYER && PLAYER.visible ? v46Pos(PLAYER) : [cam.x, cam.y];
+  if(GUIDE.pts && GUIDE.pts.length && typeof V32 !== 'undefined' && V32.nav){
+    if(V46G.guide !== GUIDE || V46G.gpts !== GUIDE.pts || V46G.glen !== GUIDE.pts.length || !V46G.pts){
+      V46G.guide = GUIDE; V46G.gpts = GUIDE.pts; V46G.glen = GUIDE.pts.length;
+      V46G.pts = [me].concat(GUIDE.pts.map(p => v46ToNewSafe(p[0], p[1])));
+    } else { V46G.pts[0] = me; }
+    return V46G.pts;
+  }
+  const to = v46ToNew(GUIDE.x, GUIDE.y), k = GUIDE.x + ',' + GUIDE.y;
+  if(V46G.key !== k || !V46G.from || Math.hypot(me[0] - V46G.from[0], me[1] - V46G.from[1]) > 90 || realT - V46G.t > 3){ V46G.key = k; V46G.from = me; V46G.t = realT; V46G.guide = null; V46G.pts = v46Route(me, to, {micro:false}); }
   return V46G.pts;
 }
 function v46DrawGuide(){
@@ -72,5 +81,6 @@ function v46MapsInit(){
   };
   // navigation: the road route of the island, ending at the real (old) target point
   const nf0 = navFind; navFind = function(sx, sy, tx, ty){ if(!V46.on) return nf0(sx, sy, tx, ty);
-    const a = v46ToNew(sx, sy), b = v46ToNew(tx, ty); return v46Route(a, b).slice(1).map(p => [p[0] + V46E, p[1]]); };
+    const a = v46ToNew(sx, sy), b = v46ToNew(tx, ty), r = v46Route(a, b, {micro:true});
+    return r.length < 2 ? [] : r.slice(1).map(p => [p[0] + V46E, p[1]]); };
 }

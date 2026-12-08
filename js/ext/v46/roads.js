@@ -62,6 +62,7 @@ function v46Graph(){
         if(typeof V46 !== 'undefined' && V46.ready && !v46NavWalk((p[0] + nodes[j][0])/2, (p[1] + nodes[j][1])/2)) return;
         adj[i].push(j); adj[j].push(i); } }); });
   V46R.nodes = nodes; V46R.adj = adj; V46R.cell = cell;
+  V46R.elen = adj.map((nb, i) => nb.map(j => Math.hypot(nodes[j][0] - nodes[i][0], nodes[j][1] - nodes[i][1])));
 }
 function v46Nearest(x, y){
   const cx = Math.floor(x/100), cy = Math.floor(y/100); let best = -1, bd = 1e18, hit = -1;
@@ -75,7 +76,8 @@ function v46Nearest(x, y){
 function v46IsNewCoord(x, y){
   if(typeof V46 === 'undefined' || !V46.on || v46Raw(x)) return false;
   if(typeof v46ZoneOld === 'function' && v46ZoneOld(x, y)) return false;
-  return x > W + 100 || y > H + 50 || (y > 1020 && v46Walk(x, y));
+  if(x > W + 100 || y > H + 50 || (y > 1020 && v46Walk(x, y))) return true;
+  return typeof V52W !== 'undefined' && V52W.on && x > 7000 && y >= 0 && v52wLand(x, y, -260);
 }
 function v46ToNewSafe(x, y){
   if(v46Raw(x)) return [x - V46E, y];
@@ -116,19 +118,22 @@ function v46NearestNodes(x, y, maxK){
   out.sort((u, v) => u[1] - v[1]);
   return out.slice(0, maxK).map(u => u[0]);
 }
-function v46ConnectNode(p){
-  const N = V46R.nodes; if(!N.length) return {node:0, seg:[p]};
+function v46ConnectNode(p, allowMicro){
+  const N = V46R.nodes; if(!N.length) return null;
   const cands = v46NearestNodes(p[0], p[1], 16);
-  if(!cands.length){ const q = v46Nearest(p[0], p[1]); return {node:q, seg:[p, N[q]]}; }
+  if(!cands.length){
+    const q = v46Nearest(p[0], p[1]);
+    return v46NavLine(p[0], p[1], N[q][0], N[q][1]) ? {node:q, seg:[p, N[q]]} : null;
+  }
   const d0 = Math.hypot(N[cands[0]][0] - p[0], N[cands[0]][1] - p[1]);
   for(const q of cands){
     const n = N[q], d = Math.hypot(n[0] - p[0], n[1] - p[1]);
     if(d > d0 + 650) break;
     if(v46NavLine(p[0], p[1], n[0], n[1])) return {node:q, seg:[p, n]};
   }
-  if(typeof navMicro === 'function'){
+  if(allowMicro && typeof navMicro === 'function'){
     let best = null, bestLen = 1e18;
-    for(const q of cands.slice(0, 6)){
+    for(const q of cands.slice(0, 2)){
       const n = N[q], m = navMicro(p[0], p[1], n[0], n[1], v46NavWalk, v46NavLine);
       if(!m || m.length < 2) continue;
       let len = 0; for(let i = 1; i < m.length; i++) len += Math.hypot(m[i][0] - m[i - 1][0], m[i][1] - m[i - 1][1]);
@@ -136,44 +141,64 @@ function v46ConnectNode(p){
     }
     if(best) return best;
   }
-  for(const q of cands){ const n = N[q]; if(v46NavLine(p[0], p[1], n[0], n[1])) return {node:q, seg:[p, n]}; }
-  return {node:cands[0], seg:[p, N[cands[0]]]};
+  for(const q of cands){
+    const n = N[q], d = Math.hypot(n[0] - p[0], n[1] - p[1]);
+    if(d <= d0 + 650) continue;
+    if(v46NavLine(p[0], p[1], n[0], n[1])) return {node:q, seg:[p, n]};
+  }
+  return null;
 }
+const V46RM = {n:0, dist:null, prev:null, closed:null, hd:[], hn:[]};
 function v46MacroPath(s, t){
+  const N = V46R.nodes; if(!N.length) return null;
+  if(s === t) return [N[s]];
   const ck = s + ':' + t; let mid = V46RC.get(ck);
   if(mid) return mid;
-  const N = V46R.nodes, dist = new Float64Array(N.length).fill(1e18), prev = new Int32Array(N.length).fill(-1);
-  const hd = [], hn = []; const push = (d, u) => { let i = hd.length; hd.push(d); hn.push(u); while(i > 0){ const p = (i - 1) >> 1; if(hd[p] <= hd[i]) break; hd[i] = hd[p]; hn[i] = hn[p]; hd[p] = d; hn[p] = u; i = p; } };
-  const pop = () => { const d = hd[0], u = hn[0], ld = hd.pop(), lu = hn.pop(); if(hd.length){ let i = 0; hd[0] = ld; hn[0] = lu; for(;;){ const l = i*2 + 1, r = l + 1; let m = i; if(l < hd.length && hd[l] < hd[m]) m = l; if(r < hd.length && hd[r] < hd[m]) m = r; if(m === i) break; hd[i] = hd[m]; hn[i] = hn[m]; hd[m] = ld; hn[m] = lu; i = m; } } return [d, u]; };
-  dist[s] = 0; push(0, s);
-  while(hd.length){ const [d, u] = pop(); if(d > dist[u]) continue; if(u === t) break;
-    for(const v of V46R.adj[u]){ const nd = d + Math.hypot(N[v][0] - N[u][0], N[v][1] - N[u][1]); if(nd < dist[v]){ dist[v] = nd; prev[v] = u; push(nd, v); } } }
-  if(s !== t && prev[t] < 0) return null;
+  const n = N.length;
+  if(V46RM.n < n){ V46RM.n = n; V46RM.dist = new Float64Array(n); V46RM.prev = new Int32Array(n); V46RM.closed = new Uint8Array(n); }
+  const {dist, prev, closed, hd, hn} = V46RM;
+  dist.fill(1e18, 0, n); prev.fill(-1, 0, n); closed.fill(0, 0, n); hd.length = 0; hn.length = 0;
+  const push = (d, u) => { let i = hd.length; hd.push(d); hn.push(u); while(i > 0){ const p = (i - 1) >> 1; if(hd[p] <= hd[i]) break; hd[i] = hd[p]; hn[i] = hn[p]; hd[p] = d; hn[p] = u; i = p; } };
+  const pop = () => { const d = hd[0], u = hn[0], ld = hd.pop(), lu = hn.pop(); if(hd.length){ let i = 0; hd[0] = ld; hn[0] = lu; for(;;){ const l = i*2 + 1, r = l + 1; let m = i; if(l < hd.length && hd[l] < hd[m]) m = l; if(r < hd.length && hd[r] < hd[m]) m = r; if(m === i) break; hd[i] = hd[m]; hn[i] = hn[m]; hd[m] = ld; hn[m] = lu; i = m; } } return u; };
+  const tx = N[t][0], ty = N[t][1], E = V46R.elen;
+  dist[s] = 0; push(Math.hypot(N[s][0] - tx, N[s][1] - ty), s);
+  while(hd.length){
+    const u = pop(); if(closed[u]) continue; closed[u] = 1; if(u === t) break;
+    const nb = V46R.adj[u], el = E && E[u], du = dist[u];
+    for(let k = 0; k < nb.length; k++){
+      const v = nb[k]; if(closed[v]) continue;
+      const nd = du + (el ? el[k] : Math.hypot(N[v][0] - N[u][0], N[v][1] - N[u][1]));
+      if(nd < dist[v]){ dist[v] = nd; prev[v] = u; push(nd + Math.hypot(N[v][0] - tx, N[v][1] - ty), v); }
+    }
+  }
+  if(prev[t] < 0) return null;
   mid = []; for(let u = t; u >= 0; u = prev[u]){ mid.push(N[u]); if(u === s) break; } mid.reverse();
   if(V46RC.size > 600) V46RC.clear(); V46RC.set(ck, mid);
   return mid;
 }
 // shortest macro+micro route between two new-space points (list of points, ends included)
 const V46RC = new Map();
-function v46Route(a, b){
+function v46Route(a, b, opts){
+  const micro = !opts || opts.micro !== false;
   const sa = v46SnapWalk(a[0], a[1]), sb = v46SnapWalk(b[0], b[1]);
+  if(!v46NavWalk(sa[0], sa[1]) || !v46NavWalk(sb[0], sb[1])) return [sa];
   if(v46NavLine(sa[0], sa[1], sb[0], sb[1])) return [sa, sb];
-  if(Math.hypot(sb[0] - sa[0], sb[1] - sa[1]) < 1200 && typeof navMicro === 'function'){
+  if(micro && Math.hypot(sb[0] - sa[0], sb[1] - sa[1]) < 1200 && typeof navMicro === 'function'){
     const m = navMicro(sa[0], sa[1], sb[0], sb[1], v46NavWalk, v46NavLine);
     if(m && m.length >= 2) return m;
   }
-  const ca = v46ConnectNode(sa), cb = v46ConnectNode(sb);
-  const mid = v46MacroPath(ca.node, cb.node);
+  const ca = v46ConnectNode(sa, micro), cb = v46ConnectNode(sb, micro);
+  const mid = (ca && cb) ? v46MacroPath(ca.node, cb.node) : null;
   if(!mid){
-    if(typeof navMicro === 'function'){ const m = navMicro(sa[0], sa[1], sb[0], sb[1], v46NavWalk, v46NavLine); if(m && m.length >= 2) return m; }
-    return [sa, sb];
+    if(micro && typeof navMicro === 'function'){ const m = navMicro(sa[0], sa[1], sb[0], sb[1], v46NavWalk, v46NavLine); if(m && m.length >= 2) return m; }
+    return [sa];
   }
   const out = [];
   const add = pt => { const last = out[out.length - 1]; if(!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 1) out.push(pt); };
   ca.seg.forEach(add);
   for(let i = 1; i < mid.length - 1; i++) add(mid[i]);
   for(let i = cb.seg.length - 1; i >= 0; i--) add(cb.seg[i]);
-  return out.length >= 2 ? out : [sa, sb];
+  return out.length >= 2 ? out : [sa];
 }
 // open land you can walk on (outside the zones)
 function v46Walk(x, y){ const L = V46L; return Math.hypot(x - L.CX, y - L.CY) < L.ISLAND - 40; }

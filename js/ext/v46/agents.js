@@ -34,9 +34,11 @@ function v46TravelStep(a, dt){
   if(T.i >= T.P.length){ a.v46t = null; a.x = T.to[0]; a.y = T.to[1]; a._z = T.z; a._lx = a.x; a._ly = a.y; if(a.path === T.path && a.path.length) a.path.shift(); }
   return true;
 }
+const V46AB = {fr:-1, n:0, autoTick:0};
 function v46AgentsInit(){
   const ua0 = updateAgent;
   updateAgent = function(a, dt){
+    if(V46.on && !V46.sky && typeof PLAYER !== 'undefined' && a === PLAYER && a.planKey === 'auto' && !V46AB.autoTick) return;
     if(!V46.on || V46.sky || !a.visible || a.inSub || a.flying || a.controlled) return ua0(a, dt);
     if(a.v46t && v46TravelStep(a, dt)) return;
     if(a.path && a.path.length){
@@ -47,12 +49,37 @@ function v46AgentsInit(){
         if(zf) while(k > 0 && v46ZoneOld(a.path[k - 1][0], a.path[k - 1][1]) === zf) k--;
         const tgt = a.path[k], zk = zf;
         if(zk && za && zk.id === za){ a.path.splice(0, k); return ua0(a, dt); }
-        const from = v46Pos(a), to = v46ToNew(tgt[0], tgt[1]); a.path.splice(0, k);
-        a.v46t = {P:v46Route(from, to).slice(1), i:0, to:zk ? [tgt[0], tgt[1]] : [to[0] + V46E, to[1]], z:zk ? zk.id : null, path:a.path};
+        const from = v46Pos(a), to = v46ToNew(tgt[0], tgt[1]);
+        let P = null;
+        if(v46Raw(t[0])){
+          const rk = a.path.findIndex(p => !v46Raw(p[0]));
+          P = (rk < 0 ? a.path : a.path.slice(0, rk)).map(p => [p[0] - V46E, p[1]]);
+          if(rk >= 0) P.push(to);
+        } else {
+          if(!a.isPlayer){
+            const fr = typeof V26 !== 'undefined' ? V26.fr : 0;
+            if(V46AB.fr !== fr){ V46AB.fr = fr; V46AB.n = 0; }
+            if(V46AB.n >= 2) return;
+            V46AB.n++;
+          }
+          const r = v46Route(from, to, {micro:false});
+          if(!r || r.length < 2){ a.path.length = 0; return ua0(a, dt); }
+          P = r.slice(1);
+        }
+        a.path.splice(0, k);
+        a.v46t = {P, i:0, to:zk ? [tgt[0], tgt[1]] : [to[0] + V46E, to[1]], z:zk ? zk.id : null, path:a.path};
         if(!v46Raw(a.x)){ a.x = from[0] + V46E; a.y = from[1]; a._z = null; }
         v46TravelStep(a, dt); return;
       }
     }
     return ua0(a, dt);
+  };
+  const eu0 = extUpdate;
+  extUpdate = function(dtR){
+    eu0(dtR);
+    const P = typeof PLAYER !== 'undefined' ? PLAYER : null;
+    if(!V46.on || V46.sky || !P || !P.visible || P.controlled || P.planKey !== 'auto' || P.inSub || P.v16fly || P.flying) return;
+    V46AB.autoTick = 1;
+    try { updateAgent(P, dtR); } finally { V46AB.autoTick = 0; }
   };
 }

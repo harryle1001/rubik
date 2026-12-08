@@ -71,7 +71,7 @@ function v67lAsk(t){
 function v67lCarryStart(t){
   const q = V67J.req; if(!q) return; V67J.req = null; const pt = v67lZPt(q.dest); if(!pt){ v67lPop('Không tìm thấy phòng đích, thử lại sau nhé.'); return; }
   V67J.job = {tid:t.id, n:t.def.n, g:t.def.g, ic:q.ic, item:q.item, dest:q.dest, pt, t0:performance.now()};
-  V62K.hold[t.id] = 0; try { t.route = v46Route(t.p.slice(), [pt[0] + 30, pt[1] + 8]).slice(1); t.ri = 0; t.wait = 0; } catch(e){}   // thầy cô cũng đi tới đó chờ em
+  V62K.hold[t.id] = 0; try { const r = v46Route(t.p.slice(), [pt[0] + 30, pt[1] + 8], {micro:false}); if(r && r.length > 1){ t.route = r.slice(1); t.ri = 0; t.wait = 0; } } catch(e){}   // thầy cô cũng đi tới đó chờ em
   try { const o = v46ToOld(pt[0], pt[1] + 10); v32Nav(o[0], o[1], v67lZName(q.dest), false, () => v67lCarryDone()); } catch(e){}
   v67lPop(`📦 Em đang mang ${q.item} tới ${v67lZName(q.dest)} — đi theo dấu chân nhé!`);
 }

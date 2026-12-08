@@ -32,7 +32,7 @@ function navMicro(ax, ay, bx, by, walkFn, lineFn){
   const xy = k => [x0 + ((k % N) + .5)*C, y0 + (Math.floor(k/N) + .5)*C];
   const snap = (px, py) => {
     const i0 = Math.max(0, Math.min(N - 1, Math.floor((px - x0)/C))), j0 = Math.max(0, Math.min(N - 1, Math.floor((py - y0)/C)));
-    let best = -1, bd = 1e18, los = -1, ld = 1e18;
+    let best = -1, bd = 1e18, los = -1, ld = 1e18, checks = 0;
     const canP = walkFn(px, py);
     for(let r=0;r<=10;r++){
       for(let dj=-r;dj<=r;dj++) for(let di=-r;di<=r;di++){
@@ -41,9 +41,9 @@ function navMicro(ax, ay, bx, by, walkFn, lineFn){
         const k = jj*N + ii; if(!ok[k]) continue;
         const [cx, cy] = xy(k), d2 = (cx - px)**2 + (cy - py)**2;
         if(d2 < bd){ bd = d2; best = k; }
-        if(canP && d2 < ld && lineFn(px, py, cx, cy)){ ld = d2; los = k; }
+        if(canP && d2 < ld && checks < 16){ checks++; if(lineFn(px, py, cx, cy)){ ld = d2; los = k; } }
       }
-      if(los >= 0 || (best >= 0 && (!canP || r >= 3))) break;
+      if(los >= 0 || (best >= 0 && (!canP || r >= 2 || checks >= 16))) break;
     }
     return los >= 0 ? los : best;
   };
@@ -130,16 +130,35 @@ function v32Nav(x, y, name, walk, onArrive){
     const o = typeof v46ToOld === 'function' ? v46ToOld(x, y) : [x + V46E, y]; x = o[0]; y = o[1];
   }
   const me = PLAYER && PLAYER.visible ? PLAYER : null;
-  let pts = me ? navFind(me.x, me.y, x, y) : [[x, y]]; if(!pts || !pts.length) pts = [[x, y]];
-  GUIDE = {x, y, pts, name: name || v32PlaceName(x, y)}; V32.nav = {x, y, name:GUIDE.name, onArrive, t:realT};
-  if(walk && me) v32Walk(pts, x, y, GUIDE.name);
+  let pts = me ? navFind(me.x, me.y, x, y) : [[x, y]];
+  const noLand = me && typeof V46 !== 'undefined' && V46.on && !V46.sky && (!pts || !pts.length);
+  if(!pts || !pts.length) pts = [[x, y]];
+  GUIDE = {x, y, pts, name: name || v32PlaceName(x, y), shifted:0}; V32.nav = {x, y, name:GUIDE.name, onArrive, t:realT};
+  if(walk && me){
+    if(noLand){ try { toast('🌊 Không có đường bộ tới điểm này!'); } catch(e){} }
+    else v32Walk(pts, x, y, GUIDE.name);
+  }
   try { v32NavTick(); } catch(e){}
   try { mprog('map'); } catch(e){}
 }
 function v32Walk(pts, x, y, name){
   const P = PLAYER; if(!P) return; if(P.boat) leaveBoat(P); if(P.mount) dismount(P, true); if(P.v16fly) return;
-  P.controlled = false; P.planKey = 'auto'; P.queue = []; P.cur = null; P.path = pts.map(p => [p[0], p[1]]); P.speed = P.cycling ? 170 : 95;
+  P.controlled = false; P.planKey = 'auto'; P.queue = []; P.cur = null; P.v46t = null; P.path = pts.map(p => [p[0], p[1]]); P.speed = P.cycling ? 170 : 95;
   P.autoDest = ['v32', name, x, y]; select(P, false); followCam = true; V32.walk = {x, y, name};
+  const h = $('#hint'); if(h && name) h.textContent = `Đang tự đi tới ${name} · bấm phím mũi tên để tự điều khiển`;
+  if(typeof V46 !== 'undefined' && V46.on && !V46.sky && P.path.length && typeof v46Raw === 'function' && v46Raw(P.path[0][0])){
+    const k = P.path.findIndex(p => !v46Raw(p[0]));
+    const rawPts = (k < 0 ? P.path : P.path.slice(0, k)).map(p => [p[0] - V46E, p[1]]);
+    let to, zf = null;
+    if(k >= 0){
+      const tgt = P.path[k]; zf = typeof v46ZoneOld === 'function' ? v46ZoneOld(tgt[0], tgt[1]) : null;
+      rawPts.push(v46ToNew(tgt[0], tgt[1])); P.path.splice(0, k); to = [tgt[0], tgt[1]];
+    } else {
+      const last = rawPts[rawPts.length - 1]; P.path.splice(0, P.path.length - 1); to = [last[0] + V46E, last[1]];
+    }
+    if(!v46Raw(P.x)){ const from = v46Pos(P); P.x = from[0] + V46E; P.y = from[1]; P._z = null; }
+    P.v46t = {P:rawPts, i:0, to, z:zf ? zf.id : null, path:P.path, guide:GUIDE};
+  }
 }
 function v32NavTick(){
   const N = V32.nav; if(!N || !GUIDE || !PLAYER || !PLAYER.visible) { $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; return; }
@@ -147,11 +166,22 @@ function v32NavTick(){
   const toN = pt => useNew && typeof v46ToNewSafe === 'function' ? v46ToNewSafe(pt[0], pt[1]) : pt;
   const pN = useNew && typeof v46Pos === 'function' ? v46Pos(P) : [P.x, P.y];
   const nN = toN([N.x, N.y]);
-  while(pts.length > 1){ const q = toN(pts[0]); if(Math.hypot(q[0] - pN[0], q[1] - pN[1]) < 30) pts.shift(); else break; }
+  while(pts.length > 1){
+    const q0 = toN(pts[0]), d0 = Math.hypot(q0[0] - pN[0], q0[1] - pN[1]);
+    if(d0 < 46){ pts.shift(); GUIDE.shifted = (GUIDE.shifted || 0) + 1; continue; }
+    if(P.v46t && P.v46t.guide === GUIDE && (GUIDE.shifted || 0) < P.v46t.i){ pts.shift(); GUIDE.shifted = (GUIDE.shifted || 0) + 1; continue; }
+    const q1 = toN(pts[1]), vx = q1[0] - q0[0], vy = q1[1] - q0[1], vv = vx*vx + vy*vy;
+    if(vv > 1){
+      const t = ((pN[0] - q0[0])*vx + (pN[1] - q0[1])*vy)/vv;
+      const px = q0[0] + Math.max(0, Math.min(1, t))*vx, py = q0[1] + Math.max(0, Math.min(1, t))*vy;
+      if(t > 0 && Math.hypot(pN[0] - px, pN[1] - py) < 120){ pts.shift(); GUIDE.shifted = (GUIDE.shifted || 0) + 1; continue; }
+    }
+    break;
+  }
   const dT = Math.hypot(nN[0] - pN[0], nN[1] - pN[1]);
   if(dT < 46){ const cb = N.onArrive; toast(`Đã tới ${N.name} 🎉`); blipSfx(1320); GUIDE = null; V32.nav = null; V32.walk = null; $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; if(cb) setTimeout(cb, 120); return; }
   // off the route: find the way again
-  if(realT - N.t > 1.2 && pts.length && onLandBand(P.x, P.y)){ const a = toN(pts[0]), dseg = Math.hypot(a[0] - pN[0], a[1] - pN[1]); if(dseg > (useNew ? 900 : 3*NAVG.C*4) && !V32.walk){ N.t = realT; GUIDE.pts = navFind(P.x, P.y, N.x, N.y); } }
+  if(realT - N.t > 1.2 && pts.length && onLandBand(P.x, P.y)){ const a = toN(pts[0]), dseg = Math.hypot(a[0] - pN[0], a[1] - pN[1]); if(dseg > (useNew ? 900 : 3*NAVG.C*4) && !V32.walk){ N.t = realT; const np = navFind(P.x, P.y, N.x, N.y); if(np && np.length){ GUIDE.pts = np; GUIDE.shifted = 0; } } }
   // instruction card
   let total = 0, px = pN[0], py = pN[1]; pts.forEach(pt => { const [x, y] = toN(pt); total += Math.hypot(x - px, y - py); px = x; py = y; });
   const p0 = toN(pts[0]), p1 = pts[1] ? toN(pts[1]) : null; let turn = '↑ Đi thẳng', dm = Math.round(Math.hypot(p0[0] - pN[0], p0[1] - pN[1])/8);
@@ -316,7 +346,7 @@ function mapDraw(){
 function mapToWorld(cx, cy){ const cv = $('#v32MapCv'), r = cv.getBoundingClientRect(); return [MAP.cx + (cx - r.left - r.width/2)/MAP.z, MAP.cy + (cy - r.top - r.height/2)/MAP.z]; }
 function mapCard(p){ MAP.sel = p; const c = $('#v32MapCard'); c.hidden = false; const d = PLAYER ? Math.round(Math.hypot(p.x - PLAYER.x, p.y - PLAYER.y)/8) : 0;
   c.querySelector('b').textContent = `${p.ic} ${p.name}`; c.querySelector('span').textContent = `${p.desc || ''} · cách ${d}m`; }
-function mapGo(walk){ const p = MAP.sel; if(!p) return; v32MapClose(); const tx = p.door ? p.door[0] : p.x, ty = p.door ? p.door[1] + 12 : (p.r ? p.r.y + p.r.h + 10 : p.y); v32Nav(tx, ty, p.name, walk); }
+function mapGo(walk){ const p = MAP.sel; if(!p) return; v32MapClose(); const tx = p.door ? p.door[0] : p.x, ty = p.door ? p.door[1] + (p.custom ? 0 : 12) : (p.r ? p.r.y + p.r.h + 10 : p.y); v32Nav(tx, ty, p.name, walk); }
 function mapList(q){ const box = $('#v32MapList'); box.textContent = ''; const groups = {school:'🏫 Trường học', world:'✨ Thế giới mới', sport:'🏅 Thể thao', nature:'🌳 Thiên nhiên', water:'🌊 Nước & biển', shop:'🛍️ Mua sắm', home:'🏠 Nhà ở'}; const ql = (q || '').toLowerCase();
   Object.keys(groups).forEach(cat => { const list = mapPlaces().filter(p => p.cat === cat && (!ql || p.name.toLowerCase().includes(ql))).map(p => [p, PLAYER ? Math.hypot(p.x - PLAYER.x, p.y - PLAYER.y) : 0]).sort((a, b) => a[1] - b[1]); if(!list.length) return;
     const h = document.createElement('h4'); h.textContent = groups[cat]; box.appendChild(h); list.forEach(([p, d]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${p.ic} ${p.name} · ${Math.round(d/8)}m`; b.onclick = () => { MAP.cx = p.x; MAP.cy = p.y; MAP.z = Math.max(MAP.z, .2); mapCard(p); box.hidden = true; }; box.appendChild(b); }); }); }
@@ -340,7 +370,7 @@ function v32MapInit(){
     const dr = MAP.drag; if(!dr) return; const dx = e.clientX - dr.lx, dy = e.clientY - dr.ly; if(Math.hypot(e.clientX - dr.x, e.clientY - dr.y) > 8) dr.moved = true; MAP.cx -= dx/MAP.z; MAP.cy -= dy/MAP.z; MAP.vx = dx; MAP.vy = dy; dr.lx = e.clientX; dr.ly = e.clientY; });
   const up = e => { MAP.pins.delete(e.pointerId); if(MAP.pins.size < 2) MAP.pinch = 0; const dr = MAP.drag; MAP.drag = null; if(!dr || dr.moved) return;
     const [wx, wy] = mapToWorld(e.clientX, e.clientY); let best = null, bd = 30/MAP.z; mapPlaces().forEach(p => { if(p.small && MAP.z < .16) return; const d = Math.hypot(p.x - wx, p.y - wy); if(d < bd){ bd = d; best = p; } });
-    if(!best) best = {name:v32PlaceName(wx, wy), x:wx, y:wy, ic:'📍', desc:'Điểm bạn chọn'}; mapCard(best); };
+    if(!best){ const isV46 = typeof V46 !== 'undefined' && V46.on && !V46.sky; best = {name:v32PlaceName(isV46 ? wx + V46E : wx, wy), x:wx, y:wy, door:isV46 ? [wx + V46E, wy] : null, custom:true, ic:'📍', desc:'Điểm bạn chọn'}; } mapCard(best); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   window.addEventListener('keydown', e => { if(V32.mapOpen && e.key === 'Escape'){ e.stopImmediatePropagation(); v32MapClose(); } }, true);
 }

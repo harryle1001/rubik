@@ -105,7 +105,7 @@ function v62kStop(t, k){
 }
 function v62kPlan(t){
   t.k = (t.k + 1) % t.def.st.length; const s = v62kStop(t, t.k); t.zid = s.zid;
-  let P; try { P = v46Route(t.p.slice(), s.p).slice(1); } catch(e){ P = [s.p]; }
+  let P; try { P = v46Route(t.p.slice(), s.p, {micro:false}).slice(1); } catch(e){ P = [s.p]; }
   if(!P || !P.length) P = [s.p]; t.route = P; t.ri = 0; t.wait = 0;
 }
 function v62kBuild(){

@@ -10,7 +10,7 @@ function v53cVehInit(){
 function v53cHome(v){ const G = v53cGeo(v.id); return G.park; }
 // đi theo đường tới điểm b (toạ độ mới)
 function v53cGoTo(v, b, st){
-  let P = null; try { P = v46Route([v.x, v.y], b); } catch(e){} if(!P || P.length < 2) P = [[v.x, v.y], b];
+  let P = null; try { P = v46Route([v.x, v.y], b, {micro:false}); } catch(e){} if(!P || P.length < 2) P = [[v.x, v.y], b];
   const G = v53cGeo(v.id); if(Math.hypot(v.x - G.park[0], v.y - G.park[1]) < 40) P.splice(1, 0, G.exit);   // ra khỏi sân trước
   if(st === 'back') P.splice(P.length - 1, 0, G.exit);
   v.path = P; v.pi = 1; v.st = st;
