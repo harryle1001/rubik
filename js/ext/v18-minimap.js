@@ -11,6 +11,37 @@ function rmGuide(g, lw){
   if(!GUIDE) return; const pts = guidePts(); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = 'rgba(10,15,34,.85)'; g.lineWidth = lw*1.8; g.setLineDash([]); g.stroke(); g.strokeStyle = '#ffd23f'; g.lineWidth = lw; g.setLineDash([lw*2.5, lw*1.2]); g.stroke(); g.setLineDash([]);
   g.fillStyle = '#ef4b4b'; g.beginPath(); g.arc(GUIDE.x, GUIDE.y, lw*3, 0, Math.PI*2); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(GUIDE.x, GUIDE.y, lw*1.2, 0, Math.PI*2); g.fill();
 }
+function v18MiniPois(g, cx, cy, w, h, dpr, span){
+  if(typeof poiBuildList !== 'function' || typeof poiHas !== 'function') return;
+  const list = poiBuildList(), k = w/span, mx = w/2, my = h/2, R0 = Math.min(w, h)/2 - 9;
+  g.save();
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  let nearest = null, nd = 1e9;
+  for(let i = 0; i < list.length; i++){
+    const p = list[i];
+    if(p.virtual || !isFinite(p.x) || !isFinite(p.y)) continue;
+    const dx = (p.x - cx)*k, dy = (p.y - cy)*k, d = Math.hypot(dx, dy);
+    const ok = poiHas(p.id);
+    if(d <= R0){
+      const px = mx + dx, py = my + dy;
+      if(ok){
+        g.fillStyle = '#0a0f22'; g.beginPath(); g.arc(px, py, 4.2, 0, Math.PI*2); g.fill();
+        g.fillStyle = '#7cf29c'; g.beginPath(); g.arc(px, py, 2.8, 0, Math.PI*2); g.fill();
+      } else {
+        g.fillStyle = '#0a0f22'; g.beginPath(); g.arc(px, py, 6.2, 0, Math.PI*2); g.fill();
+        g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(px, py, 4.8, 0, Math.PI*2); g.fill();
+        g.fillStyle = '#0a0f22'; g.font = '900 9px Nunito, sans-serif'; g.fillText('?', px, py + .5);
+      }
+    } else if(!ok && d < nd){ nd = d; nearest = [dx, dy]; }
+  }
+  if(nearest && !GUIDE){
+    const a = Math.atan2(nearest[1], nearest[0]), rx = mx + Math.cos(a)*(R0 + 1), ry = my + Math.sin(a)*(R0 + 1);
+    g.fillStyle = '#0a0f22'; g.beginPath(); g.arc(rx, ry, 5.5, 0, Math.PI*2); g.fill();
+    g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(rx, ry, 4, 0, Math.PI*2); g.fill();
+  }
+  g.restore();
+}
 // round minimap: a local view around the player, rendered into the existing #mini canvas
 function rmRender(){
   const r = miniCv.getBoundingClientRect(); if(!r.width) return true; const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -23,6 +54,7 @@ function rmRender(){
   (ONLINE.peers || []).forEach(p => { const pr = p.presence || {}; if(pr.x == null) return; g.fillStyle = '#26c6da'; g.beginPath(); g.arc(+pr.x, +pr.y, 34, 0, Math.PI*2); g.fill(); });
   rmGuide(g, 3.2/k);
   g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2/k; g.strokeRect(cam.x - cw/cam.z/2, cam.y - ch/cam.z/2, cw/cam.z, ch/cam.z);
+  try { v18MiniPois(g, cx, cy, r.width, r.height, dpr, RM_SPAN); } catch(e){}
   g.setTransform(dpr, 0, 0, dpr, 0, 0); const mx = r.width/2, my = r.height/2, d = me ? me.dir : 1;
   g.fillStyle = '#ffd23f'; g.strokeStyle = '#0a0f22'; g.lineWidth = 2; g.beginPath(); g.moveTo(mx + 9*d, my); g.lineTo(mx - 6*d, my - 7); g.lineTo(mx - 3*d, my); g.lineTo(mx - 6*d, my + 7); g.closePath(); g.fill(); g.stroke();
   g.font = 'bold 13px VT323, monospace'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('B', mx, 14); g.textAlign = 'left';

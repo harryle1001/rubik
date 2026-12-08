@@ -86,7 +86,7 @@ const V70E_TR = [
   {k:'tree',    ic:'🌳', n:'Bạn của Cây thần kỳ',  d:'Ghé cây, ước, giải đố',             t:[1, 7, 25], v:() => (PROF.v66t && PROF.v66t.n) || 0},
   {k:'sport',   ic:'🏅', n:'Kiện tướng thể thao',  d:'Olympic, bóng, trượt băng…',        t:[1, 10, 40], v:() => PROF.stats.medals || 0},
   {k:'farm',    ic:'🌾', n:'Nhà nông giỏi',        d:'Trồng, cho ăn, thu hoạch',          t:[1, 20, 80]},
-  {k:'explore', ic:'🧭', n:'Nhà thám hiểm',        d:'Khám phá nơi mới trên đảo',         t:[3, 8, 15], v:s => Object.keys(s.pl).length},
+  {k:'explore', ic:'🧭', n:'Nhà thám hiểm',        d:'Khám phá nơi mới trên đảo',         t:[3, 8, 15], v:s => Math.max(Object.keys(s.pl).length, typeof poiStats === 'function' ? poiStats().done : 0)},
   {k:'level',   ic:'⭐', n:'Học sinh tiến bộ',     d:'Lên level',                         t:[3, 8, 15], v:() => PROF.level},
   {k:'money',   ic:'🪙', n:'Tiết kiệm giỏi',       d:'Có tiền trong ví (tiền game)',      t:[100, 500, 2000], v:s => Math.max(s.mx || 0, PROF.money)},
   {k:'streak',  ic:'📅', n:'Chuyên cần',           d:'Chơi nhiều ngày liền nhau',         t:[3, 7, 30], v:s => s.ck.best},
@@ -98,6 +98,165 @@ const V70E_MP = {rubik:['rubik', 'rubikcoach', 'rubiklab'], chess:['chess', 'che
   art:['piano', 'guitar', 'paint', 'npcart'], sport:['olympic', 'medal', 'football', 'basket', 'ski', 'skate', 'patin'], farm:['plant', 'harvest', 'feed', 'farm'], learn:['learn', 'school', 'math', 'memory', 'sudoku']};
 const V70E_MPK = {}; Object.keys(V70E_MP).forEach(k => V70E_MP[k].forEach(id => V70E_MPK[id] = k));
 const V70E_PLACE = ['beach', 'koi', 'park', 'night', 'meteor', 'imm', 'sky', 'stars', 'cloud', 'whale', 'dolphin', 'squid', 'pirate', 'visit', 'map', 'balloon', 'treasure', 'zen', 'mall', 'library', 'fish3'];
+const POI_LIST = [];
+const POI_V70E_META = {
+  beach:   {map:'beach',     ic:'⚓', n:'Bãi biển & bến tàu',               cat:'water',   d:'Lên thuyền, câu cá, tàu ngầm'},
+  koi:     {map:'lake',      ic:'🐟', n:'Hồ cá Koi',                        cat:'water',   d:'Ngắm đàn cá chép Koi nhiều màu'},
+  park:    {map:'rubikpark', ic:'🧊', n:'Tượng đài & Công viên Rubik',      cat:'nature',  d:'Biểu tượng trường phía bắc cổng'},
+  zen:     {map:'zen',       ic:'🧘', n:'Vườn thiền tĩnh tâm',              cat:'world',   d:'Thư giãn và lắng nghe tiếng chim'},
+  library: {map:'library',   ic:'📚', n:'Thư viện Hoàng gia',               cat:'world',   d:'Đọc sách nhận thưởng và mở tri thức'},
+  mall:    {map:'v52mall',   ic:'🛍️', n:'TTTM Cầu Vồng',                    cat:'shop',    d:'Trung tâm thương mại 3 tầng ở đất liền'},
+  night:   {ic:'✨', n:'Sinh vật biển phát sáng',  cat:'special', d:'Ngắm sinh vật biển phát sáng vào ban đêm'},
+  meteor:  {ic:'🌠', n:'Mưa sao băng',             cat:'special', d:'Ngắm mưa sao băng trên bầu trời đêm'},
+  imm:     {ic:'🎬', n:'Chế độ đắm chìm',          cat:'special', d:'Trải nghiệm chế độ đắm chìm 1 phút'},
+  sky:     {ic:'🌌', n:'Biển mây tầng trời',       cat:'special', d:'Bay khinh khí cầu lên bầu trời'},
+  stars:   {ic:'⭐', n:'Bầu trời đầy sao',         cat:'special', d:'Ngắm bầu trời đầy sao vào ban đêm'},
+  cloud:   {ic:'☁️', n:'Đám mây hình thú',         cat:'special', d:'Tìm đám mây hình con vật trên trời'},
+  whale:   {ic:'🐋', n:'Vùng cá voi ngoài khơi',   cat:'special', d:'Gặp cá voi ở vùng biển ngoài khơi'},
+  dolphin: {ic:'🐬', n:'Vùng cá heo nhảy sóng',    cat:'special', d:'Ngắm đàn cá heo nhảy lên mặt nước'},
+  squid:   {ic:'🦑', n:'Vùng mực đêm',             cat:'special', d:'Câu được mực vào ban đêm'},
+  pirate:  {ic:'🏴‍☠️', n:'Vùng tàu hải tặc',         cat:'special', d:'Phát hiện tàu hải tặc ngoài khơi'},
+  visit:   {ic:'🏡', n:'Ghé thăm nhà & cửa hàng',  cat:'special', d:'Tham quan không gian bên trong'},
+  map:     {ic:'🗺️', n:'Mở bản đồ khám phá',       cat:'special', d:'Dùng bản đồ lớn để định hướng'},
+  balloon: {ic:'🎈', n:'Bay khinh khí cầu xa',     cat:'special', d:'Bay khinh khí cầu khám phá đường xa'},
+  treasure:{ic:'💎', n:'Kho báu bí ẩn',            cat:'special', d:'Tìm thấy kho báu khi thám hiểm'},
+  fish3:   {ic:'🎣', n:'Cần thủ tập sự',           cat:'special', d:'Câu được 3 con cá đầu tiên'}
+};
+const POI_ZONE_META = {
+  dalat:  {ic:'🌲', n:'Phố nhà Đà Lạt',     cat:'nature', d:'Phố nhà gỗ thông reo phía bắc đảo'},
+  houses: {ic:'🏘️', n:'Khu phố nhà dân',    cat:'home',   d:'Những ngôi nhà nhỏ ấm cúng'},
+  harbor: {ic:'⚓', n:'Bãi biển & bến tàu', cat:'water',  d:'Lên thuyền, câu cá, tàu ngầm'}
+};
+const POI_V70E_BY_MAP = {};
+Object.keys(POI_V70E_META).forEach(k => { const m = POI_V70E_META[k]; if(m.map) POI_V70E_BY_MAP[m.map] = k; });
+function poiBuildList(force){
+  if(POI_LIST.length && !force) return POI_LIST;
+  POI_LIST.length = 0;
+  const seen = new Set(), zonesSeen = new Set(), v70eSeen = new Set();
+  const add = o => {
+    if(!o || !o.id || seen.has(o.id)) return;
+    seen.add(o.id);
+    if(o.zoneId) zonesSeen.add(o.zoneId);
+    if(o.v70e) v70eSeen.add(o.v70e);
+    POI_LIST.push(o);
+  };
+  const zoneMeta = id => {
+    const r = typeof R !== 'undefined' && R[id], mi = typeof MAP_INFO !== 'undefined' && MAP_INFO[id];
+    const fb = POI_ZONE_META[id];
+    const cat = typeof MAP_CAT === 'function' ? MAP_CAT(id) : 'nature';
+    return {
+      name: (r && r.name) || (fb && fb.n) || id,
+      ic: (mi && mi[0]) || (fb && fb.ic) || '📍',
+      desc: (mi && mi[1]) || (fb && fb.d) || (r && r.name) || id,
+      cat: (fb && fb.cat) || cat
+    };
+  };
+  const places = typeof mapPlaces === 'function' ? (mapPlaces() || []) : [];
+  places.forEach(p => {
+    if(!p || p.small || p.x == null || !isFinite(p.x) || !isFinite(p.y)) return;
+    const id = String(p.k || p.name);
+    const z = typeof V46 !== 'undefined' && V46.ZI && V46.ZI[id];
+    const nr = z ? z.nr : null;
+    const rad = nr ? Math.max(130, Math.min(340, Math.round(Math.min(nr.x1 - nr.x0, nr.y1 - nr.y0)*0.45))) : (id.indexOf('v52') === 0 ? 300 : 180);
+    const door = p.door && isFinite(p.door[0]) ? p.door : (typeof v46ToOld === 'function' ? v46ToOld(p.x, p.y) : [p.x, p.y]);
+    const v70e = POI_V70E_BY_MAP[id] || (V70E_PLACE.includes(id) ? id : '');
+    const src = id.indexOf('v52') === 0 ? 'mainland' : z ? 'zone' : 'place';
+    add({id, name:String(p.name || id).trim(), ic:p.ic || '📍', desc:p.desc || p.name || '', cat:p.cat || 'world', src,
+      x:p.x, y:p.y, rad, rect:nr || null, door, zoneId:id === 'beach' ? 'harbor' : (z ? id : ''), v70e});
+  });
+  if(typeof V46 !== 'undefined' && Array.isArray(V46.Z)){
+    V46.Z.forEach(z => {
+      if(!z || zonesSeen.has(z.id)) return;
+      if(z.id === 'harbor' && seen.has('beach')) return;
+      const nr = z.nr, x = (nr.x0 + nr.x1)/2, y = (nr.y0 + nr.y1)/2;
+      if(!isFinite(x) || !isFinite(y)) return;
+      const m = zoneMeta(z.id);
+      const rad = Math.max(140, Math.min(340, Math.round(Math.min(nr.x1 - nr.x0, nr.y1 - nr.y0)*0.45)));
+      const door = typeof v46ToOld === 'function' ? v46ToOld(x, y) : [x, y];
+      add({id:z.id, name:m.name, ic:m.ic, desc:m.desc, cat:m.cat, src:'zone', x, y, rad, rect:nr, door, zoneId:z.id, v70e:POI_V70E_BY_MAP[z.id] || ''});
+    });
+  }
+  if(typeof V52W !== 'undefined' && V52W.on && Array.isArray(V52W.places)){
+    V52W.places.forEach(p => {
+      if(!p || seen.has(p.k) || !isFinite(p.x) || !isFinite(p.y)) return;
+      const v70e = POI_V70E_BY_MAP[p.k] || '';
+      add({id:p.k, name:p.name, ic:p.ic || '📍', desc:p.desc || '', cat:p.cat || 'world', src:'mainland', x:p.x, y:p.y, rad:300, rect:null, door:p.door || [p.x + (typeof V46E !== 'undefined' ? V46E : 1e6), p.y], zoneId:'', v70e});
+    });
+  }
+  if(typeof V78R_SEC !== 'undefined' && typeof v78rSecPos === 'function'){
+    Object.keys(V78R_SEC).forEach(k => {
+      const S = V78R_SEC[k]; let pos = null; try { pos = v78rSecPos(k); } catch(e){}
+      if(!pos || !isFinite(pos[0]) || !isFinite(pos[1])) return;
+      const E = typeof V46E !== 'undefined' ? V46E : 1e6;
+      add({id:'sec:' + k, name:S.n, ic:S.ic || '🗝️', desc:'Chỗ bí mật trên đảo · mở ô Rubik bí mật', cat:'secret', src:'secret',
+        x:pos[0], y:pos[1], rad:S.r ? Math.max(120, Math.min(240, S.r)) : 140, rect:null, door:[pos[0] + E, pos[1]], sec:k, v70e:''});
+    });
+  }
+  V70E_PLACE.forEach(k => {
+    if(v70eSeen.has(k)) return;
+    const m = POI_V70E_META[k] || {ic:'🧭', n:k, cat:'special', d:'Điểm khám phá đặc biệt'};
+    add({id:'v70e:' + k, name:m.n, ic:m.ic, desc:m.d, cat:m.cat || 'special', src:'v70e', virtual:true, v70e:k});
+  });
+  return POI_LIST;
+}
+function poiState(){
+  let st;
+  if(typeof PROF !== 'undefined' && PROF){
+    if(!PROF.poi || typeof PROF.poi !== 'object') PROF.poi = {};
+    st = PROF.poi;
+  } else {
+    if(!V70E.poiGs){
+      let g = null; try { g = JSON.parse(localStorage.getItem('truong-poi-guest') || 'null'); } catch(e){}
+      V70E.poiGs = (g && typeof g === 'object') ? g : {};
+    }
+    st = V70E.poiGs;
+  }
+  const s70 = (typeof PROF !== 'undefined' && PROF) ? PROF.v70e : V70E.Gs;
+  const s78 = (typeof PROF !== 'undefined' && PROF) ? PROF.v78r : (typeof V78R !== 'undefined' ? V78R.Gs : null);
+  const pl = (s70 && s70.pl) || null, sec = (s78 && s78.sec) || null;
+  if(pl || sec){
+    const list = poiBuildList();
+    for(let i = 0; i < list.length; i++){
+      const p = list[i];
+      if(st[p.id]) continue;
+      if(p.v70e && pl && pl[p.v70e]) st[p.id] = pl[p.v70e];
+      else if(p.sec && sec && sec[p.sec]) st[p.id] = sec[p.sec];
+    }
+  }
+  return st;
+}
+function poiHas(id){ return !!poiState()[id]; }
+function poiStats(list){
+  const L = list || poiBuildList(), st = poiState(); let done = 0;
+  for(let i = 0; i < L.length; i++) if(st[L[i].id]) done++;
+  return {done, total:L.length};
+}
+function poiSaveGuest(){ try { if(!v70eLogged()) localStorage.setItem('truong-poi-guest', JSON.stringify(poiState())); } catch(e){} }
+function poiDiscover(poi, quiet){
+  if(typeof poi === 'string') poi = poiBuildList().find(p => p.id === poi || p.v70e === poi || p.sec === poi);
+  if(!poi) return false;
+  const st = poiState(); if(st[poi.id]) return false;
+  const dayStr = v70eDay();
+  st[poi.id] = dayStr;
+  if(poi.v70e && v70eLogged()){ const s = v70eState(); if(!s.pl[poi.v70e]) s.pl[poi.v70e] = dayStr; }
+  if(v70eLogged()){
+    if(!quiet && typeof reward === 'function'){ try { reward(16, 10, 'Khám phá POI: ' + poi.name); } catch(e){} }
+    else { try { saveProfile(); } catch(e){} }
+    try { v70eCheck(!!quiet); } catch(e){}
+  } else {
+    poiSaveGuest();
+  }
+  if(!quiet){
+    try {
+      if(typeof v64mPoiBanner === 'function') v64mPoiBanner(poi);
+      else if(typeof toast === 'function') toast(`🧭 Điểm khám phá mới: ${poi.ic} ${poi.name}${v70eLogged() ? ' (+16 EXP · +$10)' : ''}`);
+    } catch(e){}
+    try { blipSfx(1175); } catch(e){}
+  }
+  try { if(typeof v64mPoiRefresh === 'function') v64mPoiRefresh(); } catch(e){}
+  try { if(typeof V78R !== 'undefined' && V78R.panel && !V78R.panel.hidden && typeof v78rRender === 'function') v78rRender(); } catch(e){}
+  return true;
+}
 const V70E_RW = [[/Rubik/, 'rubik'], [/cờ vua/i, 'chess'], [/máy bay|^Bay /i, 'plane'], [/Sửa máy|tin học/i, 'it'], [/Cây thần kỳ/, 'tree'], [/Diễn văn nghệ|biểu diễn/i, 'art'],
   [/Câu hỏi|Học bài|Toán nhanh|câu đố|Coach|Thầy Ru|Trả lời đúng|Lật thẻ/i, 'learn'], [/thuyền|Du lịch biển|Dạo vịnh/i, 'boat'], [/Đua|đạp xe/i, 'bike'], [/huy chương|Olympic|Thắng Đấu trường/i, 'sport'], [/Thu hoạch|Trồng|Cho .{1,12} ăn/i, 'farm']];
 const v70eTr = k => V70E_TR.find(t => t.k === k);
@@ -109,7 +268,17 @@ function v70eAdd(k, n, key){
   const s = v70eState(); s.c[k] = (s.c[k] || 0) + (n || 1); s.wkp += 1; s.tot += 1;
   v70eCheck(); v70eSave();
 }
-function v70ePlace(id){ if(!v70eLogged()) return; const s = v70eState(); if(!s.pl[id]){ s.pl[id] = v70eDay(); v70eCheck(); v70eSave(); } }
+function v70ePlace(id){
+  if(!v70eLogged()) return;
+  const s = v70eState(), first = !s.pl[id];
+  const pois = poiBuildList().filter(p => p.v70e === id || p.id === id);
+  let unlocked = false;
+  pois.forEach(p => { if(poiDiscover(p, false)) unlocked = true; });
+  if(first){
+    if(!s.pl[id]) s.pl[id] = v70eDay();
+    if(!unlocked){ v70eCheck(); v70eSave(); }
+  }
+}
 // kiểm tra mốc → thông báo
 function v70eCheck(quiet){
   if(!v70eLogged()) return 0; const s = v70eState(); let n = 0; s.mx = Math.max(s.mx || 0, PROF.money || 0);
@@ -230,8 +399,9 @@ function v70eInit(){
   const qd = /[?&]v70eDate=(\d{4}-\d\d-\d\d)/.exec(location.search); if(qd) v70eSetDate(qd[1]);
   v70eCss(); v70eHooks();
   try { v70eWorldInit(); } catch(e){ console.warn('v70e world', e); }
+  try { poiBuildList(true); } catch(e){ console.warn('poi build', e); }
   // mỗi 5 giây: mốc từ số liệu có sẵn (level, tiền, cá…); mỗi ngày mới: mời điểm danh một lần
   setInterval(() => { try { if(!v70eLogged()) return; const S0 = v70eState(); if(!S0.init){ S0.init = 1; const n0 = v70eCheck(true); if(n0) toast(`🏅 Em đã có sẵn ${n0} huy hiệu từ trước! Xem ở ☰ → Lễ hội & Thành tựu.`); } v70eCheck(); const d = v70eDay(); if(V70E.ckAsk !== d && !V70E.act && !v70eCkInfo().done && (typeof openModal === 'undefined' || !openModal) && !(V70E.panel && !V70E.panel.hidden) && performance.now() > 9000){ V70E.ckAsk = d; v70eOpen('ck'); } } catch(e){} }, 5000);
   setTimeout(() => { try { v70eOnline(false); } catch(e){} }, 6000);
-  if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v70e = {V70E, v70eState, v70eEvent, v70eSetDate, v70eOpen, v70eCheckin, v70eAdd, v70eRows};
+  if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v70e = {V70E, v70eState, v70eEvent, v70eSetDate, v70eOpen, v70eCheckin, v70eAdd, v70eRows, POI_LIST, poiBuildList, poiState, poiStats, poiHas, poiDiscover};
 }
