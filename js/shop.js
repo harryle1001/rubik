@@ -1,6 +1,9 @@
 // ================= EXT7: ACCOUNTS, PLAYER, LEVELS, SHOP =================
 var PLAYER = null, PROF = null, ACC_NAME = null, CLOUD = {db:null, user:null, uid:null, tried:false};
 const ACC_KEY = 'truong-accounts-v1';
+const GUEST_PROF_KEY = 'truong-guest-prof';
+const GUEST_ACT_KEY = 'truong-guest-active';
+const AUTOSAVE_MS = 42400;
 const needExp = L => Math.round(100*Math.pow(L, 1.75));
 function accLoad(){ try { return JSON.parse(localStorage.getItem(ACC_KEY) || '{}') || {}; } catch(e){ return {}; } }
 function accSaveAll(a){ try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch(e){} }
@@ -23,10 +26,124 @@ async function cloudInit(){
   return CLOUD.db;
 }
 async function cloudGetAccount(name){ const db = await cloudInit(); if(!db || !CLOUD.uid) return null; try { const s = await db.doc(`data/users/${CLOUD.uid}/acc-${name.toLowerCase()}`).get(); return s.exists ? s.data() : null; } catch(e){ return null; } }
+function guestLoad(){
+  try {
+    const g = JSON.parse(localStorage.getItem(GUEST_PROF_KEY) || 'null');
+    if(!g || typeof g !== 'object') return null;
+    const look = Object.assign({}, PRESETS[0].look, {preset:PRESETS[0].n}, g.look && typeof g.look === 'object' ? g.look : {});
+    const p = Object.assign(newProfile('Khách', look), g);
+    p.look = look;
+    p.stats = Object.assign({games:0, catches:0, read:0, medals:0}, g.stats && typeof g.stats === 'object' ? g.stats : {});
+    p.name = 'Khách'; p.isGuest = true;
+    return p;
+  } catch(e){ return null; }
+}
+function guestSave(p){
+  try { localStorage.setItem(GUEST_PROF_KEY, JSON.stringify(p)); } catch(e){}
+}
+function guestClear(){
+  try { localStorage.removeItem(GUEST_PROF_KEY); localStorage.removeItem(GUEST_ACT_KEY); } catch(e){}
+}
+function guestSetActive(on){
+  try { if(on) localStorage.setItem(GUEST_ACT_KEY, '1'); else localStorage.removeItem(GUEST_ACT_KEY); } catch(e){}
+}
+function guestDefaultProfile(){
+  const p = newProfile('Khách', Object.assign({}, PRESETS[0].look, {preset:PRESETS[0].n}));
+  p.isGuest = true;
+  try {
+    const g78s = JSON.parse(localStorage.getItem('truong-v78s-guest') || 'null');
+    if(g78s && typeof g78s === 'object') p.v78s = g78s;
+  } catch(e){}
+  try {
+    const g78r = JSON.parse(localStorage.getItem('truong-v78r-guest') || 'null');
+    if(g78r && typeof g78r === 'object') p.v78r = g78r;
+  } catch(e){}
+  return p;
+}
+function mergeGuestIntoProfile(target, guest){
+  if(!target || !guest || typeof guest !== 'object') return target;
+  if(Number.isFinite(guest.level)) target.level = Math.max(1, guest.level);
+  if(Number.isFinite(guest.exp)) target.exp = Math.max(0, guest.exp);
+  if(Number.isFinite(guest.money)) target.money = Math.max(0, guest.money);
+  if(guest.inv && typeof guest.inv === 'object') target.inv = Object.assign({}, target.inv, guest.inv);
+  if(guest.equip && typeof guest.equip === 'object') target.equip = Object.assign({}, target.equip, guest.equip);
+  if(guest.books && typeof guest.books === 'object') target.books = Object.assign({}, target.books, guest.books);
+  if(guest.fish && typeof guest.fish === 'object') target.fish = Object.assign({}, target.fish, guest.fish);
+  if(guest.stats && typeof guest.stats === 'object') target.stats = Object.assign({}, target.stats, guest.stats);
+  if(guest.cdo && typeof guest.cdo === 'object') target.cdo = Object.assign({}, target.cdo, guest.cdo);
+  if(guest.pos && typeof guest.pos === 'object') target.pos = Object.assign({}, guest.pos);
+  if(guest.world && typeof guest.world === 'object') target.world = Object.assign({}, guest.world);
+  const skip = new Set(['name','look','level','exp','money','inv','equip','books','fish','stats','created','cdo','pos','world','isGuest','savedAt']);
+  Object.keys(guest).forEach(k => {
+    if(skip.has(k) || guest[k] == null) return;
+    if(typeof guest[k] === 'object' && !Array.isArray(guest[k])){
+      target[k] = Object.assign({}, target[k] && typeof target[k] === 'object' ? target[k] : {}, guest[k]);
+    } else {
+      target[k] = guest[k];
+    }
+  });
+  delete target.isGuest;
+  return target;
+}
+function snapshotProfileState(){
+  if(!PROF) return;
+  if(typeof PLAYER !== 'undefined' && PLAYER && Number.isFinite(PLAYER.x) && Number.isFinite(PLAYER.y)){
+    if(!PLAYER.inSub && !PLAYER.boat && !PLAYER.v16fly){
+      PROF.pos = {
+        x: Math.round(PLAYER.x * 100) / 100,
+        y: Math.round(PLAYER.y * 100) / 100,
+        z: PLAYER._z || null,
+        v46: (typeof V46 !== 'undefined' && V46.on) ? true : !!(PROF.pos && PROF.pos.v46)
+      };
+    }
+  }
+  const w = {};
+  if(typeof clock === 'number' && Number.isFinite(clock)) w.clock = Math.round(clock * 100) / 100;
+  if(typeof day === 'number' && Number.isFinite(day)) w.day = Math.floor(day);
+  if(typeof season === 'string' && season) w.season = season;
+  if(Object.keys(w).length) PROF.world = w;
+  PROF.savedAt = Date.now();
+}
+function applySavedPos(pos){
+  if(!pos || !PLAYER || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return;
+  PLAYER.x = pos.x; PLAYER.y = pos.y; PLAYER._z = pos.z || null;
+  PLAYER.v46t = null; PLAYER.v46p = null; PLAYER.path = null; PLAYER._lx = null; PLAYER._ly = null;
+  if(typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof v46Pos === 'function'){
+    const p = v46Pos(PLAYER);
+    cam.x = p[0]; cam.y = p[1];
+    if(typeof clampCam === 'function') clampCam();
+  } else if(typeof cam !== 'undefined'){
+    cam.x = PLAYER.x; cam.y = PLAYER.y;
+    if(typeof clampCam === 'function') clampCam();
+  }
+}
+function applySavedWorld(w){
+  if(!w || typeof w !== 'object') return;
+  if(Number.isFinite(w.day)) day = Math.floor(w.day);
+  if(Number.isFinite(w.clock)) clock = w.clock;
+  if(typeof w.season === 'string' && typeof SEASONS !== 'undefined' && SEASONS[w.season]){
+    const manual = typeof V86L !== 'undefined' && V86L.on && typeof v86lHom === 'function' && w.season !== v86lHom().mua;
+    if(typeof setSeason === 'function') setSeason(w.season, !manual);
+    else season = w.season;
+  }
+}
+function flushAllSaves(){
+  try {
+    if(PROF) saveProfile({localOnly:true});
+    if(typeof v78sSave === 'function' && (!PROF || (typeof V78S !== 'undefined' && V78S.guest))) v78sSave({localOnly:true});
+    if(typeof v78rSave === 'function' && (!PROF || (typeof V78R !== 'undefined' && (V78R.Gs || V78R.svT)))) v78rSave({localOnly:true});
+  } catch(e){}
+}
 var cloudT = null;
-function saveProfile(){
-  if(!PROF || !ACC_NAME) return;
+function saveProfile(opts){
+  if(!PROF) return;
+  snapshotProfileState();
+  if(PROF.isGuest || !ACC_NAME){
+    guestSave(PROF);
+    return;
+  }
   const all = accLoad(); if(all.users && all.users[ACC_NAME]){ all.users[ACC_NAME].profile = PROF; all.last = ACC_NAME; accSaveAll(all); }
+  if(opts && opts.localOnly) return;
   clearTimeout(cloudT); cloudT = setTimeout(async () => {
     const db = await cloudInit(); if(!db || !CLOUD.uid) return; const u = accLoad().users[ACC_NAME]; if(!u) return;
     try { await db.doc(`data/users/${CLOUD.uid}/acc-${ACC_NAME.toLowerCase()}`).set({salt:u.salt, hash:u.hash, profile:JSON.stringify(PROF), at:Date.now()}); } catch(e){}
@@ -48,11 +165,17 @@ async function doLogin(name, pass){
   if(!u){ const c = await cloudGetAccount(name); if(c){ u = {salt:c.salt, hash:c.hash, profile:JSON.parse(c.profile || 'null')}; all.users[name] = u; } }
   if(!u) return 'Không tìm thấy tài khoản này. Hãy bấm "Tạo tài khoản mới".';
   if(await passHash(pass, u.salt) !== u.hash) return 'Sai mật khẩu.';
-  all.last = name; accSaveAll(all); ACC_NAME = name;
-  if(u.profile){ PROF = Object.assign(newProfile(name, u.profile.look), u.profile); enterGame(); } else openCreator();
+  all.last = name; accSaveAll(all); ACC_NAME = name; guestSetActive(false);
+  if(u.profile){ PROF = Object.assign(newProfile(name, u.profile.look), u.profile); delete PROF.isGuest; enterGame(); } else { PROF = null; openCreator(); }
   return null;
 }
-function logout(){ saveProfile(); if(PLAYER){ extUncontrol(PLAYER); PLAYER.controlled = false; PLAYER.visible = false; } PROF = null; ACC_NAME = null; PLAYER = null; renderProfHud(); openLogin(); }
+function logout(){
+  saveProfile({localOnly:true});
+  if(PROF && PROF.isGuest){ hideModal(); openLogin(); return; }
+  guestSetActive(false);
+  if(PLAYER){ extUncontrol(PLAYER); PLAYER.controlled = false; PLAYER.visible = false; }
+  PROF = null; ACC_NAME = null; PLAYER = null; renderProfHud(); openLogin();
+}
 
 // ---------- character styles ----------
 const HAIRSTYLES = [['short','Ngắn gọn'],['long','Dài thẳng'],['pony','Buộc đuôi ngựa'],['bun','Búi tóc'],['spiky','Dựng ngầu'],['afro','Xoăn bồng'],['twin','Hai bím'],['bob','Tóc bob']];
@@ -343,8 +466,8 @@ function drawConfetti(dt){
 function renderProfHud(){
   const h = $('#prof'); if(!h) return;
   if(!PROF){ h.classList.add('guest'); $('#profName').textContent = 'Khách'; $('#profLvl').textContent = 'Chưa đăng nhập'; $('#profMoney').textContent = ''; $('#profBar').style.width = '0%'; $('#profExp').textContent = 'Bấm để đăng nhập hoặc tạo tài khoản'; return; }
-  h.classList.remove('guest');
-  $('#profName').textContent = PROF.name; $('#profLvl').textContent = 'Level ' + PROF.level; $('#profMoney').textContent = '$' + PROF.money;
+  h.classList.toggle('guest', !!PROF.isGuest);
+  $('#profName').textContent = PROF.isGuest ? 'Khách (lưu tạm)' : PROF.name; $('#profLvl').textContent = 'Level ' + PROF.level; $('#profMoney').textContent = '$' + PROF.money;
   const n = needExp(PROF.level); $('#profBar').style.width = Math.min(100, PROF.exp/n*100) + '%'; $('#profExp').textContent = `${PROF.exp} / ${n} EXP`;
 }
 function drawAvatar(){
@@ -383,16 +506,41 @@ function renderCreator(){
 }
 function crAnim(){ if(!openModal || openModal.id !== 'mCreator') return; const cv = $('#crPrev'); withCtx(cv.getContext('2d'), () => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); const g = ctx.createRadialGradient(110, 150, 10, 110, 150, 140); g.addColorStop(0, '#3a4a8a'); g.addColorStop(1, '#141b3a'); ctx.fillStyle = g; ctx.fillRect(0, 0, 220, 240); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(110, 212, 50, 10, 0, 0, Math.PI*2); ctx.fill(); const f = lookFor(0); applyLook(f, CR.look); f.dir = Math.sin(realT*.8) > 0 ? 1 : -1; f.moving = true; f.walk = realT*5; ctx.translate(110, 212 - Math.abs(Math.sin(realT*5))*2); ctx.scale(5, 5); drawBody(f, false); }); requestAnimationFrame(crAnim); }
 function finishCreator(){
-  if(!ACC_NAME) return; PROF = newProfile(ACC_NAME, CR.look); PROF.look.preset = PRESETS[CR.preset].n;
+  if(!ACC_NAME) return;
+  let guest = null;
+  try { guest = (PROF && PROF.isGuest) ? PROF : (localStorage.getItem(GUEST_ACT_KEY) === '1' ? guestLoad() : null); } catch(e){}
+  PROF = newProfile(ACC_NAME, CR.look); PROF.look.preset = PRESETS[CR.preset].n;
+  if(guest){
+    mergeGuestIntoProfile(PROF, guest);
+    if(typeof v78sMergeGuest === 'function') v78sMergeGuest(PROF);
+    if(typeof v78rMergeGuest === 'function') v78rMergeGuest(PROF);
+    guestClear();
+    toast(`Đã gộp tiến độ chơi thử của Khách vào ${ACC_NAME}!`);
+  } else {
+    guestSetActive(false);
+  }
   const all = accLoad(); if(all.users && all.users[ACC_NAME]){ all.users[ACC_NAME].profile = PROF; accSaveAll(all); }
-  hideModal(); enterGame(true);
+  hideModal(); enterGame(!guest);
 }
 function enterGame(first){
   if(!PLAYER){ PLAYER = mkAgent({id:'player', name:PROF.name, role:'Người chơi', log:'event', icon:null}, 99, false); PLAYER.isPlayer = true; PLAYER.speed = 80;
     const r = $('#roster'), h = el('h3', {}, 'Người chơi'), bt = el('button', {type:'button', className:'who'}); bt.innerHTML = '<span class="n"><span class="dot"></span><b class="pn"></b></span><span class="t"></span>'; bt.onclick = () => { backToPlayer(); locateAgent(PLAYER); }; r.insertBefore(bt, r.firstChild); r.insertBefore(h, bt); PLAYER.btn = bt; agents.push(PLAYER); }
+  const savedPos = (PROF.pos && Number.isFinite(PROF.pos.x) && Number.isFinite(PROF.pos.y)) ? Object.assign({}, PROF.pos) : null;
+  const savedWorld = (PROF.world && typeof PROF.world === 'object') ? Object.assign({}, PROF.world) : null;
+  applySavedWorld(savedWorld);
   PLAYER.btn.querySelector('.pn').textContent = PROF.name; PLAYER.btn.querySelector('.dot').style.background = PROF.look.shirt;
-  PLAYER.name = PROF.name; applyLook(PLAYER, lookWithEquip()); PLAYER.visible = true; PLAYER.x = 820 + Math.random()*40; PLAYER.y = 430; PLAYER.task = 'Khám phá thế giới'; PLAYER.cycling = false;
+  PLAYER.name = PROF.name; applyLook(PLAYER, lookWithEquip()); PLAYER.visible = true;
+  if(savedPos){ applySavedPos(savedPos); } else { PLAYER.x = 820 + Math.random()*40; PLAYER.y = 430; }
+  PLAYER.task = 'Khám phá thế giới'; PLAYER.cycling = false;
   select(PLAYER, true); setControl(true); followCam = true; cam.z = Math.max(cam.z, 1); clampCam(); grantStarter(); spawnPet(); renderProfHud(); saveProfile();
+  if(savedPos || savedWorld){
+    queueMicrotask(() => {
+      applySavedWorld(savedWorld);
+      if(savedPos) applySavedPos(savedPos);
+    });
+  } else {
+    queueMicrotask(() => { if(PROF && PLAYER) saveProfile({localOnly:true}); });
+  }
   toast(first ? `Chào mừng ${PROF.name}! Chơi mini game để lên level, kiếm tiền mua đồ.` : `Chào mừng ${PROF.name} trở lại! Level ${PROF.level} · $${PROF.money}`);
   log('event', `${PROF.name} ${first ? 'vừa gia nhập' : 'quay lại'} thế giới trường Rubik.`);
   hideModal(); updateExtButtons(); if(window.onlineHello) onlineHello(); setTimeout(() => { try { dailyWisdom(); } catch(e){} }, 3000);
@@ -400,6 +548,7 @@ function enterGame(first){
 function backToPlayer(){ if(!PLAYER){ openLogin(); return; } cancelAuto(); select(PLAYER, true); if(!PLAYER.controlled) setControl(true); followCam = true; }
 function openProfile(){
   if(!PROF){ openLogin(); return; } showModal('mProfile');
+  const lo = $('#pfLogout'); if(lo) lo.textContent = PROF.isGuest ? 'Đăng ký / Đăng nhập' : 'Đăng xuất';
   const n = needExp(PROF.level);
   $('#pfInfo').innerHTML = '';
   const rows = [['Tên', PROF.name], ['Level', PROF.level], ['Kinh nghiệm', `${PROF.exp} / ${n} EXP (tổng ${totalExp()})`], ['Tiền', '$' + PROF.money], ['Mini game đã chơi', PROF.stats.games], ['Sách đã hoàn thành', Object.keys(PROF.books).length], ['Cá đã câu', PROF.stats.catches], ['Huy chương Olympic', PROF.stats.medals], ['Phong cách', PROF.look.preset || '']];
@@ -414,11 +563,21 @@ async function loadBoard(){
   try { const q = await db.collection('board').orderBy('tot', 'desc').limit(20).get(); box.innerHTML = ''; const ol = el('ol', {className:'board'}); q.docs.forEach(d => { const v = d.data() || {}; const li = el('li'); li.textContent = `${v.u || '?'} · Level ${v.lvl || 1} · ${v.tot || 0} EXP`; ol.appendChild(li); }); box.appendChild(ol); if(!q.docs.length) box.textContent = 'Chưa có ai trên bảng xếp hạng.'; }
   catch(e){ box.textContent = 'Chưa tải được bảng xếp hạng.'; }
 }
+function startGuestSession(){
+  if(PROF && !PROF.isGuest){ hideModal(); return; }
+  if(PROF && PROF.isGuest && PLAYER && PLAYER.visible){ hideModal(); return; }
+  const saved = guestLoad();
+  PROF = saved || guestDefaultProfile();
+  PROF.isGuest = true; ACC_NAME = null;
+  guestSetActive(true);
+  hideModal();
+  enterGame(!saved);
+}
 function ext7Init(){
   $('#lgGo').onclick = async () => { $('#lgMsg').textContent = 'Đang kiểm tra…'; const e = await doLogin($('#lgName').value, $('#lgPass').value); $('#lgMsg').textContent = e || ''; };
   $('#lgNew').onclick = async () => { $('#lgMsg').textContent = 'Đang tạo…'; const e = await doRegister($('#lgName').value, $('#lgPass').value); if(e){ $('#lgMsg').textContent = e; return; } $('#lgMsg').textContent = ''; openCreator(); };
   $('#lgPass').addEventListener('keydown', e => { if(e.key === 'Enter') $('#lgGo').click(); });
-  $('#lgGuest').onclick = () => hideModal();
+  $('#lgGuest').onclick = startGuestSession;
   $('#crSkirt').onchange = e => { CR.look.skirt = e.target.checked; }; $('#crGlass').onchange = e => { CR.look.glasses = e.target.checked; };
   $('#crDone').onclick = finishCreator;
   $('#prof').onclick = () => PROF ? openProfile() : openLogin();
@@ -428,8 +587,19 @@ function ext7Init(){
   B('hShop', () => openShop()); B('hBike', toggleBike); B('hMe', backToPlayer); B('hOnline', () => openLobby && openLobby()); B('xShop', () => openShop());
   renderProfHud();
   setInterval(() => { drawAvatar(); }, 120);
-  setInterval(() => { if(PROF) saveProfile(); }, 30000);
-  const all = accLoad();
-  setTimeout(() => { if(!openModal) openLogin(); }, 900);
+  setInterval(() => { if(PROF) saveProfile(); }, AUTOSAVE_MS);
+  if(!window.__rsAutosaveBound){
+    window.__rsAutosaveBound = true;
+    document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') flushAllSaves(); });
+    window.addEventListener('pagehide', flushAllSaves);
+    window.addEventListener('beforeunload', flushAllSaves);
+  }
+  try {
+    if(localStorage.getItem(GUEST_ACT_KEY) === '1'){
+      const gs = guestLoad();
+      if(gs){ PROF = gs; PROF.isGuest = true; ACC_NAME = null; enterGame(false); }
+    }
+  } catch(e){}
+  setTimeout(() => { if(!openModal && !PROF) openLogin(); }, 900);
 }
 

@@ -6,14 +6,48 @@ const V78R = {on:false, G:null, Gs:null, btn:'', run:null, hintT:{}, q:[], popOn
 // ---------- 1. lưu ----------
 function v78rDef(){ return {lv:{}, ch:{}, dex:{}, fr:{}, sec:{}, nut:{on:0, got:{}}, dashOff:0}; }
 const v78rLogged = () => typeof PROF !== 'undefined' && !!PROF;
+function v78rMergeData(s, g){
+  if(!s || !g || typeof g !== 'object') return false;
+  let ch = false;
+  if(g.lv && typeof g.lv === 'object') Object.keys(g.lv).forEach(k => { if((+g.lv[k] || 0) > (s.lv[k] || 0)){ s.lv[k] = +g.lv[k]; ch = true; } });
+  if(g.ch && typeof g.ch === 'object') Object.keys(g.ch).forEach(k => { if(g.ch[k] && !s.ch[k]){ s.ch[k] = g.ch[k]; ch = true; } });
+  if(g.dex && typeof g.dex === 'object') Object.keys(g.dex).forEach(k => { if(g.dex[k] && !s.dex[k]){ s.dex[k] = g.dex[k]; ch = true; } });
+  if(g.sec && typeof g.sec === 'object') Object.keys(g.sec).forEach(k => { if(g.sec[k] && !s.sec[k]){ s.sec[k] = g.sec[k]; ch = true; } });
+  if(g.fr && typeof g.fr === 'object') Object.keys(g.fr).forEach(k => {
+    const gf = g.fr[k]; if(!gf || typeof gf !== 'object') return;
+    if(!s.fr[k]){ s.fr[k] = Object.assign({h:0, t:'', g:'', m:0}, gf); ch = true; }
+    else if((gf.h || 0) > (s.fr[k].h || 0)){ s.fr[k].h = gf.h; s.fr[k].m = Math.max(s.fr[k].m || 0, gf.m || 0); ch = true; }
+  });
+  if(g.nut && typeof g.nut === 'object'){
+    if(g.nut.on && !s.nut.on){ s.nut.on = g.nut.on; ch = true; }
+    if(g.nut.got && typeof g.nut.got === 'object') Object.keys(g.nut.got).forEach(k => { if(g.nut.got[k] && !s.nut.got[k]){ s.nut.got[k] = g.nut.got[k]; ch = true; } });
+  }
+  return ch;
+}
+function v78rMergeGuest(target){
+  const p = target || (typeof PROF !== 'undefined' ? PROF : null);
+  if(!p) return false;
+  if(!p.v78r) p.v78r = v78rDef();
+  const D = v78rDef(); for(const k in D) if(p.v78r[k] == null) p.v78r[k] = D[k];
+  let g = V78R.Gs;
+  if(!g){ try { g = JSON.parse(localStorage.getItem('truong-v78r-guest') || 'null'); } catch(e){} }
+  const ch = v78rMergeData(p.v78r, g);
+  V78R.Gs = null;
+  try { localStorage.removeItem('truong-v78r-guest'); } catch(e){}
+  return ch;
+}
 function v78rS(){
   let s;
-  if(v78rLogged()){ if(!PROF.v78r) PROF.v78r = v78rDef(); s = PROF.v78r; }
+  if(v78rLogged()){
+    if(!PROF.v78r) PROF.v78r = v78rDef();
+    s = PROF.v78r;
+    if(V78R.Gs || localStorage.getItem('truong-v78r-guest')) v78rMergeGuest(PROF);
+  }
   else { if(!V78R.Gs){ let g = null; try { g = JSON.parse(localStorage.getItem('truong-v78r-guest') || 'null'); } catch(e){} V78R.Gs = Object.assign(v78rDef(), g || {}); } s = V78R.Gs; }
   const D = v78rDef(); for(const k in D) if(s[k] == null) s[k] = D[k];
   return s;
 }
-function v78rSave(){ try { if(v78rLogged()) saveProfile(); else localStorage.setItem('truong-v78r-guest', JSON.stringify(v78rS())); } catch(e){} try { if(typeof v70eCheck === 'function') v70eCheck(); } catch(e){} }
+function v78rSave(opts){ try { if(v78rLogged()) saveProfile(opts); else localStorage.setItem('truong-v78r-guest', JSON.stringify(v78rS())); } catch(e){} try { if(!(opts && opts.localOnly) && typeof v70eCheck === 'function') v70eCheck(); } catch(e){} }
 const v78rDay = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const v78rHas = i => !!v78rS().ch[i + 1];                    // năng lực i (0…5) mở khi xong chương i+1
 const v78rChN = id => { if(typeof id === 'number') return id; const m = /(\d+)/.exec(String(id || '')); return m ? +m[1] : 0; };
@@ -295,9 +329,19 @@ function v78rAch(){
     h = h.replace(`${n}/60 ·`, `${n}/${N()} ·`).replace(`width:${Math.round(n/60*100)}%`, `width:${Math.round(n/N()*100)}%`).replace('📋 20 hạng mục × 3 bậc', `📋 ${V70E_TR.length} hạng mục × 3 bậc`); } catch(e){} return h; }; }
   if(typeof v70eProfBtn === 'function'){ const p0 = v70eProfBtn; v70eProfBtn = function(){ const r = p0.apply(this, arguments); try { const b = document.querySelector('#pfInfo .v70ePfB small'); if(b) b.innerHTML = b.innerHTML.replace('/60 huy hiệu', `/${N()} huy hiệu`); } catch(e){} return r; }; }
 }
+function v78rFlushSave(){
+  if(V78R.svT){ clearTimeout(V78R.svT); V78R.svT = 0; v78rSave({localOnly:true}); }
+  else if(v78rLogged() && typeof saveProfile === 'function' && typeof flushAllSaves !== 'function'){ saveProfile({localOnly:true}); }
+  else if(!v78rLogged() && V78R.Gs){ v78rSave({localOnly:true}); }
+}
 function v78rInit(){
   if(V78R.on || /[?&]nov78r/.test(location.search)) return; V78R.on = true;
   window.addEventListener('v78:progress', e => v78rOnProgress(e && e.detail));
+  if(!V78R.saveBound){
+    V78R.saveBound = true;
+    document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') v78rFlushSave(); });
+    window.addEventListener('pagehide', v78rFlushSave);
+  }
   try { v78rCss(); } catch(e){ console.warn('v78r css', e); }
   try { v78rAch(); } catch(e){ console.warn('v78r ach', e); }
   try { v78rWorldInit(); } catch(e){ console.warn('v78r world', e); }

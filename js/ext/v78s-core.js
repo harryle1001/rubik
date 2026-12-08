@@ -5,16 +5,41 @@
 // Hàm của v78f (nếu có): v78fTransition(kind, cb), v78fMusic(ch|'map'|null), v78fSfx(name). Nhịp kiểm tra 250 ms, không vòng vẽ riêng.
 const V78S = {guest:null, ready:false, t0:0, ui:{}, cam:null, fade:{}, fog:null, pick:{}, act:'', skip:false, lastName:'', gems:null};
 function v78sDef(){ return {v:1, on:0, intro:0, lv:{}, ch:[], seen:[], last:''}; }
+function v78sMergeData(s, g){
+  if(!s || !g || typeof g !== 'object') return false;
+  let ch = false;
+  if(g.on && !s.on){ s.on = g.on; ch = true; }
+  if(g.intro && !s.intro){ s.intro = g.intro; ch = true; }
+  if(g.last && !s.last){ s.last = g.last; ch = true; }
+  if(g.lv && typeof g.lv === 'object') Object.keys(g.lv).forEach(k => { if((+g.lv[k] || 0) > (s.lv[k] || 0)){ s.lv[k] = +g.lv[k]; ch = true; } });
+  if(Array.isArray(g.ch)) g.ch.forEach(id => { if(!s.ch.includes(id)){ s.ch.push(id); ch = true; } });
+  if(Array.isArray(g.seen)) g.seen.forEach(id => { if(!s.seen.includes(id)){ s.seen.push(id); ch = true; } });
+  return ch;
+}
+function v78sMergeGuest(target){
+  const p = target || (typeof PROF !== 'undefined' ? PROF : null);
+  if(!p) return false;
+  if(!p.v78s || typeof p.v78s !== 'object') p.v78s = v78sDef();
+  const s = p.v78s; if(!s.lv) s.lv = {}; if(!Array.isArray(s.ch)) s.ch = []; if(!Array.isArray(s.seen)) s.seen = [];
+  let g = V78S.guest;
+  if(!g){ try { g = JSON.parse(localStorage.getItem('truong-v78s-guest') || 'null'); } catch(e){} }
+  const ch = v78sMergeData(s, g);
+  V78S.guest = null;
+  try { localStorage.removeItem('truong-v78s-guest'); } catch(e){}
+  return ch;
+}
 function v78sSt(){
   if(typeof PROF === 'undefined' || !PROF){
     if(!V78S.guest){ let g = null; try { g = JSON.parse(localStorage.getItem('truong-v78s-guest') || 'null'); } catch(e){} V78S.guest = g && typeof g === 'object' ? Object.assign(v78sDef(), g) : v78sDef(); }
     return V78S.guest;
   }
   if(!PROF.v78s || typeof PROF.v78s !== 'object') PROF.v78s = v78sDef();
-  const s = PROF.v78s; if(!s.lv) s.lv = {}; if(!Array.isArray(s.ch)) s.ch = []; if(!Array.isArray(s.seen)) s.seen = []; return s;
+  const s = PROF.v78s; if(!s.lv) s.lv = {}; if(!Array.isArray(s.ch)) s.ch = []; if(!Array.isArray(s.seen)) s.seen = [];
+  if(V78S.guest || localStorage.getItem('truong-v78s-guest')) v78sMergeGuest(PROF);
+  return s;
 }
-function v78sSave(){
-  try { if(typeof PROF !== 'undefined' && PROF){ saveProfile(); return; } localStorage.setItem('truong-v78s-guest', JSON.stringify(V78S.guest || v78sDef())); } catch(e){}
+function v78sSave(opts){
+  try { if(typeof PROF !== 'undefined' && PROF){ saveProfile(opts); return; } localStorage.setItem('truong-v78s-guest', JSON.stringify(V78S.guest || v78sDef())); } catch(e){}
 }
 function v78sF(name, ...a){ try { const f = window[name] || (typeof globalThis !== 'undefined' && globalThis[name]); if(typeof f === 'function') return f(...a); } catch(e){ console.warn('v78s→' + name, e); } return undefined; }
 function v78sSfx(n, hz){ if(typeof v78fSfx === 'function'){ try { v78fSfx(n); return; } catch(e){} } try { if(hz) blipSfx(hz); else cheerSfx(); } catch(e){} }
@@ -266,4 +291,10 @@ function v78sInit(){
   if(V78S.ready) return; V78S.ready = true; V78S.t0 = performance.now();
   v78sUiInit(); v78sWrap(); window.v78sOpenMap = v78sMap; window.v78sPlay = v78sPlay;
   setInterval(() => { try { v78sTick(); } catch(e){ console.warn('v78s tick', e); } }, 250);
+  if(!V78S.saveBound){
+    V78S.saveBound = true;
+    const onHide = () => { if(typeof flushAllSaves !== 'function' || typeof PROF === 'undefined' || !PROF) v78sSave({localOnly:true}); };
+    document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') onHide(); });
+    window.addEventListener('pagehide', onHide);
+  }
 }
