@@ -101,6 +101,7 @@ function snapshotProfileState(){
   if(typeof clock === 'number' && Number.isFinite(clock)) w.clock = Math.round(clock * 100) / 100;
   if(typeof day === 'number' && Number.isFinite(day)) w.day = Math.floor(day);
   if(typeof season === 'string' && season) w.season = season;
+  if(typeof V86L !== 'undefined' && V86L.on && V86L.tay) w.seasonManual = true;
   if(Object.keys(w).length) PROF.world = w;
   PROF.savedAt = Date.now();
 }
@@ -119,12 +120,24 @@ function applySavedPos(pos){
 }
 function applySavedWorld(w){
   if(!w || typeof w !== 'object') return;
-  if(Number.isFinite(w.day)) day = Math.floor(w.day);
-  if(Number.isFinite(w.clock)) clock = w.clock;
+  const freeClock = !!(typeof PROF !== 'undefined' && PROF && PROF.v86 && PROF.v86.nhip) || (typeof V86D !== 'undefined' && !!V86D.freeClock);
+  if(freeClock && typeof V86D !== 'undefined'){
+    V86D.freeClock = true;
+    if(typeof V25 !== 'undefined' && V25.mode === 'x1') V25.mode = 'x86';
+  }
+  const realWallClock = !freeClock && typeof REALT !== 'undefined' && !!REALT.on && (typeof V25 === 'undefined' || V25.mode === 'x1');
+  if(!realWallClock){
+    if(Number.isFinite(w.day)) day = Math.floor(w.day);
+    if(Number.isFinite(w.clock)){ clock = w.clock; if(typeof lastBrainMin !== 'undefined') lastBrainMin = -1; }
+  }
   if(typeof w.season === 'string' && typeof SEASONS !== 'undefined' && SEASONS[w.season]){
-    const manual = typeof V86L !== 'undefined' && V86L.on && typeof v86lHom === 'function' && w.season !== v86lHom().mua;
+    const manual = !!w.seasonManual || (typeof V86L !== 'undefined' && V86L.on && typeof v86lHom === 'function' && w.season !== v86lHom().mua);
     if(typeof setSeason === 'function') setSeason(w.season, !manual);
     else season = w.season;
+    if(manual && typeof V86L !== 'undefined' && V86L.on){
+      V86L.tay = true; V86L.ap = true;
+      if(typeof v86lVeChip === 'function') v86lVeChip();
+    }
   }
 }
 function flushAllSaves(){
@@ -527,7 +540,7 @@ function enterGame(first){
     const r = $('#roster'), h = el('h3', {}, 'Người chơi'), bt = el('button', {type:'button', className:'who'}); bt.innerHTML = '<span class="n"><span class="dot"></span><b class="pn"></b></span><span class="t"></span>'; bt.onclick = () => { backToPlayer(); locateAgent(PLAYER); }; r.insertBefore(bt, r.firstChild); r.insertBefore(h, bt); PLAYER.btn = bt; agents.push(PLAYER); }
   const savedPos = (PROF.pos && Number.isFinite(PROF.pos.x) && Number.isFinite(PROF.pos.y)) ? Object.assign({}, PROF.pos) : null;
   const savedWorld = (PROF.world && typeof PROF.world === 'object') ? Object.assign({}, PROF.world) : null;
-  applySavedWorld(savedWorld);
+  if(typeof V46 !== 'undefined' && V46.on) applySavedWorld(savedWorld);
   PLAYER.btn.querySelector('.pn').textContent = PROF.name; PLAYER.btn.querySelector('.dot').style.background = PROF.look.shirt;
   PLAYER.name = PROF.name; applyLook(PLAYER, lookWithEquip()); PLAYER.visible = true;
   if(savedPos){ applySavedPos(savedPos); } else { PLAYER.x = 820 + Math.random()*40; PLAYER.y = 430; }
