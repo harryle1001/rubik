@@ -1,23 +1,40 @@
 // ================= EXT13: ONLINE LOBBY, 2-PLAYER GAMES, ACADEMY =================
 var ONLINE = {room:null, peers:[], myPeer:null, tried:false, game:null, rid:null, opp:null, seeking:null, invites:[], side:0, chat:[]};
+function kidsApplyOnline(){
+  const on = typeof isKidsMode === 'function' && isKidsMode();
+  ['lbChatWrap', 'lbChat', 'lbText', 'lbSend', 'lbSeek', 'lbInv', 'lbList'].forEach(id => {
+    const e = $('#' + id); if(e) e.hidden = on;
+  });
+  const m = $('#mLobby .mbox');
+  if(m){
+    let n = $('#lbKidsNotice');
+    if(on){
+      if(!n){ n = el('p', {id:'lbKidsNotice', className:'kids-banner'}); n.textContent = '🛡 Chế độ Trẻ em đang bật: đã ẩn trò chuyện tự do và ghép đôi trực tuyến với người lạ.'; const msg = $('#lbMsg'); if(msg) msg.after(n); else m.appendChild(n); }
+      n.hidden = false;
+    } else if(n){ n.hidden = true; }
+  }
+  if(on){ const c = $('#lbChat'); if(c) c.innerHTML = ''; ONLINE.peers = []; ONLINE.seeking = null; ONLINE.invites = []; ONLINE.game = null; ONLINE.rid = null; ONLINE.opp = null; }
+}
 async function onlineInit(){
   if(ONLINE.tried) return ONLINE.room; ONLINE.tried = true;
   try { if(!window.claude || !claude.use) return null; const room = await claude.use('room'); if(!room) return null; ONLINE.room = room;
-    room.onPeers(ch => { ONLINE.peers = ch.peers.filter(p => !p.sameTab && p.kind === 'viewer'); try { renderOnlineRoster(); } catch(e){} const me = ch.peers.find(p => p.sameTab); if(me) ONLINE.myPeer = me.peer; if(ONLINE.opp && ch.left.some(p => p.peer === ONLINE.opp)){ toast('Đối thủ đã rời trận.'); onlineEnd(); } renderLobby(); autoMatch(); });
-    room.on('invite', m => { if(m.isMe || !m.data || m.data.to !== ONLINE.myPeer) return; ONLINE.invites = ONLINE.invites.filter(i => i.peer !== m.peer); ONLINE.invites.push({peer:m.peer, game:m.data.game, rid:m.data.rid, name:String(m.data.name || 'Ai đó').slice(0, 20), code:m.data.code}); toast(`${String(m.data.name || 'Một bạn').slice(0, 20)} mời bạn chơi ${GAME_NAMES[m.data.game] || 'một trận'}! Mở Đấu trường online để nhận lời.`); renderLobby(); });
-    room.on('reply', m => { if(m.isMe || !m.data || m.data.to !== ONLINE.myPeer || m.data.rid !== ONLINE.pending) return; if(m.data.ok){ startOnline(m.data.game, m.data.rid, m.peer, 1, m.data.code); } else { toast('Lời mời bị từ chối.'); ONLINE.pending = null; renderLobby(); } });
+    room.onPeers(ch => { if(typeof isKidsMode === 'function' && isKidsMode()){ ONLINE.peers = []; kidsApplyOnline(); return; } ONLINE.peers = ch.peers.filter(p => !p.sameTab && p.kind === 'viewer'); try { renderOnlineRoster(); } catch(e){} const me = ch.peers.find(p => p.sameTab); if(me) ONLINE.myPeer = me.peer; if(ONLINE.opp && ch.left.some(p => p.peer === ONLINE.opp)){ toast('Đối thủ đã rời trận.'); onlineEnd(); } renderLobby(); autoMatch(); });
+    room.on('invite', m => { if(typeof isKidsMode === 'function' && isKidsMode()) return; if(m.isMe || !m.data || m.data.to !== ONLINE.myPeer) return; ONLINE.invites = ONLINE.invites.filter(i => i.peer !== m.peer); ONLINE.invites.push({peer:m.peer, game:m.data.game, rid:m.data.rid, name:String(m.data.name || 'Ai đó').slice(0, 20), code:m.data.code}); toast(`${String(m.data.name || 'Một bạn').slice(0, 20)} mời bạn chơi ${GAME_NAMES[m.data.game] || 'một trận'}! Mở Đấu trường online để nhận lời.`); renderLobby(); });
+    room.on('reply', m => { if(typeof isKidsMode === 'function' && isKidsMode()) return; if(m.isMe || !m.data || m.data.to !== ONLINE.myPeer || m.data.rid !== ONLINE.pending) return; if(m.data.ok){ startOnline(m.data.game, m.data.rid, m.peer, 1, m.data.code); } else { toast('Lời mời bị từ chối.'); ONLINE.pending = null; renderLobby(); } });
     room.on('move', m => { if(m.isMe || !m.data || m.data.rid !== ONLINE.rid || m.peer !== ONLINE.opp) return; onlineMove(m.data); });
-    room.on('chat', m => { if(!m.data || typeof m.data.t !== 'string') return; ONLINE.chat.push({n:String(m.data.n || '?').slice(0, 20), t:m.data.t.slice(0, 140), me:m.isMe}); ONLINE.chat = ONLINE.chat.slice(-30); renderChat(); });
+    room.on('chat', m => { if(typeof isKidsMode === 'function' && isKidsMode()) return; if(!m.data || typeof m.data.t !== 'string') return; ONLINE.chat.push({n:String(m.data.n || '?').slice(0, 20), t:m.data.t.slice(0, 140), me:m.isMe}); ONLINE.chat = ONLINE.chat.slice(-30); renderChat(); });
     onlinePresence(); return room;
   } catch(e){ ONLINE.room = null; return null; }
 }
 function onlineHello(){ onlineInit().then(() => onlinePresence()); }
-function onlinePresence(){ if(!ONLINE.room) return; ONLINE.room.presence({n:PROF ? PROF.name : 'Khách', l:PROF ? PROF.level : 0, st:ONLINE.game ? 'busy' : ONLINE.seeking ? 'seek' : 'lobby', g:ONLINE.seeking || ONLINE.game || ''}).catch(() => {}); }
+function onlinePresence(){ if(!ONLINE.room || (typeof isKidsMode === 'function' && isKidsMode())) return; ONLINE.room.presence({n:PROF ? PROF.name : 'Khách', l:PROF ? PROF.level : 0, st:ONLINE.game ? 'busy' : ONLINE.seeking ? 'seek' : 'lobby', g:ONLINE.seeking || ONLINE.game || ''}).catch(() => {}); }
 const GAME_NAMES = {caro:'Cờ caro', c4:'Cờ thả 4', math:'Đấu toán nhanh', chess:'Cờ vua'};
-function openLobby(){ showModal('mLobby'); $('#lbMsg').textContent = 'Đang kết nối đấu trường…'; onlineInit().then(r => { $('#lbMsg').textContent = r ? 'Mời một người đang online, hoặc bấm Tìm trận nhanh để hệ thống tự ghép đối thủ.' : 'Đấu trường online hiện chưa kết nối được máy chủ. Bạn vẫn có thể chơi 2 người trên cùng một máy ở Nhà game 2 người.'; renderLobby(); }); }
+function openLobby(){ showModal('mLobby'); kidsApplyOnline(); if(typeof isKidsMode === 'function' && isKidsMode()){ $('#lbMsg').textContent = 'Bé vẫn có thể chơi Đấu máy hoặc 2 người trên cùng máy tại Học viện & Nhà game.'; renderLobby(); return; } $('#lbMsg').textContent = 'Đang kết nối đấu trường…'; onlineInit().then(r => { $('#lbMsg').textContent = r ? 'Mời một người đang online, hoặc bấm Tìm trận nhanh để hệ thống tự ghép đối thủ.' : 'Đấu trường online hiện chưa kết nối được máy chủ. Bạn vẫn có thể chơi 2 người trên cùng một máy ở Nhà game 2 người.'; renderLobby(); }); }
 function renderLobby(){
+  kidsApplyOnline();
   const box = $('#lbList'); if(!box) return; box.innerHTML = '';
   const inv = $('#lbInv'); inv.innerHTML = '';
+  if(typeof isKidsMode === 'function' && isKidsMode()){ $('#lbCount').textContent = '(đã ẩn)'; return; }
   ONLINE.invites.forEach(i => { const d = el('div', {className:'lbrow inv'}); const s = el('span'); s.textContent = `${i.name} mời bạn chơi ${GAME_NAMES[i.game] || i.game}`; d.appendChild(s); const a = el('button', {type:'button', className:'primary'}); a.textContent = 'Nhận lời'; a.onclick = () => acceptInvite(i); const r = el('button', {type:'button'}); r.textContent = 'Từ chối'; r.onclick = () => { ONLINE.room && ONLINE.room.emit('reply', {to:i.peer, rid:i.rid, ok:false}).catch(() => {}); ONLINE.invites = ONLINE.invites.filter(x => x !== i); renderLobby(); }; d.appendChild(a); d.appendChild(r); inv.appendChild(d); });
   const peers = ONLINE.peers;
   $('#lbCount').textContent = `${peers.length} người khác đang online`;
@@ -26,9 +43,9 @@ function renderLobby(){
     Object.keys(GAME_NAMES).forEach(g => { const b = el('button', {type:'button'}); b.textContent = GAME_NAMES[g]; b.disabled = pr.st === 'busy' || !!ONLINE.game; b.onclick = () => sendInvite(p.peer, g); d.appendChild(b); }); box.appendChild(d); });
   document.querySelectorAll('#lbSeek button').forEach(b => b.setAttribute('aria-pressed', ONLINE.seeking === b.dataset.g));
 }
-function sendInvite(peer, game){ if(!ONLINE.room) return; const rid = Math.random().toString(36).slice(2, 10), code = game === 'chess' ? Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('') : ''; ONLINE.pending = rid; ONLINE.room.emit('invite', {to:peer, game, rid, name:PROF ? PROF.name : 'Khách', code}).then(() => { $('#lbMsg').textContent = `Đã gửi lời mời ${GAME_NAMES[game]}. Chờ đối thủ nhận lời…`; }).catch(() => { $('#lbMsg').textContent = 'Không gửi được lời mời (trang cần quyền Contributor trở lên).'; }); ONLINE.pendingCode = code; }
-function acceptInvite(i){ ONLINE.invites = ONLINE.invites.filter(x => x !== i); ONLINE.room.emit('reply', {to:i.peer, rid:i.rid, ok:true, game:i.game, code:i.code}).catch(() => {}); startOnline(i.game, i.rid, i.peer, 2, i.code); }
-function autoMatch(){ if(!ONLINE.seeking || ONLINE.game || ONLINE.pending) return; const p = ONLINE.peers.find(p => p.presence && p.presence.st === 'seek' && p.presence.g === ONLINE.seeking); if(p && ONLINE.myPeer && ONLINE.myPeer < p.peer) sendInvite(p.peer, ONLINE.seeking); }
+function sendInvite(peer, game){ if(!ONLINE.room || (typeof isKidsMode === 'function' && isKidsMode())) return; const rid = Math.random().toString(36).slice(2, 10), code = game === 'chess' ? Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('') : ''; ONLINE.pending = rid; ONLINE.room.emit('invite', {to:peer, game, rid, name:PROF ? PROF.name : 'Khách', code}).then(() => { $('#lbMsg').textContent = `Đã gửi lời mời ${GAME_NAMES[game]}. Chờ đối thủ nhận lời…`; }).catch(() => { $('#lbMsg').textContent = 'Không gửi được lời mời (trang cần quyền Contributor trở lên).'; }); ONLINE.pendingCode = code; }
+function acceptInvite(i){ if(typeof isKidsMode === 'function' && isKidsMode()) return; ONLINE.invites = ONLINE.invites.filter(x => x !== i); ONLINE.room.emit('reply', {to:i.peer, rid:i.rid, ok:true, game:i.game, code:i.code}).catch(() => {}); startOnline(i.game, i.rid, i.peer, 2, i.code); }
+function autoMatch(){ if((typeof isKidsMode === 'function' && isKidsMode()) || !ONLINE.seeking || ONLINE.game || ONLINE.pending) return; const p = ONLINE.peers.find(p => p.presence && p.presence.st === 'seek' && p.presence.g === ONLINE.seeking); if(p && ONLINE.myPeer && ONLINE.myPeer < p.peer) sendInvite(p.peer, ONLINE.seeking); }
 function startOnline(game, rid, opp, side, code){
   Object.assign(ONLINE, {game, rid, opp, side, seeking:null, pending:null}); onlinePresence(); toast(`Bắt đầu trận ${GAME_NAMES[game]} online! Bạn đi ${side === 1 ? 'trước' : 'sau'}.`);
   if(game === 'caro'){ showModal('mCaro'); CARO.mode = 'online'; CARO.side = side; caroNew(); }
@@ -36,7 +53,7 @@ function startOnline(game, rid, opp, side, code){
   else if(game === 'math'){ openMath('online', rid); }
   else if(game === 'chess'){ openChess(); setChessMode('online'); setTimeout(() => { joinRoom(code); setTimeout(() => claimSeat(side === 1 ? 'w' : 'b'), 1800); }, 600); }
 }
-function onlineSend(d){ if(ONLINE.room && ONLINE.rid) ONLINE.room.emit('move', Object.assign({rid:ONLINE.rid}, d)).catch(() => {}); }
+function onlineSend(d){ if(typeof isKidsMode === 'function' && isKidsMode()) return; if(ONLINE.room && ONLINE.rid) ONLINE.room.emit('move', Object.assign({rid:ONLINE.rid}, d)).catch(() => {}); }
 function onlineMove(d){
   if(ONLINE.game === 'caro' && typeof d.i === 'number'){ caroPlay(d.i); if(CARO.over) onlineEnd(); }
   else if(ONLINE.game === 'c4' && typeof d.col === 'number'){ c4Drop(d.col, true); }
@@ -44,7 +61,7 @@ function onlineMove(d){
   else if(d.bye){ toast('Đối thủ đã rời trận.'); onlineEnd(); }
 }
 function onlineEnd(){ ONLINE.game = null; ONLINE.rid = null; ONLINE.opp = null; onlinePresence(); renderLobby(); }
-function renderChat(){ const b = $('#lbChat'); if(!b) return; b.innerHTML = ''; ONLINE.chat.forEach(m => { const d = el('div'); d.textContent = `${m.n}: ${m.t}`; if(m.me) d.className = 'me'; b.appendChild(d); }); b.scrollTop = b.scrollHeight; }
+function renderChat(){ const b = $('#lbChat'); if(!b) return; b.innerHTML = ''; if(typeof isKidsMode === 'function' && isKidsMode()){ kidsApplyOnline(); return; } ONLINE.chat.forEach(m => { const d = el('div'); d.textContent = `${m.n}: ${m.t}`; if(m.me) d.className = 'me'; b.appendChild(d); }); b.scrollTop = b.scrollHeight; }
 // ---------- CONNECT 4 ----------
 var C4 = {b:null, turn:1, mode:'ai', side:1, over:false, win:null, last:-1};
 function openC4(mode, side){ showModal('mC4'); C4.mode = mode || C4.mode; C4.side = side || 1; c4New(); }
@@ -183,8 +200,8 @@ function ext13Init(){
   document.querySelectorAll('#sdkDiff button').forEach(b => b.onclick = () => { document.querySelectorAll('#sdkDiff button').forEach(x => x.setAttribute('aria-pressed', x === b)); sdkNew(+b.dataset.d); });
   const pad = $('#sdkPad'); for(let v=0; v<=9; v++){ const b = el('button', {type:'button'}); b.textContent = v || 'Xóa'; b.onclick = () => sdkPut(v); pad.appendChild(b); }
   $('#memNew').onclick = memNew; $('#mqNew').onclick = () => openMath('solo');
-  document.querySelectorAll('#lbSeek button').forEach(b => b.onclick = () => { ONLINE.seeking = ONLINE.seeking === b.dataset.g ? null : b.dataset.g; onlinePresence(); renderLobby(); $('#lbMsg').textContent = ONLINE.seeking ? `Đang tìm đối thủ ${GAME_NAMES[ONLINE.seeking]}…` : 'Đã dừng tìm trận.'; autoMatch(); });
-  $('#lbSend').onclick = () => { const t = $('#lbText').value.trim().slice(0, 140); if(!t || !ONLINE.room) return; ONLINE.room.emit('chat', {n:PROF ? PROF.name : 'Khách', t}).catch(() => {}); $('#lbText').value = ''; };
+  document.querySelectorAll('#lbSeek button').forEach(b => b.onclick = () => { if(typeof isKidsMode === 'function' && isKidsMode()) return; ONLINE.seeking = ONLINE.seeking === b.dataset.g ? null : b.dataset.g; onlinePresence(); renderLobby(); $('#lbMsg').textContent = ONLINE.seeking ? `Đang tìm đối thủ ${GAME_NAMES[ONLINE.seeking]}…` : 'Đã dừng tìm trận.'; autoMatch(); });
+  $('#lbSend').onclick = () => { if(typeof isKidsMode === 'function' && isKidsMode()) return; const t = $('#lbText').value.trim().slice(0, 140); if(!t || !ONLINE.room) return; ONLINE.room.emit('chat', {n:PROF ? PROF.name : 'Khách', t}).catch(() => {}); $('#lbText').value = ''; };
   const hub = (sel, list) => { const g = $(sel); list.forEach(([n, d, f], i) => { const b = el('button', {type:'button', className:'olyb'}); b.style.animationDelay = i*40 + 'ms'; b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = n; b.lastChild.textContent = d; b.onclick = f; g.appendChild(b); }); };
   hub('#acGrid', [['Phòng Rubik', '2×2 · 3×3 · 4×4 · 5×5 · tam giác, có hướng dẫn', () => openLab('3')], ['Học cờ vua', 'Cách đi từng quân, nhập thành, chiếu hết', () => openChessSchool(0)], ['Sudoku', 'Dễ · vừa · khó, luôn có 1 lời giải', () => { showModal('mSudoku'); if(!SDK.g) sdkNew(1); else sdkDraw(); }], ['Toán nhanh', '60 giây, càng đúng càng khó', () => openMath('solo')], ['Lật thẻ nhớ', 'Rèn trí nhớ với 8 cặp thẻ', () => { showModal('mMemory'); memNew(); }], ['Cờ vây', 'Rèn tư duy chiến lược', () => { showModal('mGo'); goDraw(); }]]);
   hub('#hallGrid', [['Khúc côn cầu', '2 người hoặc đấu máy', () => openArcade('airhockey')], ['Đấu xe tăng', 'Đạn nảy tường, 2 người', () => openArcade('tanks')], ['Cờ thả 4', 'Connect 4: 2 người, máy, online', () => openC4('two')], ['Ô ăn quan', 'Trò chơi dân gian Việt Nam', () => { showModal('mOAQ'); oqNew(); }], ['Cờ caro', '2 người hoặc đấu máy', () => { showModal('mCaro'); caroDraw(); }], ['Bóng đá mini', 'Chế độ 2 người 1 máy', () => openArcade('football', 1)], ['Đấu trường online', 'Thi đấu với người chơi khác', () => openLobby()]]);

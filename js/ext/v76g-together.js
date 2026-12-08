@@ -6,15 +6,17 @@
 // - ✨ Tới chỗ bạn · 📣 Rủ bạn tới đây · 👋 Vẫy tay: gửi qua kênh sự kiện của phòng (room.emit 'v76g').
 // Tên toàn cục tiền tố v76g / V76G.
 const V76G = {fol:null, folN:'', last:null, stuckT:0, wave:{}, sheet:null, chip:null, list:null, on:false};
-function v76gPeers(){ return ((typeof ONLINE !== 'undefined' && ONLINE.peers) || []).filter(p => p.presence && p.presence.n); }
+const v76gKids = () => typeof isKidsMode === 'function' && isKidsMode();
+function v76gPeers(){ if(v76gKids()) return []; return ((typeof ONLINE !== 'undefined' && ONLINE.peers) || []).filter(p => p.presence && p.presence.n); }
 function v76gPeer(id){ return v76gPeers().find(p => p.peer === id) || null; }
 const v76gName = p => String((p && p.presence && p.presence.n) || 'Bạn').slice(0, 20);
-function v76gEmit(d){ try { if(ONLINE.room) ONLINE.room.emit('v76g', Object.assign({v:1, from:ONLINE.myPeer || '', n:PROF ? PROF.name : 'Bạn'}, d)).catch(() => {}); } catch(e){} }
+function v76gEmit(d){ if(v76gKids()) return; try { if(ONLINE.room) ONLINE.room.emit('v76g', Object.assign({v:1, from:ONLINE.myPeer || '', n:PROF ? PROF.name : 'Bạn'}, d)).catch(() => {}); } catch(e){} }
 function v76gBusy(){ return (typeof V50 !== 'undefined' && V50.open) || (typeof V51A !== 'undefined' && V51A.open) || !PLAYER || !PLAYER.visible; }
 function v76gStopKeys(){ try { keys.up = keys.down = keys.left = keys.right = false; } catch(e){} }
 
 // ---------- tới chỗ bạn ----------
 function v76gGoTo(p){
+  if(v76gKids()) return;
   const pr = p && p.presence; if(!pr || pr.x == null){ toast(`${v76gName(p)} chưa vào bản đồ.`); return; }
   if(v76gBusy()){ toast('Hãy ra ngoài bản đồ chính trước rồi mới tới chỗ bạn nhé.'); return; }
   try { if(PLAYER.boat && typeof leaveBoat === 'function') leaveBoat(PLAYER); } catch(e){}
@@ -26,13 +28,13 @@ function v76gGoTo(p){
 }
 // ---------- đi theo ----------
 function v76gFollow(p){
-  if(!p) return; if(v76gBusy()){ toast('Hãy ra ngoài bản đồ chính trước rồi mới đi theo bạn nhé.'); return; }
+  if(v76gKids() || !p) return; if(v76gBusy()){ toast('Hãy ra ngoài bản đồ chính trước rồi mới đi theo bạn nhé.'); return; }
   V76G.fol = p.peer; V76G.folN = v76gName(p); V76G.last = null; V76G.stuckT = 0;
   v76gEmit({k:'fol', to:p.peer}); toast(`🚶 Đang đi theo ${V76G.folN}. Bấm "Dừng" hoặc tự di chuyển để thôi.`); v76gChip();
 }
 function v76gUnfollow(msg){ if(!V76G.fol) return; V76G.fol = null; v76gStopKeys(); if(msg) toast(msg); v76gChip(); }
 function v76gTick(){
-  if(!V76G.fol) return; const p = v76gPeer(V76G.fol);
+  if(!V76G.fol) return; if(v76gKids()){ v76gUnfollow(); return; } const p = v76gPeer(V76G.fol);
   if(!p){ v76gUnfollow(`${V76G.folN} đã rời game.`); return; }
   if(v76gBusy() || openModal) { v76gStopKeys(); return; }
   const pr = p.presence; if(pr.x == null) return; const dx = +pr.x - PLAYER.x, dy = +pr.y - PLAYER.y, d = Math.hypot(dx, dy);
@@ -51,6 +53,7 @@ function v76gTick(){
 }
 // ---------- nhận sự kiện ----------
 function v76gOnMsg(m){
+  if(v76gKids()) return;
   const d = m && (m.data || m); if(!d || d.v !== 1) return; const me = ONLINE.myPeer;
   if(d.to && d.to !== me) return; if(d.from && d.from === me) return; const n = String(d.n || 'Bạn').slice(0, 20);
   if(d.k === 'wave'){ V76G.wave[d.from] = performance.now() + 3500; toast(`👋 ${n} vẫy tay chào bạn!`); }
@@ -68,7 +71,7 @@ function v76gCallCard(from, n){
 }
 // ---------- giao diện ----------
 function v76gSheet(p){
-  v76gClose(); if(!p) return; const s = document.createElement('div'); s.id = 'v76gSheet'; s.className = 'v76gBox';
+  v76gClose(); if(v76gKids()){ toast('🛡 Chế độ Trẻ em đang bật: đã ẩn tương tác với người lạ.'); return; } if(!p) return; const s = document.createElement('div'); s.id = 'v76gSheet'; s.className = 'v76gBox';
   const pr = p.presence || {}, where = (typeof R !== 'undefined' && R[pr.rg]) ? R[pr.rg].name : '';
   s.innerHTML = '<div class="v76gH"><b></b><button type="button" class="v76gX" aria-label="Đóng">✕</button></div><p class="v76gW"></p><div class="v76gGrid">' +
     '<button type="button" data-a="fol">🚶 Đi theo bạn</button><button type="button" data-a="go">✨ Tới chỗ bạn</button><button type="button" data-a="call">📣 Rủ bạn tới đây</button><button type="button" data-a="wave">👋 Vẫy tay</button></div>';
@@ -81,9 +84,9 @@ function v76gSheet(p){
     else if(a === 'wave'){ v76gEmit({k:'wave', to:p.peer}); toast(`👋 Đã vẫy tay chào ${v76gName(p)}.`); } });
   stage.appendChild(s); V76G.sheet = s;
 }
-function v76gClose(){ ['v76gSheet', 'v76gList'].forEach(id => { const e = document.getElementById(id); if(e) e.remove(); }); V76G.sheet = null; }
+function v76gClose(){ ['v76gSheet', 'v76gList', 'v76gCall'].forEach(id => { const e = document.getElementById(id); if(e) e.remove(); }); V76G.sheet = null; }
 function v76gListOpen(){
-  v76gClose(); const ps = v76gPeers(); const s = document.createElement('div'); s.id = 'v76gList'; s.className = 'v76gBox';
+  v76gClose(); if(v76gKids()){ toast('🛡 Chế độ Trẻ em đang bật: đã ẩn tương tác với người lạ.'); return; } const ps = v76gPeers(); const s = document.createElement('div'); s.id = 'v76gList'; s.className = 'v76gBox';
   s.innerHTML = '<div class="v76gH"><b>👥 Bạn đang online</b><button type="button" class="v76gX" aria-label="Đóng">✕</button></div><div class="v76gL"></div>';
   s.querySelector('.v76gX').onclick = v76gClose; const L = s.querySelector('.v76gL');
   if(!ps.length){ const e = document.createElement('p'); e.className = 'v76gW'; e.textContent = 'Chưa có ai khác online. Rủ bạn bè mở game cùng lúc nhé!'; L.appendChild(e); }
@@ -92,6 +95,7 @@ function v76gListOpen(){
   stage.appendChild(s);
 }
 function v76gChip(){
+  if(v76gKids()){ if(V76G.fol) v76gUnfollow(); v76gClose(); if(V76G.chip) V76G.chip.hidden = true; return; }
   const n = v76gPeers().length; let c = V76G.chip;
   if(!c){ c = V76G.chip = document.createElement('button'); c.type = 'button'; c.id = 'v76gChip'; c.onclick = () => { if(V76G.fol) v76gUnfollow('Đã thôi đi theo.'); else v76gListOpen(); }; stage.appendChild(c); }
   c.hidden = !n && !V76G.fol; c.classList.toggle('fol', !!V76G.fol);
@@ -100,13 +104,14 @@ function v76gChip(){
 // vẫy tay: vẽ 👋 trên đầu bạn
 const v76gOS0 = onlineSprites;
 onlineSprites = function(sp){
+  if(v76gKids()) return;
   v76gOS0(sp); const now = performance.now();
   (ONLINE.peers || []).forEach(p => { const id = String(p.peer).replace(/^raw:/, ''), w = V76G.wave[id]; if(!w || w < now) return; const S = V76O.st[p.peer]; if(!S) return;
     sp.push({y:S.y + 1, f:() => { ctx.font = '22px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👋', S.x + Math.sin(now/120)*3, S.y - 74); ctx.textAlign = 'left'; }}); });
 };
 // bấm tên trong danh sách cũ: vẫn soi camera như trước + mở bảng
 const locatePeer0 = locatePeer;
-locatePeer = function(p){ locatePeer0(p); v76gSheet(p); };
+locatePeer = function(p){ if(v76gKids()) return; locatePeer0(p); v76gSheet(p); };
 
 function v76gInit(){
   const css = document.createElement('style');

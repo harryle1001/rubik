@@ -35,11 +35,234 @@ function rtStep(dtR, ff){
 }
 function setRealtime(on){ REALT.on = on; SETTINGS.realtime = on; setSave(); if(on){ clock = realMin(); lastBrainMin = -1; REALT.hour = -1; rtSync(); rtWeather(); toast('Giờ trong game giờ chạy đúng theo đồng hồ thật của bạn.'); } else { weatherUntil = clock + 60; toast('Đã chuyển về giờ game (tua nhanh, chỉnh tốc độ ở bảng Mô phỏng).'); } updatePanel(); }
 // ---------- settings window ----------
+const KIDS_KEY = 'truong-kids-v1';
+const KIDS_BREAK_MIN = 26;
+const KIDS_DEF_PIN = '1234';
+const KIDS_MODE = {on:false, pin:'', breakMin:KIDS_BREAK_MIN, updatedAt:0, activeMs:0, gateCb:null, mathA:0, mathB:0, timer:0};
+const isKidsMode = () => !!KIDS_MODE.on;
+function kidsLoad(){
+  try {
+    const k = JSON.parse(localStorage.getItem(KIDS_KEY) || 'null');
+    if(k && typeof k === 'object'){
+      KIDS_MODE.on = !!k.on;
+      KIDS_MODE.pin = /^\d{4}$/.test(String(k.pin || '')) ? String(k.pin) : '';
+      KIDS_MODE.breakMin = Math.max(1, +k.breakMin || KIDS_BREAK_MIN);
+      KIDS_MODE.updatedAt = +k.updatedAt || 0;
+    }
+  } catch(e){}
+}
+function kidsSave(){
+  const snap = {on:!!KIDS_MODE.on, pin:KIDS_MODE.pin || '', breakMin:KIDS_MODE.breakMin || KIDS_BREAK_MIN, updatedAt:KIDS_MODE.updatedAt || Date.now()};
+  try { localStorage.setItem(KIDS_KEY, JSON.stringify(snap)); } catch(e){}
+  try {
+    if(typeof PROF !== 'undefined' && PROF){
+      PROF.kids = snap;
+      if(typeof saveProfile === 'function') saveProfile();
+    }
+  } catch(e){}
+}
+function kidsSyncProf(){
+  if(typeof PROF === 'undefined' || !PROF) return;
+  const pk = PROF.kids;
+  if(pk && typeof pk === 'object'){
+    const pAt = +pk.updatedAt || 0, lAt = +KIDS_MODE.updatedAt || 0;
+    if(pAt > lAt || (!KIDS_MODE.on && pk.on)){
+      KIDS_MODE.on = !!pk.on;
+      if(/^\d{4}$/.test(String(pk.pin || ''))) KIDS_MODE.pin = String(pk.pin);
+      KIDS_MODE.breakMin = Math.max(1, +pk.breakMin || KIDS_BREAK_MIN);
+      KIDS_MODE.updatedAt = pAt || Date.now();
+      try { localStorage.setItem(KIDS_KEY, JSON.stringify({on:KIDS_MODE.on, pin:KIDS_MODE.pin, breakMin:KIDS_MODE.breakMin, updatedAt:KIDS_MODE.updatedAt})); } catch(e){}
+    } else if(KIDS_MODE.on !== !!pk.on || KIDS_MODE.pin !== (pk.pin || '')){
+      PROF.kids = {on:!!KIDS_MODE.on, pin:KIDS_MODE.pin || '', breakMin:KIDS_MODE.breakMin || KIDS_BREAK_MIN, updatedAt:KIDS_MODE.updatedAt || Date.now()};
+      if(typeof saveProfile === 'function') saveProfile();
+    }
+  } else {
+    PROF.kids = {on:!!KIDS_MODE.on, pin:KIDS_MODE.pin || '', breakMin:KIDS_MODE.breakMin || KIDS_BREAK_MIN, updatedAt:KIDS_MODE.updatedAt || 0};
+    if((KIDS_MODE.on || KIDS_MODE.pin) && typeof saveProfile === 'function') saveProfile();
+  }
+  kidsApply();
+}
+function kidsRenderUi(){
+  const on = isKidsMode();
+  const chk = $('#stKids'); if(chk) chk.checked = on;
+  const row = $('#stKidsPinRow'); if(row) row.hidden = on;
+  const note = $('#stKidsNote');
+  if(note){
+    const mins = Math.floor((KIDS_MODE.activeMs || 0) / 60000);
+    note.textContent = on
+      ? `🔒 Đang bật Chế độ Trẻ em · Nhắc nghỉ mắt mỗi ${KIDS_MODE.breakMin} phút (${mins}/${KIDS_MODE.breakMin} phút). Cần PIN phụ huynh để tắt.`
+      : `Đang tắt · ${KIDS_MODE.pin ? 'Đã đặt mã PIN phụ huynh (4 số).' : 'Chưa đặt PIN riêng (mặc định 1234).'}`;
+  }
+}
+function kidsApply(){
+  const on = isKidsMode();
+  document.body.classList.toggle('kids-mode', on);
+  const fb = $('#fightBtn'); if(fb) fb.hidden = on;
+  const ho = $('#hOnline'); if(ho) ho.hidden = on;
+  const con = document.querySelector('aside.console'); if(con) con.hidden = on;
+  if(on && typeof fight !== 'undefined' && fight){
+    try {
+      if(fight.a){ fight.a.fight = null; fight.a.planKey = null; }
+      if(fight.b){ fight.b.fight = null; fight.b.planKey = null; }
+      if(fight.sao) fight.sao.planKey = null;
+      fight = null;
+    } catch(e){}
+  }
+  try { if(typeof kidsApplyOnline === 'function') kidsApplyOnline(); } catch(e){}
+  try { if(typeof v76gChip === 'function') v76gChip(); if(on && typeof v76gClose === 'function') v76gClose(); } catch(e){}
+  try { if(typeof renderOnlineRoster === 'function') renderOnlineRoster(); } catch(e){}
+  try { if(typeof consoleApply === 'function') consoleApply(); } catch(e){}
+  kidsRenderUi();
+}
+function kidsGateEnsure(){
+  let m = $('#kidsGateModal'); if(m) return m;
+  m = document.createElement('div'); m.id = 'kidsGateModal'; m.className = 'modal'; m.hidden = true;
+  m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'kidsGateT');
+  m.innerHTML = `<div class="mbox kids-gate-box">
+    <div class="mhead"><h2 id="kidsGateT">🔒 Mở khoá phụ huynh</h2><button type="button" class="mclose" data-close aria-label="Đóng">×</button></div>
+    <p class="now" id="kidsGateSub">Nhập mã PIN 4 số để tắt Chế độ Trẻ em.</p>
+    <input type="password" id="kidsGatePin" class="kids-pin-in" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="••••" aria-label="Mã PIN phụ huynh 4 số">
+    <div class="kids-keypad" id="kidsGatePad"></div>
+    <p class="kids-err" id="kidsGateErr" role="alert"></p>
+    <div class="row kids-gate-act"><button type="button" class="primary" id="kidsGateOk">Xác nhận</button><button type="button" id="kidsGateCancel">Huỷ</button></div>
+    <div class="kids-math-wrap"><button type="button" id="kidsGateMathBtn" class="kids-link-btn">Quên PIN? Giải toán phụ huynh</button>
+      <div id="kidsGateMathBox" hidden><p class="now" id="kidsGateMathQ"></p><div class="row"><input type="number" id="kidsGateMathIn" inputmode="numeric" placeholder="Đáp án" aria-label="Đáp án câu toán phụ huynh"><button type="button" class="primary" id="kidsGateMathOk">Mở khoá</button></div></div>
+    </div></div>`;
+  document.body.appendChild(m);
+  const pad = $('#kidsGatePad');
+  ['1','2','3','4','5','6','7','8','9','⌫','0','Xoá'].forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = k;
+    b.onclick = () => {
+      const inp = $('#kidsGatePin'); if(!inp) return;
+      if(k === '⌫') inp.value = inp.value.slice(0, -1);
+      else if(k === 'Xoá') inp.value = '';
+      else if(inp.value.length < 4) inp.value += k;
+      $('#kidsGateErr').textContent = '';
+    };
+    pad.appendChild(b);
+  });
+  const submitPin = () => {
+    const inp = $('#kidsGatePin'), v = String((inp && inp.value) || '').trim();
+    const expected = KIDS_MODE.pin || KIDS_DEF_PIN;
+    if(v === expected){
+      const cb = KIDS_MODE.gateCb; KIDS_MODE.gateCb = null;
+      if(typeof hideModal === 'function') hideModal(); else m.hidden = true;
+      if(cb) cb();
+    } else {
+      $('#kidsGateErr').textContent = '❌ Mã PIN chưa đúng! Vui lòng thử lại.';
+      if(inp){ inp.value = ''; inp.focus(); }
+      try { if(typeof v78fSfx === 'function') v78fSfx('error'); } catch(e){}
+    }
+  };
+  $('#kidsGateOk').onclick = submitPin;
+  $('#kidsGatePin').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); submitPin(); } };
+  const closeGate = () => { KIDS_MODE.gateCb = null; if(typeof hideModal === 'function') hideModal(); else m.hidden = true; kidsRenderUi(); };
+  $('#kidsGateCancel').onclick = closeGate;
+  m.querySelector('[data-close]').onclick = closeGate;
+  m.addEventListener('click', e => { if(e.target === m) closeGate(); });
+  $('#kidsGateMathBtn').onclick = () => {
+    const box = $('#kidsGateMathBox'); box.hidden = !box.hidden;
+    if(!box.hidden){
+      KIDS_MODE.mathA = 13 + Math.floor(Math.random()*7);
+      KIDS_MODE.mathB = 12 + Math.floor(Math.random()*7);
+      $('#kidsGateMathQ').textContent = `Câu hỏi phụ huynh: ${KIDS_MODE.mathA} × ${KIDS_MODE.mathB} = ?`;
+      $('#kidsGateMathIn').value = ''; $('#kidsGateMathIn').focus();
+    }
+  };
+  const submitMath = () => {
+    const raw = String($('#kidsGateMathIn').value || '').trim();
+    const ans = Number(raw);
+    if(raw !== '' && ans === KIDS_MODE.mathA * KIDS_MODE.mathB){
+      const cb = KIDS_MODE.gateCb; KIDS_MODE.gateCb = null;
+      if(typeof hideModal === 'function') hideModal(); else m.hidden = true;
+      if(cb) cb();
+    } else {
+      $('#kidsGateErr').textContent = '❌ Đáp án toán chưa đúng!';
+      try { if(typeof v78fSfx === 'function') v78fSfx('error'); } catch(e){}
+    }
+  };
+  $('#kidsGateMathOk').onclick = submitMath;
+  $('#kidsGateMathIn').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); submitMath(); } };
+  return m;
+}
+function kidsOpenGate(onUnlock){
+  kidsGateEnsure();
+  KIDS_MODE.gateCb = typeof onUnlock === 'function' ? onUnlock : null;
+  $('#kidsGatePin').value = ''; $('#kidsGateErr').textContent = ''; $('#kidsGateMathBox').hidden = true;
+  if(typeof showModal === 'function') showModal('kidsGateModal'); else $('#kidsGateModal').hidden = false;
+  setTimeout(() => { const p = $('#kidsGatePin'); if(p) p.focus(); }, 60);
+}
+function kidsShowBreak(){
+  let m = $('#kidsBreakModal');
+  if(!m){
+    m = document.createElement('div'); m.id = 'kidsBreakModal'; m.className = 'modal'; m.hidden = true;
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'kidsBreakT');
+    m.innerHTML = `<div class="mbox kids-break-box">
+      <div class="mhead"><h2 id="kidsBreakT">👀 Giờ nghỉ mắt (26 phút)</h2><button type="button" class="mclose" data-close aria-label="Đóng">×</button></div>
+      <p class="kids-break-msg">Bé đã chơi được <b>26 phút</b> rồi! Hãy đứng dậy vươn vai, nhìn ra xa khoảng 6 mét trong 20 giây và uống một ngụm nước nhé 💧🌿</p>
+      <div class="row"><button type="button" class="primary" id="kidsBreakResume">Đã nghỉ mắt · Chơi tiếp</button><button type="button" id="kidsBreakUnlock">Mở khoá phụ huynh</button></div>
+    </div>`;
+    document.body.appendChild(m);
+    const resume = () => { KIDS_MODE.activeMs = 0; kidsRenderUi(); if(typeof hideModal === 'function') hideModal(); else m.hidden = true; };
+    $('#kidsBreakResume').onclick = resume;
+    m.querySelector('[data-close]').onclick = resume;
+    m.addEventListener('click', e => { if(e.target === m) resume(); });
+    $('#kidsBreakUnlock').onclick = () => {
+      KIDS_MODE.activeMs = 0;
+      kidsOpenGate(() => { KIDS_MODE.on = false; KIDS_MODE.updatedAt = Date.now(); kidsSave(); kidsApply(); toast('🔓 Đã tắt Chế độ Trẻ em.'); });
+    };
+  }
+  try { if(typeof v78fSfx === 'function') v78fSfx('notify'); } catch(e){}
+  if(typeof showModal === 'function') showModal('kidsBreakModal'); else m.hidden = false;
+}
+function kidsSetOn(wantOn, pinArg){
+  if(wantOn){
+    let p = KIDS_MODE.pin;
+    if(pinArg != null){
+      const s = String(pinArg).trim();
+      if(s && !/^\d{4}$/.test(s)) return false;
+      if(s) p = s;
+    } else {
+      const inp = $('#stKidsPin'), s = String((inp && inp.value) || '').trim();
+      if(s){
+        if(!/^\d{4}$/.test(s)){
+          toast('Mã PIN phụ huynh cần đúng 4 chữ số (0–9).');
+          const c = $('#stKids'); if(c) c.checked = false;
+          if(inp) inp.focus();
+          return false;
+        }
+        p = s;
+      }
+      if(inp) inp.value = '';
+    }
+    KIDS_MODE.pin = p || KIDS_DEF_PIN;
+    KIDS_MODE.on = true; KIDS_MODE.activeMs = 0; KIDS_MODE.updatedAt = Date.now();
+    kidsSave(); kidsApply();
+    toast('🛡 Đã bật Chế độ Trẻ em (PIN ' + (pinArg == null ? 'đã lưu' : 'đã đặt') + ').');
+    return true;
+  }
+  if(!isKidsMode()) return true;
+  if(pinArg != null){
+    const expected = KIDS_MODE.pin || KIDS_DEF_PIN;
+    if(String(pinArg).trim() !== expected) return false;
+    KIDS_MODE.on = false; KIDS_MODE.updatedAt = Date.now();
+    kidsSave(); kidsApply();
+    return true;
+  }
+  const c = $('#stKids'); if(c) c.checked = true;
+  kidsOpenGate(() => {
+    KIDS_MODE.on = false; KIDS_MODE.updatedAt = Date.now();
+    kidsSave(); kidsApply();
+    toast('🔓 Đã tắt Chế độ Trẻ em.');
+  });
+  return false;
+}
 let SET_WAIT = null;
 function openSettings(){ showModal('mSet'); renderSettings(); }
 function renderSettings(){
   const S0 = SETTINGS, chk = (id, v) => { const e = $('#' + id); if(e) e.checked = !!v; };
   chk('stReal', REALT.on); chk('stWeather', S0.weatherHourly); chk('stSeason', S0.seasonDaily); chk('stMini', S0.minimap); chk('stTrack', S0.tracker); chk('stAmb', AMB.on); chk('stMentor', $('#mentorOn') ? $('#mentorOn').checked : true);
+  kidsRenderUi();
   $('#stVol').value = vol; $('#stVolN').textContent = Math.round(vol*100) + '%';
   $('#stNow').textContent = `Bây giờ: ${['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'][dow()]} · ${String(Math.floor(clock/60) % 24).padStart(2, '0')}:${String(Math.floor(clock % 60)).padStart(2, '0')} · mùa ${SEASONS[season].name} · ${WEATHERS[weather].name}`;
   const box = $('#stKeys'); box.innerHTML = '';
@@ -77,6 +300,25 @@ function v21Init(){
   $('#stMentor').onchange = e => { const m = $('#mentorOn'); if(m){ m.checked = e.target.checked; m.dispatchEvent(new Event('change')); } };
   $('#stVol').oninput = e => { vol = +e.target.value; const v = $('#vol'); if(v) v.value = vol; try { applyVolume(); } catch(err){} $('#stVolN').textContent = Math.round(vol*100) + '%'; };
   $('#stReset').onclick = () => { SETTINGS.keys = Object.assign({}, SET_DEF.keys); setSave(); applyKeymap(); renderSettings(); toast('Đã khôi phục phím tắt mặc định.'); };
+  kidsLoad(); kidsApply();
+  const sk = $('#stKids'); if(sk) sk.onchange = e => kidsSetOn(e.target.checked);
+  const spb = $('#stKidsPinSave');
+  if(spb) spb.onclick = () => {
+    const inp = $('#stKidsPin'), v = String((inp && inp.value) || '').trim();
+    if(!/^\d{4}$/.test(v)){ toast('Mã PIN phải gồm đúng 4 chữ số (0–9).'); if(inp) inp.focus(); return; }
+    KIDS_MODE.pin = v; KIDS_MODE.updatedAt = Date.now(); if(inp) inp.value = '';
+    kidsSave(); kidsRenderUi(); toast('🔒 Đã lưu mã PIN phụ huynh mới.');
+  };
+  if(!KIDS_MODE.timer){
+    KIDS_MODE.timer = setInterval(() => {
+      if(!isKidsMode() || document.hidden) return;
+      if(typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible) return;
+      const bm = $('#kidsBreakModal'); if(bm && !bm.hidden) return;
+      KIDS_MODE.activeMs += 1000;
+      if(KIDS_MODE.activeMs >= (KIDS_MODE.breakMin || KIDS_BREAK_MIN) * 60000) kidsShowBreak();
+      else if(openModal && openModal.id === 'mSet') kidsRenderUi();
+    }, 1000);
+  }
   if(REALT.on){ clock = realMin(); lastBrainMin = -1; rtSync(); rtWeather(); }
 }
 

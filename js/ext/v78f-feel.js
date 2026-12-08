@@ -361,11 +361,66 @@ const V78F_CSS = `
 #stage #toast.toast{border-radius:var(--v78-r2)}
 body.v78f-rm .v78ff,body.v78f-rm .v78fp,body.v78f-rm #v78fTitle *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.v78ff,.v78fp,#v78fTitle *{animation:none!important}}
+body.kids-mode{font-size:16px}
+body.kids-mode #fightBtn,body.kids-mode #lbChatWrap,body.kids-mode #lbChat,body.kids-mode #lbText,body.kids-mode #lbSend,body.kids-mode #v76gChip,body.kids-mode #v76gSheet,body.kids-mode #v76gList,body.kids-mode #v76gCall,body.kids-mode #onlineRoster,body.kids-mode #hOnline,body.kids-mode #hAdmin,body.kids-mode #v54qBtn,body.kids-mode #v62kQaBtn,body.kids-mode #stOwnerRow,body.kids-mode aside.console,body.kids-mode #v45Rooms,body.kids-mode #v45Create,body.kids-mode #v45Chat,body.kids-mode #v45Quick,body.kids-mode #v45Old,body.kids-mode #mArena .v45main > h3:first-child,body.kids-mode #mArena .v45side h3:has(+ #v45Chat),body.kids-mode #mArena .v45side h4:has(+ #v45Chat){display:none!important}
+body.kids-mode #stage .chip,body.kids-mode #stage .prof b,body.kids-mode #stage .prof .lv,body.kids-mode #stage .prof .money,body.kids-mode #stage .quick button,body.kids-mode #stage .quick select,body.kids-mode #v85bBar button small,body.kids-mode .hint,body.kids-mode .pexp,body.kids-mode .mtrack,body.kids-mode .mthead b,body.kids-mode .mthead span,body.kids-mode #stage .mlog li,body.kids-mode .legend,body.kids-mode .now,body.kids-mode .strow,body.kids-mode .sdesc,body.kids-mode .binfo span,body.kids-mode .v32chip,body.kids-mode .v39tile small,body.kids-mode #v27Brand,body.kids-mode .mentor .mtx p,body.kids-mode .mentor .mtx q,body.kids-mode .mentor .mtx span,body.kids-mode .mtx b,body.kids-mode .v86d-val,body.kids-mode #v86lChip,body.kids-mode #mSet .v39cred{font-size:16px!important}
+body.kids-mode .mtrack{width:min(280px,calc(100vw - 24px))}
+body.kids-mode .mthead{flex-wrap:wrap;gap:2px 6px}
+body.kids-mode .mthead b,body.kids-mode .mthead span{line-height:1.2}
+body.kids-mode #mentor.v39m{max-width:min(320px,calc(100vw - 20px))!important}
+body.kids-mode #mentor.v39m .mtx{-webkit-line-clamp:4;line-height:1.3}
+body.kids-mode #mSet input[type=checkbox]{min-width:44px;min-height:44px;padding:10px}
+body.kids-mode #mSet input[type=range]{min-height:44px}
+body.kids-mode #stage .chip{line-height:1.2}
+body.kids-mode .v39tile b{font-size:max(16px,1.05em)}
+@media (max-width:900px){
+  body.kids-mode #stage .hud{max-width:calc(100% - 122px);flex-wrap:wrap}
+  body.kids-mode #stage .prof{max-width:calc(100% - 122px)}
+  body.kids-mode #stage .mtrack{width:min(240px,60vw)}
+}
+#stKidsSec .strow small{display:block;color:var(--muted);font-size:14px}
+body.kids-mode #stKidsSec .strow small{font-size:16px}
+.kidspin-wrap{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#stKidsPin{width:150px;min-height:44px;font-size:16px;background:var(--ink);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+#stKidsPinSave,#stKids{min-width:44px;min-height:44px}
+#stKidsSec input[type=checkbox]{width:24px;height:24px;min-width:44px;min-height:44px;padding:10px;accent-color:#ffd23f;cursor:pointer}
+.kids-banner{background:rgba(38,198,218,.14);border:2px solid #26c6da;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:16px;color:#e0f7fa}
+.kids-gate-box,.kids-break-box{max-width:420px}
+.kids-pin-in{width:100%;box-sizing:border-box;text-align:center;letter-spacing:10px;font-size:26px;min-height:48px;background:var(--ink);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:6px 12px;margin:6px 0 10px}
+.kids-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.kids-keypad button,.kids-gate-act button,.kids-break-box button,#kidsGateMathOk{min-width:48px;min-height:48px;font-size:18px;border-radius:12px}
+.kids-gate-act{gap:10px}.kids-gate-act button{flex:1}
+.kids-err{min-height:22px;margin:6px 0;color:#ff8a80;font-size:16px;font-weight:700}
+.kids-math-wrap{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.kids-link-btn{background:transparent;border:1px solid var(--line);color:#cfe9ff;min-height:44px;width:100%;font-size:16px;border-radius:10px}
+#kidsGateMathIn{flex:1;min-width:100px;min-height:44px;font-size:18px;background:var(--ink);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+.kids-break-msg{font-size:18px;line-height:1.5;margin:10px 0 16px}
 `;
 
+function v78fKidsArenaBanner(){
+  const m = document.getElementById('mArena'); if(!m || m.hidden) return;
+  const on = typeof isKidsMode === 'function' && isKidsMode();
+  const top = m.querySelector('.v45top'); if(!top) return;
+  let b = m.querySelector('#v45KidsBanner');
+  if(on){
+    if(!b){ b = document.createElement('p'); b.id = 'v45KidsBanner'; b.className = 'kids-banner'; b.style.margin = '8px 14px 0';
+      b.textContent = '🛡 Chế độ Trẻ em đang bật: đã ẩn phòng & chat với người lạ. Bé hãy bấm "🤖 Chơi ngay với máy" nhé!';
+      top.after(b); }
+    b.hidden = false;
+  } else if(b) b.hidden = true;
+}
 function v78fHooks(){
-  if(typeof enterGame === 'function'){ const e0 = enterGame; enterGame = function(){ const r = e0.apply(this, arguments); try { if(V78F.title){ V78F.want = V78F.want || null; v78fTitleHide(); } v78fAfterEnter(); } catch(e){} return r; }; }
-  if(typeof showModal === 'function'){ const s0 = showModal; showModal = function(id){ const r = s0.apply(this, arguments); if(id === 'mSet') setTimeout(v78fSettingsUi, 40); return r; }; }
+  if(typeof enterGame === 'function'){ const e0 = enterGame; enterGame = function(){ const r = e0.apply(this, arguments); try { if(typeof kidsSyncProf === 'function') kidsSyncProf(); } catch(e){} try { if(V78F.title){ V78F.want = V78F.want || null; v78fTitleHide(); } v78fAfterEnter(); } catch(e){} return r; }; }
+  if(typeof showModal === 'function'){ const s0 = showModal; showModal = function(id){ const r = s0.apply(this, arguments); if(id === 'mSet'){ setTimeout(v78fSettingsUi, 40); try { if(typeof kidsRenderUi === 'function') kidsRenderUi(); } catch(e){} } if(id === 'mLobby') try { if(typeof kidsApplyOnline === 'function') kidsApplyOnline(); } catch(e){} if(id === 'mArena') setTimeout(v78fKidsArenaBanner, 0); return r; }; }
+  if(typeof startFight === 'function'){ const sf0 = startFight; startFight = function(){ if(typeof isKidsMode === 'function' && isKidsMode()) return; return sf0.apply(this, arguments); }; }
+  if(typeof posPresence === 'function'){ const pp0 = posPresence; posPresence = function(){ if(typeof isKidsMode === 'function' && isKidsMode()) return; return pp0.apply(this, arguments); }; }
+  if(typeof V45NET === 'object' && V45NET && typeof V45NET.join === 'function'){ const vj0 = V45NET.join; V45NET.join = function(){ if(typeof isKidsMode === 'function' && isKidsMode()){ toast('🛡 Chế độ Trẻ em đang bật: không vào phòng người lạ.'); return false; } return vj0.apply(this, arguments); }; }
+  if(typeof consoleApply === 'function'){ const ca0 = consoleApply; consoleApply = function(){ const r = ca0.apply(this, arguments); if(typeof isKidsMode === 'function' && isKidsMode()){ const app = document.querySelector('.app'); if(app) app.classList.add('noconsole'); ['hAdmin', 'v54qBtn', 'v62kQaBtn', 'stOwnerRow'].forEach(id => { const el = document.getElementById(id); if(el) el.hidden = true; }); const con = document.querySelector('aside.console'); if(con) con.hidden = true; } return r; }; }
+  if(typeof ownerToggle === 'function'){ const ot0 = ownerToggle; ownerToggle = function(on){ if(on && typeof isKidsMode === 'function' && isKidsMode()){ toast('🔒 Hãy tắt Chế độ Trẻ em bằng mã PIN phụ huynh trước.'); return; } return ot0.apply(this, arguments); }; }
+  if(typeof v39MainItems === 'function'){ const mi0 = v39MainItems; v39MainItems = function(){ const list = mi0.apply(this, arguments); if(typeof isKidsMode === 'function' && isKidsMode()) return list.filter(it => it.f !== 'owner' && it.en !== 'Online' && it.en !== 'Leaderboard'); return list; }; }
+  if(typeof v39Sub === 'function'){ const vs0 = v39Sub; v39Sub = function(kind){ const list = vs0.apply(this, arguments); if(typeof isKidsMode === 'function' && isKidsMode()){ if(kind === 'events') return list.filter(it => it.en !== 'Scuffle'); if(kind === 'games') return list.filter(it => it.en !== 'Online Arena'); } return list; }; }
+  if(typeof v32Items === 'function'){ const l0 = v32Items; v32Items = function(){ const list = l0.apply(this, arguments); if(typeof isKidsMode === 'function' && isKidsMode()) return list.filter(it => it[3] !== 'owner' && it[1] !== 'Online' && it[1] !== 'Xếp hạng' && it.en !== 'Online' && it.en !== 'Leaderboard'); return list; }; }
+  if(typeof v32SubItems === 'function'){ const ls0 = v32SubItems; v32SubItems = function(kind){ const list = ls0.apply(this, arguments); if(typeof isKidsMode === 'function' && isKidsMode()){ if(kind === 'events') return list.filter(it => !/đánh lộn|Scuffle/i.test(it[1] || it.en || '')); if(kind === 'games') return list.filter(it => !/online/i.test(it[1] || it.en || '')); } return list; }; }
   if(typeof levelUp === 'function'){ const l0 = levelUp; levelUp = function(){ const r = l0.apply(this, arguments); v78fVibrate('unlock'); return r; }; }
   // chữ nổi “+10 EXP / +$5” bay lên ngay trên đầu nhân vật thay vì giữa màn hình
   if(typeof floatText === 'function'){ const f0 = floatText; floatText = function(t, col){ if(!v78fRM() && v78fFloat(t, col)){ v78fVibrate('collect'); return; } return f0.apply(this, arguments); }; }
@@ -388,8 +443,18 @@ function v78fInit(){
   if(V78F.on) return; V78F.on = true;
   const st = document.createElement('style'); st.id = 'v78fCss'; st.textContent = V78F_CSS; document.head.appendChild(st);
   v78fRmPatch(); v78fHooks(); setInterval(v78fMuTick, 500);
+  try { if(typeof kidsApply === 'function') kidsApply(); } catch(e){}
   let skip = false; try { skip = /[?&]notitle\b/.test(location.search) || (typeof PROF !== 'undefined' && PROF && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible); } catch(e){}
   if(!skip) v78fTitleShow();
   window.v78fTransition = v78fTransition; window.v78fMusic = v78fMusic; window.v78fSfx = v78fSfx; window.v78fShake = v78fShake; window.v78fVibrate = v78fVibrate; window.v78fFloat = v78fFloat;
-  if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v78f = V78F;
+  if(location.hostname === 'localhost' || location.hostname === '127.0.0.1'){
+    window.__v78f = V78F;
+    window.__kids = {
+      isOn: () => typeof isKidsMode === 'function' && isKidsMode(),
+      get: () => typeof KIDS_MODE !== 'undefined' ? KIDS_MODE : null,
+      setOn: (on, pin) => typeof kidsSetOn === 'function' ? kidsSetOn(on, pin) : false,
+      triggerBreak: () => typeof kidsShowBreak === 'function' && kidsShowBreak(),
+      apply: () => typeof kidsApply === 'function' && kidsApply()
+    };
+  }
 }
