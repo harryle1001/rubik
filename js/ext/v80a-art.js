@@ -74,7 +74,7 @@ function v80aPrep(g, x0, y0, w, h, lod){
   const cv = g.canvas, px0 = Math.max(0, Math.floor(a*x0 + M.e)), py0 = Math.max(0, Math.floor(a*y0 + M.f));
   const px1 = Math.min(cv.width, Math.ceil(a*(x0 + w) + M.e)), py1 = Math.min(cv.height, Math.ceil(a*(y0 + h) + M.f)), W = px1 - px0, H = py1 - py0;
   if(W < 2 || H < 2) return null;
-  const fast = (typeof V32 === 'object' && V32.phone && typeof V70F === 'object' && V70F.auto && typeof V25 === 'object' && V25.low) ? 1 : 0;
+  const fast = (typeof V32 === 'object' && V32.phone && typeof V70F === 'object' && V70F.auto && (V70F.q === 0 || (typeof V25 === 'object' && V25.low))) ? 1 : 0;
   const S = {g, M:[M.a, M.b, M.c, M.d, M.e, M.f], a, inv:1/a, px0, py0, W, H, y:0, x0, y0, w, h, lod, fast, mode:new Int32Array(7), ramps:[], texs:[], bases:[], ns:[], dz0:new Int32Array(7), dz1:new Float32Array(7),
     texOn:!fast && a >= .4, dong:season === 'dong', se:season, WZ:v80aWaterZones(x0, y0, w, h), pr:null, colW:new Int32Array(W), colC:new Int32Array(W)};
   const ref = v80aRefs();

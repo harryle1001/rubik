@@ -556,7 +556,7 @@ function v75uFabPos(){
     const col = document.getElementById('v41Col'), ic = document.getElementById('v70sIc');
     if(col && col.getClientRects().length){ const cr = col.getBoundingClientRect(); others.push({k:'_col', x:cr.left, y:cr.top, w:cr.width, h:cr.height}); }
     let bx = sr.right - x - W, by = y + 8;
-    if(document.body.classList.contains('v32phone') && ic && ic.getClientRects().length && col && col.getClientRects().length){
+    if(document.body.classList.contains('v32phone') && ic && ic.getClientRects().length){
       const ir = ic.getBoundingClientRect();
       bx = ir.left - W - 8; by = ir.top;
     }
