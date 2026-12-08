@@ -37,6 +37,16 @@ function v46HlodSig(){
 function v46BakeHlodSprites(g, z){
   const id = z.id, sp = [];
   const d65 = typeof V65D === 'object' && V65D.on && V65D.zs && V65D.zs[id];
+  const pushV83 = () => {
+    if(typeof V83F === 'object' && V83F.on && V83F.zo){
+      for(const t of V83F.zo){
+        if(t.khu !== id || t.nen) continue;
+        const isBld = typeof V83F_BLD !== 'undefined' && V83F_BLD.test(t.k);
+        if(!isBld && t.w < 32 && t.h < 32) continue;
+        sp.push({y:t.y, f:() => v83fDraw(g, t, 2)});
+      }
+    }
+  };
   if(d65){
     for(const b of (V65D.B[id] || [])){
       if(b.live) continue;
@@ -45,6 +55,9 @@ function v46BakeHlodSprites(g, z){
     if(id === 'pstreet' && typeof PLOTS !== 'undefined' && typeof STREET !== 'undefined' && typeof v65dPlotSpr === 'function'){
       PLOTS.forEach((P, i) => { const s = STREET[i]; if(s) sp.push({y:P.y + P.h - 6, f:() => g.drawImage(v65dPlotSpr(i, s), P.x, P.y + P.h - 6 - 196, 195, 208)}); });
     }
+    pushV83();
+    sp.sort((a, b) => a.y - b.y);
+    for(const s of sp){ try { s.f(); } catch(err){} }
   } else {
     const zp0 = typeof V64S === 'object' ? V64S.zp : false, c0 = typeof V65C === 'object' ? V65C.cur : null;
     const bOn = typeof v65bOn === 'function' && v65bOn() && typeof V65B === 'object' && V65B.ID && V65B.ID[id];
@@ -63,14 +76,7 @@ function v46BakeHlodSprites(g, z){
           sp.push({y:p.y, f:() => v65cDrawProp(g, p)});
         }
       }
-      if(typeof V83F === 'object' && V83F.on && V83F.zo){
-        for(const t of V83F.zo){
-          if(t.khu !== id || t.nen) continue;
-          const isBld = typeof V83F_BLD !== 'undefined' && V83F_BLD.test(t.k);
-          if(!isBld && t.w < 32 && t.h < 32) continue;
-          sp.push({y:t.y, f:() => v83fDraw(g, t, 2)});
-        }
-      }
+      pushV83();
       if(id === 'rubikpark' && typeof v45Statue === 'function' && typeof R === 'object' && R.rubikpark && !(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.rubikpark)){
         sp.push({y:v45ParkGeo(R.rubikpark).base, f:() => v45Statue(R.rubikpark)});
       }
@@ -87,43 +93,47 @@ function v46BuildHlod(z, srcCv){
   const e = z.e, w = Math.ceil(e.x1 - e.x0), h = Math.ceil(e.y1 - e.y0);
   const hw = Math.max(1, Math.ceil(w*.5)), hh = Math.max(1, Math.ceil(h*.5)), sig = v46HlodSig();
   let entry = V46_HLOD[z.id];
-  if(!entry){ entry = V46_HLOD[z.id] = {cv:document.createElement('canvas'), w, h, sig:'', t:0, seenT:realT}; }
+  if(!entry){ entry = V46_HLOD[z.id] = {cv:document.createElement('canvas'), w, h, sig:'', zcT:-1, t:0, seenT:realT}; }
   const cv = entry.cv;
   if(cv.width !== hw || cv.height !== hh){ cv.width = hw; cv.height = hh; }
   const g = cv.getContext('2d'), prev = ctx, vb = VB;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, hw, hh);
   g.imageSmoothingEnabled = true; g.drawImage(srcCv, 0, 0, hw, hh);
-  g.save(); g.setTransform(.5, 0, 0, .5, -e.x0*.5, -e.y0*.5); g.imageSmoothingEnabled = false;
+  g.save(); g.setTransform(.5, 0, 0, .5, -e.x0*.5, -e.y0*.5); g.imageSmoothingEnabled = true;
   g.beginPath(); g.rect(e.x0, e.y0, w, h);
   z.holes.forEach(o => { const x0 = Math.max(o.x, e.x0), y0 = Math.max(o.y, e.y0), x1 = Math.min(o.x + o.w, e.x1), y1 = Math.min(o.y + o.h, e.y1); if(x1 > x0 && y1 > y0) g.rect(x0, y0, x1 - x0, y1 - y0); });
   g.clip('evenodd');
   ctx = g; VB = {x0:e.x0, y0:e.y0, x1:e.x1, y1:e.y1};
   try { v46BakeHlodSprites(g, z); } catch(err){}
   ctx = prev; VB = vb; g.restore();
-  entry.w = w; entry.h = h; entry.sig = sig; entry.t = realT; entry.seenT = realT;
+  const zc = V46ZC[z.id];
+  entry.w = w; entry.h = h; entry.sig = sig; entry.zcT = zc ? zc.t : 0; entry.t = realT; entry.seenT = realT;
+  if(zc) zc.hlod = cv;
   const keys = Object.keys(V46_HLOD);
-  if(keys.length > 36){
-    keys.sort((a, b) => (V46_HLOD[a].seenT || 0) - (V46_HLOD[b].seenT || 0));
-    for(let i = 0; i < keys.length - 36; i++){ const k = keys[i], old = V46_HLOD[k]; if(old && old.cv) old.cv.width = old.cv.height = 1; delete V46_HLOD[k]; }
+  if(keys.length > 64){
+    const ev = keys.filter(k => (V46_HLOD[k].seenT || 0) < realT).sort((a, b) => (V46_HLOD[a].seenT || 0) - (V46_HLOD[b].seenT || 0));
+    const drop = Math.min(ev.length, keys.length - 64);
+    for(let i = 0; i < drop; i++){ const k = ev[i], old = V46_HLOD[k]; if(old && old.cv) old.cv.width = old.cv.height = 1; if(V46ZC[k]) V46ZC[k].hlod = null; delete V46_HLOD[k]; }
   }
   return entry;
 }
 function v46GetHlod(z){
-  const h = V46_HLOD[z.id];
-  if(h && h.sig === v46HlodSig()) return h;
+  const h = V46_HLOD[z.id], zc = V46ZC[z.id];
+  if(h && zc && h.zcT === zc.t && h.sig === v46HlodSig()) return h;
   return null;
 }
 function v46ZoneCache(z, force){
   let c = V46ZC[z.id]; const e = z.e, w = Math.ceil(e.x1 - e.x0), h = Math.ceil(e.y1 - e.y0);
   if(c && !force){
-    if(!z.flip && !v46GetHlod(z)) c.hlod = (v46BuildHlod(z, c.cv) || {}).cv || null;
+    if(v46IsMidLod() && !z.flip && !v46GetHlod(z)) c.hlod = (v46BuildHlod(z, c.cv) || {}).cv || null;
     return c;
   }
   if(!c){ c = V46ZC[z.id] = {cv:document.createElement('canvas'), t:0}; c.cv.width = w; c.cv.height = h; }
   const g = c.cv.getContext('2d'), prev = ctx, vb = VB; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false;
   g.translate(-e.x0, -e.y0); g.beginPath(); g.rect(e.x0, e.y0, w, h); z.holes.forEach(o => { const x0 = Math.max(o.x, e.x0), y0 = Math.max(o.y, e.y0), x1 = Math.min(o.x + o.w, e.x1), y1 = Math.min(o.y + o.h, e.y1); if(x1 > x0 && y1 > y0) g.rect(x0, y0, x1 - x0, y1 - y0); }); g.clip('evenodd');
   ctx = g; VB = {x0:e.x0, y0:e.y0, x1:e.x1, y1:e.y1}; try { v46ZoneStatic(z); } catch(e){} ctx = prev; VB = vb; c.t = realT;
-  if(!z.flip) c.hlod = (v46BuildHlod(z, c.cv) || {}).cv || null;
+  if(V46_HLOD[z.id]) V46_HLOD[z.id].sig = '';
+  if(v46IsMidLod() && !z.flip) c.hlod = (v46BuildHlod(z, c.cv) || {}).cv || null;
   return c;
 }
 // draw the content of one zone in OLD coordinates (caller has set the transform and VB)
@@ -153,7 +163,7 @@ function v46ZoneContent(z, dt, withLife){
   if(id === 'attend' && season === 'dong') sp.push({y:452, f:drawXmasTree});
   if(inVB(truck.x, truck.y)) sp.push({y:truck.y + 6, f:drawTruck});
   if(inVB(ball.x, ball.y)) sp.push({y:ball.y, f:drawBall});
-  if(midLod){}
+  if(hlodHit){}
   else if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
   sp.sort((p, q) => p.y - q.y); sp.forEach(s => { try { s.f(); } catch(e){} });
 }
@@ -173,15 +183,16 @@ function v46ZonePass(z, VBn, dt){
 function v46Up(z, y, f){ ctx.save(); ctx.translate(z.d[0], z.d[1] - 2*y); try { f(); } catch(e){} ctx.restore(); }
 function v46ShipX(s){ const h = V46L.harbor.src; return h[0] + 120 + ((s.x - 90)/(W - 180))*(h[2] - 240); }
 function v46HarborPass(z, dt){
-  const se = S(), w = WEATHERS[weather], amp = 4 + w.wind*7, h = V46L.harbor.src;
+  const se = S(), w = WEATHERS[weather], amp = 4 + w.wind*7, h = V46L.harbor.src, midLod = v46IsMidLod();
   ctx.save(); ctx.translate(z.d[0], z.d[1]); ctx.scale(1, -1);
-  try { drawSeaLife(); } catch(e){} try { drawOceanExt(); } catch(e){}
-  ctx.fillStyle = 'rgba(255,255,255,.75)'; for(let x = Math.max(h[0], Math.floor(VB.x0/8)*8); x < Math.min(h[0] + h[2], VB.x1); x += 8){ const y = 872 + Math.sin(x*.025 + realT*1.6)*amp*.6 + Math.sin(x*.07 - realT)*2; ctx.fillRect(x, y - 2, 8, 3); }
-  ctx.fillStyle = 'rgba(255,255,255,.2)'; for(let r = 0; r < 18; r++){ const yy = 920 + r*44; if(yy < VB.y0 || yy > VB.y1) continue; for(let x = (r*40 + realT*20*(1 + w.wind)) % 80 - 80 + Math.floor(Math.max(h[0], VB.x0)/80)*80; x < Math.min(h[0] + h[2], VB.x1); x += 80) ctx.fillRect(x, yy + Math.sin(x*.05 + realT*2 + r)*amp*.5, 30, 3); }
-  rect('#7a4b2a', 1298, 820, 44, 156); for(let y = 822; y < 976; y += 10) rect('#5a3418', 1298, y, 44, 2);
+  if(!midLod){ try { drawSeaLife(); } catch(e){} } try { drawOceanExt(); } catch(e){}
+  const fStep = midLod ? 24 : 8;
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; for(let x = Math.max(h[0], Math.floor(VB.x0/fStep)*fStep); x < Math.min(h[0] + h[2], VB.x1); x += fStep){ const y = 872 + Math.sin(x*.025 + realT*1.6)*amp*.6 + Math.sin(x*.07 - realT)*2; ctx.fillRect(x, y - 2, fStep, 3); }
+  ctx.fillStyle = 'rgba(255,255,255,.2)'; for(let r = 0; r < 18; r += (midLod ? 2 : 1)){ const yy = 920 + r*44; if(yy < VB.y0 || yy > VB.y1) continue; for(let x = (r*40 + realT*20*(1 + w.wind)) % 80 - 80 + Math.floor(Math.max(h[0], VB.x0)/80)*80; x < Math.min(h[0] + h[2], VB.x1); x += 80) ctx.fillRect(x, yy + Math.sin(x*.05 + realT*2 + r)*amp*.5, 30, 3); }
+  rect('#7a4b2a', 1298, 820, 44, 156); if(!midLod) for(let y = 822; y < 976; y += 10) rect('#5a3418', 1298, y, 44, 2);
   rect('#4a2c16', 1296, 830, 4, 150); rect('#4a2c16', 1340, 830, 4, 150);
   ctx.restore();
-  v46Up(z, 830, () => { ctx.font = "700 15px 'Be Vietnam Pro', sans-serif"; ctx.fillStyle = '#fff'; ctx.fillText('Bến tàu ngầm', 1350, 830); });
+  if(!midLod) v46Up(z, 830, () => { ctx.font = "700 15px 'Be Vietnam Pro', sans-serif"; ctx.fillStyle = '#fff'; ctx.fillText('Bến tàu ngầm', 1350, 830); });
   v46Up(z, 806, () => { rect('#e8e2d0', 772, 806, 4, 26); rect('#e8e2d0', 792, 806, 4, 26); rect('#ef4b4b', 768, 800, 32, 8); rect('#ffd23f', 770, 790, 28, 10); });
   v46Up(z, 800, () => drawFlagPlaza());
   const sp = [];
@@ -189,8 +200,10 @@ function v46HarborPass(z, dt){
   sp.push({y:sub.y, f:drawSub}); sp.push({y:LIGHTHOUSE[1], f:drawLighthouse});
   agents.forEach(a => { if(a.visible && !a.inSub && a._z === 'harbor' && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
   npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); });
-  const ext = []; try { extSprites(ext); } catch(e){}
-  ext.forEach(s => { if(s.y < 1e8 && s.y > VB.y0 - 100 && s.y < VB.y1 + 100) sp.push(s); });
+  if(!midLod){
+    const ext = []; try { extSprites(ext); } catch(e){}
+    ext.forEach(s => { if(s.y < 1e8 && s.y > VB.y0 - 100 && s.y < VB.y1 + 100) sp.push(s); });
+  }
   sp.sort((p, q) => q.y - p.y); sp.forEach(s => v46Up(z, s.y, s.f));
 }
 // agents walking on the island roads (raw new coordinates): drawn at a safe old "road" spot, then moved
@@ -212,7 +225,7 @@ function v46Lighting(VBn){
   // v78p: màu mùa + màu thời tiết gộp thành 1 lớp phủ (cùng kết quả) → bớt 1 lượt tô cả màn hình khi nắng gắt / tuyết / sương mù
   ctx.fillStyle = v78pTint(S().tint, weather === 'nangnong' ? 'rgba(255,140,40,.12)' : weather === 'tuyet' || weather === 'baotuyet' ? 'rgba(255,255,255,.18)' : weather === 'suongmu' ? 'rgba(225,230,238,.5)' : null);
   ctx.fillRect(x0, y0, w, h);
-  if(d > 0 && !v25Dark(d)){ ctx.fillStyle = `rgba(12,18,48,${d})`; ctx.fillRect(x0, y0, w, h); }
+  if(d > 0 && (v46IsMidLod() || !v25Dark(d))){ ctx.fillStyle = `rgba(12,18,48,${d})`; ctx.fillRect(x0, y0, w, h); }
   const z = V46.ZI.harbor, beamA = Math.max(.07, d*.9, weather === 'suongmu' ? .5 : 0, isStorm() ? .35 : 0);
   if(v26Beam(beamA)){ const lx = LIGHTHOUSE[0] + z.d[0], ly = z.d[1] - LIGHTHOUSE[1] - 206; ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const la = v47wLhAng(); [la, la + Math.PI].forEach((ang, k) => { if(k === 1 && pirate) return; const L = 2600, sp = .2, g = ctx.createRadialGradient(lx, ly, 10, lx, ly, L);
@@ -241,6 +254,23 @@ function v46View(){ return {x0:cam.x - cw/cam.z/2 - 140, x1:cam.x + cw/cam.z/2 +
 function v46LodInstallHooks(){
   if(V46._lodHooked) return; V46._lodHooked = 1;
   V46.hlod = V46_HLOD;
+  if(typeof drawPerson === 'function'){
+    const dpFinal = drawPerson;
+    drawPerson = function(a){
+      if(typeof v46LodMid === 'function' && v46LodMid()){
+        if(!a || a.inSub || !a.visible || (a === PLAYER && typeof V51P === 'object' && V51P.on) || (a === PLAYER && typeof V53C === 'object' && V53C.mode)) return;
+        drawPersonLod(a); return;
+      }
+      return dpFinal.apply(this, arguments);
+    };
+  }
+  if(typeof drawNpc === 'function'){
+    const dnFinal = drawNpc;
+    drawNpc = function(n){
+      if(typeof v46LodMid === 'function' && v46LodMid()){ if(n) drawPersonLod(n); return; }
+      return dnFinal.apply(this, arguments);
+    };
+  }
   if(typeof v53vDrawPerson === 'function'){
     const vp0 = v53vDrawPerson;
     v53vDrawPerson = function(a, dp0){
@@ -296,22 +326,50 @@ function v46LodInstallHooks(){
     const fx0 = v48cFx;
     v48cFx = function(dt){ if(v46IsMidLod()) return; return fx0.apply(this, arguments); };
   }
+  function v46PedLod(g, x, y, p){
+    const rx = Math.round(x), ry = Math.round(y);
+    g.fillStyle = '#33507a'; g.fillRect(rx - 4, ry - 11, 8, 11);
+    g.fillStyle = (p && p.c) || '#ef4b4b'; g.fillRect(rx - 6, ry - 22, 12, 12);
+    g.fillStyle = (p && p.skin) || '#f1c9a5'; g.fillRect(rx - 4, ry - 31, 8, 9);
+  }
   if(typeof v52wPerson === 'function'){
     const wp0 = v52wPerson;
     v52wPerson = function(g, x, y, p, t, mv){
-      if(v46IsMidLod() && (typeof mainCtx === 'undefined' || g === mainCtx)){
-        const rx = Math.round(x), ry = Math.round(y);
-        g.fillStyle = '#33507a'; g.fillRect(rx - 4, ry - 11, 8, 11);
-        g.fillStyle = (p && p.c) || '#ef4b4b'; g.fillRect(rx - 6, ry - 22, 12, 12);
-        g.fillStyle = (p && p.skin) || '#f1c9a5'; g.fillRect(rx - 4, ry - 31, 8, 9);
-        return;
-      }
+      if(v46IsMidLod() && (typeof mainCtx === 'undefined' || g === mainCtx)){ v46PedLod(g, x, y, p); return; }
       return wp0.apply(this, arguments);
     };
   }
   if(typeof v70fGlints === 'function'){
     const gl0 = v70fGlints;
     v70fGlints = function(VBn){ if(v46IsMidLod()) return; return gl0.apply(this, arguments); };
+  }
+  if(typeof v70fLandmarks === 'function'){
+    const lm0 = v70fLandmarks;
+    v70fLandmarks = function(VBn, d){ if(v46IsMidLod()) return; return lm0.apply(this, arguments); };
+  }
+  if(typeof v70fNear === 'function'){
+    const fn0 = v70fNear;
+    v70fNear = function(dt){ if(v46IsMidLod()) return; return fn0.apply(this, arguments); };
+  }
+  if(typeof v81lNight === 'function'){
+    const ln0 = v81lNight;
+    v81lNight = function(V){ if(v46IsMidLod()) return 0; return ln0.apply(this, arguments); };
+  }
+  if(typeof v81lDrawP === 'function'){
+    const lp0 = v81lDrawP;
+    v81lDrawP = function(V){ if(v46IsMidLod()) return 0; return lp0.apply(this, arguments); };
+  }
+  if(typeof v83fNightPass === 'function'){
+    const np0 = v83fNightPass;
+    v83fNightPass = function(VBn){ if(v46IsMidLod()) return; return np0.apply(this, arguments); };
+  }
+  if(typeof v53cGlowNight === 'function'){
+    const gn0 = v53cGlowNight;
+    v53cGlowNight = function(VBn){ if(v46IsMidLod()) return; return gn0.apply(this, arguments); };
+  }
+  if(typeof v48cFlag === 'function'){
+    const fl0 = v48cFlag;
+    v48cFlag = function(x, y, s, i){ if(v46IsMidLod() && (typeof mainCtx === 'undefined' || ctx === mainCtx)) return; return fl0.apply(this, arguments); };
   }
   if(typeof v83nPaintAnim === 'function'){
     const na0 = v83nPaintAnim;
@@ -332,14 +390,38 @@ function v46LodInstallHooks(){
   if(typeof v47wPed === 'function'){
     const wp2 = v47wPed;
     v47wPed = function(g, x, y, p, t){
-      if(v46IsMidLod() && (typeof mainCtx === 'undefined' || g === mainCtx)){
-        const rx = Math.round(x), ry = Math.round(y);
-        g.fillStyle = '#33507a'; g.fillRect(rx - 4, ry - 11, 8, 11);
-        g.fillStyle = (p && p.c) || '#ef4b4b'; g.fillRect(rx - 6, ry - 22, 12, 12);
-        g.fillStyle = (p && p.skin) || '#f1c9a5'; g.fillRect(rx - 4, ry - 31, 8, 9);
-        return;
-      }
+      if(v46IsMidLod() && (typeof mainCtx === 'undefined' || g === mainCtx)){ v46PedLod(g, x, y, p); return; }
       return wp2.apply(this, arguments);
+    };
+  }
+  if(typeof v78rGround === 'function'){
+    const rg0 = v78rGround;
+    v78rGround = function(VBn){
+      if(!v46IsMidLod() || typeof v78rGeo !== 'function' || typeof v78rVis !== 'function') return rg0.apply(this, arguments);
+      const G = v78rGeo();
+      if(v78rVis(VBn, G.bA[0], (G.bA[1] + G.bB[1])/2, 360)){
+        [G.bA, G.bB].forEach(q => {
+          ctx.fillStyle = '#6d4c2f'; ctx.fillRect(q[0] - 3, q[1] - 66, 6, 66);
+          ctx.fillStyle = '#ffd23f'; ctx.fillRect(q[0] - 9, q[1] - 66, 18, 14);
+        });
+      }
+      const F = G.fence;
+      if(v78rVis(VBn, F.c[0], F.c[1], 160)){
+        ctx.fillStyle = '#8d6e4f'; ctx.fillRect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0);
+        ctx.fillStyle = '#7cb342'; ctx.fillRect(F.x0 + 6, F.y0 + 6, F.x1 - F.x0 - 12, F.y1 - F.y0 - 12);
+        ctx.strokeStyle = '#fff8e1'; ctx.lineWidth = 3; ctx.strokeRect(F.x0, F.y0 - 6, F.x1 - F.x0, F.y1 - F.y0 + 6);
+      }
+      const Rr = G.red;
+      if(v78rVis(VBn, Rr.c[0], Rr.c[1], 170)){
+        ctx.fillStyle = '#e6cf98'; ctx.fillRect(Rr.x0, Rr.y0, Rr.x1 - Rr.x0, Rr.y1 - Rr.y0);
+        ctx.strokeStyle = '#2e6b30'; ctx.lineWidth = 14; ctx.strokeRect(Rr.x0 - 7, Rr.y0 - 7, Rr.x1 - Rr.x0 + 14, Rr.y1 - Rr.y0 + 14);
+        ctx.fillStyle = '#e53935'; ctx.fillRect(G.door - 20, Rr.y1 - 34, 40, 34);
+      }
+      const L = G.lag, LR = typeof V78R_SEC === 'object' ? V78R_SEC.lagoon : {r:120, ri:36};
+      if(v78rVis(VBn, L[0], L[1], LR.r + 30)){
+        ctx.fillStyle = '#4fb3e8'; ctx.beginPath(); ctx.ellipse(L[0], L[1], LR.r, LR.r*.62, 0, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#f2dc9b'; ctx.beginPath(); ctx.ellipse(L[0], L[1], LR.ri, LR.ri*.62, 0, 0, Math.PI*2); ctx.fill();
+      }
     };
   }
 }
@@ -362,6 +444,7 @@ function v46DrawLocksMid(VBn){
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 }
 function v46Render(dt){
+  V46.mainCtx = ctx;
   v46LodInstallHooks();
   const sh = (shake > 0 && !RM.matches) ? shake*7 : 0, ox = rnd(-sh, sh), oy = rnd(-sh, sh);
   ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), Math.round(DPR*(ch/2 - cam.y*cam.z + oy)));
@@ -369,18 +452,18 @@ function v46Render(dt){
   const VBn = v46View(); VB = VBn; V46.VBn = VBn;
   v46DrawGround(VBn); v46Shore(VBn);
   const far = cam.z < .2, midLod = v46IsMidLod(); V46.seen = [];
-  if(!far) V46.Z.filter(z => z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1).sort((a, b) => a.n.y0 - b.n.y0).forEach(z => v46ZonePass(z, VBn, dt));
-  VB = VBn; try { v46ZoneCaches(); } catch(e){}
-  let hlBudget = midLod ? 4 : 1;
+  let hlBudget = midLod ? 2 : 1;
   V46.Z.forEach(z => {
     if(far || z.flip || z.n.x1 <= VBn.x0 || z.n.x0 >= VBn.x1 || z.n.y1 <= VBn.y0 || z.n.y0 >= VBn.y1) return;
     if(midLod){
-      if(!v46GetHlod(z) && hlBudget > 0){ hlBudget--; if(V46ZC[z.id]) v46BuildHlod(z, V46ZC[z.id].cv); else v46ZoneCache(z); }
+      if(!v46GetHlod(z) && hlBudget > 0){ if(V46ZC[z.id]){ hlBudget -= 1; v46BuildHlod(z, V46ZC[z.id].cv); } else { hlBudget -= 2; v46ZoneCache(z); } }
     } else if(!V46ZC[z.id] && !V46.zcBuilt){
       V46.zcBuilt = 1; v46ZoneCache(z);
     }
   });
   V46.zcBuilt = 0;
+  if(!far) V46.Z.filter(z => z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1).sort((a, b) => a.n.y0 - b.n.y0).forEach(z => v46ZonePass(z, VBn, dt));
+  VB = VBn; try { v46ZoneCaches(); } catch(e){}
   if(midLod) try { v46DrawLocksMid(VBn); } catch(e){}
   const raw = agents.filter(a => a.visible && !a.inSub && v46Raw(a.x)).map(a => [v46Pos(a), a]).filter(([p]) => p[0] > VBn.x0 && p[0] < VBn.x1 && p[1] > VBn.y0 && p[1] < VBn.y1);
   raw.sort((p, q) => p[0][1] - q[0][1]).forEach(([, a]) => v46DrawRaw(a));

@@ -575,18 +575,18 @@ function drawBody(a, swim){
   }
 }
 function v46LodMid(){
-  return typeof V46 === 'object' && V46.on && !V46.sky && typeof cam === 'object' && cam.z >= .2 && cam.z < .55 && (typeof mainCtx === 'undefined' || ctx === mainCtx);
+  return typeof V46 === 'object' && V46.on && !V46.sky && typeof cam === 'object' && cam.z >= .2 && cam.z < .55 && (typeof mainCtx !== 'undefined' ? ctx === mainCtx : (!V46.mainCtx || ctx === V46.mainCtx));
 }
 function drawPersonLod(a){
   const x = Math.round(a.x), y = Math.round(a.y);
   if(a.boat && !a.flying){
     ctx.fillStyle = '#8a5a35'; ctx.fillRect(x - 10, y - 6, 20, 6);
-    ctx.fillStyle = a.shirt || '#ef4b4b'; ctx.fillRect(x - 5, y - 17, 10, 11);
+    ctx.fillStyle = a.shirt || a.c || '#ef4b4b'; ctx.fillRect(x - 5, y - 17, 10, 11);
     ctx.fillStyle = a.skin || '#f1c9a5'; ctx.fillRect(x - 4, y - 25, 8, 8);
     return;
   }
   ctx.fillStyle = a.pants || '#33507a'; ctx.fillRect(x - 4, y - 11, 8, 11);
-  ctx.fillStyle = a.shirt || '#ef4b4b'; ctx.fillRect(x - 6, y - 22, 12, 12);
+  ctx.fillStyle = a.shirt || a.c || '#ef4b4b'; ctx.fillRect(x - 6, y - 22, 12, 12);
   ctx.fillStyle = a.skin || '#f1c9a5'; ctx.fillRect(x - 4, y - 31, 8, 9);
 }
 function drawPerson(a){
@@ -750,13 +750,14 @@ function drawBolts(){
 function drawLabels(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-  const small = cam.z < .5;
+  const small = cam.z < .55;
   const pill = (sx, sy, text, bg, fg) => { ctx.font = (small ? '14px' : '16px') + ' VT323, monospace'; const w = ctx.measureText(text).width + 10; ctx.fillStyle = bg; ctx.fillRect(sx - w/2, sy - 8, w, 16); ctx.fillStyle = fg; ctx.fillText(text, sx, sy); };
   for(const a of agents){
     if(!a.visible || a.inSub) continue;
+    if(small && a !== selected && a !== PLAYER) continue;
     const [sx, sy] = toScreen(a.x, a.y - (a.y > 880 ? 44 : 50) - (typeof v72Lift === 'function' ? v72Lift(a) : 0) - (a.flying ? a.lift : 0));
     if(sx < -60 || sx > cw+60 || sy < -40 || sy > ch+40) continue;
-    if(v35Name(a) && (!small || a === selected || !a.student)) pill(sx, sy, a.name + (a.saoDo && !small ? ' ★' : ''), a === PLAYER ? 'rgba(20,90,60,.9)' : a.student ? 'rgba(15,21,48,.85)' : 'rgba(60,20,70,.88)', '#fff');
+    if(v35Name(a)) pill(sx, sy, a.name + (a.saoDo && !small ? ' ★' : ''), a === PLAYER ? 'rgba(20,90,60,.9)' : a.student ? 'rgba(15,21,48,.85)' : 'rgba(60,20,70,.88)', '#fff');
     if(a.bubble && realT < a.bubbleT){
       ctx.font = '16px VT323, monospace';
       const w = Math.min(230, ctx.measureText(a.bubble).width + 14), by = sy - 24;
