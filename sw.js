@@ -6,10 +6,10 @@
 //  • ảnh trong assets/: bảng băm nội dung dist/assets.<hash>.json (build.js tạo) → ảnh không đổi thì không bao giờ hỏi lại máy chủ,
 //    ảnh đổi nội dung thì khoá cache đổi theo → tải bản mới. Ảnh lạ (không có trong bảng): dùng cache, hỏi lại ở nền.
 //  • cài bản mới: nạp sẵn bản gói + trang + css; ảnh đã có trong cache HTTP thì chép sang (không tải lại).
-const VER = 'v61l-9b21fe4760';
-const PRE = ["dist/game.bea9f453af.js","dist/lazy.cc9ac356e8.json","dist/cat.3e417e9e52.json"];                 // bản gói hiện tại + dữ liệu nhỏ: nạp sẵn khi cài
+const VER = 'v61l-e76a05fa19';
+const PRE = ["dist/game.e772d7383f.js","dist/lazy.cc9ac356e8.json","dist/cat.3e417e9e52.json"];                 // bản gói hiện tại + dữ liệu nhỏ: nạp sẵn khi cài
 const MAN = 'dist/assets.6d6ba56942.json';               // bảng băm ảnh/css (rỗng nếu thư mục không có assets/)
-const DIST = ["dist/game.bea9f453af.js","dist/piano.666dfec6ba.json","dist/cat.3e417e9e52.json","dist/books.ac53496e42.json","dist/lazy.cc9ac356e8.json"];               // mọi file dist/ của phiên bản này (bản gói + dữ liệu tải lười)
+const DIST = ["dist/game.e772d7383f.js","dist/piano.666dfec6ba.json","dist/cat.3e417e9e52.json","dist/books.ac53496e42.json","dist/lazy.cc9ac356e8.json"];               // mọi file dist/ của phiên bản này (bản gói + dữ liệu tải lười)
 const IMM = 'v74l-imm', RT = 'v74l-rt', META = 'v74l-meta';
 const IMMUTABLE = [/\/dist\/[\w-]+\.[0-9a-f]{8,}\.(js|json)$/, /\/js\/vendor\//, /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\//, /^https:\/\/fonts\.gstatic\.com\//];
 const SWR = [/^https:\/\/fonts\.googleapis\.com\/css2?\?/];
@@ -63,7 +63,7 @@ self.addEventListener('fetch', e => {
   if(SWR.some(r => r.test(u))){ e.respondWith(caches.open(RT).then(c => swr(q, q, c))); return; }
   const p = rel(u); if(p == null || q.headers.has('range')) return;
   if(isPage(q) && !/[?&](nobundle|bundle|nosw)/.test(u)){ e.respondWith(caches.open(RT).then(c => swr(q, PAGE(), c, true))); return; }
-  if(/^(assets|css)\/.*\.(png|gif|jpe?g|webp|svg|css)$/.test(p)) e.respondWith((async () => {
+  if(/^(assets|css)\/.*\.(png|gif|jpe?g|webp|svg|css|ktx2|basis|glb|gltf|wasm)$/i.test(p)) e.respondWith((async () => {
     const c = await caches.open(RT), m = await man(), h = m[p];
     if(h){ const k = keyOf(p, h), hit = await c.match(k); if(hit) return hit;
       const r = await fetch(q.url, {cache:'no-cache'}).catch(() => null); if(r && r.ok) await put(c, k, r.clone()); return r || Response.error(); }

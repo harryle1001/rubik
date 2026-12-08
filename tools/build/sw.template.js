@@ -63,7 +63,7 @@ self.addEventListener('fetch', e => {
   if(SWR.some(r => r.test(u))){ e.respondWith(caches.open(RT).then(c => swr(q, q, c))); return; }
   const p = rel(u); if(p == null || q.headers.has('range')) return;
   if(isPage(q) && !/[?&](nobundle|bundle|nosw)/.test(u)){ e.respondWith(caches.open(RT).then(c => swr(q, PAGE(), c, true))); return; }
-  if(/^(assets|css)\/.*\.(png|gif|jpe?g|webp|svg|css)$/.test(p)) e.respondWith((async () => {
+  if(/^(assets|css)\/.*\.(png|gif|jpe?g|webp|svg|css|ktx2|basis|glb|gltf|wasm)$/i.test(p)) e.respondWith((async () => {
     const c = await caches.open(RT), m = await man(), h = m[p];
     if(h){ const k = keyOf(p, h), hit = await c.match(k); if(hit) return hit;
       const r = await fetch(q.url, {cache:'no-cache'}).catch(() => null); if(r && r.ok) await put(c, k, r.clone()); return r || Response.error(); }

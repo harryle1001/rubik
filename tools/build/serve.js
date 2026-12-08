@@ -2,7 +2,7 @@
 // Dùng: node tools/build/serve.js <thư-mục-gốc> [cổng=8761] [immutable=1 → file có hash trong dist/ được cache 1 năm]
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
 const root = path.resolve(process.argv[2] || '.'), port = +process.argv[3] || 8761, immut = process.argv[4] === '1';
-const T = {'.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css', '.json':'application/json', '.png':'image/png', '.jpg':'image/jpeg', '.svg':'image/svg+xml', '.mp3':'audio/mpeg', '.ogg':'audio/ogg', '.wav':'audio/wav', '.txt':'text/plain; charset=utf-8', '.webmanifest':'application/manifest+json'};
+const T = {'.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css', '.json':'application/json', '.png':'image/png', '.jpg':'image/jpeg', '.svg':'image/svg+xml', '.mp3':'audio/mpeg', '.ogg':'audio/ogg', '.wav':'audio/wav', '.txt':'text/plain; charset=utf-8', '.webmanifest':'application/manifest+json', '.ktx2':'image/ktx2', '.wasm':'application/wasm', '.glb':'model/gltf-binary', '.gltf':'model/gltf+json'};
 const cache = new Map();
 http.createServer((q, r) => {
   let u = decodeURIComponent(q.url.split('?')[0]); if(u.endsWith('/')) u += 'index.html';

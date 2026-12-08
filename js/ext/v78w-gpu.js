@@ -12,7 +12,7 @@ const V78W_PHI = 1.618033988749895;
 const V78W = {mode:'auto', on:false, ok:null, why:'', gl:null, cv:null, P:{}, T:{}, F:{}, B:{}, w:0, h:0, drew:false, shown:false,
   lf:-1, fr:0, fpsEma:16.7, fast:0, slow:0, autoFail:false, snow:0, rbow:0, birds:[], gpuMs:0, cpuMs:0, q:null, qWait:false,
   treeGrid:null, treeBuf:new Float32Array(320*8), lightBuf:new Float32Array(128*8), maskKey:'', prof:false, zones:{}, zoneOrder:[],
-  texCaps:null, vramEst:null, ktx2:{active:false, reason:'canvas2d-sprites-no-gltf', spriteAtlasWebGL2:false, draco:false, meshopt:false}};
+  texCaps:null, vramEst:null, atlasBench:null, ktx2:{active:false, reason:'canvas2d-sprites-no-gltf', spriteAtlasWebGL2:false, draco:false, meshopt:false, transcoderUrl:null, transcode:null}};
 
 // ---------- 6 vùng mất màu / có lại màu (cốt truyện v78s) ----------
 // Mặc định: 6 hình quạt 60° quanh tâm đảo (bắt đầu từ hướng Bắc, theo chiều kim đồng hồ), chừa trường học ở giữa.
@@ -95,7 +95,7 @@ void main(){ float m = 1. - smoothstep(.72, 1., length(vQ)); if(m <= 0.) discard
   if(off == 0.) discard;
   vec2 uv = (vS - vec2(off*uCam.z, 0.))/uRes; o = vec4(texture(uS, uv).rgb, m); }`;
 const V78W_COPY_FS = `#version 300 es
-precision highp float; uniform sampler2D uS; in vec2 vUv; out vec4 o; void main(){ o = vec4(texture(uS, vec2(vUv.x, 1. - vUv.y)).rgb, 1.); }`;
+precision highp float; uniform sampler2D uS; in vec2 vUv; out vec4 o; void main(){ vec4 t = texture(uS, vec2(vUv.x, 1. - vUv.y)); o = vec4(t.rgb, t.a); }`;
 // (2) bloom: lọc vùng sáng (1/4) + làm mờ 2 chiều
 const V78W_BRIGHT_FS = `#version 300 es
 precision highp float; uniform sampler2D uS; uniform vec2 uPx; uniform float uTh; in vec2 vUv; out vec4 o;
@@ -225,11 +225,141 @@ function v78wUploadTex(gl, tex, src, opts){
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   if(src && src.compressed && src.internalFormat && src.data){
     gl.compressedTexImage2D(gl.TEXTURE_2D, 0, src.internalFormat, src.width, src.height, 0, src.data);
-    return {w:src.width, h:src.height, bytes:src.data.byteLength, compressed:true};
+    return {w:src.width, h:src.height, bytes:src.data.byteLength, compressed:true, filter:lin ? 'LINEAR' : 'NEAREST'};
+  }
+  if(src && src.width && src.height && src.data && !src.compressed){
+    gl.texImage2D(gl.TEXTURE_2D, 0, src.internalFormat || gl.RGBA8, src.width, src.height, 0, src.format || gl.RGBA, src.type || gl.UNSIGNED_BYTE, src.data);
+    return {w:src.width, h:src.height, bytes:src.data.byteLength, compressed:false, filter:lin ? 'LINEAR' : 'NEAREST'};
   }
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
   const w = src.width || 0, h = src.height || 0;
-  return {w, h, bytes:w*h*4, compressed:false};
+  return {w, h, bytes:w*h*4, compressed:false, filter:lin ? 'LINEAR' : 'NEAREST'};
+}
+// Giải mã container KTX2 (Khronos vkFormat → WebGL2 compressed format); chỉ gọi transcoder khi supercompression != 0 VÀ spriteAtlasWebGL2 bật
+const V78W_VK_FMT = {135:'bc1', 141:'bc3', 145:'bc7', 147:'etc2', 151:'etc2', 157:'astc4x4', 37:'rgba8'};
+function v78wParseKtx2(buf, caps){
+  const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  if(u8.byteLength < 104 || u8[0] !== 0xab || u8[1] !== 0x4b || u8[2] !== 0x54 || u8[3] !== 0x58 || u8[4] !== 0x20 || u8[5] !== 0x32 || u8[6] !== 0x30) return null;
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const vk = dv.getUint32(12, true), w = dv.getUint32(20, true), h = dv.getUint32(24, true), sc = dv.getUint32(44, true);
+  const ofs = Number(dv.getBigUint64(80, true)), len = Number(dv.getBigUint64(88, true));
+  if(!w || !h || ofs + len > u8.byteLength) return null;
+  const data = u8.subarray(ofs, ofs + len), fk = V78W_VK_FMT[vk] || '';
+  if(sc !== 0) return {basisSupercomp:sc, vkFormat:vk, width:w, height:h, data};
+  if(fk === 'rgba8') return {compressed:false, width:w, height:h, data};
+  const fmts = (caps || V78W.texCaps || {}).fmts || {}, glFmt = fmts[fk];
+  return glFmt ? {compressed:true, fmt:fk, internalFormat:glFmt, width:w, height:h, data} : {compressed:false, unsupportedFmt:fk, vkFormat:vk, width:w, height:h, data};
+}
+function v78wActivateKtx2(opts){
+  const o = opts || {};
+  if(!o.spriteAtlasWebGL2){ V78W.ktx2.active = false; V78W.ktx2.spriteAtlasWebGL2 = false; V78W.ktx2.reason = 'canvas2d-sprites-no-gltf'; return Promise.resolve(V78W.ktx2); }
+  V78W.ktx2.spriteAtlasWebGL2 = true;
+  if(typeof V78W.ktx2.transcode === 'function'){ V78W.ktx2.active = true; V78W.ktx2.reason = 'transcoder-ready'; return Promise.resolve(V78W.ktx2); }
+  const url = o.transcoderUrl || V78W.ktx2.transcoderUrl;
+  if(!url){ V78W.ktx2.active = !!(V78W.texCaps && V78W.texCaps.best !== 'rgba8'); V78W.ktx2.reason = V78W.ktx2.active ? 'native-ktx2-gpu-ready' : 'no-gpu-comp-ext'; return Promise.resolve(V78W.ktx2); }
+  V78W.ktx2.transcoderUrl = url;
+  return new Promise(res => { const s = document.createElement('script'); s.src = url;
+    s.onload = () => { V78W.ktx2.active = true; V78W.ktx2.reason = 'transcoder-loaded'; res(V78W.ktx2); };
+    s.onerror = () => { V78W.ktx2.active = false; V78W.ktx2.reason = 'transcoder-load-failed'; res(V78W.ktx2); };
+    document.head.appendChild(s); });
+}
+// Mã hoá nhanh BC3/DXT5 4×4 (alpha 8-bit nội suy + bảng màu 565) để kiểm chứng pipeline WebGL2 sprite atlas nén GPU ≥ 50% VRAM + lọc NEAREST nét
+function v78wEncodeBc3(rgba, w, h){
+  const bw = Math.max(1, (w + 3) >> 2), bh = Math.max(1, (h + 3) >> 2), out = new Uint8Array(bw*bh*16);
+  const to565 = (r, g, b) => ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3);
+  for(let by = 0; by < bh; by++) for(let bx = 0; bx < bw; bx++){
+    const bo = (by*bw + bx)*16;
+    let aMin = 255, aMax = 0, minL = 1e9, maxL = -1e9, c0r = 0, c0g = 0, c0b = 0, c1r = 0, c1g = 0, c1b = 0, nOp = 0;
+    for(let py = 0; py < 4; py++) for(let px = 0; px < 4; px++){
+      const x = Math.min(w - 1, bx*4 + px), y = Math.min(h - 1, by*4 + py), i = (y*w + x)*4;
+      const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2], a = rgba[i + 3];
+      if(a < aMin) aMin = a; if(a > aMax) aMax = a;
+      if(a > 0){ nOp++; const l = r*3 + g*6 + b;
+        if(l < minL){ minL = l; c1r = r; c1g = g; c1b = b; }
+        if(l > maxL){ maxL = l; c0r = r; c0g = g; c0b = b; } }
+    }
+    if(!nOp){ c0r = c0g = c0b = c1r = c1g = c1b = 0; }
+    out[bo] = aMax; out[bo + 1] = aMin;
+    let aBits = 0n;
+    for(let p = 0; p < 16; p++){
+      const x = Math.min(w - 1, bx*4 + (p & 3)), y = Math.min(h - 1, by*4 + (p >> 2)), a = rgba[(y*w + x)*4 + 3];
+      let idx = 0;
+      if(aMax > aMin){ const step = Math.round((aMax - a)*7/(aMax - aMin)); idx = step === 0 ? 0 : step === 7 ? 1 : step + 1; }
+      aBits |= BigInt(idx & 7) << BigInt(p*3);
+    }
+    for(let k = 0; k < 6; k++) out[bo + 2 + k] = Number((aBits >> BigInt(k*8)) & 255n);
+    let p0 = to565(c0r, c0g, c0b), p1 = to565(c1r, c1g, c1b);
+    if(p0 < p1){ const t = p0; p0 = p1; p1 = t; const tr = c0r, tg = c0g, tb = c0b; c0r = c1r; c0g = c1g; c0b = c1b; c1r = tr; c1g = tg; c1b = tb; }
+    out[bo + 8] = p0 & 255; out[bo + 9] = p0 >> 8; out[bo + 10] = p1 & 255; out[bo + 11] = p1 >> 8;
+    const pal = [[c0r, c0g, c0b], [c1r, c1g, c1b], p0 > p1 ? [(2*c0r + c1r)/3, (2*c0g + c1g)/3, (2*c0b + c1b)/3] : [(c0r + c1r)/2, (c0g + c1g)/2, (c0b + c1b)/2],
+      p0 > p1 ? [(c0r + 2*c1r)/3, (c0g + 2*c1g)/3, (c0b + 2*c1b)/3] : [0, 0, 0]];
+    const nPal = p0 > p1 ? 4 : 3; let cBits = 0;
+    for(let p = 0; p < 16; p++){
+      const x = Math.min(w - 1, bx*4 + (p & 3)), y = Math.min(h - 1, by*4 + (p >> 2)), i = (y*w + x)*4;
+      const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2]; let bi = 0, bd = 1e9;
+      for(let c = 0; c < nPal; c++){ const dr = r - pal[c][0], dg = g - pal[c][1], db = b - pal[c][2], d = dr*dr + dg*dg + db*db; if(d < bd){ bd = d; bi = c; } }
+      cBits |= (bi & 3) << (p*2);
+    }
+    out[bo + 12] = cBits & 255; out[bo + 13] = (cBits >> 8) & 255; out[bo + 14] = (cBits >> 16) & 255; out[bo + 15] = (cBits >>> 24) & 255;
+  }
+  return out;
+}
+function v78wBenchSpriteAtlas(imgOverride){
+  if(!v78wSetup() || !V78W.gl) return {ok:false, why:V78W.why || 'no-webgl2'};
+  const gl = V78W.gl, caps = V78W.texCaps || v78wTexCaps(gl), im = imgOverride || (typeof V80A === 'object' && V80A && V80A.img);
+  const w = (im && im.naturalWidth) || 512, h = (im && im.naturalHeight) || 896;
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+  if(im && im.naturalWidth) g.drawImage(im, 0, 0);
+  else { g.fillStyle = '#5aa24d'; g.fillRect(0, 0, w, h); g.fillStyle = '#d8483e'; for(let y = 0; y < h; y += 8) for(let x = 0; x < w; x += 8) if(((x + y) >> 3) & 1) g.fillRect(x, y, 4, 4); }
+  const rgba = g.getImageData(0, 0, w, h).data, rgbaBytes = rgba.byteLength;
+  const tRaw = gl.createTexture(), upRaw = v78wUploadTex(gl, tRaw, {width:w, height:h, data:rgba}, {lin:false});
+  const minF = gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER) === gl.NEAREST, magF = gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER) === gl.NEAREST;
+  let compRes = null;
+  if(caps && caps.fmts && caps.fmts.bc3){
+    const bc3 = v78wEncodeBc3(rgba, w, h);
+    // đóng gói KTX2 chuẩn (vkFormat = 141 BC3_UNORM_BLOCK, supercompression = 0) → đi qua v78wParseKtx2 → v78wUploadTex
+    const ktx2 = new Uint8Array(104 + bc3.byteLength), dv = new DataView(ktx2.buffer);
+    ktx2.set([0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a], 0);
+    dv.setUint32(12, 141, true); dv.setUint32(16, 1, true); dv.setUint32(20, w, true); dv.setUint32(24, h, true);
+    dv.setUint32(36, 1, true); dv.setUint32(40, 1, true); dv.setUint32(44, 0, true);
+    dv.setBigUint64(80, 104n, true); dv.setBigUint64(88, BigInt(bc3.byteLength), true); dv.setBigUint64(96, BigInt(bc3.byteLength), true);
+    ktx2.set(bc3, 104);
+    const parsed = v78wParseKtx2(ktx2, caps), tComp = gl.createTexture();
+    while(gl.getError() !== gl.NO_ERROR);
+    const upC = v78wUploadTex(gl, tComp, parsed, {lin:false}), glErr = gl.getError();
+    const cMinF = gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER) === gl.NEAREST, cMagF = gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER) === gl.NEAREST;
+    // render thử 64×64 KTX2 BC3 phóng 2× (128×128) vào FBO để kiểm chứng lọc NEAREST không nhoè (mỗi khối 2×2 đồng nhất màu)
+    const c64 = new Uint8Array(64*64*4);
+    for(let y = 0; y < 64; y++) for(let x = 0; x < 64; x++){
+      const i = (y*64 + x)*4, hi = ((x >> 2) ^ (y >> 2)) & 1;
+      c64[i] = hi ? 240 : 32; c64[i + 1] = hi ? 200 : 120; c64[i + 2] = hi ? 64 : 180; c64[i + 3] = 255;
+    }
+    const bc64 = v78wEncodeBc3(c64, 64, 64), k64 = new Uint8Array(104 + bc64.byteLength), dv64 = new DataView(k64.buffer);
+    k64.set([0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a], 0);
+    dv64.setUint32(12, 141, true); dv64.setUint32(16, 1, true); dv64.setUint32(20, 64, true); dv64.setUint32(24, 64, true);
+    dv64.setUint32(36, 1, true); dv64.setUint32(40, 1, true); dv64.setUint32(44, 0, true);
+    dv64.setBigUint64(80, 104n, true); dv64.setBigUint64(88, BigInt(bc64.byteLength), true); dv64.setBigUint64(96, BigInt(bc64.byteLength), true);
+    k64.set(bc64, 104);
+    const p64 = v78wParseKtx2(k64, caps), t64 = gl.createTexture();
+    v78wUploadTex(gl, t64, p64, {lin:false});
+    const fbo = v78wFbo(gl, 128, 128, false);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.f); gl.viewport(0, 0, 128, 128); gl.disable(gl.BLEND);
+    gl.useProgram(V78W.P.copy.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t64);
+    gl.uniform1i(V78W.P.copy.u.uS, 0); gl.bindVertexArray(V78W.vaoFull); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const px = new Uint8Array(128*128*4); gl.readPixels(0, 0, 128, 128, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null); gl.bindTexture(gl.TEXTURE_2D, null);
+    if(V78W.w && V78W.h) gl.viewport(0, 0, V78W.w, V78W.h);
+    gl.deleteTexture(fbo.t); gl.deleteFramebuffer(fbo.f); gl.deleteTexture(t64); gl.deleteTexture(tComp);
+    let nonZero = 0, mismatch2x2 = 0;
+    for(let i = 0; i < px.length; i += 4) if(px[i] + px[i + 1] + px[i + 2] > 0) nonZero++;
+    for(let y = 0; y < 128; y += 2) for(let x = 0; x < 128; x += 2){
+      const i0 = (y*128 + x)*4, i1 = i0 + 4, i2 = ((y + 1)*128 + x)*4, i3 = i2 + 4;
+      if(px[i0] !== px[i1] || px[i0] !== px[i2] || px[i0] !== px[i3] || px[i0 + 1] !== px[i1 + 1] || px[i0 + 1] !== px[i2 + 1] || px[i0 + 1] !== px[i3 + 1]) mismatch2x2++;
+    }
+    compRes = {fmt:'bc3 (KTX2 vkFormat=141)', bytes:upC.bytes, vramSavePct:+((1 - upC.bytes/upRaw.bytes)*100).toFixed(1), glErr, nearestMin:cMinF, nearestMag:cMagF, sampledNonZeroPx:nonZero, nearest2xBlockMismatch:mismatch2x2};
+  }
+  gl.bindTexture(gl.TEXTURE_2D, null); gl.deleteTexture(tRaw); cv.width = cv.height = 1;
+  return (V78W.atlasBench = {ok:true, atlasW:w, atlasH:h, rgba8Bytes:upRaw.bytes, nearestFilter:minF && magF, capsBest:caps ? caps.best : 'rgba8', capsTheoreticalSavePct:caps ? caps.savePct : 0, ktx2Test:compRes, ktx2Gate:V78W.ktx2});
 }
 function v78wVramStats(){
   const w = V78W.w || 0, h = V78W.h || 0, bw = Math.max(1, w >> 2), bh = Math.max(1, h >> 2);
@@ -466,5 +596,5 @@ function v78wInit(){
   if(typeof v70fSetUi === 'function'){ const u0 = v70fSetUi; v70fSetUi = function(){ const r = u0.apply(this, arguments); try { v78wUi(); } catch(e){} return r; }; }
   setInterval(() => { try { v78wAuto(); } catch(e){ console.warn('v78w auto', e); } }, 1000);
   if(V78W.mode === 'gpu') v78wEnable(true);
-  if(location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '127.0.0.2') window.__v78w = V78W;
+  if(location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '127.0.0.2') window.__v78w = Object.assign(V78W, {parseKtx2:v78wParseKtx2, uploadTex:v78wUploadTex, activateKtx2:v78wActivateKtx2, benchSpriteAtlas:v78wBenchSpriteAtlas, encodeBc3:v78wEncodeBc3});
 }
