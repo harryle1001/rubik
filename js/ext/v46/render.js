@@ -25,6 +25,16 @@ function v46ZoneCache(z, force){
   c.t = realT; c._se = typeof season === 'string' ? season : ''; c._night = typeof isNight === 'function' ? !!isNight() : false; c._dirty = false;
   return c;
 }
+function v46InZHole(z, ox, oy){
+  const H = z.holes; if(!H || !H.length) return false;
+  for(let i = 0; i < H.length; i++){ const o = H[i]; if(ox >= o.x && ox < o.x + o.w && oy >= o.y && oy < o.y + o.h) return true; }
+  return false;
+}
+function v46InZTree(z, ox, oy){
+  const wx = ox + z.d[0], wy = oy + z.d[1], n = z.n;
+  if(wy < n.y0 || wy > n.y1 + 96 || wx < n.x0 - 36 || wx > n.x1 + 36) return false;
+  return !v46InZHole(z, ox, oy);
+}
 // draw the content of one zone in OLD coordinates (caller has set the transform and VB)
 function v46ZoneContent(z, dt, withLife){
   const id = z.id;
@@ -35,8 +45,8 @@ function v46ZoneContent(z, dt, withLife){
   if(z.o.x >= 2636 && z.o.y >= 0){ try { drawForestDyn(); } catch(e){} }
   if(!withLife) return;
   const sp = V46._sp || (V46._sp = []); sp.length = 0; const far = cam.z < .3;
-  TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); });
-  FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
+  TREES.forEach((t, i) => { if(inVB(t[0], t[1]) && v46InZTree(z, t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); });
+  FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1]) && v46InZTree(z, t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
   agents.forEach(a => { if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
   npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); });
   if(id === 'attend' && season === 'dong') sp.push({y:452, f:drawXmasTree});
@@ -61,8 +71,10 @@ function v46ZoneCaches(){
 function v46ZonePass(z, VBn, dt){
   const vb = VB; ctx.save(); v46ClipZone(ctx, z, 0);
   VB = v46OldVB(z, VBn); VB.x0 -= 60; VB.x1 += 60; VB.y0 -= 90; VB.y1 += 120;
+  V46.curZ = z.flip ? null : z;
   try { if(z.flip) v46HarborPass(z, dt); else { ctx.translate(z.d[0], z.d[1]); v46ZoneContent(z, dt, true); } }
   catch(e){ console.warn('v46 zone', z.id, e); }
+  finally { V46.curZ = null; }
   VB = vb; ctx.restore();
 }
 // harbor: the sea floor is mirrored (top-down, so it reads fine); people, ships and the lighthouse stay upright
@@ -138,7 +150,9 @@ function v46OverviewBuildings(g){
 function v46View(){ return {x0:cam.x - cw/cam.z/2 - 140, x1:cam.x + cw/cam.z/2 + 140, y0:cam.y - ch/cam.z/2 - 160, y1:cam.y + ch/cam.z/2 + 180}; }
 function v46Render(dt){
   const sh = (shake > 0 && !RM.matches) ? shake*7 : 0, ox = rnd(-sh, sh), oy = rnd(-sh, sh);
-  ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), Math.round(DPR*(ch/2 - cam.y*cam.z + oy)));
+  const ca = DPR*cam.z, ce = Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), cf = Math.round(DPR*(ch/2 - cam.y*cam.z + oy));
+  V46.camA = ca; V46.camE = ce; V46.camF = cf;
+  ctx.setTransform(ca, 0, 0, ca, ce, cf);
   ctx.imageSmoothingEnabled = false;
   const VBn = v46View(); VB = VBn; V46.VBn = VBn;
   v46DrawGround(VBn); v46Shore(VBn);

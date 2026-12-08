@@ -271,28 +271,23 @@ function v78wInitAtlases(gl){
   V78W.atlases = [mk(false), mk(true)];
   const sc = V78W.scratch = document.createElement('canvas'); sc.width = 4; sc.height = 4;
   V78W.scratchG = sc.getContext('2d');
-  // pre-bake 2x2 white pixel in atlas0 and 64x32 soft ellipse shadow in atlas1
+  // pre-bake 2x2 white pixel in atlas0, 64x32 ellipse shadow & 64x64 radial glow in atlas1
   V78W.scratchG.fillStyle = '#fff'; V78W.scratchG.fillRect(0, 0, 4, 4);
   v78wPack(0, '__px', sc, 0, 0, 2, 2, 1);
-  const sh = document.createElement('canvas'); sh.width = 64; sh.height = 32;
+  const sh = V78W.shadCv = document.createElement('canvas'); sh.width = 64; sh.height = 32;
   const sg = sh.getContext('2d'); sg.fillStyle = '#fff'; sg.beginPath(); sg.ellipse(32, 16, 30, 14, 0, 0, Math.PI*2); sg.fill();
   v78wPack(1, '__shad', sh, 0, 0, 64, 32, 1);
+  const gw = V78W.glowCv = document.createElement('canvas'); gw.width = 64; gw.height = 64;
+  const gg = gw.getContext('2d'), gr = gg.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.42)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  gg.fillStyle = gr; gg.fillRect(0, 0, 64, 64);
+  v78wPack(1, '__glow', gw, 0, 0, 64, 64, 1);
 }
-function v78wPack(ti, key, src, sx, sy, sw, sh, ver){
-  const A = V78W.atlases && V78W.atlases[ti]; if(!A || !src) return null;
-  let e = A.entries.get(key);
-  if(e && e.ver === ver) return e;
-  if(src instanceof HTMLImageElement && (!src.complete || !src.naturalWidth)) return null;
-  if(!sw || !sh || sw > A.sz - 2 || sh > A.sz - 2) return null;
-  if(V78W.packFrame >= 36 && key !== '__px' && key !== '__shad') return null;
-  if(A.x + sw + 1 > A.sz){ A.x = 1; A.y += A.rowH + 1; A.rowH = 0; }
-  if(A.y + sh + 1 > A.sz){ A.x = 1; A.y = 1; A.rowH = 0; A.entries.clear();
-    if(ti === 0 && key !== '__px'){ V78W.scratch.width = 2; V78W.scratch.height = 2; V78W.scratchG.fillStyle = '#fff'; V78W.scratchG.fillRect(0, 0, 2, 2); v78wPack(0, '__px', V78W.scratch, 0, 0, 2, 2, 1); } }
-  const px = A.x, py = A.y; A.x += sw + 1; if(sh > A.rowH) A.rowH = sh;
-  const gl = V78W.gl; gl.bindTexture(gl.TEXTURE_2D, A.t);
-  const full = sx === 0 && sy === 0 && sw === src.width && sh === src.height;
-  if(full){ gl.texSubImage2D(gl.TEXTURE_2D, 0, px, py, gl.RGBA, gl.UNSIGNED_BYTE, src); }
-  else {
+function v78wUploadSub(gl, A, px, py, src, sx, sy, sw, sh){
+  gl.bindTexture(gl.TEXTURE_2D, A.t);
+  if(sx === 0 && sy === 0 && sw === src.width && sh === src.height){
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, px, py, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  } else {
     gl.pixelStorei(gl.UNPACK_ROW_LENGTH, src.width);
     gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, sx);
     gl.pixelStorei(gl.UNPACK_SKIP_ROWS, sy);
@@ -301,8 +296,33 @@ function v78wPack(ti, key, src, sx, sy, sw, sh, ver){
     gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
     gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
   }
+}
+function v78wPack(ti, key, src, sx, sy, sw, sh, ver){
+  const A = V78W.atlases && V78W.atlases[ti]; if(!A || !src) return null;
+  let e = A.entries.get(key);
+  if(e && e.ver === ver) return e;
+  if(src instanceof HTMLImageElement && (!src.complete || !src.naturalWidth)) return null;
+  if(!sw || !sh || sw > A.sz - 2 || sh > A.sz - 2) return null;
+  const builtin = key === '__px' || key === '__shad' || key === '__glow';
+  if(V78W.packFrame >= 36 && !builtin) return null;
+  if(e && e.sw === sw && e.sh === sh){
+    v78wUploadSub(V78W.gl, A, e.px, e.py, src, sx, sy, sw, sh);
+    e.ver = ver; V78W.packFrame++;
+    return e;
+  }
+  if(A.x + sw + 1 > A.sz){ A.x = 1; A.y += A.rowH + 1; A.rowH = 0; }
+  if(A.y + sh + 1 > A.sz){
+    A.x = 1; A.y = 1; A.rowH = 0; A.entries.clear();
+    if(ti === 0 && key !== '__px'){ V78W.scratch.width = 4; V78W.scratch.height = 4; V78W.scratchG.fillStyle = '#fff'; V78W.scratchG.fillRect(0, 0, 4, 4); v78wPack(0, '__px', V78W.scratch, 0, 0, 2, 2, 1); }
+    if(ti === 1){
+      if(key !== '__shad' && V78W.shadCv) v78wPack(1, '__shad', V78W.shadCv, 0, 0, 64, 32, 1);
+      if(key !== '__glow' && V78W.glowCv) v78wPack(1, '__glow', V78W.glowCv, 0, 0, 64, 64, 1);
+    }
+  }
+  const px = A.x, py = A.y; A.x += sw + 1; if(sh > A.rowH) A.rowH = sh;
+  v78wUploadSub(V78W.gl, A, px, py, src, sx, sy, sw, sh);
   V78W.packFrame++;
-  e = {u0:px/A.sz, v0:py/A.sz, u1:(px + sw)/A.sz, v1:(py + sh)/A.sz, ver};
+  e = {px, py, sw, sh, u0:px/A.sz, v0:py/A.sz, u1:(px + sw)/A.sz, v1:(py + sh)/A.sz, ver};
   A.entries.set(key, e);
   return e;
 }
@@ -461,35 +481,69 @@ function v78wXformBox(lx, ly, lw, lh){
   if(sx + sw < 0 || sx > V78W.w || sy + sh < 0 || sy > V78W.h) return false;
   return [sx, sy, sw, sh, fx, m.d];
 }
+function v78wClipRec(rec, footY){
+  if(typeof V46 !== 'object' || !V46.curZ || !V46.camA) return true;
+  const z = V46.curZ, ca = V46.camA, ce = V46.camE, cf = V46.camF, n = z.n;
+  const zx0 = n.x0*ca + ce, zy0 = n.y0*ca + cf, zx1 = n.x1*ca + ce, zy1 = n.y1*ca + cf;
+  const x0 = rec.sx, y0 = rec.sy, sw = rec.sw, sh = rec.sh, x1 = x0 + sw, y1 = y0 + sh;
+  if(x1 <= zx0 || x0 >= zx1 || y1 <= zy0 || y0 >= zy1) return false;
+  const fx = (x0 + x1)*.5, fy = footY != null ? footY : y1;
+  const H = z.holes;
+  if(H && H.length){
+    const dx = z.d[0], dy = z.d[1];
+    for(let i = 0; i < H.length; i++){
+      const o = H[i], hx0 = (o.x + dx)*ca + ce, hy0 = (o.y + dy)*ca + cf, hx1 = (o.x + o.w + dx)*ca + ce, hy1 = (o.y + o.h + dy)*ca + cf;
+      if((fx >= hx0 && fx < hx1 && fy >= hy0 && fy < hy1) || (x0 >= hx0 && x1 <= hx1 && y0 >= hy0 && y1 <= hy1)) return false;
+    }
+  }
+  if(x0 < zx0 || x1 > zx1 || y0 < zy0 || y1 > zy1){
+    const nx0 = Math.max(x0, zx0), ny0 = Math.max(y0, zy0), nx1 = Math.min(x1, zx1), ny1 = Math.min(y1, zy1);
+    if(nx1 <= nx0 || ny1 <= ny0) return false;
+    const tx0 = (nx0 - x0)/sw, tx1 = (nx1 - x0)/sw, ty0 = (ny0 - y0)/sh, ty1 = (ny1 - y0)/sh;
+    const u0 = rec.u0, v0 = rec.v0, du = rec.u1 - u0, dv = rec.v1 - v0;
+    if(rec.flip < 0){ rec.u0 = rec.u1 - tx1*du; rec.u1 = rec.u1 - tx0*du; }
+    else { rec.u0 = u0 + tx0*du; rec.u1 = u0 + tx1*du; }
+    rec.v0 = v0 + ty0*dv; rec.v1 = v0 + ty1*dv;
+    rec.sx = nx0; rec.sy = ny0; rec.sw = nx1 - nx0; rec.sh = ny1 - ny0;
+  }
+  return true;
+}
 function v78wPushSpr(ti, key, src, srx, sry, srw, srh, dx, dy, dw, dh, a, r, gg, b, flip, ver, ySort){
   if(!v78wSprReady() || V78W.sprN >= V78W_SPR_CAP) return false;
   const xb = v78wXformBox(dx, dy, dw, dh); if(xb === null) return false; if(xb === false) return true;
   const e = v78wPack(ti, key, src, srx, sry, srw, srh, ver || 1); if(!e) return false;
-  const rec = v78wSprRec(V78W.sprQ, V78W.sprN++);
+  const rec = v78wSprRec(V78W.sprQ, V78W.sprN);
   rec.sx = xb[0]; rec.sy = xb[1]; rec.sw = xb[2]; rec.sh = xb[3];
   rec.u0 = e.u0; rec.v0 = e.v0; rec.u1 = e.u1; rec.v1 = e.v1;
   rec.r = r; rec.g = gg; rec.b = b; rec.a = a; rec.tex = ti; rec.flip = (flip || 1)*xb[4];
-  rec.y = ySort != null ? (ctx.getTransform().d*ySort + ctx.getTransform().f) : (xb[1] + xb[3]);
+  const fy = ySort != null ? (ctx.getTransform().d*ySort + ctx.getTransform().f) : (xb[1] + xb[3]);
+  rec.y = fy;
+  if(!v78wClipRec(rec, fy)) return true;
+  V78W.sprN++;
   return true;
 }
 function v78wPushShad(cx, cy, rx, ry, r, gg, b, a){
   if(!v78wSprReady() || V78W.shadN >= V78W_SPR_CAP) return false;
   const xb = v78wXformBox(cx - rx, cy - ry, rx*2, ry*2); if(xb === null) return false; if(xb === false) return true;
   const e = V78W.atlases[1].entries.get('__shad'); if(!e) return false;
-  const rec = v78wSprRec(V78W.shadQ, V78W.shadN++);
+  const rec = v78wSprRec(V78W.shadQ, V78W.shadN);
   rec.sx = xb[0]; rec.sy = xb[1]; rec.sw = xb[2]; rec.sh = xb[3];
   rec.u0 = e.u0; rec.v0 = e.v0; rec.u1 = e.u1; rec.v1 = e.v1;
   rec.r = r; rec.g = gg; rec.b = b; rec.a = a; rec.tex = 1; rec.flip = 1; rec.y = 0;
+  if(!v78wClipRec(rec, xb[1] + xb[3]*.5)) return true;
+  V78W.shadN++;
   return true;
 }
 function v78wPushPx(dx, dy, dw, dh, r, gg, b, a){
   if(!v78wSprReady() || V78W.sprN >= V78W_SPR_CAP) return false;
   const xb = v78wXformBox(dx, dy, dw, dh); if(xb === null) return false; if(xb === false) return true;
   const e = V78W.atlases[0].entries.get('__px'); if(!e) return false;
-  const rec = v78wSprRec(V78W.sprQ, V78W.sprN++);
+  const rec = v78wSprRec(V78W.sprQ, V78W.sprN);
   rec.sx = xb[0]; rec.sy = xb[1]; rec.sw = xb[2]; rec.sh = xb[3];
   rec.u0 = e.u0; rec.v0 = e.v0; rec.u1 = e.u1; rec.v1 = e.v1;
   rec.r = r; rec.g = gg; rec.b = b; rec.a = a; rec.tex = 0; rec.flip = 1; rec.y = xb[1] + xb[3];
+  if(!v78wClipRec(rec, rec.y)) return true;
+  V78W.sprN++;
   return true;
 }
 function v78wPushAdd(ti, key, src, srx, sry, srw, srh, dx, dy, dw, dh, a, r, gg, b, flip, ver){
@@ -657,7 +711,7 @@ function v78wCollectV83fNight(VBn){
     if(p.wx + p.r < VBn.x0 || p.wx - p.r > VBn.x1 || p.wy + p.r < VBn.y0 || p.wy - p.r > VBn.y1) continue;
     const r = p.r*.42;
     const c = p.red ? [1, .48, .33] : p.fire ? [1, .67, .27] : [1, .89, .52];
-    v78wPushAdd(1, '__shad', V78W.scratch, 0, 0, 64, 32, p.wx - r, p.wy - r, r*2, r*2, da*.65, c[0], c[1], c[2], 1, 1);
+    v78wPushAdd(1, '__glow', V78W.glowCv, 0, 0, 64, 64, p.wx - r, p.wy - r, r*2, r*2, da*.65, c[0], c[1], c[2], 1, 1);
   }
 }
 function v78wMidPass(VBn, dt){
@@ -812,7 +866,7 @@ function v78wCacheInit(){
             if(!s.c._v78id) s.c._v78id = V78W.chCid++;
             const st = a.style, ev = typeof v70eEvent === 'function' ? v70eEvent() : null;
             const wear = (typeof V70E === 'object' && V70E.wear && ev) ? ev.wear : '';
-            const tBin = (wear === 'trungthu' || wear === 'thieunhi') ? Math.floor(realT*4) : 0;
+            const tBin = (wear === 'trungthu' || wear === 'thieunhi') ? (Math.floor(realT*4) & 3) : 0;
             const ic = a.icon || (a.drum ? 'drum' : a.gift ? 'gift' : (a.task && a.task.includes('Rubik')) ? 'cube' : (a.task && /mạch|điện/.test(a.task)) ? 'bolt' : (a.task && a.task.includes('cờ vua')) ? 'chess' : (a.task && /(piano|đàn|Hát|nhạc)/i.test(a.task)) ? 'note' : a.saoDo ? 'star' : '');
             const key = s.c._v78id + '|' + (a.cap || '') + '|' + (a.brim || '') + '|' + ic + '|' + (a.dir > 0 ? 1 : 0) + '|' + wear + ':' + tBin + '|' + (st ? [st.outfit||'', st.hat||'', st.hatC||'', (st.acc||[]).join(',')].join(':') : '');
             let cc = V78W.chCache.get(key);
@@ -883,7 +937,7 @@ function v78wCacheInit(){
       let c = V78W.lblCv;
       const dx = (V78W.lblX - cam.x)*cam.z*DPR, dy = (V78W.lblY - cam.y)*cam.z*DPR;
       const key = (typeof season === 'string' ? season : '') + '|' + (typeof weather === 'string' ? weather : '');
-      const dirty = !c || c.width !== W || c.height !== H || Math.abs(V78W.lblZ - cam.z) > .001 || Math.abs(dx) > W*.18 || Math.abs(dy) > H*.18 || now - V78W.lblT > 262 || V78W.lblK !== key;
+      const dirty = !c || c.width !== W || c.height !== H || Math.abs(V78W.lblZ - cam.z) > .001 || Math.abs(dx) > 68*DPR || Math.abs(dy) > 68*DPR || now - V78W.lblT > 262 || V78W.lblK !== key;
       if(dirty){
         if(!c){ c = V78W.lblCv = document.createElement('canvas'); }
         if(c.width !== W || c.height !== H){ c.width = W; c.height = H; }
