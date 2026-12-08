@@ -144,14 +144,46 @@ function v39Mentor(){
     st.textContent = '#mentor.v39m.mini .mtx,#mentor.v39m.mini .v39x{display:none!important}' +
       '#mentor.v39m.mini canvas{margin:0 auto!important;display:block!important}' +
       '#mentor.v39m .mtx{-webkit-line-clamp:3!important}' +
-      'body:has(#v78fOnb:not([hidden]),#v78sCard:not([hidden]),#v70sCard:not([hidden]),#v70sDlg:not([hidden]),#v70sBook:not([hidden]),#v78sMap:not([hidden]),#v78lOv:not([hidden]),#v32Map:not([hidden]),#v32Menu:not([hidden]),#v70ePanel:not([hidden]),.modal:not([hidden])) #mentor.mentor{display:none!important}';
+      'body.v39-mentor-hide #mentor.mentor{display:none!important}';
     document.head.appendChild(st);
   }
   if(!m.querySelector('.v39x')){ const x = document.createElement('button'); x.type = 'button'; x.className = 'v39x'; x.setAttribute('aria-label', 'Đóng lời dạy'); x.textContent = '✕'; m.appendChild(x); x.addEventListener('click', e => { e.stopPropagation(); clearTimeout(V39.mT); m.hidden = true; m.classList.remove('mini'); }); }
   const hasText = () => !!((($('#mtName') && $('#mtName').textContent) || '').trim() || (($('#mtLine') && $('#mtLine').textContent) || '').trim());
+  const mentorBlocked = () => {
+    try {
+      if((typeof V78F === 'object' && V78F.title) || document.getElementById('v78fTitle')) return true;
+      const onbEl = document.getElementById('v78fOnb');
+      const hasModal = typeof openModal !== 'undefined' && openModal && !openModal.hidden;
+      if(hasModal && /^(mLogin|mCreator)$/.test(openModal.id)) return true;
+      if(((typeof v78fOnbActive === 'function' && v78fOnbActive()) && !hasModal) || (onbEl && !onbEl.hidden)) return true;
+      if(typeof V70S !== 'undefined' && V70S.busy) return true;
+      if(typeof V78L !== 'undefined' && V78L.st && V78L.st !== 'off') return true;
+      if(typeof V51T !== 'undefined' && V51T.open) return true;
+      if(typeof V66T !== 'undefined' && V66T.panel) return true;
+      if(typeof V67S !== 'undefined' && V67S.on) return true;
+      if(typeof V32 !== 'undefined' && (V32.mapOpen || V32.menuOpen)) return true;
+      if(document.querySelector('#v32Map:not([hidden]), #v32Menu:not([hidden]), #v78sMap:not([hidden]), #v78sCard:not([hidden]), #v70sCard:not([hidden]), #v70sDlg:not([hidden]), #v70sBook:not([hidden]), #v78lOv:not([hidden]), #v70ePanel:not([hidden]), #v67lPanel:not([hidden]), #v66tPanel:not([hidden]), #v75uPanel:not([hidden]), #v75uLay:not([hidden]), #v40Coach:not([hidden]), #v48mEd:not([hidden]), #v51aPan:not([hidden]), #v51tPan:not([hidden]), #v52wdev:not([hidden]), #v52wsPan:not([hidden])')) return true;
+    } catch(e){}
+    return false;
+  };
+  const mentorShouldQueue = () => {
+    if(mentorBlocked()) return true;
+    try {
+      if(typeof openModal !== 'undefined' && openModal && !openModal.hidden) return true;
+      if(document.querySelector('.modal:not([hidden])')) return true;
+    } catch(e){}
+    return false;
+  };
+  const syncMentorVis = () => {
+    const blocked = mentorBlocked();
+    document.body.classList.toggle('v39-mentor-hide', blocked);
+    if(blocked && !m.hidden){ clearTimeout(V39.mT); clearTimeout(MENT.hideT); m.hidden = true; m.classList.remove('mini'); }
+  };
+  window.v39SyncMentorVis = syncMentorVis;
   const placeClean = () => {
     try {
-      if(typeof V75U === 'object' && V75U.S && V75U.S.lay){
+      const userCustomized = typeof V75U === 'object' && V75U.S && V75U.S.t > 0;
+      if(!userCustomized && typeof V75U === 'object' && V75U.S && V75U.S.lay){
         const pm = V75U.S.lay.phone && V75U.S.lay.phone.mentor;
         if(pm && ((pm.fy < 0.25 && (!pm.fw || pm.fw <= 230)) || pm.fy > 0.77)){ pm.fx = 0.08; pm.fy = 0.765; pm.fw = 314; pm.fh = 88; }
         const lm = V75U.S.lay.land && V75U.S.lay.land.mentor;
@@ -166,15 +198,26 @@ function v39Mentor(){
   const scheduleHide = () => { clearTimeout(V39.mT); clearTimeout(MENT.hideT); V39.mT = MENT.hideT = setTimeout(hideClean, 9500); };
   m.addEventListener('click', e => { if(m.classList.contains('mini')){ e.stopImmediatePropagation(); e.preventDefault(); m.classList.remove('mini'); placeClean(); scheduleHide(); } }, true);
   new MutationObserver(() => {
+    syncMentorVis();
     if(m.hidden) return;
     if(!hasText() || (m.classList.contains('mini') && !document.body.classList.contains('v32phone'))){ hideClean(); return; }
-    if(typeof v78fUiBusy === 'function' && v78fUiBusy('mentor')){ hideClean(); return; }
     if(!m.classList.contains('mini')) placeClean();
   }).observe(m, {attributes:true, attributeFilter:['hidden', 'class']});
   const sayOld = mentorSay;
   mentorSay = function(){
-    if(typeof v78fUiBusy === 'function' && v78fUiBusy('mentor')) return;
+    if(mentorShouldQueue()){
+      const args = Array.from(arguments);
+      if(typeof v78fQueue === 'function'){
+        const qId = 'mentor-' + (args[0] || 'say');
+        v78fQueue(qId, function retryMentor(){
+          if(mentorShouldQueue()){ v78fQueue(qId, retryMentor, 6); return; }
+          mentorSay.apply(null, args);
+        }, 6);
+      }
+      return;
+    }
     const r = sayOld.apply(this, arguments);
+    syncMentorVis();
     m.classList.remove('mini');
     if(!hasText()){ hideClean(); return r; }
     placeClean();

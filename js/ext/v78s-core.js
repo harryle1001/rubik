@@ -195,7 +195,14 @@ function v78sTick(){
     if(typeof v78fQueue === 'function'){
       if(!V78S.proQ && performance.now() - V78S.t0 > 2000){
         V78S.proQ = true;
-        v78fQueue('v78s-pro', () => { if(!v78sSt().intro && v78sFree() && !(typeof v78fUiBusy === 'function' && v78fUiBusy())) v78sPrologue(); }, 2);
+        v78fQueue('v78s-pro', function runPro(){
+          if(v78sSt().intro) return;
+          if(!v78sFree() || (typeof v78fUiBusy === 'function' && v78fUiBusy())){
+            v78fQueue('v78s-pro', runPro, 2);
+            return;
+          }
+          v78sPrologue();
+        }, 2);
       }
     } else if(free && performance.now() - V78S.t0 > 6000) v78sPrologue();
     return;

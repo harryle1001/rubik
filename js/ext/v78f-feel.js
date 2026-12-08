@@ -315,7 +315,18 @@ function v78fQueue(id, fn, prio){
   if(idx >= 0) V78F.q[idx] = item; else V78F.q.push(item);
   V78F.q.sort((a, b) => a.prio - b.prio || a.at - b.at);
 }
+function v78fSyncUiClasses(){
+  try {
+    const el = document.getElementById('v78fOnb');
+    const busy = v78fUiBusy('onb');
+    const vis = !!(el && !el.hidden && !busy);
+    document.body.classList.toggle('v78f-onb-vis', vis);
+    document.body.classList.toggle('v78f-onb-hide', busy);
+    if(typeof window.v39SyncMentorVis === 'function') window.v39SyncMentorVis();
+  } catch(e){}
+}
 function v78fQueueTick(){
+  v78fSyncUiClasses();
   const busy = v78fUiBusy();
   if(V78F.qBusy0 && !busy) V78F.qGap = performance.now() + V78F_T.l * 2;
   V78F.qBusy0 = busy;
@@ -376,12 +387,14 @@ function v78fOnbRender(){
   el.querySelector('.v78fo-go').hidden = !(s === 1 && !near);
   el.querySelector('.v78fo-bar i').style.width = pct.toFixed(1) + '%';
   el.hidden = false;
+  v78fSyncUiClasses();
 }
 function v78fOnbFinish(skipped){
   const O = V78F.onb; if(!O) return;
   O.on = false; clearInterval(O.iv);
   if(O.el) O.el.hidden = true;
   v78fOnbMark();
+  v78fSyncUiClasses();
   V78F.qGap = performance.now() + V78F_T.l * 2;
   V78F.holdCkUntil = Math.max(V78F.holdCkUntil || 0, performance.now() + 8000);
   if(!skipped){
@@ -433,7 +446,7 @@ function v78fOnbTick(){
     if(typeof V32 !== 'undefined' && V32.mapOpen) O.mapDone = true;
     else if(O.mapDone){ v78fOnbFinish(false); return; }
   }
-  if(blocked){ if(O.el && !O.el.hidden) O.el.hidden = true; return; }
+  if(blocked){ if(O.el && !O.el.hidden) O.el.hidden = true; v78fSyncUiClasses(); return; }
   v78fOnbRender();
 }
 function v78fOnbMaybe(first){
@@ -546,15 +559,22 @@ body.v32phone #v78fOnb{bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 8
 #v78fOnb .v78fo-ft{display:flex;align-items:center;gap:10px}
 #v78fOnb .v78fo-bar{flex:1;height:6px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
 #v78fOnb .v78fo-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#3fbf6a);transition:width 240ms linear}
-body:has(#v78fOnb:not([hidden])) :is(#v70eGo,#v78sAct,#v85ePill){opacity:0!important;pointer-events:none!important}
-body:has(.modal:not([hidden]),#v32Map:not([hidden]),#v32Menu:not([hidden]),#v78sMap:not([hidden]),#v78sCard:not([hidden]),#v70sCard:not([hidden]),#v70sDlg:not([hidden]),#v70sBook:not([hidden]),#v78lOv:not([hidden]),#v70ePanel:not([hidden])) #v78fOnb{display:none!important}
+body.v78f-onb-vis #v70eGo,body.v78f-onb-vis #v78sAct,body.v78f-onb-vis #v85ePill{opacity:0!important;pointer-events:none!important}
+body.v78f-onb-hide #v78fOnb{display:none!important}
+body.v78f-onb-vis #stage #toast.toast{z-index:82!important}
 `;
 
 function v78fHooks(){
   if(typeof enterGame === 'function'){ const e0 = enterGame; enterGame = function(first){ const r = e0.apply(this, arguments); try { if(V78F.title){ V78F.want = V78F.want || null; v78fTitleHide(); } v78fAfterEnter(first); } catch(e){} return r; }; }
   if(typeof dailyWisdom === 'function'){ const dw0 = dailyWisdom; dailyWisdom = function(){
     if(performance.now() < V78F.holdWisdomUntil || v78fUiBusy('mentor')){
-      v78fQueue('wisdom', () => { if(!v78fUiBusy('mentor')) dw0(); }, 5);
+      v78fQueue('wisdom', function retryWisdom(){
+        if(performance.now() < V78F.holdWisdomUntil || v78fUiBusy('mentor')){
+          v78fQueue('wisdom', retryWisdom, 5);
+          return;
+        }
+        dw0();
+      }, 5);
       return;
     }
     return dw0.apply(this, arguments);
@@ -571,7 +591,8 @@ function v78fHooks(){
   }; }
   if(typeof doorEnter === 'function'){ const de0 = doorEnter; doorEnter = function(){ const r = de0.apply(this, arguments); if(r && V78F.onb && V78F.onb.on && V78F.onb.step === 1) V78F.onb.doorDone = true; return r; }; }
   if(typeof openBigMap === 'function'){ const bm0 = openBigMap; openBigMap = function(){ const r = bm0.apply(this, arguments); if(V78F.onb && V78F.onb.on && V78F.onb.step === 2) V78F.onb.mapDone = true; return r; }; }
-  if(typeof showModal === 'function'){ const s0 = showModal; showModal = function(id){ const r = s0.apply(this, arguments); if(id === 'mSet') setTimeout(v78fSettingsUi, 40); return r; }; }
+  if(typeof showModal === 'function'){ const s0 = showModal; showModal = function(id){ const r = s0.apply(this, arguments); v78fSyncUiClasses(); if(id === 'mSet') setTimeout(v78fSettingsUi, 40); return r; }; }
+  if(typeof hideModal === 'function'){ const h0 = hideModal; hideModal = function(){ const r = h0.apply(this, arguments); v78fSyncUiClasses(); return r; }; }
   if(typeof levelUp === 'function'){ const l0 = levelUp; levelUp = function(){ const r = l0.apply(this, arguments); v78fVibrate('unlock'); return r; }; }
   // chữ nổi “+10 EXP / +$5” bay lên ngay trên đầu nhân vật thay vì giữa màn hình
   if(typeof floatText === 'function'){ const f0 = floatText; floatText = function(t, col){ if(!v78fRM() && v78fFloat(t, col)){ v78fVibrate('collect'); return; } return f0.apply(this, arguments); }; }
