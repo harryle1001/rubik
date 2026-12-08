@@ -184,6 +184,23 @@ async function run() {
     await page.keyboard.press('Escape');
     report.checks.v86n = { n1, nUp, t2Point, potOk, ok: n1.bac === 1 && n1.file === 'choi.tmj' && nUp.u2.ok && nUp.u3.ok && nUp.u4.ok && nUp.bac === 3 && nUp.kinh && t2Point.lbl === '🌿 Nhà kính 4 mùa' && t2Point.modalOpen && potOk };
 
+    // Test the last hour before night: repeated rest must not restore energy.
+    await page.evaluate(() => window.__dbg(`v86nVao()`));
+    await sleep(600);
+    const boundary = await page.evaluate(() => window.__dbg(`(() => {
+      clock = 1020; v86dS().suc = 1;
+      const first = v86nNghiSuc(), second = v86nNghiSuc();
+      return {first, second, clock, suc:v86dSuc()};
+    })()`));
+    const earlier = await page.evaluate(() => window.__dbg(`(() => {
+      clock = 960; v86dS().suc = 1;
+      return v86nNghiSuc();
+    })()`));
+    await sleep(1100);
+    const after = await page.evaluate(() => window.__dbg(`({clock, suc:v86dSuc()})`));
+    report.checks.nghiRanhGio = {boundary, earlier, after, ok: !boundary.first && !boundary.second && boundary.clock === 1020 && boundary.suc === 1 && earlier && after.clock >= 1020 && after.suc > 1};
+    await page.evaluate(() => window.__dbg(`v86nDong()`));
+
     // 3. Check V86C (Crafting + Auto-watering + Jam + Fresh Box)
     const cRes = await page.evaluate(() => window.__dbg(`(() => {
       v86lDat(7); // Ngày 8 để mở các công thức ngày 5..7

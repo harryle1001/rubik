@@ -145,6 +145,11 @@ function v86nNghiSuc(){
     }
     return !!started;
   }
+  const toi = typeof V86D_NGU_TU === 'number' ? V86D_NGU_TU : 1080;
+  if(typeof clock === 'number' && clock + 60 >= toi){
+    v86nNoi('🛏️ Đã gần tối, hãy chờ đến 18:00 để ngủ qua đêm nhé.');
+    return false;
+  }
   const req = V86N.req;
   const max = typeof V86D_MAX === 'number' ? V86D_MAX : 178;
   const cur = typeof v86dSuc === 'function' ? v86dSuc() : max;
@@ -170,7 +175,7 @@ function v86nNghiSuc(){
     if(req !== V86N.req || !V86N.cur){ V86N.resting = false; return; }
     if(typeof v86dDoiSuc === 'function') v86dDoiSuc(gain, 'nghi');
     if(typeof clock === 'number' && clock >= 360 && clock < 1080){
-      clock = Math.min(1079, clock + 60);
+      clock += 60;
       try { if(typeof updatePanel === 'function') updatePanel(); } catch(e){}
     }
     v86nLuu();
@@ -448,7 +453,6 @@ function v86nThucHienDiem(d){
     V86N.keys = {};
     if(typeof PROF !== 'object' || !PROF){ v86nNoi('🍳 Đăng nhập để nấu ăn tại bếp nhé.'); return; }
     if(typeof v85kMoBep === 'function') v85kMoBep('home');
-    else if(typeof v85kMo === 'function') v85kMo('home');
     else v86nNoi('🍳 Bếp sẵn sàng!');
     return;
   }
