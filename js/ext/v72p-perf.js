@@ -47,14 +47,15 @@ v46Tile = function(lod, i, j){
   const M = lod ? V46T.L1 : V46T.L0, k = i + ',' + j; let c = M.get(k);
   if(c){ M.delete(k); M.set(k, c); return c; }
   if(V46T.budget <= 0) return null; V46T.budget--;
-  c = V72P.pool.pop(); let g;
-  if(c){ g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); V72P.stat.reuse = (V72P.stat.reuse || 0) + 1; }
-  else { c = document.createElement('canvas'); c.width = c.height = V46T.TS; g = c.getContext('2d'); }
+  const cpu = typeof V80A === 'object' && V80A.ok;
+  c = cpu ? V80A.cpuPool.pop() : V72P.pool.pop(); let g;
+  if(c){ g = c.getContext('2d', cpu ? {willReadFrequently:true} : undefined); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); V72P.stat.reuse = (V72P.stat.reuse || 0) + 1; }
+  else { c = document.createElement('canvas'); c.width = c.height = V46T.TS; if(cpu) c._v80aCpu = 1; g = c.getContext('2d', cpu ? {willReadFrequently:true} : undefined); }
   const span = V46T.TS*(lod ? 2 : 1), sc = 1/(lod ? 2 : 1);
   g.imageSmoothingEnabled = false; g.setTransform(sc, 0, 0, sc, -i*span*sc, -j*span*sc); const prev = ctx; ctx = g;
   try { v46Paint(g, i*span, j*span, span, span, lod); if(lod === 0) v46TileStatics(g, i*span, j*span, span); } catch(e){ console.warn('v46 tile', e); }
   ctx = prev; M.set(k, c); const cap = V72P.cap[lod ? 1 : 0];
-  while(M.size > cap){ const ok = M.keys().next().value, old = M.get(ok); M.delete(ok); if(old && old.width === V46T.TS && V72P.pool.length < 12) V72P.pool.push(old); }
+  while(M.size > cap){ const ok = M.keys().next().value, old = M.get(ok); M.delete(ok); if(old && !old._v80aCpu && old.width === V46T.TS && V72P.pool.length < 12) V72P.pool.push(old); }
   return c;
 };
 function v72pInit(){

@@ -18,7 +18,7 @@ function v64sBoard(g, cx, y, text, big){
 function v64sBuildSpr(it){
   const key = it.k + '|' + season; let c = V64S.spr['B' + it.k]; if(c && c.key === key) return c;
   const r = it.r, f = it.f, b = f.b || {}, w = r.x1 - r.x0, top = b.shed ? 10 : 34, h = r.y1 - r.y0 + top + 8, k = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-  const cv = document.createElement('canvas'); cv.width = Math.ceil(w*k); cv.height = Math.ceil(h*k); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(k, k);
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(w*k); cv.height = Math.ceil(h*k); const g = cv.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; g.scale(k, k);
   const wT = Math.round(w/32), cx = w/2;
   try {
     if(b.shed){   // nhà xe: mái đỏ trên cột gỗ, xe đạp xếp hàng
@@ -45,7 +45,7 @@ function v64sBuildSpr(it){
 function v64sGateSpr(){
   const key = 'gate|' + season; let c = V64S.spr.gate; if(c && c.key === key) return c;
   const G = V64S.gate, w = 340, h = 190, k = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), cv = document.createElement('canvas'); cv.width = w*k; cv.height = h*k;
-  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(k, k);
+  const g = cv.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; g.scale(k, k);
   try {
     const cx = w/2, base = h - 4, ph = Math.round(240/V64S_PHI);
     [cx - 120, cx + 120].forEach(px => { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(px - 26, base - 4, 52, 8); g.fillStyle = '#2b2430'; g.fillRect(px - 22, base - ph - 6, 44, ph + 6);

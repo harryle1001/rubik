@@ -59,7 +59,7 @@ function v65dStall(g, cx, base, col, v){
 // sprite canvas nhỏ (cache theo khoá), toạ độ trong canvas = toạ độ đơn vị thế giới
 function v65dCv(key, w, h, draw){
   let c = V65D.spr[key]; if(c) return c; const k = v65dK(); c = document.createElement('canvas'); c.width = Math.ceil(w*k); c.height = Math.ceil(h*k);
-  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(k, k); try { draw(g); } catch(e){ console.warn('v65d spr', key, e); }
+  const g = c.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; g.scale(k, k); try { draw(g); } catch(e){ console.warn('v65d spr', key, e); }
   V65D.spr[key] = c; return c;
 }
 

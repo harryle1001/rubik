@@ -8,15 +8,26 @@ const V61F_STRIP = 700;    // 700 đơn vị thế giới = đúng 128 px ảnh 
 
 // ---------- các bước dựng ảnh toàn cảnh theo dải (dùng chung) ----------
 function* v61fOvSteps(out){
-  const N = 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
-  for(let y0 = 0; y0 < V46L.H; y0 += V61F_STRIP){ const h = Math.min(V61F_STRIP, V46L.H - y0), prev = ctx; ctx = g;
-    try { g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, y0, V46L.W, h); g.clip(); v46Paint(g, 0, y0, V46L.W, h, 2); } catch(e){ console.warn('v61f ov', e); } finally { g.restore(); ctx = prev; }
-    yield; }
+  const N = 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', {willReadFrequently:true});
+  for(let y0 = 0; y0 < V46L.H; y0 += V61F_STRIP){
+    const h = Math.min(V61F_STRIP, V46L.H - y0);
+    const clipped = draw => {
+      const prev = ctx; ctx = g; g.save();
+      try {
+        g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, y0, V46L.W, h); g.clip();
+        draw();
+      } finally { g.restore(); ctx = prev; }
+    };
+    try { yield* v80aOverviewPaint(() => clipped(() => v46Paint(g, 0, y0, V46L.W, h, 2)), clipped); }
+    catch(e){ console.warn('v61f ov', e); }
+    yield;
+  }
   const prev = ctx; ctx = g; try { g.setTransform(s, 0, 0, s, 0, 0); v46OverviewBuildings(g); } catch(e){ console.warn('v61f ovb', e); } finally { g.setTransform(1, 0, 0, 1, 0, 0); ctx = prev; }
   yield 'ovb';
   // các lớp bọc v46Overview (v57p vẽ sân bay lên ảnh lần đầu dùng) chạy luôn ở đây, trước khi làm nóng
-  { const keep = V46T.ov; V46T.ov = c; try { v61fOv0(); } catch(e){} finally { V46T.ov = keep; } }
-  out.ov = c; yield* v61fWarm([c]);
+  const gpu = document.createElement('canvas'); gpu.width = gpu.height = N; gpu.getContext('2d').drawImage(c, 0, 0);
+  { const keep = V46T.ov; V46T.ov = gpu; try { v61fOv0(); } catch(e){} finally { V46T.ov = keep; } }
+  out.ov = gpu; yield* v61fWarm([gpu]);
 }
 
 // ---------- đổi mùa: dựng nền cũ, miếng nền khu, ảnh toàn cảnh, ô nền đang nhìn — rồi đổi một lần ----------
@@ -58,9 +69,9 @@ function v61fTile(lod, i, j){
 }
 function v61fOverview(){
   if(V46T.ov){ const c = v61fOv0(); V61F.lastOv = c; return c; }
-  if(!V61F.lastOv) return (V61F.lastOv = v61fOv0());   // lần đầu: dựng ngay
+  if(V61L.warm) return v61fOv0();   // v61l đang dựng ảnh đầu tiên
   if(!V61F.ovJob && !V61F.job){ const J = V61F.ovJob = {r:{}, it:null}; J.it = v61fOvSteps(J.r); V61F.stat.ovJobs++; }
-  return V61F.lastOv;
+  return V61F.lastOv || v61lOvTemp();
 }
 
 // ---------- chạy việc nền: mỗi khung tối đa ~8 ms ----------

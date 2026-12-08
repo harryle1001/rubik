@@ -26,13 +26,16 @@ function v61lOvTemp(){
   V61L.tmp = c; V61L.tmpK = k; return c;
 }
 function v61lOvBuild(ov0){
-  const N = 2048, s = V46T.OVS, L = V46L, gen = () => V46T.key + '|' + (V46T.gc ? 1 : 0) + (V46T.nc ? 1 : 0) + '|' + V46T.deco.length;
+  const N = 2048, s = V46T.OVS, L = V46L, gen = () => V46T.key + '|' + (V46T.gc ? 1 : 0) + (V46T.nc ? 1 : 0) + '|' + V46T.deco.length + '|' + V80A.ok;
   let c = null, g = null, g0 = '', steps = [];
   // bước 1..n: nền từng khu (v47wPatch, có cache sẵn) · bước cuối: đúng thân hàm v46Overview gốc (bake.js), nay nhẹ vì nền khu đã có
-  const plan = () => { c = document.createElement('canvas'); c.width = c.height = N; g = c.getContext('2d'); g0 = gen();
+  const plan = () => { c = document.createElement('canvas'); c.width = c.height = N; g = c.getContext('2d', {willReadFrequently:true}); g0 = gen();
     const d = z => { try { return Math.hypot((z.n.x0 + z.n.x1)/2 - cam.x, (z.n.y0 + z.n.y1)/2 - cam.y); } catch(e){ return 0; } };   // khu gần camera trước
     steps = V46.Z.filter(z => !z.flip).sort((a, b) => d(a) - d(b)).map(z => () => v47wPatch(z));
-    steps.push(() => { g.setTransform(s, 0, 0, s, 0, 0); v46Paint(g, 0, 0, L.W, L.H, 2); }, () => v46OverviewBuildings(g)); };   // 2 task riêng, cùng 1 context → y hệt gốc
+    const paint = v80aOverviewPaint(() => { g.setTransform(s, 0, 0, s, 0, 0); v46Paint(g, 0, 0, L.W, L.H, 2); });
+    const advance = () => { if(!paint.next().done) steps.unshift(advance); };
+    steps.push(advance, () => v46OverviewBuildings(g));
+  };
   const done = () => { V61L.warm = false; V61L.tmp = null; };
   const step = () => {
     if(!V61L.warm) return; if(V46T.ov){ done(); return; }
@@ -42,7 +45,8 @@ function v61lOvBuild(ov0){
     ctx = prev;
     if(steps.length){ requestAnimationFrame(() => setTimeout(step, 0)); return; }
     if(gen() !== g0){ c = null; requestAnimationFrame(() => setTimeout(step, 0)); return; }
-    V46T.ov = c; done(); try { ov0(); } catch(e){ console.warn('v61l ov0', e); }
+    const gpu = document.createElement('canvas'); gpu.width = gpu.height = N; gpu.getContext('2d').drawImage(c, 0, 0);
+    V46T.ov = gpu; done(); try { ov0(); } catch(e){ console.warn('v61l ov0', e); }
   };
   requestAnimationFrame(() => setTimeout(step, 0));
 }
@@ -52,7 +56,7 @@ function v61lInit(){
   // ảnh toàn cảnh: dựng dần (xem trên)
   if(typeof V46T !== 'undefined' && !V46T.ov && typeof v46Paint === 'function'){ const ov0 = v46Overview; V61L.warm = true;
     v46Overview = function(){ if(!V61L.warm || V46T.ov) return ov0(); try { v46CheckCaches(); } catch(e){} return V61L.warm && !V46T.ov ? v61lOvTemp() : ov0(); };
-    v61lOvBuild(ov0); setTimeout(() => { if(V61L.warm){ V61L.warm = false; V61L.tmp = null; } }, 20000);
+    v61lOvBuild(ov0);
     // lúc khởi động: 3 khung đầu chưa dựng ô nền (nền khu gần camera được dựng sẵn giữa các khung), sau đó tối đa 1 ô mới/khung
     // (gốc: 6 ô ngay khung đầu → khung đầu ~2 s trên máy yếu)
     const t0 = v46Tile; V61L.fr = 0; V61L.tb = -1;

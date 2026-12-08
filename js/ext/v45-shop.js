@@ -177,7 +177,7 @@ function v45BikeAcc(D, A, accs){
 function v45BikeSprite(bk, col, accs, phase, gh){
   const sa = V45_SPRITE_ACC.filter(a => accs.includes(a)), dz = v45Design(bk), key = dz + '|' + col + '|' + sa.join(',') + '|' + phase + '|' + gh;
   let s = V45S.cache.get(key); if(s) return s; if(V45S.cache.size > 600) V45S.cache.clear();
-  const c = document.createElement('canvas'); c.width = V45S.W*V45S.K; c.height = V45S.H*V45S.K; const g = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = V45S.W*V45S.K; c.height = V45S.H*V45S.K; const g = c.getContext('2d', {willReadFrequently:true});
   const D = v45Kit(v45Painter(g, V45S.K, V45S.OX, V45S.OY), col, phase*Math.PI/12, sa, gh), A = V45_BIKES[dz](D);
   v45BikeAcc(D, A, sa); v45Pixelize(g, c.width, c.height, V45S.OUT);
   A.flag = [A.rear[0], A.rear[1] - 11]; s = {c, A}; V45S.cache.set(key, s); return s;
@@ -227,7 +227,7 @@ function v45Fish(P, it){
 // ---------- one pixel pipeline for every shop item: draw -> hard alpha + outline -> trim ----------
 function v45ItemSprite(it){
   const K = V45S.K, cat = it.cat, box = cat === 'boat' || cat === 'bgear' ? [150, 96, 75, 66] : cat === 'outfit' || cat === 'hat' || ['face', 'wrist', 'neck', 'ear', 'back', 'aura'].includes(cat) ? [48, 64, 24, 56] : cat === 'pet' ? [40, 40, 20, 34] : [V45S.W, V45S.H, V45S.OX, V45S.OY];
-  const c = document.createElement('canvas'); c.width = box[0]*K; c.height = box[1]*K; const g = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = box[0]*K; c.height = box[1]*K; const g = c.getContext('2d', {willReadFrequently:true});
   let outline = V45S.OUT;
   if(cat === 'rod' || cat === 'lure') v45Fish(v45Painter(g, K, box[2], box[3]), it);
   else withCtx(g, () => { g.setTransform(K, 0, 0, K, box[2]*K, box[3]*K); g.imageSmoothingEnabled = false;

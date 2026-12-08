@@ -73,8 +73,9 @@ function v81bNightNow(){ let t = 600; try { t = clock; } catch(e){} return V81B.
 // Vẽ thử từng nhà vào canvas nháp 1×1 với V81B.rec bật → v81bHouse ghi tâm ô cửa sổ (đã qua mọi phép dời của người gọi).
 // Quét tâm các ô cửa sổ trên canvas nhà v81a (195×208) khi v65dPlotSpr bị v81a bọc đè
 function v81bScanGlass(cv, shop){
+  if(cv._v81bGlass) return cv._v81bGlass;
   const w = cv.width, h = cv.height, y0 = shop ? 128 : 110, y1 = Math.min(h, 196), x0 = 16, x1 = Math.min(w, 179);
-  const D = cv.getContext('2d').getImageData(0, 0, w, h).data, vis = new Uint8Array(w*h), raw = [];
+  const D = cv.getContext('2d', {willReadFrequently:true}).getImageData(0, 0, w, h).data, vis = new Uint8Array(w*h), raw = [];
   const isGlass = o => { if(D[o + 3] < 200) return false; const r = D[o], g = D[o + 1], b = D[o + 2];
     return (r === 0x4a && g === 0xa3 && b === 0xe0) || (r === 0x8f && g === 0xd3 && b === 0xf4) ||
       (r === 0xf4 && g === 0xc0 && b === 0x4e) || (r === 0xfb && g === 0xf1 && b === 0xd3); };
@@ -90,7 +91,7 @@ function v81bScanGlass(cv, shop){
   const out = [];
   for(const c of raw){ const m = out.find(o => Math.hypot(o[0] - c[0], o[1] - c[1]) < 22);
     if(m){ m[0] = (m[0]*m[2] + c[0])/(m[2] + 1); m[1] = (m[1]*m[2] + c[1])/(m[2] + 1); m[2]++; } else out.push(c.slice()); }
-  return out.map(o => [Math.round(o[0]), Math.round(o[1])]);
+  return (cv._v81bGlass = out.map(o => [Math.round(o[0]), Math.round(o[1])]));
 }
 function v81bLights(){
   if(typeof V81L !== 'object' || !V81L || typeof V81L.setLights !== 'function' || typeof V65D !== 'object' || !V65D.built) return;

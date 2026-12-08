@@ -84,8 +84,8 @@ function v51tSnd(k){
 // ---------- 6. chữ pixel: vẽ chữ nhỏ rồi phóng to không làm mịn (dùng cho biển hiệu, tiêu đề ngắn) ----------
 function v51tPixText(s, col, scale, shadow){
   const key = s + col + scale + (shadow || ''); let c = V51T.px.get(key); if(c) return c;
-  const m = document.createElement('canvas').getContext('2d'); m.font = "700 11px 'Be Vietnam Pro', Nunito, sans-serif"; const w = Math.ceil(m.measureText(s).width) + 2, h = 17;
-  const a = document.createElement('canvas'); a.width = w; a.height = h; const g = a.getContext('2d'); g.font = m.font; g.textBaseline = 'top'; g.fillStyle = '#fff'; g.fillText(s, 1, 1);
+  const m = V51T._m || (V51T._m = document.createElement('canvas').getContext('2d', {willReadFrequently:true})); m.font = "700 11px 'Be Vietnam Pro', Nunito, sans-serif"; const w = Math.ceil(m.measureText(s).width) + 2, h = 17;
+  const a = document.createElement('canvas'); a.width = w; a.height = h; const g = a.getContext('2d', {willReadFrequently:true}); g.font = m.font; g.textBaseline = 'top'; g.fillStyle = '#fff'; g.fillText(s, 1, 1);
   const im = g.getImageData(0, 0, w, h), d = im.data; for(let i = 3; i < d.length; i += 4) d[i] = d[i] > 96 ? 255 : 0; g.putImageData(im, 0, 0);
   g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, w, h);
   c = document.createElement('canvas'); c.width = (w + 1)*scale; c.height = (h + 1)*scale; const o = c.getContext('2d'); o.imageSmoothingEnabled = false;

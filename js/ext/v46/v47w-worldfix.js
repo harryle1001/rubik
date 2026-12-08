@@ -10,22 +10,32 @@ function v47wPatch(z){
   let c = V47W.pc[z.id]; if(c) return c;
   const e = z.e, w = Math.ceil(e.x1 - e.x0), h = Math.ceil(e.y1 - e.y0); c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', {willReadFrequently:true});
-  const src = (cv, sy0, sy1, oy) => { if(!cv) return; const ya = Math.max(e.y0, sy0), yb = Math.min(e.y1, sy1), xa = Math.max(0, e.x0), xb = Math.min(W, e.x1); if(yb <= ya || xb <= xa) return; g.drawImage(cv, xa, ya - oy, xb - xa, yb - ya, xa - e.x0, ya - e.y0, xb - xa, yb - ya); };
-  src(groundCache, 0, 790, 0); src(northCache, NY, 0, NY);
-  try {
-    const se = S(), hx = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
-    const G = [hx(se.grass), hx(se.grass2)], school = V46SCHOOL[z.id] && !!(R[z.id] && R[z.id].walls), o = z.o;   // v62f: khu không tường (điểm danh, sân bóng) không giữ dải gạch cũ ở lề
-    const im = g.getImageData(0, 0, w, h), d = im.data, eq = (i, q) => d[i] === q[0] && d[i + 1] === q[1] && d[i + 2] === q[2];
-    // outside the real rect (the cut margin) only old world shows (roads, fences) → gone, except at the school (yards, doors)
-    const ix0 = o.x - e.x0 - 1, ix1 = o.x + o.w - e.x0, iy0 = o.y - e.y0 - 1, iy1 = o.y + o.h - e.y0;
-    for(let y = 0; y < h; y++){ const inY = y > iy0 && y < iy1;
-      for(let x = 0, i = y*w*4; x < w; x++, i += 4){ if(!d[i + 3]) continue;
-        if(eq(i, G[0]) || eq(i, G[1]) || (!school && !(inY && x > ix0 && x < ix1))){ d[i + 3] = 0; continue; }
-        // school yards: keep the old paving only close to the building and fade it out softly (no hard cut edges)
-        if(school){ const ox = x < ix0 ? ix0 - x : x > ix1 ? x - ix1 : 0, oy = y < iy0 ? iy0 - y : y > iy1 ? y - iy1 : 0, dd = Math.max(ox, oy);
-          if(dd > V47W_FEATHER) d[i + 3] = 0; else if(dd > 0) d[i + 3] = Math.round(d[i + 3]*(1 - dd/V47W_FEATHER)); } } }   // v62f: mờ dần ngay từ mép nhà (không còn dải gạch xám cứng)
-    g.putImageData(im, 0, 0);
-  } catch(err){}
+  const school = V46SCHOOL[z.id] && !!(R[z.id] && R[z.id].walls), o = z.o;   // v62f: khu không tường (điểm danh, sân bóng) không giữ dải gạch cũ ở lề
+  const ix0 = o.x - e.x0 - 1, ix1 = o.x + o.w - e.x0, iy0 = o.y - e.y0 - 1, iy1 = o.y + o.h - e.y0;
+  const pad = school ? V47W_FEATHER : 0;
+  const rx0 = Math.max(0, Math.floor(ix0 - pad + (school ? 0 : 1))), ry0 = Math.max(0, Math.floor(iy0 - pad + (school ? 0 : 1)));
+  const rx1 = Math.min(w, Math.ceil(ix1 + pad)), ry1 = Math.min(h, Math.ceil(iy1 + pad));
+  const rw = rx1 - rx0, rh = ry1 - ry0;
+  if(rw > 0 && rh > 0){
+    const wx0 = e.x0 + rx0, wx1 = e.x0 + rx1, wy0 = e.y0 + ry0, wy1 = e.y0 + ry1;
+    const src = (cv, sy0, sy1, oy) => { if(!cv) return; const ya = Math.max(wy0, sy0), yb = Math.min(wy1, sy1), xa = Math.max(0, wx0), xb = Math.min(W, wx1); if(yb <= ya || xb <= xa) return; g.drawImage(cv, xa, ya - oy, xb - xa, yb - ya, xa - e.x0, ya - e.y0, xb - xa, yb - ya); };
+    src(groundCache, 0, 790, 0); src(northCache, NY, 0, NY);
+    try {
+      const se = S(), hx = s => (0xff000000 | (parseInt(s.slice(5, 7), 16) << 16) | (parseInt(s.slice(3, 5), 16) << 8) | parseInt(s.slice(1, 3), 16)) >>> 0;
+      const g0 = hx(se.grass), g1 = hx(se.grass2), im = g.getImageData(rx0, ry0, rw, rh), u = new Uint32Array(im.data.buffer), d = im.data;
+      for(let yy = 0; yy < rh; yy++){
+        const y = ry0 + yy, oy = !school ? 0 : y < iy0 ? iy0 - y : y > iy1 ? y - iy1 : 0, row = yy*rw;
+        for(let xx = 0; xx < rw; xx++){
+          const x = rx0 + xx, p = row + xx, px = u[p]; if((px & 0xff000000) === 0) continue;
+          const rgb = (px | 0xff000000) >>> 0;
+          if(rgb === g0 || rgb === g1 || (!school && !(y > iy0 && y < iy1 && x > ix0 && x < ix1))){ u[p] = 0; continue; }
+          if(school){ const ox = x < ix0 ? ix0 - x : x > ix1 ? x - ix1 : 0, dd = ox > oy ? ox : oy;
+            if(dd > V47W_FEATHER) u[p] = 0; else if(dd > 0) d[p*4 + 3] = Math.round(d[p*4 + 3]*(1 - dd/V47W_FEATHER)); }
+        }
+      }
+      g.putImageData(im, rx0, ry0);
+    } catch(err){}
+  }
   V47W.pc[z.id] = c; return c;
 }
 

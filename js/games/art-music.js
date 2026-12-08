@@ -68,7 +68,7 @@ function renderGallery(){
 var PAINT = {tool:'brush', col:'#ef4b4b', size:10, undo:[], drawing:false, lx:0, ly:0, npc:null};
 const PCOLS = ['#111111','#ffffff','#9e9e9e','#ef4b4b','#ff8a2b','#ffd23f','#2fbf71','#26c6da','#3d7bff','#1d2c52','#b06bff','#ff6f91','#8d5a3a','#f2c9a0','#7cb342','#004d40'];
 function paintInit(){
-  const cv = $('#paintCv'), c = cv.getContext('2d'); cv.width = 720; cv.height = 480; c.fillStyle = '#fff'; c.fillRect(0, 0, 720, 480);
+  const cv = $('#paintCv'), c = cv.getContext('2d', {willReadFrequently:true}); cv.width = 720; cv.height = 480; c.fillStyle = '#fff'; c.fillRect(0, 0, 720, 480);
   const pal = $('#ppal'); PCOLS.forEach(col => { const b = el('button', {type:'button', className:'swatch'}); b.style.background = col; b.setAttribute('aria-label', 'Màu ' + col); b.onclick = () => { PAINT.col = col; $('#pcolor').value = col; pal.querySelectorAll('.swatch').forEach(x => x.setAttribute('aria-pressed', x === b)); }; pal.appendChild(b); });
   $('#pcolor').oninput = e => { PAINT.col = e.target.value; };
   $('#psize').oninput = e => { PAINT.size = +e.target.value; };
@@ -92,7 +92,7 @@ function paintAt(c, x1, y1, x2, y2){
 }
 function flood(c, x, y, col){
   const W3 = 720, H3 = 480, im = c.getImageData(0, 0, W3, H3), d = im.data, i0 = (y*W3 + x)*4, t = [d[i0], d[i0+1], d[i0+2]];
-  const tmp = document.createElement('canvas').getContext('2d'); tmp.fillStyle = col; tmp.fillRect(0, 0, 1, 1); const f = tmp.getImageData(0, 0, 1, 1).data;
+  const tmp = document.createElement('canvas').getContext('2d', {willReadFrequently:true}); tmp.fillStyle = col; tmp.fillRect(0, 0, 1, 1); const f = tmp.getImageData(0, 0, 1, 1).data;
   if(Math.abs(t[0] - f[0]) + Math.abs(t[1] - f[1]) + Math.abs(t[2] - f[2]) < 10) return;
   const st = [x, y], same = k => Math.abs(d[k] - t[0]) + Math.abs(d[k+1] - t[1]) + Math.abs(d[k+2] - t[2]) < 60;
   while(st.length){ const yy = st.pop(), xx = st.pop(); let k = (yy*W3 + xx)*4; if(xx < 0 || yy < 0 || xx >= W3 || yy >= H3 || !same(k)) continue; d[k] = f[0]; d[k+1] = f[1]; d[k+2] = f[2]; d[k+3] = 255; st.push(xx + 1, yy, xx - 1, yy, xx, yy + 1, xx, yy - 1); }

@@ -102,7 +102,10 @@ function v46Tile(lod, i, j){
   const M = lod ? V46T.L1 : V46T.L0, k = i + ',' + j; let c = M.get(k);
   if(c){ M.delete(k); M.set(k, c); return c; }
   if(V46T.budget <= 0) return null; V46T.budget--;
-  c = document.createElement('canvas'); c.width = c.height = V46T.TS; const g = c.getContext('2d'), span = V46T.TS*(lod ? 2 : 1), sc = 1/(lod ? 2 : 1);
+  const cpu = typeof V80A === 'object' && V80A.ok;
+  c = cpu ? V80A.cpuPool.pop() : null; if(!c){ c = document.createElement('canvas'); c.width = c.height = V46T.TS; if(cpu) c._v80aCpu = 1; }
+  const g = c.getContext('2d', cpu ? {willReadFrequently:true} : undefined), span = V46T.TS*(lod ? 2 : 1), sc = 1/(lod ? 2 : 1);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
   g.imageSmoothingEnabled = false; g.setTransform(sc, 0, 0, sc, -i*span*sc, -j*span*sc); const prev = ctx; ctx = g;
   try { v46Paint(g, i*span, j*span, span, span, lod); if(lod === 0) v46TileStatics(g, i*span, j*span, span); } catch(e){ console.warn('v46 tile', e); }
   ctx = prev; M.set(k, c); const cap = lod ? 16 : 26; while(M.size > cap) M.delete(M.keys().next().value);

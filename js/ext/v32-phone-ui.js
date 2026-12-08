@@ -1,10 +1,10 @@
 // ================= EXT37 (v32): clean phone play screen, tap a building to go in, A* navigation, fast tourist map,
 // no-scroll grid Menu, canvas logo, control hints for mini games =================
-const V32 = {phone:false, idleT:0, walk:null, nav:null, navT:0, logo:null, joyFloat:false, menuOpen:false, mapOpen:false};
+const V32 = {phone:false, idleT:0, walk:null, nav:null, navT:0, joyFloat:false, menuOpen:false, mapOpen:false};
 const v32Phone = () => MOB.touch && Math.min(innerWidth, innerHeight) <= 900;
-// ---------- 6. logo (drawn once, reused as image) ----------
+// ---------- 6. Logo: vẽ một lần và mã hóa bất đồng bộ ----------
 function v32Logo(){
-  if(V32.logo) return V32.logo; const c = document.createElement('canvas'), W0 = 720, H0 = 260; c.width = W0; c.height = H0; const g = c.getContext('2d');
+  const c = document.createElement('canvas'), W0 = 720, H0 = 260; c.width = W0; c.height = H0; const g = c.getContext('2d');
   const col = ['#ef4b4b', '#ffd23f', '#3d7bff', '#2fbf71', '#f4f4f4', '#ff8a2b'];
   const cx = 130, cy = 140, s = 26, iso = (x, y, z) => [cx + (x - y)*s*.87, cy + (x + y)*s*.5 - z*s];
   const face = (pts, fill) => { g.fillStyle = fill; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); g.strokeStyle = '#0a0f22'; g.lineWidth = 3; g.stroke(); };
@@ -16,14 +16,28 @@ function v32Logo(){
   g.fillStyle = '#fff8e1'; g.fillRect(rx - 22, ry - 6, 44, 12); g.strokeRect(rx - 22, ry - 6, 44, 12); g.fillStyle = '#5d4037'; g.fillRect(rx - 4, ry - 4, 8, 10); g.fillStyle = '#0a0f22'; g.fillRect(rx - 1, ry - 58, 2, 26); g.fillStyle = '#ef4b4b'; g.fillRect(rx + 1, ry - 58, 16, 10);
   g.textBaseline = 'middle'; g.font = '46px Bungee, "Arial Black", sans-serif';
   [['THE RUBIK', 104], ['SCHOOL', 164]].forEach(([t, y], k) => { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillText(t, 262, y + 6); g.lineWidth = 9; g.strokeStyle = '#0a0f22'; g.strokeText(t, 256, y); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.fillStyle = k ? '#E8C27A' : '#F7F5EF'; g.fillText(t, 256, y); g.shadowColor = 'transparent'; });
-  V32.logo = c.toDataURL('image/png'); return V32.logo;
+  return c;
 }
 // ---------- 4. A* navigation on a walkable grid built once from the game's own movement rules ----------
-const NAVG = {C:24, x0:0, y0:-530, y1:1000, cols:0, rows:0, ok:null, g:null, f:null, from:null, heap:null, closed:null};
-function navBuild(){
+const NAVG = {C:24, x0:0, y0:-530, y1:1000, cols:0, rows:0, row:0, ok:null, g:null, f:null, from:null, heap:null, closed:null};
+function navPrep(){
   if(NAVG.ok) return; NAVG.cols = Math.ceil(W/NAVG.C); NAVG.rows = Math.ceil((NAVG.y1 - NAVG.y0)/NAVG.C); const n = NAVG.cols*NAVG.rows;
-  NAVG.ok = new Uint8Array(n); NAVG.g = new Float32Array(n); NAVG.f = new Float32Array(n); NAVG.from = new Int32Array(n); NAVG.closed = new Uint8Array(n); NAVG.heap = new Int32Array(n*4);
-  for(let j=0;j<NAVG.rows;j++) for(let i=0;i<NAVG.cols;i++){ const x = i*NAVG.C + NAVG.C/2, y = NAVG.y0 + j*NAVG.C + NAVG.C/2; NAVG.ok[j*NAVG.cols + i] = canMove(x, y, x, y) ? 1 : 0; }
+  NAVG.ok = new Uint8Array(n); NAVG.g = new Float32Array(n); NAVG.f = new Float32Array(n); NAVG.from = new Int32Array(n); NAVG.closed = new Uint8Array(n); NAVG.heap = new Int32Array(n*4); NAVG.row = 0;
+}
+function navRow(j){
+  const y = NAVG.y0 + j*NAVG.C + NAVG.C/2, base = j*NAVG.cols;
+  for(let i = 0; i < NAVG.cols; i++){ const x = i*NAVG.C + NAVG.C/2; NAVG.ok[base + i] = canMove(x, y, x, y) ? 1 : 0; }
+}
+function* navWarm(){
+  navPrep();
+  while(NAVG.row < NAVG.rows){ const t0 = performance.now();
+    while(NAVG.row < NAVG.rows && performance.now() - t0 < 4) navRow(NAVG.row++);
+    yield;
+  }
+}
+function navBuild(){
+  navPrep();
+  while(NAVG.row < NAVG.rows) navRow(NAVG.row++);
 }
 const navXY = k => [(k % NAVG.cols)*NAVG.C + NAVG.C/2, NAVG.y0 + Math.floor(k/NAVG.cols)*NAVG.C + NAVG.C/2];
 const onLandBand = (x, y) => y > NY + 20 && y < 1005 && x > 4 && x < W - 4;
@@ -169,7 +183,7 @@ function v32MenuToggle(on){ const m = $('#v32Menu'); V32.menuOpen = on == null ?
 function v32MenuInit(){
   const m = document.createElement('div'); m.id = 'v32Menu'; m.hidden = true; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Menu');
   m.innerHTML = '<div class="v32mh"><button type="button" id="v32Back" hidden aria-label="Quay lại">←</button><img id="v32LogoImg" alt="The Rubik School"><button type="button" id="v32Close" aria-label="Đóng menu">✕</button></div><div id="v32Chips"></div><h3 id="v32Title"></h3><div id="v32Grid"></div>';
-  document.body.appendChild(m); $('#v32LogoImg').src = v32Logo(); $('#v32Close').onclick = () => v32MenuToggle(false); $('#v32Back').onclick = v32Home;
+  document.body.appendChild(m); $('#v32Close').onclick = () => v32MenuToggle(false); $('#v32Back').onclick = v32Home;
   let sy = null; m.addEventListener('pointerdown', e => { if(e.target.closest('.v32tile')) return; sy = e.clientY; }); m.addEventListener('pointerup', e => { if(sy != null && e.clientY - sy > 90) v32MenuToggle(false); sy = null; });
   window.addEventListener('keydown', e => { if(V32.menuOpen && e.key === 'Escape'){ e.stopImmediatePropagation(); v32MenuToggle(false); } }, true);
   window.addEventListener('resize', () => { if(V32.menuOpen) requestAnimationFrame(() => { const t = $('#v32Title').textContent; if(!t) v32Home(); }); });
@@ -300,13 +314,30 @@ function v32Tick(){
   V32.idleT += .25; if(V32.phone && V32.idleT > 6 && !V32.nav) stage.classList.add('v32idle');
   const n = $('#v32MisN'); if(n){ const left = MISSIONS.filter(m => !mstate[m.id + '_done']).length; n.textContent = left > 99 ? '99+' : left; }
 }
+function v32PublishLogo(){
+  const logo = v32Logo();
+  logo.toBlob(blob => {
+    if(!blob) return;
+    const src = URL.createObjectURL(blob);
+    document.querySelectorAll('#v32LogoImg, .v32logo').forEach(im => { im.src = src; });
+    const icon = document.createElement('canvas');
+    icon.width = icon.height = 64;
+    icon.getContext('2d').drawImage(logo, 0, 0, logo.height, logo.height, 0, 0, icon.width, icon.height);
+    icon.toBlob(blob => {
+      if(!blob) return;
+      let link = document.querySelector('link[rel="icon"]');
+      if(!link){ link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
+      link.href = URL.createObjectURL(blob);
+    });
+  });
+}
 function v32Init(){
   V32.phone = v32Phone(); try { V32.joyFloat = !!JSON.parse(localStorage.getItem('truong-v32') || '{}').joyFloat; } catch(e){}
-  const logo = v32Logo(); try { document.fonts && document.fonts.load('46px Bungee').then(() => { V32.logo = null; const src = v32Logo(); const im = $('#v32LogoImg'); if(im) im.src = src; document.querySelectorAll('.v32logo').forEach(i => i.src = src); setFav(src); }); } catch(e){}
-  const setFav = src => { let l = document.querySelector('link[rel="icon"]'); if(!l){ l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); } const c = document.createElement('canvas'); c.width = c.height = 64; const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 0, 0, 260, 260, 0, 0, 64, 64); l.href = c.toDataURL(); }; im.src = src; };
-  setFav(logo);
-  const lg = $('#mLogin .mbox'); if(lg && !lg.querySelector('.v32logo')){ const im = document.createElement('img'); im.className = 'v32logo'; im.alt = 'The Rubik School'; im.src = logo; lg.insertBefore(im, lg.firstChild); }
+  const lg = $('#mLogin .mbox'); if(lg && !lg.querySelector('.v32logo')){ const im = document.createElement('img'); im.className = 'v32logo'; im.alt = 'The Rubik School'; lg.insertBefore(im, lg.firstChild); }
   v32Ui(); v32JoyInit(); v32TapInit(); v32MenuInit(); v32MapInit();
+  (document.fonts?.load('46px Bungee') || Promise.resolve()).catch(() => {}).then(() => {
+    requestAnimationFrame(() => setTimeout(v32PublishLogo, 0));
+  });
   const big = document.createElement('div'); big.id = 'v32Big'; stage.appendChild(big);
   openBigMap = v32MapOpen; setGuide = (x, y, name) => v32Nav(x, y, name, false);
   guideUpdate = () => {}; // replaced by v32NavTick
@@ -321,4 +352,5 @@ function v32Init(){
   // control hints whenever a mini game window opens
   Object.keys(MGH).forEach(id => { const m = $('#' + id); if(m) new MutationObserver(() => { if(!m.hidden) mghShow(id); }).observe(m, {attributes:true, attributeFilter:['hidden']}); });
   setInterval(v32Tick, 250); setInterval(v32NavTick, 200);
+  setTimeout(() => { try { if(typeof V61F === 'object' && V61F.bg) V61F.bg.push(navWarm()); } catch(e){} }, 3500);
 }

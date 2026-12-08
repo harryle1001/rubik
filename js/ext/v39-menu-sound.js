@@ -261,6 +261,5 @@ function v39Perf(){ const r0 = render, m0 = renderMini; let skip = 0; render = f
 function v39Init(){
   v39Hooks(); v39Mentor(); v39SoundHooks(); v39BoatInput(); v39BoatBase = boatMove; boatMove = v39BoatMove; v39BoatDraw(); v39Person(); v39Perf();
   const eu = extUpdate; extUpdate = function(dt){ eu(dt); try { v39Update(dt); } catch(e){} };
-  try { const lg = $('#v32LogoImg'); if(lg){ V32.logo = null; lg.src = v32Logo(); } } catch(e){}
   v39VolApply();
 }

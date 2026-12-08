@@ -7,7 +7,7 @@ const V65E = {ok:false, se:'', spr:{}, tries:0, t0:0};
 const V65E_O = '#2b1a10', V65E_O2 = '#1d1622';                                          // viền đậm kiểu NA
 const V65E_RUBIK = ['#e8453c', '#ffd23f', '#3d7bff', '#2fbf71', '#f4f4f4', '#ff8a2b'];
 const v65eDong = () => season === 'dong';
-function v65eCv(w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; }
+function v65eCv(w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); const g = c.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; return [c, g]; }
 // sprite cache theo mùa: build(g) vẽ vào canvas w×h; trả canvas (có thể gắn thêm thuộc tính neo ox/oy…)
 function v65eSpr(key, w, h, build){
   const k = key + '|' + season; let c = V65E.spr[k]; if(c) return c;
