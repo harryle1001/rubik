@@ -310,7 +310,7 @@ function v18FastTravel(target, opts, extraName){
       const d = document.getElementById('v78fTr'); if(!d) return;
       const tok = ++V18_FT._tok; d._ftTok = tok;
       const rm = typeof v78fRM === 'function' && v78fRM();
-      const dur = rm ? 120 : 262;
+      const dur = rm ? 120 : 162;
       const ir = d.querySelector('.ir'), fd = d.querySelector('.fd');
       if(d.classList.contains('fade') && fd){ fd.style.transition = `opacity ${dur}ms ease-out`; fd.style.opacity = '0'; }
       else if(ir){ ir.style.transition = `transform ${dur}ms cubic-bezier(.25,.6,.3,1)`; ir.style.transform = 'scale(1)'; }
