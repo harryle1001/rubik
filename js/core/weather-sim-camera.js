@@ -45,7 +45,7 @@ function autoWeatherTick(){
   for(const k in wts){ acc += wts[k]; if(r <= acc){ choice = k; break; } }
   setWeather(choice, false);
 }
-const BOLT_MAX = 120, BOLT_FREE = [], _outVictims = [];
+const BOLT_MAX = 120, BOLT_FREE = [], _outVictims = [], BOLT_RATES = {samset:.55, bao:.12, sieubao:.35};
 let BOLT_RING = 0;
 function outdoorVictims(){
   _outVictims.length = 0;
@@ -86,8 +86,9 @@ function strike(){
   }
 }
 function updateHazards(dtR){
-  agents.forEach(a => {
-    if(!a.flying) return;
+  for(let i = 0; i < agents.length; i++){
+    const a = agents[i];
+    if(!a.flying) continue;
     const f = a.flying; f.t += dtR;
     if(tornado){ f.cx = tornado.x; f.cy = tornado.y; }
     f.ang += dtR*9; f.r = 22 + f.t*24;
@@ -102,21 +103,23 @@ function updateHazards(dtR){
       dayStats.hazards.push(`${a.name} bị lốc cuốn (${fmt(clock)})`);
       log('hazard', `${a.name} bị lốc cuốn bay vòng vòng rồi rơi xuống ${R[regionAt(a.x,a.y)].name}.`, a.id);
     }
-  });
+  }
   if(tornado && weather === 'loc'){
-    outdoorVictims().forEach(a => {
-      if(down(a) || dist(a.x, a.y, tornado.x, tornado.y) > 60) return;
+    const out = outdoorVictims();
+    for(let i = 0; i < out.length; i++){
+      const a = out[i];
+      if(down(a) || dist(a.x, a.y, tornado.x, tornado.y) > 60) continue;
       a.flying = {t:0, ang:Math.atan2(a.y - tornado.y, a.x - tornado.x), r:30, cx:tornado.x, cy:tornado.y};
       a.path = []; a.queue = []; a.cur = null; a.planKey = null;
       say(a, 'Áaaa!'); log('hazard', `Lốc xoáy cuốn ${a.name} bay lên trời!`, a.id);
-    });
+    }
   }
   if(isQuake()){
     quakeT -= dtR;
     if(quakeT <= 0){
       quakeT = rnd(4, 8); shake = 1;
       const fell = [];
-      agents.forEach(a => { if(a.visible && !a.inSub && !a.flying && !down(a) && (a.controlled || Math.random() < .35)){ knock(a, clock + 5); say(a, 'Ối!'); fell.push(a.name); } });
+      for(let i = 0; i < agents.length; i++){ const a = agents[i]; if(a.visible && !a.inSub && !a.flying && !down(a) && (a.controlled || Math.random() < .35)){ knock(a, clock + 5); say(a, 'Ối!'); fell.push(a.name); } }
       if(fell.length){ log('hazard', `Động đất rung mạnh! ${fell.join(', ')} bị ngã.`); dayStats.hazards.push(`Động đất làm ${fell.length} người ngã (${fmt(clock)})`); }
       if(cracks.length < 14){ const cx = rnd(cam.x - 300, cam.x + 300), cy = rnd(cam.y - 200, cam.y + 200); const pts = [[cx,cy]]; for(let i=0;i<6;i++){ const l = pts[pts.length-1]; pts.push([l[0] + rnd(-30,30), l[1] + rnd(8,22)]); } cracks.push(pts); }
     }
@@ -125,16 +128,16 @@ function updateHazards(dtR){
     tsu.y += tsu.dir * dtR * 160;
     if(tsu.dir < 0 && tsu.y <= 770) tsu.dir = 1;
     else if(tsu.dir > 0 && tsu.y >= H){ if(weather === 'songthan'){ tsu.dir = -1; tsu.n++; } else tsu = null; }
-    if(tsu && tsu.dir < 0) agents.forEach(a => {
-      const tag = day + '-' + tsu.n;
-      if(!a.visible || a.inSub || a.flying || a.y < 780 || a.y < tsu.y - 4 || a.tsuTag === tag) return;
+    if(tsu && tsu.dir < 0) for(let i = 0; i < agents.length; i++){
+      const a = agents[i], tag = day + '-' + tsu.n;
+      if(!a.visible || a.inSub || a.flying || a.y < 780 || a.y < tsu.y - 4 || a.tsuTag === tag) continue;
       a.tsuTag = tag; a.y = Math.max(762, tsu.y - 26); knock(a, clock + 6); say(a, 'Cứu với!');
       dayStats.hazards.push(`${a.name} bị sóng thần đánh lên bờ (${fmt(clock)})`);
       log('hazard', `Sóng thần đánh ${a.name} dạt lên bờ! May mà không sao.`, a.id);
-    });
+    }
   }
   shake = Math.max(0, shake - dtR*1.4);
-  const rate = {samset:.55, bao:.12, sieubao:.35}[weather] || 0;
+  const rate = BOLT_RATES[weather] || 0;
   if(rate && Math.random() < dtR*rate) strike();
   for(let i = 0; i < bolts.length; ){
     const b = bolts[i];
@@ -155,7 +158,8 @@ function simulate(minutes){
     clock += dt;
     const m = Math.floor(clock);
     if(m !== lastBrainMin){ lastBrainMin = m; autoWeatherTick(); runBrains(); }
-    agents.forEach(a => v26Agent(a, dt*(V25MK || 1)));
+    const simDt = dt*(V25MK || 1);
+    for(let i = 0; i < agents.length; i++) v26Agent(agents[i], simDt);
     if(festival && festival.kind === 'lan' && festival.head && festival.tail && festival.tail.visible){
       const h = festival.head, t = festival.tail; t.x = h.x - h.dir*18; t.y = h.y - 1; t.dir = h.dir; t.moving = h.moving; t.walk = h.walk + .5;
     }

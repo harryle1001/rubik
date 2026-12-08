@@ -139,6 +139,7 @@ function v46Lighting(VBn){
 }
 // run fn while agents/sub/ships/lighthouse hold their NEW coordinates (for code that only reads positions)
 function v46WithNew(fn){
+  if(V46.raw) return fn();
   const keep = V46._keep || (V46._keep = []), shp = V46._shp || (V46._shp = []), hz = V46.ZI.harbor;
   keep.length = 0; shp.length = 0;
   for(let i = 0; i < agents.length; i++){ const a = agents[i], p = v46Pos(a); keep.push(a.x, a.y); a.x = p[0]; a.y = p[1]; }

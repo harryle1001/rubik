@@ -179,10 +179,11 @@ function v39SoundHooks(){
   const unlock = () => { ['press', 'open', 'close', 'select', 'k-coin', 'k-step', 'notification'].forEach(v39Load); v39VolApply(); window.removeEventListener('pointerdown', unlock, true); }; window.addEventListener('pointerdown', unlock, true);
 }
 const now39 = () => performance.now();
+const V39_WOOD_RG = {rubik:1, chess:1, music:1, hall:1, rubikyard:1, office:1, elec:1};
 function v39Steps(dt){
   const P = PLAYER; if(!P || !P.visible || !P.controlled || !P.moving || P.boat || P.v16fly || P.cycling || P.mount || P.flying){ V39.stepD = 0; return; }
   V39.stepD = (V39.stepD || 0) + Math.hypot(P.x - (V39.px || P.x), P.y - (V39.py || P.y)); V39.px = P.x; V39.py = P.y; if(V39.stepD < 34) return; V39.stepD = 0;
-  const rg = regionAt(P.x, P.y), sand = rg === 'beach', wood = ['rubik', 'chess', 'music', 'hall', 'rubikyard', 'office', 'elec'].includes(rg), stone = rg === 'road' || rg === 'yard';
+  const rg = regionAt(P.x, P.y), sand = rg === 'beach', wood = !!V39_WOOD_RG[rg], stone = rg === 'road' || rg === 'yard';
   v39Sfx('k-step', sand ? .16 : wood ? .3 : stone ? .24 : .18, sand ? .78 : wood ? 1.18 : stone ? 1.04 : .9);
 }
 
