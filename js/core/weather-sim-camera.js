@@ -145,6 +145,18 @@ function simulate(minutes){
 const stage = document.getElementById('stage'), cvs = document.getElementById('world'); let ctx = cvs.getContext('2d'); const mainCtx = ctx;
 let cw = 0, ch = 0, DPR = 1;
 const cam = {x:820, y:520, z:1};
+const ORIGIN_STEP = 16384;
+const worldOrigin = {x:0, y:0};
+function syncOrigin(x, y){
+  const cx = x == null ? cam.x : x, cy = y == null ? cam.y : y;
+  if(!Number.isFinite(cx) || !Number.isFinite(cy)) return worldOrigin;
+  if(Math.abs(cx - worldOrigin.x) > ORIGIN_STEP || Math.abs(cy - worldOrigin.y) > ORIGIN_STEP){
+    worldOrigin.x = (Math.round(cx/ORIGIN_STEP)*ORIGIN_STEP) || 0;
+    worldOrigin.y = (Math.round(cy/ORIGIN_STEP)*ORIGIN_STEP) || 0;
+  }
+  return worldOrigin;
+}
+function camRel(){ const o = syncOrigin(); return [cam.x - o.x, cam.y - o.y, cam.z]; }
 const fitZ = () => Math.min(cw/W, ch/(H - Y0));
 function resize(){
   const r = stage.getBoundingClientRect();
@@ -162,10 +174,11 @@ function clampCam(){
   const vw = cw/cam.z, vh = ch/cam.z;
   cam.x = vw >= W ? W/2 : Math.max(vw/2, Math.min(W - vw/2, cam.x));
   cam.y = vh >= H - Y0 ? (H + Y0)/2 : Math.max(Y0 + vh/2, Math.min(H - vh/2, cam.y));
+  syncOrigin();
 }
 // v46: toScreen/toWorld speak the game's (old) coordinates; v46TS/v46TW map them onto the round island. Camera maths uses the raw ones.
-const toScreenRaw = (x,y) => [(x - cam.x)*cam.z + cw/2, (y - cam.y)*cam.z + ch/2];
-const toWorldRaw = (sx,sy) => [(sx - cw/2)/cam.z + cam.x, (sy - ch/2)/cam.z + cam.y];
+const toScreenRaw = (x,y) => { const o = syncOrigin(); return [((x - o.x) - (cam.x - o.x))*cam.z + cw/2, ((y - o.y) - (cam.y - o.y))*cam.z + ch/2]; };
+const toWorldRaw = (sx,sy) => { const o = syncOrigin(); return [(sx - cw/2)/cam.z + (cam.x - o.x) + o.x, (sy - ch/2)/cam.z + (cam.y - o.y) + o.y]; };
 const toScreen = (x,y) => { const p = v46TS(x, y); return toScreenRaw(p[0], p[1]); };
 const toWorld = (sx,sy) => { const p = toWorldRaw(sx, sy); return v46TW(p[0], p[1]); };
 function zoomAt(f, sx, sy){

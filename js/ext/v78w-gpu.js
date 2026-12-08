@@ -11,7 +11,7 @@ const V78W_KEY = 'truong-v78w-gfx';
 const V78W_PHI = 1.618033988749895;
 const V78W = {mode:'auto', on:false, ok:null, why:'', gl:null, cv:null, P:{}, T:{}, F:{}, B:{}, w:0, h:0, drew:false, shown:false,
   lf:-1, fr:0, fpsEma:16.7, fast:0, slow:0, autoFail:false, snow:0, rbow:0, birds:[], gpuMs:0, cpuMs:0, q:null, qWait:false,
-  treeGrid:null, treeBuf:new Float32Array(320*8), lightBuf:new Float32Array(128*8), maskKey:'', prof:false, zones:{}, zoneOrder:[]};
+  treeGrid:null, treeBuf:new Float32Array(320*8), lightBuf:new Float32Array(128*8), maskKey:'', prof:false, zones:{}, zoneOrder:[], origin:[0, 0], uCam:[0, 0, 1]};
 
 // ---------- 6 vùng mất màu / có lại màu (cốt truyện v78s) ----------
 // Mặc định: 6 hình quạt 60° quanh tâm đảo (bắt đầu từ hướng Bắc, theo chiều kim đồng hồ), chừa trường học ở giữa.
@@ -49,12 +49,15 @@ function v78wZoneTick(dt){
 // đường rẻ (canvas 2D, điện thoại): lớp xám nhẹ bằng phép trộn "saturation" chỉ trên phần vùng đang thấy
 function v78wZone2D(){
   if(!V78W.zoneOrder.length) return; const list = V78W.zoneOrder.map(id => V78W.zones[id]).filter(z => z.k < .999); if(!list.length) return;
-  const vb = V46.VBn || VB; ctx.save();
-  ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z)), Math.round(DPR*(ch/2 - cam.y*cam.z)));
+  const vb = V46.VBn || VB;
+  const o = typeof v46Origin === 'function' ? v46Origin() : (typeof syncOrigin === 'function' ? syncOrigin() : {x:0, y:0});
+  const rcx = cam.x - o.x, rcy = cam.y - o.y;
+  ctx.save();
+  ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - rcx*cam.z)), Math.round(DPR*(ch/2 - rcy*cam.z)));
   ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080';
   list.forEach(z => { ctx.globalAlpha = (1 - z.k)*.88; ctx.beginPath();
-    if(z.ah >= 3.14){ if(z.cx + z.r1 < vb.x0 || z.cx - z.r1 > vb.x1 || z.cy + z.r1 < vb.y0 || z.cy - z.r1 > vb.y1) return; ctx.arc(z.cx, z.cy, z.r1, 0, Math.PI*2); }
-    else { ctx.arc(z.cx, z.cy, z.r1, z.am - z.ah, z.am + z.ah); ctx.arc(z.cx, z.cy, z.r0, z.am + z.ah, z.am - z.ah, true); ctx.closePath(); }
+    if(z.ah >= 3.14){ if(z.cx + z.r1 < vb.x0 || z.cx - z.r1 > vb.x1 || z.cy + z.r1 < vb.y0 || z.cy - z.r1 > vb.y1) return; ctx.arc(z.cx - o.x, z.cy - o.y, z.r1, 0, Math.PI*2); }
+    else { ctx.arc(z.cx - o.x, z.cy - o.y, z.r1, z.am - z.ah, z.am + z.ah); ctx.arc(z.cx - o.x, z.cy - o.y, z.r0, z.am + z.ah, z.am - z.ah, true); ctx.closePath(); }
     ctx.fill(); });
   ctx.restore();
 }
@@ -266,25 +269,27 @@ function v78wTreeGrid(){
   V46T.deco.forEach((t, i) => { if(t.k > 4) return; const key = Math.floor(t.x/512) + ',' + Math.floor(t.y/512); let a = G.get(key); if(!a) G.set(key, a = []); a.push(t); });
   V78W.treeGrid = G;
 }
-function v78wTreesFill(V, wind){
+function v78wTreesFill(V, wind, ox, oy){
   const G = V78W.treeGrid, B = V78W.treeBuf; let n = 0; if(!G || cam.z < .45) return 0;
+  ox = ox || 0; oy = oy || 0;
   const amp = (V78W.rm ? 0 : 1)*(.9 + Math.min(2, wind)*1.1), spd = 1.2 + Math.min(2, wind)*.9;
   for(let gy = Math.floor(V.y0/512); gy <= Math.floor(V.y1/512); gy++) for(let gx = Math.floor(V.x0/512); gx <= Math.floor(V.x1/512); gx++){
     const a = G.get(gx + ',' + gy); if(!a) continue;
-    for(const t of a){ if(n >= 320) return n; if(t.x < V.x0 || t.x > V.x1 || t.y < V.y0 || t.y > V.y1 + 60) continue; const s = t.s || 1, o = n*8;
-      if(t.k === 0){ B[o] = t.x; B[o + 1] = t.y - 32*s; B[o + 2] = 25*s; B[o + 3] = 23*s; B[o + 5] = 1.6*amp*s; }
-      else if(t.k === 1){ B[o] = t.x; B[o + 1] = t.y - 30*s; B[o + 2] = 17*s; B[o + 3] = 26*s; B[o + 5] = 1.4*amp*s; }
-      else if(t.k === 2){ B[o] = t.x; B[o + 1] = t.y - 9*s; B[o + 2] = 20*s; B[o + 3] = 12*s; B[o + 5] = .9*amp; }
-      else { B[o] = t.x; B[o + 1] = t.y - 1; B[o + 2] = 12; B[o + 3] = 8; B[o + 5] = .8*amp; }
-      B[o + 4] = t.c*40 + t.x*.003; B[o + 6] = spd*(t.k > 2 ? 1.6 : 1); B[o + 7] = 0; n++; }
+    for(const t of a){ if(n >= 320) return n; if(t.x < V.x0 || t.x > V.x1 || t.y < V.y0 || t.y > V.y1 + 60) continue; const s = t.s || 1, o = n*8, tx = t.x - ox, ty = t.y - oy;
+      if(t.k === 0){ B[o] = tx; B[o + 1] = ty - 32*s; B[o + 2] = 25*s; B[o + 3] = 23*s; B[o + 5] = 1.6*amp*s; }
+      else if(t.k === 1){ B[o] = tx; B[o + 1] = ty - 30*s; B[o + 2] = 17*s; B[o + 3] = 26*s; B[o + 5] = 1.4*amp*s; }
+      else if(t.k === 2){ B[o] = tx; B[o + 1] = ty - 9*s; B[o + 2] = 20*s; B[o + 3] = 12*s; B[o + 5] = .9*amp; }
+      else { B[o] = tx; B[o + 1] = ty - 1; B[o + 2] = 12; B[o + 3] = 8; B[o + 5] = .8*amp; }
+      B[o + 4] = t.c*40 + (t.x % 2094.3951)*.003; B[o + 6] = spd*(t.k > 2 ? 1.6 : 1); B[o + 7] = 0; n++; }
   }
   return n;
 }
 const V78W_LCOL = {1:[1, .72, .4], 2:[1, .84, .55], 3:[1, .8, .5], 4:[1, .74, .42], 5:[.72, .88, 1], 6:[1, .35, .3], 9:[1, .9, .6]};
-function v78wLightsFill(){
+function v78wLightsFill(ox, oy){
   if(V78W.lf !== V78W.fr || typeof V25 !== 'object') return 0; const B = V78W.lightBuf; let n = 0;
+  ox = ox || 0; oy = oy || 0;
   for(let i = 0; i < V25.n && n < 128; i++){ const kd = V25.LK[i], c = V78W_LCOL[kd] || V78W_LCOL[2], o = n*8;
-    B[o] = V25.LX[i]; B[o + 1] = V25.LY[i]; B[o + 2] = Math.min(260, V25.LR[i]*(kd === 3 ? .8 : 1.05)); B[o + 3] = V25.LA[i];
+    B[o] = V25.LX[i] - ox; B[o + 1] = V25.LY[i] - oy; B[o + 2] = Math.min(260, V25.LR[i]*(kd === 3 ? .8 : 1.05)); B[o + 3] = V25.LA[i];
     B[o + 4] = c[0]; B[o + 5] = c[1]; B[o + 6] = c[2]; B[o + 7] = kd === 3 ? .55 : kd === 5 ? .8 : 1; n++; }
   return n;
 }
@@ -324,14 +329,17 @@ function v78wDraw(dt){
   const gl = V78W.gl, P = V78W.P; if(!gl || gl.isContextLost()) return;
   const t0 = performance.now(); v78wSize(); v78wMask(); v78wTreeGrid();
   const w = V78W.w, h = V78W.h, z = cam.z*(w/Math.max(1, cw)), T = realT % 3600, E = v78wEnv(dt), V = V46.VBn || v46View();
+  const org = typeof v46Origin === 'function' ? v46Origin() : (typeof syncOrigin === 'function' ? syncOrigin() : {x:0, y:0});
+  const ox = org.x, oy = org.y, rcx = cam.x - ox, rcy = cam.y - oy;
+  V78W.origin[0] = ox; V78W.origin[1] = oy; V78W.uCam[0] = rcx; V78W.uCam[1] = rcy; V78W.uCam[2] = z;
   let tq = null; if(V78W.tq && !V78W.qWait){ tq = gl.createQuery(); gl.beginQuery(V78W.tq.TIME_ELAPSED_EXT, tq); }
   gl.bindTexture(gl.TEXTURE_2D, V78W.T.scene); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cvs);
   // 1. nền + cây đung đưa
   const F = V78W.F; gl.bindFramebuffer(gl.FRAMEBUFFER, F.base.f); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND);
   gl.useProgram(P.copy.p); gl.uniform1i(P.copy.u.uS, 0); gl.bindVertexArray(V78W.vaoFull); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  const nt = v78wTreesFill(V, E.wind);
+  const nt = v78wTreesFill(V, E.wind, ox, oy);
   if(nt){ gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(P.tree.p); const u = P.tree.u;
-    gl.uniform1i(u.uS, 0); gl.uniform2f(u.uRes, w, h); gl.uniform3f(u.uCam, cam.x, cam.y, z); gl.uniform1f(u.uT, T);
+    gl.uniform1i(u.uS, 0); gl.uniform2f(u.uRes, w, h); gl.uniform3f(u.uCam, rcx, rcy, z); gl.uniform1f(u.uT, T);
     gl.bindVertexArray(V78W.trees.vao); gl.bindBuffer(gl.ARRAY_BUFFER, V78W.trees.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, V78W.treeBuf, 0, nt*8);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nt); gl.disable(gl.BLEND); }
   // 2. bloom (1/4)
@@ -346,21 +354,21 @@ function v78wDraw(dt){
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, F.base.t); gl.uniform1i(u.uS, 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, V78W.T.mask); gl.uniform1i(u.uM, 1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, F.b1.t); gl.uniform1i(u.uB, 2); gl.activeTexture(gl.TEXTURE0);
-  gl.uniform2f(u.uRes, w, h); gl.uniform3f(u.uCam, cam.x, cam.y, z); gl.uniform1f(u.uT, T); gl.uniform3f(u.uMk, V78W.mk[0], V78W.mk[1], V78W.mk[2]);
+  gl.uniform2f(u.uRes, w, h); gl.uniform3f(u.uCam, rcx, rcy, z); gl.uniform1f(u.uT, T); gl.uniform3f(u.uMk, V78W.mk[0] - ox, V78W.mk[1] - oy, V78W.mk[2]);
   gl.uniform4f(u.uSky, E.sky[0], E.sky[1], E.sky[2], E.spark); gl.uniform4f(u.uGrade, E.g[0], E.g[1], E.g[2], E.vib);
   gl.uniform4f(u.uLift, E.lift[0], E.lift[1], E.lift[2], .1);
   gl.uniform4f(u.uWx, E.rain, V78W.snow, E.fog, E.wind); gl.uniform4f(u.uFx, E.night, E.cloud, E.bloom, V78W.rbow);
   const lf = V78W.rm ? E.life.map((v, i) => i === 0 ? v*.6 : 0) : E.life; gl.uniform4f(u.uLife, lf[0], lf[1], lf[2], lf[3]);
   const wa = (realT*.013) % 6.283; gl.uniform2f(u.uWind, 6 + E.wind*14, 3 + Math.sin(wa)*2);
   v78wBirds(dt, V, !V78W.rm && E.day > .6 && !E.rain && !E.fog && cam.z > .35);
-  const bz = new Float32Array(24); V78W.birds.forEach((b, i) => { if(i < 6){ bz[i*4] = b.x; bz[i*4 + 1] = b.y; bz[i*4 + 3] = b.s; } }); gl.uniform4fv(u.uBird, bz);
+  const bz = new Float32Array(24); V78W.birds.forEach((b, i) => { if(i < 6){ bz[i*4] = b.x - ox; bz[i*4 + 1] = b.y - oy; bz[i*4 + 3] = b.s; } }); gl.uniform4fv(u.uBird, bz);
   const zz = new Float32Array(24), za = new Float32Array(24); V78W.zoneOrder.forEach((id, i) => { const q = V78W.zones[id]; if(i > 5) return;
-    zz.set([q.cx, q.cy, q.r0, q.r1], i*4); za.set([q.am, q.ah, 1 - q.k, 0], i*4); }); gl.uniform4fv(u.uZ, zz); gl.uniform4fv(u.uZa, za);
+    zz.set([q.cx - ox, q.cy - oy, q.r0, q.r1], i*4); za.set([q.am, q.ah, 1 - q.k, 0], i*4); }); gl.uniform4fv(u.uZ, zz); gl.uniform4fv(u.uZa, za);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   // 4. đèn đêm toả sáng mềm
-  const nl = E.night > .05 ? v78wLightsFill() : 0;
+  const nl = E.night > .05 ? v78wLightsFill(ox, oy) : 0;
   if(nl){ gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(P.light.p); const L = P.light.u;
-    gl.uniform2f(L.uRes, w, h); gl.uniform3f(L.uCam, cam.x, cam.y, z); gl.uniform1f(L.uK, .3*E.night);
+    gl.uniform2f(L.uRes, w, h); gl.uniform3f(L.uCam, rcx, rcy, z); gl.uniform1f(L.uK, .3*E.night);
     gl.bindVertexArray(V78W.lights.vao); gl.bindBuffer(gl.ARRAY_BUFFER, V78W.lights.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, V78W.lightBuf, 0, nl*8);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nl); gl.disable(gl.BLEND); }
   gl.bindVertexArray(null);

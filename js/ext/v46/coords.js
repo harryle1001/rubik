@@ -3,7 +3,25 @@
 // bằng một độ dời d = vị trí mới − vị trí cũ (làm tròn 40px cho cỏ khớp vân).
 // Ngoài các khu (đường, bãi cỏ giữa đảo) là toạ độ mới thuần: lưu là x + V46E để code cũ coi như "rất xa".
 const V46E = 1e6, v46Raw = x => x > V46E/2;
-var V46 = {on:false, Z:[], ZI:{}, raw:false, sky:false, ready:false};
+var V46 = {on:false, Z:[], ZI:{}, raw:false, sky:false, ready:false, origin:{x:0, y:0}};
+// Floating Origin (bước 16384 px): đồng bộ gốc tương đối cho camera/shader khi thế giới mở rộng > 65k px
+function v46Origin(x, y){
+  if(typeof syncOrigin === 'function'){
+    const o = syncOrigin(x, y);
+    V46.origin.x = o.x; V46.origin.y = o.y;
+  } else {
+    const cx = x == null ? (typeof cam === 'object' ? cam.x : 0) : x;
+    const cy = y == null ? (typeof cam === 'object' ? cam.y : 0) : y;
+    const step = 16384;
+    if(Number.isFinite(cx) && Number.isFinite(cy) && (Math.abs(cx - V46.origin.x) > step || Math.abs(cy - V46.origin.y) > step)){
+      V46.origin.x = (Math.round(cx/step)*step) || 0;
+      V46.origin.y = (Math.round(cy/step)*step) || 0;
+    }
+  }
+  return V46.origin;
+}
+function v46Rel(x, y){ const o = V46.origin; return [x - o.x, y - o.y]; }
+function v46CamRel(){ const o = v46Origin(); return [cam.x - o.x, cam.y - o.y, cam.z]; }
 function v46Build(){
   const L = V46L, r40 = v => Math.round(v/40)*40;
   const add = (id, o, m, d, flip) => {
