@@ -372,7 +372,7 @@ function v78rPoiHook(){
           body.querySelectorAll('[data-poimap]').forEach(b => b.onclick = () => {
             const poi = poiBuildList().find(q => q.id === b.dataset.poimap); if(!poi) return;
             v78rClose();
-            try { if(typeof openBigMap === 'function') openBigMap(); if(typeof MAP !== 'undefined'){ MAP.cx = poi.x; MAP.cy = poi.y; MAP.z = Math.max(MAP.z, .22); if(typeof mapCard === 'function') mapCard(poi); } } catch(e){}
+            try { if(typeof openBigMap === 'function') openBigMap(); if(typeof MAP !== 'undefined'){ MAP.cx = poi.x; MAP.cy = poi.y; MAP.z = Math.max(MAP.z, .22); MAP.sel = poi; if(typeof mapCard === 'function') mapCard(poi); } } catch(e){}
           });
         }
       }

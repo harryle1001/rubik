@@ -375,16 +375,18 @@ function v64mPoiHooks(){
       head.innerHTML = `<div class="v64mListTop"><span>🧭 ${st.done} / ${st.total} đã khám phá</span><span>${pct}%</span></div><div class="v64mBar"><i style="width:${pct}%"></i></div><div class="v64mFilt"><button type="button" data-f="all" class="${filt === 'all' ? 'on' : ''}">Tất cả (${all.length})</button><button type="button" data-f="lock" class="${filt === 'lock' ? 'on' : ''}">❓ Chưa tới (${all.length - st.done})</button><button type="button" data-f="open" class="${filt === 'open' ? 'on' : ''}">✅ Đã mở (${st.done})</button></div>`;
       head.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { V64M.poiFilter = b.dataset.f; mapList(q); });
       box.appendChild(head);
-      const groups = {school:'🏫 Trường học', world:'✨ Thế giới mới', sport:'🏅 Thể thao', nature:'🌳 Thiên nhiên', water:'🌊 Nước & biển', shop:'🛍️ Mua sắm', home:'🏠 Nhà ở', secret:'🗝️ Điểm bí mật', special:'🧭 Cột mốc khám phá'};
+      const groups = {school:'🏫 Trường học', world:'✨ Thế giới mới', sport:'🏅 Thể thao', nature:'🌳 Thiên nhiên', park:'🎡 Công viên & Sân chơi', water:'🌊 Nước & biển', shop:'🛍️ Mua sắm', home:'🏠 Nhà ở', secret:'🗝️ Điểm bí mật', special:'🧭 Cột mốc khám phá'};
       const ql = (q || '').trim().toLowerCase();
       const me = (typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible && typeof v46Pos === 'function') ? v46Pos(PLAYER) : null;
       const passFilt = p => filt === 'all' ? true : filt === 'open' ? poiHas(p.id) : !poiHas(p.id);
-      Object.keys(groups).forEach(cat => {
-        const list = all.filter(p => p.cat === cat && passFilt(p) && (!ql || p.name.toLowerCase().includes(ql) || (p.desc && p.desc.toLowerCase().includes(ql))))
+      const cats = Object.keys(groups).slice();
+      all.forEach(p => { if(p.cat && !cats.includes(p.cat)) cats.push(p.cat); });
+      cats.forEach(cat => {
+        const list = all.filter(p => (p.cat || 'world') === cat && passFilt(p) && (!ql || p.name.toLowerCase().includes(ql) || (p.desc && p.desc.toLowerCase().includes(ql))))
           .map(p => [p, (!p.virtual && me && isFinite(p.x)) ? Math.hypot(p.x - me[0], p.y - me[1]) : 1e9])
           .sort((a, b) => (poiHas(a[0].id) === poiHas(b[0].id) ? a[1] - b[1] : poiHas(a[0].id) ? 1 : -1));
         if(!list.length) return;
-        const h = document.createElement('h4'); h.textContent = groups[cat]; box.appendChild(h);
+        const h = document.createElement('h4'); h.textContent = groups[cat] || '📍 Khác'; box.appendChild(h);
         list.forEach(([p, d]) => {
           const ok = poiHas(p.id), b = document.createElement('button');
           b.type = 'button'; b.className = 'v64mPoiBtn' + (ok ? ' ok' : '');

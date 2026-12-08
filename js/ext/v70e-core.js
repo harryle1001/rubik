@@ -130,7 +130,12 @@ const POI_ZONE_META = {
 const POI_V70E_BY_MAP = {};
 Object.keys(POI_V70E_META).forEach(k => { const m = POI_V70E_META[k]; if(m.map) POI_V70E_BY_MAP[m.map] = k; });
 function poiBuildList(force){
-  if(POI_LIST.length && !force) return POI_LIST;
+  const sig = (typeof mapPlaces === 'function' ? (mapPlaces() || []).length : 0)
+    + '|' + (typeof V46 !== 'undefined' && Array.isArray(V46.Z) ? V46.Z.length : 0)
+    + '|' + (typeof V52W !== 'undefined' && V52W.on && Array.isArray(V52W.places) ? V52W.places.length : 0)
+    + '|' + (typeof V78R_SEC !== 'undefined' ? Object.keys(V78R_SEC).length : 0);
+  if(POI_LIST.length && !force && V70E._poiSig === sig) return POI_LIST;
+  V70E._poiSig = sig;
   POI_LIST.length = 0;
   const seen = new Set(), zonesSeen = new Set(), v70eSeen = new Set();
   const add = o => {
@@ -241,7 +246,7 @@ function poiDiscover(poi, quiet){
   if(poi.v70e && v70eLogged()){ const s = v70eState(); if(!s.pl[poi.v70e]) s.pl[poi.v70e] = dayStr; }
   if(v70eLogged()){
     if(!quiet && typeof reward === 'function'){ try { reward(16, 10, 'Khám phá POI: ' + poi.name); } catch(e){} }
-    else { try { saveProfile(); } catch(e){} }
+    try { saveProfile(); } catch(e){}
     try { v70eCheck(!!quiet); } catch(e){}
   } else {
     poiSaveGuest();
@@ -401,7 +406,7 @@ function v70eInit(){
   try { v70eWorldInit(); } catch(e){ console.warn('v70e world', e); }
   try { poiBuildList(true); } catch(e){ console.warn('poi build', e); }
   // mỗi 5 giây: mốc từ số liệu có sẵn (level, tiền, cá…); mỗi ngày mới: mời điểm danh một lần
-  setInterval(() => { try { if(!v70eLogged()) return; const S0 = v70eState(); if(!S0.init){ S0.init = 1; const n0 = v70eCheck(true); if(n0) toast(`🏅 Em đã có sẵn ${n0} huy hiệu từ trước! Xem ở ☰ → Lễ hội & Thành tựu.`); } v70eCheck(); const d = v70eDay(); if(V70E.ckAsk !== d && !V70E.act && !v70eCkInfo().done && (typeof openModal === 'undefined' || !openModal) && !(V70E.panel && !V70E.panel.hidden) && performance.now() > 9000){ V70E.ckAsk = d; v70eOpen('ck'); } } catch(e){} }, 5000);
+  setInterval(() => { try { if(!v70eLogged()) return; const S0 = v70eState(); if(!S0.init){ S0.init = 1; const n0 = v70eCheck(true); if(n0) toast(`🏅 Em đã có sẵn ${n0} huy hiệu từ trước! Xem ở ☰ → Lễ hội & Thành tựu.`); } v70eCheck(); const d = v70eDay(); const busyUi = (typeof openModal !== 'undefined' && openModal) || (typeof V32 !== 'undefined' && V32.mapOpen) || (typeof V78R !== 'undefined' && V78R.panel && !V78R.panel.hidden) || (V70E.panel && !V70E.panel.hidden); if(V70E.ckAsk !== d && !V70E.act && !v70eCkInfo().done && !busyUi && performance.now() > 9000){ V70E.ckAsk = d; v70eOpen('ck'); } } catch(e){} }, 5000);
   setTimeout(() => { try { v70eOnline(false); } catch(e){} }, 6000);
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v70e = {V70E, v70eState, v70eEvent, v70eSetDate, v70eOpen, v70eCheckin, v70eAdd, v70eRows, POI_LIST, poiBuildList, poiState, poiStats, poiHas, poiDiscover};
 }
