@@ -520,6 +520,8 @@ function renderCreator(){
 function crAnim(){ if(!openModal || openModal.id !== 'mCreator') return; const cv = $('#crPrev'); withCtx(cv.getContext('2d'), () => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); const g = ctx.createRadialGradient(110, 150, 10, 110, 150, 140); g.addColorStop(0, '#3a4a8a'); g.addColorStop(1, '#141b3a'); ctx.fillStyle = g; ctx.fillRect(0, 0, 220, 240); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(110, 212, 50, 10, 0, 0, Math.PI*2); ctx.fill(); const f = lookFor(0); applyLook(f, CR.look); f.dir = Math.sin(realT*.8) > 0 ? 1 : -1; f.moving = true; f.walk = realT*5; ctx.translate(110, 212 - Math.abs(Math.sin(realT*5))*2); ctx.scale(5, 5); drawBody(f, false); }); requestAnimationFrame(crAnim); }
 function finishCreator(){
   if(!ACC_NAME) return;
+  // Chụp trạng thái Khách ngay trước khi chuyển tài khoản, kể cả khi chưa tới kỳ autosave.
+  if(PROF && PROF.isGuest) snapshotProfileState();
   let guest = null;
   try { guest = (PROF && PROF.isGuest) ? PROF : (localStorage.getItem(GUEST_ACT_KEY) === '1' ? guestLoad() : null); } catch(e){}
   PROF = newProfile(ACC_NAME, CR.look); PROF.look.preset = PRESETS[CR.preset].n;
