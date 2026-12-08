@@ -181,6 +181,7 @@ function v16Doors(d){
   const [sx, sy] = V16_SCOPE(); d.push({x:sx, y:sy + 10, n:'Kính viễn vọng · ngắm Hệ Mặt Trời', f:openScope});
 }
 
+// @v74l-chunk-start
 // ---------- modal: underground ballistic missile vs pirates (motion scene) ----------
 const MS = {run:false, st:'idle', t:0, parts:[], debris:[], pir:null, m:null, shake:0, flash:0, raf:0};
 function openMissile(){ showModal('mMissile'); msReset(); if(!MS.run){ MS.run = true; MS.prev = performance.now(); requestAnimationFrame(msLoop); } }
@@ -357,16 +358,23 @@ function openChal(){ showModal('mChal'); const box = $('#chBody'); box.innerHTML
   if(!hasChessSet()){ box.appendChild(el('p', {}, 'Mua một bộ cờ vua ở Cửa hàng (tab Cờ vua) để mời bất kỳ người chơi online nào thách đấu, dù họ đang ở đâu trên bản đồ.')); const s = el('button', {type:'button'}, 'Mở cửa hàng cờ vua'); s.onclick = () => openShop('chess'); box.appendChild(s); return; }
   const ps = (ONLINE.peers || []).filter(p => p.presence && p.presence.n); box.appendChild(el('h3', {}, ps.length ? 'Thách đấu người chơi đang online' : 'Chưa có ai online. Hãy mời bạn bè mở cùng trang này!'));
   ps.forEach(p => { const b = el('button', {type:'button'}); b.textContent = `♞ ${String(p.presence.n).slice(0, 20)} · Lv ${+p.presence.l || 0} · ${R[p.presence.rg] ? R[p.presence.rg].name : 'đang dạo'}`; b.onclick = () => { try { sendInvite(p.peer, 'chess'); toast('Đã gửi lời mời đấu cờ!'); } catch(e){ toast('Chưa gửi được lời mời, thử lại sau.'); } hideModal(); }; box.appendChild(b); }); }
+function v16UiInit(){
+  const mf = $('#msFire'); if(mf) mf.onclick = () => { if(MS.st === 'done') msReset(); else msFire(); };
+  const gc = $('#gCv'); if(gc) gc.onclick = gClick;
+  const gbs = $('#gBuySeed'); if(gbs) gbs.onclick = gBuySeed;
+  const gbb = $('#gBuyBed'); if(gbb) gbb.onclick = gBuyBed;
+  const sc = $('#scCv'); if(sc) sc.onclick = scClick;
+}
+// @v74l-chunk-end
 
 // ---------- glue ----------
-function v16Close(id){ if(id === 'mMissile') MS.run = false; if(id === 'mHouse'){ HS.run = false; HS.k = {}; } if(id === 'mGarden') GS.run = false; if(id === 'mScope') SC.run = false; }
+function v16Close(id){ if(id === 'mMissile' && typeof MS === 'object') MS.run = false; if(id === 'mHouse' && typeof HS === 'object'){ HS.run = false; HS.k = {}; } if(id === 'mGarden' && typeof GS === 'object') GS.run = false; if(id === 'mScope' && typeof SC === 'object') SC.run = false; }
 function v16Init(){
   V16_BIKES.forEach(b => { b.cat = 'bike'; if(!SHOP.some(s => s.id === b.id)){ const i = SHOP.findIndex(s => s.cat === 'bacc'); SHOP.splice(i, 0, b); ITEM[b.id] = b; } });
   [['bike2', 'mtb'], ['bike3', 'road'], ['bike4', 'ebike'], ['bike5', 'royal']].forEach(([id, d]) => { if(ITEM[id]) ITEM[id].design = d; });
   V16_CHESS.forEach(c => { if(!SHOP.some(s => s.id === c.id)){ SHOP.push(c); ITEM[c.id] = c; } });
   v16FarmInit(); v16SkyInit();
-  $('#msFire').onclick = () => { if(MS.st === 'done') msReset(); else msFire(); };
-  $('#gCv').onclick = gClick; $('#gBuySeed').onclick = gBuySeed; $('#gBuyBed').onclick = gBuyBed; $('#scCv').onclick = scClick;
+  if(typeof v16UiInit === 'function' && !v16UiInit.__v74lStub) v16UiInit();
   const hc = $('#hChal'); if(hc){ hc.onclick = openChal; } setInterval(v16ChalBtn, 3000); v16ChalBtn();
 }
 

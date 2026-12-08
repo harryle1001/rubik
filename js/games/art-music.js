@@ -64,6 +64,7 @@ function renderGallery(){
   GALLERY.forEach(g => { const f = el('figure', {className:'gitem'}); const im = el('img', {src:g.src, alt:g.title}); const cap = el('figcaption'); cap.textContent = `${g.title} · ${g.artist}${g.npc ? '' : ' (bạn vẽ)'}`; f.appendChild(im); f.appendChild(cap); box.appendChild(f); });
 }
 
+// @v74l-chunk-split
 // ================= EXT: PAINT =================
 var PAINT = {tool:'brush', col:'#ef4b4b', size:10, undo:[], drawing:false, lx:0, ly:0, npc:null};
 const PCOLS = ['#111111','#ffffff','#9e9e9e','#ef4b4b','#ff8a2b','#ffd23f','#2fbf71','#26c6da','#3d7bff','#1d2c52','#b06bff','#ff6f91','#8d5a3a','#f2c9a0','#7cb342','#004d40'];

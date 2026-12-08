@@ -41,7 +41,7 @@ body.v32phone #v71dChip{top:calc(max(10px, env(safe-area-inset-top)) + 54px)}
 
 // ---------- 1 · Cần câu Kho Báu: tối đa 5 đồ quý mỗi ngày thật ----------
 function v71dToday(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-function v71dTreasLeft(){ if(typeof PROF === 'undefined' || !PROF) return V71D_TREAS_MAX; const o = v68mDb(), t = v71dToday(); if(o.tday !== t){ o.tday = t; o.tn = 0; } return Math.max(0, V71D_TREAS_MAX - (o.tn || 0)); }
+function v71dTreasLeft(){ if(typeof PROF === 'undefined' || !PROF || typeof v68mDb !== 'function') return V71D_TREAS_MAX; const o = v68mDb(), t = v71dToday(); if(o.tday !== t){ o.tday = t; o.tn = 0; } return Math.max(0, V71D_TREAS_MAX - (o.tn || 0)); }
 function v71dTreas(){
   if(typeof v68mTreasGot !== 'function') return;
   const g0 = v68mTreasGot;
@@ -58,9 +58,9 @@ function v71dTreas(){
   if(typeof v45pCaught === 'function') v45pCaught = capMsg(v45pCaught);
   if(typeof v53sCaught === 'function') v53sCaught = capMsg(v53sCaught);
   // thẻ cần câu ở quầy TTTM: số lượt còn lại
-  if(typeof v68mCard === 'function'){ const c0 = v68mCard; v68mCard = function(it){ let h = c0.apply(this, arguments);
+  if(typeof v68mCard === 'function' && !v68mCard.__v74lStub && !v68mCard._v71d){ const c0 = v68mCard; v68mCard = function(it){ let h = c0.apply(this, arguments);
     if(it && it.k === 'treasure'){ const n = v71dTreasLeft(); h = h.replace('<div class="v68row">', `<span class="v71dTreas${n ? '' : ' out'}">💎 Đồ quý hôm nay: còn ${n}/${V71D_TREAS_MAX}</span><div class="v68row">`); }
-    return h; }; }
+    return h; }; v68mCard._v71d = 1; }
 }
 // chip "💎 còn N/5" khi đang câu bằng cần Kho Báu
 function v71dChipTick(){
@@ -75,12 +75,12 @@ function v71dChipTick(){
 
 // ---------- 2 · Lương & Cây thần kỳ: ghi rõ tính theo ngày thật (không đổi cách tính) ----------
 function v71dDayNote(){
-  if(typeof v67lRender === 'function'){ const r0 = v67lRender; v67lRender = function(){ const r = r0.apply(this, arguments);
+  if(typeof v67lRender === 'function' && !v67lRender.__v74lStub && !v67lRender._v71d){ const r0 = v67lRender; v67lRender = function(){ const r = r0.apply(this, arguments);
     try { const p = V67L.panel, sec = p && p.querySelector('.v67lCard section'); if(sec && !p.querySelector('.v71dDay')){ const n = document.createElement('p'); n.className = 'v67lNote v71dDay'; n.textContent = V71D_DAY_NOTE; sec.appendChild(n); } } catch(e){}
-    return r; }; }
-  if(typeof v66tOpen === 'function'){ const o0 = v66tOpen; v66tOpen = function(){ const r = o0.apply(this, arguments);
+    return r; }; v67lRender._v71d = 1; }
+  if(typeof v66tOpen === 'function' && !v66tOpen.__v74lStub && !v66tOpen._v71d){ const o0 = v66tOpen; v66tOpen = function(){ const r = o0.apply(this, arguments);
     try { const p = document.getElementById('v66tPanel'), sec = p && p.querySelector('.v66tCard section'); if(sec && !p.querySelector('.v71dDay')){ const n = document.createElement('p'); n.className = 'v71dDay'; n.textContent = V71D_DAY_NOTE; const ref = sec.querySelector('.v66tChips'); sec.insertBefore(n, ref); } } catch(e){}
-    return r; }; }
+    return r; }; v66tOpen._v71d = 1; }
 }
 
 // ---------- 3 · Menu ☰: bỏ dòng tiếng Anh, chỉ còn tiếng Việt ----------

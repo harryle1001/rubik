@@ -288,8 +288,16 @@ const v55sDepth0 = (x, y) => { const L = V46L, t = Math.max(0, Math.min(1, (Math
 // drone: độ cao tính theo cả thế giới mới
 v52ldAlt = function(){ const WW = V55S.X1 - V55S.X0, zmin = Math.min(innerWidth/WW, innerHeight/WW)*.95, k = Math.max(0, Math.min(1, Math.log(3/cam.z)/Math.log(3/zmin))); return Math.round(12 + k*k*480); };
 // thủy phi cơ / trực thăng: đất liền + đảo nhỏ là "land", không phải "water"
-const v55sSurf0 = v51pSurface;
-v51pSurface = function(x, y){ const s = v55sSurf0(x, y); return s === 'water' && V55S.on && v55sLandAt(x, y) ? 'land' : s; };
+function v55sPlaneHooks(){
+  if(typeof v51pSurface === 'function' && !v51pSurface.__v74lStub && !v51pSurface._v55s){
+    const s0 = v51pSurface;
+    v51pSurface = function(x, y){ const s = s0(x, y); return s === 'water' && V55S.on && v55sLandAt(x, y) ? 'land' : s; };
+    v51pSurface._v55s = 1;
+  }
+  if(typeof V51P_ISL !== 'undefined' && v55sMain() && Array.isArray(V55S.isl) && !V55S.isl.some(s => s.k === 'plane')){
+    V51P_ISL.forEach(s => { s.r = Math.round(v52wRout(s.a) + 1618); const p = [V46L.CX + Math.cos(s.a)*s.r, V46L.CY + Math.sin(s.a)*s.r]; V55S.isl.push({x:p[0], y:p[1], r:300, k:'plane'}); });
+  }
+}
 // điểm câu đặc biệt (chim săn cá / nước sủi bọt): rải khắp eo biển + biển ngoài, luôn trên nước
 v53sSpots = function(){ const key = day + ':' + Math.floor(clock/120); if(V53S.spotKey === key) return V53S.spots; V53S.spotKey = key;
   const R = v53sRng(day*977 + Math.floor(clock/120)*131 + 7), L = V46L, out = [], pir = v53sPirPos();
@@ -333,7 +341,7 @@ function v55sTick(){
 function v55sInit(){
   if(typeof V46 === 'undefined' || !V46.ready) return;
   V55S.on = true; V55S.roMin = 1e9; V55S.roMax = 0; for(let i = 0; i < 720; i++){ const r = v55sRo(i/720*Math.PI*2); V55S.roMin = Math.min(V55S.roMin, r); V55S.roMax = Math.max(V55S.roMax, r); }
-  v55sBuildIsles(); v55sBuildLanes(); V55S.paths = null; V55S.far = null;
+  v55sBuildIsles(); v55sPlaneHooks(); v55sBuildLanes(); V55S.paths = null; V55S.far = null;
   V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null;
   // "là nước?" dùng chung: thuyền ngoài khơi (v47 + v53s) giờ đi được cả eo biển, sông Bạc và biển lớn
   v47wSea = function(x, y){ return v55sWater(x, y); };

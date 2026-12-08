@@ -4,6 +4,7 @@ const FISH_SEA_NIGHT = [['Mực ống',.3,1.2],['Mực lá',.5,2],['Cá đèn l�
 const FISH_POND = [['Cá rô phi',.3,1],['Cá chép',.8,3],['Cá trắm',1.5,6],['Cá koi, thả lại hồ',.5,2],['Cá trê',.6,2]];
 const FS = {spot:'sea', state:'idle', t:0, wait:0, ten:0, prog:0, reel:false, catchT:0, last:null, running:false, prev:0, bag:[]};
 try { FS.bag = JSON.parse(localStorage.getItem('truong-fishbag-v1') || '[]') || []; } catch(e){ FS.bag = []; }
+// @v74l-chunk-split
 function openFishing(spot){ showModal('mFish'); setFishSpot(spot || FS.spot); renderBag(); FS.running = true; FS.prev = performance.now(); requestAnimationFrame(fishLoop); }
 function fishClose(){ FS.running = false; FS.state = 'idle'; FS.reel = false; if(!immersive) { ambient(false); $('#fsound').checked = false; } }
 function setFishSpot(s){ FS.spot = s; FS.state = 'idle'; document.querySelectorAll('[data-spot]').forEach(b => b.setAttribute('aria-pressed', b.dataset.spot === s)); $('#mFishT').textContent = 'Câu cá thư giãn · ' + (s === 'sea' ? 'Bến tàu ngoài biển' : 'Hồ câu công viên'); fishMsg('Bấm Quăng câu để bắt đầu'); $('#fcast').textContent = 'Quăng câu'; }

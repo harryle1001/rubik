@@ -6,6 +6,14 @@ const V45P_DAYK = 'v45-pond-day', V45P_FLAGK = 'v45-flag-day';
 const v45pToday = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const v45pWho = () => (typeof PROF !== 'undefined' && PROF && PROF.name) || 'guest';
 function v45pDay(key, bump){ let o = {}; try { o = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(e){} const t = v45pToday(), w = v45pWho(); if(!o[w] || o[w].d !== t) o[w] = {d:t, n:0}; if(bump){ o[w].n++; try { localStorage.setItem(key, JSON.stringify(o)); } catch(e){} } return o[w].n; }
+// 64 px apart (was 35), with a gap around the lighthouse
+const V45P_FL = {x0:1600, dx:65, y:856}; // v47 golden: 40φ ≈ 65 between flag poles
+const v45pFlagXY = i => { const x = V45P_FL.x0 + i*V45P_FL.dx; return [x > LIGHTHOUSE[0] - 70 ? x + 150 : x, V45P_FL.y]; };
+function v45pPlaza(){ const x1 = v45pFlagXY(WORLD_FLAGS.length - 1)[0] + 40; if(VB.x1 < V45P_FL.x0 - 60 || VB.x0 > x1) return;
+  const y = V45P_FL.y, done = v45pDay(V45P_FLAGK) > 0; rect('rgba(214,196,160,.55)', V45P_FL.x0 - 28, y - 6, LIGHTHOUSE[0] - 60 - V45P_FL.x0, 12); rect('rgba(214,196,160,.55)', LIGHTHOUSE[0] + 80, y - 6, x1 - LIGHTHOUSE[0] - 80, 12);
+  WORLD_FLAGS.forEach(([c], i) => { const [x] = v45pFlagXY(i); rect('#eceff1', x, y - 66, 3, 66); rect('#90a4ae', x - 4, y - 3, 11, 5); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(x + 1.5, y - 67, 2.5, 0, 7); ctx.fill(); drawFlag(c, x + 3, y - 66 + Math.sin(realT*2.4 + i*.7)*.8, 29, 18); });
+  const lb = done ? '🌍 CỜ CÁC NƯỚC · hẹn câu hỏi mới ngày mai' : '🌍 CỜ CÁC NƯỚC · chạm lá cờ để nhận câu hỏi 🎁'; ctx.font = '800 14px Nunito, sans-serif'; const lw = ctx.measureText(lb).width + 20; ctx.fillStyle = 'rgba(255,248,230,.92)'; ctx.fillRect(V45P_FL.x0 - 30, y - 107, lw, 21); ctx.fillStyle = '#5a4a2a'; ctx.fillText(lb, V45P_FL.x0 - 20, y - 92); }
+// @v74l-chunk-start
 // ---------- fish: name, colours, length px, depth band (0 top … 1 bottom), speed, kg, rarity, shape, fact ----------
 const V45P_FISH = [
   {n:'Cá rô phi', c:['#8fa3a8', '#5d7378'], L:40, d:[.1, .55], v:34, w:[.3, 1.2], r:0, sh:'carp', f:'Cá rô phi ăn rong tảo và lớn rất nhanh.'},
@@ -209,13 +217,7 @@ const V45P_FQ = {
   mx:['Mexico City', 'Người Maya cổ xây công trình gì ở Mexico?', ['Kim tự tháp', 'Tháp Eiffel', 'Vạn Lý Trường Thành', 'Cầu Vàng'], 'Mexico là quê hương của cây ca cao và sô-cô-la.'],
   ar:['Buenos Aires', 'Argentina vô địch World Cup 2022 ở môn nào?', ['Bóng đá', 'Bóng rổ', 'Quần vợt', 'Bơi lội'], 'Điệu tango nổi tiếng ra đời ở Argentina.']
 };
-// 64 px apart (was 35), with a gap around the lighthouse
-const V45P_FL = {x0:1600, dx:65, y:856}; // v47 golden: 40φ ≈ 65 between flag poles
-const v45pFlagXY = i => { const x = V45P_FL.x0 + i*V45P_FL.dx; return [x > LIGHTHOUSE[0] - 70 ? x + 150 : x, V45P_FL.y]; };
-function v45pPlaza(){ const x1 = v45pFlagXY(WORLD_FLAGS.length - 1)[0] + 40; if(VB.x1 < V45P_FL.x0 - 60 || VB.x0 > x1) return;
-  const y = V45P_FL.y, done = v45pDay(V45P_FLAGK) > 0; rect('rgba(214,196,160,.55)', V45P_FL.x0 - 28, y - 6, LIGHTHOUSE[0] - 60 - V45P_FL.x0, 12); rect('rgba(214,196,160,.55)', LIGHTHOUSE[0] + 80, y - 6, x1 - LIGHTHOUSE[0] - 80, 12);
-  WORLD_FLAGS.forEach(([c], i) => { const [x] = v45pFlagXY(i); rect('#eceff1', x, y - 66, 3, 66); rect('#90a4ae', x - 4, y - 3, 11, 5); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(x + 1.5, y - 67, 2.5, 0, 7); ctx.fill(); drawFlag(c, x + 3, y - 66 + Math.sin(realT*2.4 + i*.7)*.8, 29, 18); });
-  const lb = done ? '🌍 CỜ CÁC NƯỚC · hẹn câu hỏi mới ngày mai' : '🌍 CỜ CÁC NƯỚC · chạm lá cờ để nhận câu hỏi 🎁'; ctx.font = '800 14px Nunito, sans-serif'; const lw = ctx.measureText(lb).width + 20; ctx.fillStyle = 'rgba(255,248,230,.92)'; ctx.fillRect(V45P_FL.x0 - 30, y - 107, lw, 21); ctx.fillStyle = '#5a4a2a'; ctx.fillText(lb, V45P_FL.x0 - 20, y - 92); }
+// ---------- world flags plaza question dialog ----------
 function v45pFlagOpen(i){ const [code, name] = WORLD_FLAGS[i] || []; const Q = V45P_FQ[code]; if(!Q) return; const asked = v45pDay(V45P_FLAGK) > 0;
   let box = $('#v45pQ'); if(!box){ box = document.createElement('div'); box.id = 'v45pQ'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); document.body.appendChild(box); box.addEventListener('click', e => { if(e.target === box) box.hidden = true; }); addEventListener('keydown', e => { if(e.key === 'Escape' && !box.hidden) box.hidden = true; }); }
   box.innerHTML = '<div class="v45pcard"><button type="button" class="v45px" aria-label="Đóng">✕</button><canvas width="84" height="56"></canvas><h3></h3><p class="v45pcap"></p><p class="v45pq"></p><div class="v45popts"></div><p class="v45pfact"></p></div>';
@@ -234,6 +236,7 @@ function v45pFlagOpen(i){ const [code, name] = WORLD_FLAGS[i] || []; const Q = V
     fact.textContent = (ok ? '🎉 Chính xác! ' : '🙂 Chưa đúng, đáp án là: ' + ans + '. ') + '💡 ' + Q[3];
     if(ok){ try { reward(25, 15, `Câu hỏi cờ ${name}`); } catch(e){} try { blipSfx(1760); } catch(e){} } else { try { blipSfx(330); } catch(e){} }
     if(typeof PROF === 'undefined' || !PROF) fact.textContent += ' (Đăng nhập để nhận thưởng)'; }; ob.appendChild(b); }); }
+// @v74l-chunk-end
 // ---------- init ----------
 function v45PondInit(){
   // every pond/lake: the new fishing game (the sea pier keeps the old fishing window)

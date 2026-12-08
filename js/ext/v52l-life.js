@@ -241,6 +241,7 @@ function v52lBtn(id){
   if(b.dataset.k !== id){ const I = V52L_ST[id]; b.dataset.k = id; b.innerHTML = `${I[0]} ${id === 'home' ? 'Vào bếp' : id === 'canteen' ? 'Vào căn tin' : 'Ghé quầy ăn'} <small>${I[2]}</small>`; } b.hidden = false;
 }
 function v52lEl(tag, cls, html){ const e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
+// @v74l-chunk-start
 function v52lModal(){
   let M = document.getElementById('v52lM'); if(M) return M;
   M = v52lEl('div', 'modal v52lm'); M.id = 'v52lM'; M.hidden = true; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true'); M.setAttribute('aria-labelledby', 'v52lT');
@@ -305,6 +306,7 @@ function v52lGive(a, k){
   say(a, thx); v52lSnd('gift'); toast(`${a.name}: ${thx}`); try { reward(12, 0, 'Mời bạn ăn ' + r.vi, true); if(typeof v45Hearts === 'function') v45Hearts(1, 'Mời ' + a.name + ' ăn ' + r.vi); } catch(e){}
   try { log('event', `${PROF.name} mời ${a.name} ăn ${r.vi} tự nấu. Tình bạn thêm thân thiết!`); } catch(e){} v52lSave(); v52lRender();
 }
+// @v74l-chunk-end
 
 // ---------- nối với nông trại v45/v16: thu hoạch → tủ bếp ----------
 function v52lFarmHooks(){

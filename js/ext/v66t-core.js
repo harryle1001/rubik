@@ -56,7 +56,7 @@ function v66tReady(){ return V66T.on && typeof V46 !== 'undefined' && V46.on && 
 // ---------- 3. móc vào game (gọi cuối extFinalInit) ----------
 function v66tInit(){
   if(typeof V46 === 'undefined' || !V46.ready || /[?&]nov66t/.test(location.search)) return;
-  V66T.on = true; v66tCss();
+  V66T.on = true; if(typeof v66tCss === 'function' && !v66tCss.__v74lStub) v66tCss();
   // nền: quảng trường đá, rễ, rêu, ghế, đèn, biển gỗ, lối đi — nướng vào ô nền
   const p0 = v46Paint; v46Paint = function(g, x0, y0, w, h, lod){ p0(g, x0, y0, w, h, lod); const B = v66tGeo().box; if(B.x1 < x0 || B.x0 > x0 + w || B.y1 + 60 < y0 || B.y0 > y0 + h) return; try { v66tGround(g, x0, y0, w, h, lod); } catch(e){ console.warn('v66t paint', e); } };
   const ob0 = v46OverviewBuildings; v46OverviewBuildings = function(g){ ob0(g); try { const G = v66tGeo(), L = v66tLayers(); g.drawImage(L.body, G.sx, G.sy, G.SW*2, G.SH*2); g.drawImage(L.front, G.sx, G.sy, G.SW*2, G.SH*2); } catch(e){} };

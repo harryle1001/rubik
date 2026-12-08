@@ -233,6 +233,6 @@ function v62kInit(){
   try { const w0 = v47wWorld; v47wWorld = function(VBn){ w0(VBn); try { v62kDraw(VBn); } catch(e){} }; } catch(e){ console.warn('v62k draw', e); }
   try { const r0 = v46Render; v46Render = function(dt){ try { v62kTick(dt); } catch(e){} return r0.apply(this, arguments); }; } catch(e){ console.warn('v62k tick', e); }
   try { v62kTapInit(); } catch(e){ console.warn('v62k tap', e); }
-  try { v62kUiInit(); } catch(e){ console.warn('v62k ui', e); }
+  if(typeof v62kUiInit === 'function' && !v62kUiInit.__v74lStub) try { v62kUiInit(); } catch(e){ console.warn('v62k ui', e); }
   try { v62kQaInit(); } catch(e){ console.warn('v62k qa', e); }
 }

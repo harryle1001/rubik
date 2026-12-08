@@ -112,6 +112,7 @@ function drawWallFloor(c, wallKey, floorKey, Wd, Ht, T, wallRows){
   else if(fp === 'tham'){ c.fillStyle = shade(fc, .08); for(let k=0;k<600;k++) c.fillRect((k*37) % Wd, wh + (k*53) % (Ht - wh), 2, 2); }
   else if(fp === 'tatami'){ c.strokeStyle = shade(fc, -.25); c.lineWidth = 2; for(let y = wh; y < Ht; y += T) for(let x = ((y - wh)/T % 2)*T; x < Wd; x += T*2) c.strokeRect(x + 1, y + 1, T*2 - 2, T - 2); }
 }
+// @v74l-chunk-start
 // ---------- mall UI ----------
 var MALL = {tab:'furn', sty:'', col:'', q:'', sort:'price', page:0};
 const MALL_TABS = [['furn','Nội thất'], ['wall','Đồ treo tường'], ['ceil','Đèn trần'], ['floor','Thảm'], ['wf','Tường & sàn'], ['shop','Đồ cửa hàng'], ['fashion','Thời trang'], ['jewel','Trang sức quý']];
@@ -191,7 +192,6 @@ function roomDraw(){
   if(ROOM.pick && ROOM.hover){ const it = mallItem(ROOM.pick); if(it){ const [tx, ty] = ROOM.hover, ok = canPlace(ROOM.pick, tx, it.cat === 'wall' ? 0 : ty); c.globalAlpha = .6; drawDecor(c, it, tx*RT, (it.cat === 'wall' ? 0 : ty)*RT, RT, false); c.globalAlpha = 1; c.strokeStyle = ok ? '#2fbf71' : '#ef4b4b'; c.lineWidth = 3; c.strokeRect(tx*RT, (it.cat === 'wall' ? 0 : ty)*RT, it.w*RT, (it.cat === 'wall' ? 2 : it.d)*RT); } }
   if(!ROOM.readonly){ c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 1; for(let x=0;x<=RC;x++){ c.beginPath(); c.moveTo(x*RT, RWALL*RT); c.lineTo(x*RT, RR*RT); c.stroke(); } for(let y=RWALL;y<=RR;y++){ c.beginPath(); c.moveTo(0, y*RT); c.lineTo(RC*RT, y*RT); c.stroke(); } }
 }
-function roomValue(D){ let v = 0; D.items.forEach(p => { v += valueOf(p[0]); }); if(D.wall) v += valueOf(D.wall); if(D.floor) v += valueOf(D.floor); return v; }
 function roomInfo(){ const D = ROOM.data, v = roomValue(D), lux = v < 5000 ? 'Ấm cúng' : v < 20000 ? 'Tiện nghi' : v < 60000 ? 'Sang trọng' : v < 150000 ? 'Xa hoa' : 'Lâu đài hoàng gia'; $('#roomInfo').textContent = `${D.items.length} món đồ · tổng giá trị $${v.toLocaleString('vi')} · phong cách: ${lux}` + (ROOM.readonly ? '' : ' · Chọn đồ trong túi rồi bấm vào phòng để đặt, kéo để di chuyển.'); }
 function roomBag(){
   const box = $('#roomBag'); box.innerHTML = ''; const keys = Object.keys(PROF.bag || {}).filter(k => { const it = mallItem(k); return it && (it.kind === 'decor' || it.kind === 'wallp' || it.kind === 'floorp'); });
@@ -220,6 +220,8 @@ function ext15Init(){
   $('#listAdd').onclick = addListing;
   document.addEventListener('keydown', e => { if(openModal && openModal.id === 'mRoom' && e.key === 'Delete' && ROOM.sel >= 0 && !ROOM.readonly) $('#roomStore').click(); });
 }
+// @v74l-chunk-end
+function roomValue(D){ let v = 0; D.items.forEach(p => { v += valueOf(p[0]); }); if(D.wall) v += valueOf(D.wall); if(D.floor) v += valueOf(D.floor); return v; }
 // ---------- listings in my shop ----------
 function tradableKeys(){ const ks = Object.keys(PROF.bag || {}).filter(k => PROF.bag[k] > 0 && itemOf(k)); SHOP.forEach(it => { if(PROF.inv[it.id] && !Object.values(PROF.equip).includes(it.id)) ks.push('g:' + it.id); }); return ks; }
 function takeItem(k){ if(k.startsWith('g:')){ const id = k.slice(2); if(!PROF.inv[id] || Object.values(PROF.equip).includes(id)) return false; delete PROF.inv[id]; return true; } if(bagN(k) <= 0) return false; bagAdd(k, -1); return true; }

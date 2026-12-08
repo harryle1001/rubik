@@ -53,10 +53,11 @@ function v70fTransHooks(){
   if(typeof showModal === 'function'){ const s0 = showModal; showModal = function(id){ const was = typeof openModal !== 'undefined' && openModal && openModal.id; const r = s0.apply(this, arguments);
     if(was !== id){ if(V70F_IRIS.has(id)) v70fTrans('iris'); else if(V70F_FADE.has(id)) v70fTrans('fade'); } return r; }; }
   if(typeof doorEnter === 'function'){ const d0 = doorEnter; doorEnter = function(){ const r = d0.apply(this, arguments); if(r) v70fTrans('fade'); return r; }; }
-  if(typeof v51pBoard === 'function'){ const b0 = v51pBoard; v51pBoard = function(){ const r = b0.apply(this, arguments); if(r !== false) v70fTrans('iris'); return r; }; }
+  v70fPlaneHooks();
   if(typeof flyToggle === 'function'){ const f0 = flyToggle; flyToggle = function(){ const r = f0.apply(this, arguments); v70fTrans('fade'); return r; }; }
 }
 
+function v70fPlaneHooks(){ if(typeof v51pBoard === 'function' && !v51pBoard.__v74lStub && !v51pBoard._v70f){ const b0 = v51pBoard; v51pBoard = function(){ const r = b0.apply(this, arguments); if(r !== false) v70fTrans('iris'); return r; }; v51pBoard._v70f = 1; } }
 // ---------- Cài đặt: “Đồ hoạ: Thấp / Vừa / Cao” + tự hạ khi máy chậm ----------
 function v70fSettingsUi(){
   const m = document.querySelector('#mSet .mbox'); if(!m || document.getElementById('v70fGfx')) return v70fSetUi();

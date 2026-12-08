@@ -73,10 +73,18 @@ function v62fInit(){
   // (3) HUD không mờ khi đang cưỡi / đạp xe
   setInterval(() => { const P = PLAYER; if(P && P.visible && (P.cycling || P.mount || P.moving)) try { v32Wake(); } catch(e){} try { v62fMoneyTick(); } catch(e){} }, 300);
   // (4) lý do trừ tiền
-  if(typeof v51aBankMove === 'function'){ const bm0 = v51aBankMove; v51aBankMove = function(n){ const before = PROF ? PROF.money : 0; if(n > 0) v62fWhy('Gửi heo đất 🐷'); const r = bm0.apply(this, arguments);
-      if(r && n > 0 && PROF){ const d = before - PROF.money; if(d > 0) toast(`🐷 Đã gửi $${d} vào Heo đất. Tiền vẫn là của em, rút lại ở Ngõ phố bất cứ lúc nào.`); } return r; }; }
-  const W = (name, why) => { try { const f = eval(name); if(typeof f !== 'function') return; const g = function(){ v62fWhy(typeof why === 'function' ? why.apply(this, arguments) : why); return f.apply(this, arguments); }; eval(name + ' = g'); } catch(e){} };
-  W('v51aPay', 'Mua ở Ngõ phố'); W('v52wMoney', (n, w) => w || 'Mua sắm'); W('gBuySeed', 'Mua hạt giống'); W('gBuyBed', 'Mua luống đất'); W('v52wmFilm', 'Vé xem phim 🎬'); W('buyP2P', 'Mua ở cửa hàng bạn');
+  v62fMagicHooks();
+  const W = (name, why) => { try { const f = eval(name); if(typeof f !== 'function' || f.__v74lStub) return; const g = function(){ v62fWhy(typeof why === 'function' ? why.apply(this, arguments) : why); return f.apply(this, arguments); }; eval(name + ' = g'); } catch(e){} };
+  W('v52wMoney', (n, w) => w || 'Mua sắm'); W('gBuySeed', 'Mua hạt giống'); W('gBuyBed', 'Mua luống đất'); W('v52wmFilm', 'Vé xem phim 🎬'); W('buyP2P', 'Mua ở cửa hàng bạn');
   try { const sh = $('#mShop'); if(sh) sh.addEventListener('click', () => v62fWhy('Cửa hàng'), true); } catch(e){}
   try { if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v62f = {V62F, v62fHoles, v62fRoomAt}; } catch(e){}
+}
+function v62fMagicHooks(){
+  if(typeof v51aBankMove === 'function' && !v51aBankMove.__v74lStub && !v51aBankMove._v62f){
+    const bm0 = v51aBankMove; v51aBankMove = function(n){ const before = PROF ? PROF.money : 0; if(n > 0) v62fWhy('Gửi heo đất 🐷'); const r = bm0.apply(this, arguments);
+      if(r && n > 0 && PROF){ const d = before - PROF.money; if(d > 0) toast(`🐷 Đã gửi $${d} vào Heo đất. Tiền vẫn là của em, rút lại ở Ngõ phố bất cứ lúc nào.`); } return r; }; v51aBankMove._v62f = 1;
+  }
+  if(typeof v51aPay === 'function' && !v51aPay.__v74lStub && !v51aPay._v62f){
+    const p0 = v51aPay; v51aPay = function(){ v62fWhy('Mua ở Ngõ phố'); return p0.apply(this, arguments); }; v51aPay._v62f = 1;
+  }
 }

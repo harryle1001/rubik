@@ -21,6 +21,7 @@ const SPECIES = [
 const RARITY = ['Thường', 'Hiếm', 'Quý', 'Huyền thoại'], RCOL = ['#b0bec5', '#4fc3f7', '#b06bff', '#ffd23f'];
 const ZONE_DEPTH = [0, 30, 60, 150, 400, 250];
 var DF = null;
+// @v74l-chunk-split
 function openDeepFish(){
   const c = agents.find(a => a.controlled);
   if(!c || !c.boat){ toast('Hãy lên thuyền và chạy ra biển rồi bấm "Câu cá trên tàu".'); return; }

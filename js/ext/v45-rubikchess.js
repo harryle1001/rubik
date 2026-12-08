@@ -7,6 +7,7 @@
 const RC_PHI = 1.618;
 const V45RC = {baked:new Map(), sol:{}, park:null, parkKey:'', yard:null, yardKey:'', board:null, boardKey:'', inChess:false};
 
+// @v74l-chunk-start
 // ---------- small 3D helpers ----------
 const v45Cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
 const v45Norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
@@ -149,6 +150,7 @@ function v45R3Arrow(S, ov, now){
   for(let i=0;i<=18;i++){ const t = tc + s*(-1.05 + 2.1*i/18); p.set(...[0, 1, 2].map(j => ax[j]*st.layer + r*(u[j]*Math.cos(t) + v[j]*Math.sin(t)))).project(R3.camera); pts.push([(p.x + 1)/2*ov.width, (1 - p.y)/2*ov.height]); }
   v45Arrow(c, pts, r3Name(st), ov.width/520, S.cur ? 1 : .75 + .2*Math.sin(now/260));
 }
+// @v74l-chunk-end
 
 // ---------- world: Rubik statue plaza (rubikpark) ----------
 function v45Off(w, h){ const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; }

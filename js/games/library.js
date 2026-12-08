@@ -92,6 +92,7 @@ const QBOOKS = {
     ['Colin luôn sợ điều gì về bản thân?', ['Sẽ bị gù lưng và chết sớm','Sợ chó','Sợ bóng tối','Sợ đi học']], ['Cuối truyện ông Craven thấy điều gì ở khu vườn?', ['Colin khỏe mạnh chạy ra đón','Khu vườn bị phá','Mary bỏ đi','Một kho báu']]]}
 };
 var LIB = {tab:'vn', q:'', cat:'', lang:'', shown:60, list:[]};
+// @v74l-chunk-split
 function openLibrary(tab){ LIB.tab = tab || 'vn'; showModal('mLib'); renderLib(); mprog('library'); }
 function bookUrl(id){ return `https://www.gutenberg.org/ebooks/${id}.html.images`; }
 function bookAuthor(a){ if(!a) return 'Khuyết danh'; const m = /^([^,]+),\s*([^,]+)/.exec(a); return m ? `${m[2]} ${m[1]}` : a; }
