@@ -76,7 +76,7 @@ function v64sVeg(g, r, lod){
   for(let p = 0; p < 3; p++){ const x = r.x0 + 6 + p*80, y = r.y0 + 6;
     if(lod === 2){ g.fillStyle = dong ? '#f2f6f8' : '#c97b45'; g.fillRect(x, y, 64, 128); continue; }
     v64sNine(g, 'FL', 0, dong ? 12 : 0, x, y, 2, 4);
-    if(dong) continue; const crop = [[8, 11], [0, 11], [7, 11]][p];
+    if(dong || lod >= 1) continue; const crop = [[8, 11], [0, 11], [7, 11]][p];
     for(let j = 0; j < 4; j++) for(let i = 0; i < 2; i++) v64sT(g, 'N', crop[0], crop[1], x + i*32 + 4, y + j*30 + 4, 1, 1, 1.5); }
 }
 function v64sPlay(g, r, lod){
@@ -106,6 +106,7 @@ function v64sGarden(g, r, lod){
   if(dong){ g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(r.x0, cy - 14, w, 28); g.fillRect(cx - 14, r.y0, 28, h); }
   if(lod === 2) return;
   // 4 ô hoa (khối cỏ đậm NA) + hoa
+  if(lod >= 1){ g.fillStyle = dong ? '#dfe8ee' : '#558b3e'; g.fillRect(r.x0 + 8, r.y0 + 8, w - 16, h - 16); g.fillStyle = lod < 2 ? v64sPat(g, 'FI', 1, 13, 2) : '#e8c27a'; g.fillRect(r.x0, cy - 14, w, 28); g.fillRect(cx - 14, r.y0, 28, h); return; }
   const cells = [[r.x0 + 8, r.y0 + 8, cx - 24 - r.x0 - 8, cy - 24 - r.y0 - 8], [cx + 24, r.y0 + 8, r.x1 - cx - 32, cy - 24 - r.y0 - 8], [r.x0 + 8, cy + 24, cx - 24 - r.x0 - 8, r.y1 - cy - 32], [cx + 24, cy + 24, r.x1 - cx - 32, r.y1 - cy - 32]];
   cells.forEach(([x, y, cw, chh], i) => { const wT = Math.max(2, Math.floor(cw/32)), hT = Math.max(2, Math.floor(chh/32)); v64sNine(g, 'FL', 0, dong ? 12 : 6, x, y, wT, hT);
     if(dong) return; const fl = [[0, 11], [3, 11], [6, 11], [1, 11]][i]; for(let j = 0; j < hT; j++) for(let k = 0; k < wT; k++) if((j + k + i) % 2 === 0) v64sT(g, 'N', fl[0], fl[1], x + k*32 + 4, y + j*32 + 2, 1, 1, 1.5); });
@@ -116,7 +117,7 @@ function v64sGarden(g, r, lod){
 function v64sParking(g, r, lod){
   const w = r.x1 - r.x0, h = r.y1 - r.y0; g.fillStyle = '#2b2430'; g.fillRect(r.x0 - 4, r.y0 - 4, w + 8, h + 8);
   g.fillStyle = lod < 2 ? v64sPat(g, 'FI', 13, 13, 2) : '#55505a'; g.fillRect(r.x0, r.y0, w, h); if(v64sDong()){ g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(r.x0, r.y0, w, h); }
-  if(lod === 2) return; g.fillStyle = '#f4f0e6'; for(let i = 0; i <= 5; i++) g.fillRect(r.x0 + 8 + i*(w - 16)/5 - 1, r.y0 + 6, 3, h - 30);
+  if(lod >= 1) return; g.fillStyle = '#f4f0e6'; for(let i = 0; i <= 5; i++) g.fillRect(r.x0 + 8 + i*(w - 16)/5 - 1, r.y0 + 6, 3, h - 30);
   const car = (x, y, c) => { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 18, y + 20, 38, 6); g.fillStyle = '#2b2430'; g.fillRect(x - 20, y - 16, 40, 38); g.fillStyle = c; g.fillRect(x - 18, y - 14, 36, 34);
     g.fillStyle = '#bfe3ff'; g.fillRect(x - 13, y - 9, 26, 9); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x - 18, y - 14, 36, 4); g.fillStyle = '#2b2430'; g.fillRect(x - 21, y + 10, 5, 9); g.fillRect(x + 16, y + 10, 5, 9); g.fillStyle = '#ffe58a'; g.fillRect(x - 15, y + 15, 6, 3); g.fillRect(x + 9, y + 15, 6, 3); };
   const sw = (w - 16)/5; car(r.x0 + 8 + sw*.5, r.y0 + 34, '#3d7bff'); car(r.x0 + 8 + sw*1.5, r.y0 + 34, '#ef4b4b'); car(r.x0 + 8 + sw*3.5, r.y0 + 34, '#2fbf71');
@@ -136,18 +137,24 @@ function v64sPlaza(g, lod){   // quảng trường cổng: đá lát tròn + vò
   ring(R0 + 8, '#4a3428'); ring(R0, lod < 2 ? v64sPat(g, 'FI', 17, 1, 2) : '#e7d1a1'); if(v64sDong()) ring(R0, 'rgba(255,255,255,.4)');
   ring(R0/V64S_PHI + 6, '#4a3428'); ring(R0/V64S_PHI, lod < 2 ? v64sPat(g, 'FI', 1, 13, 2) : '#e8c27a');
   ring(R0/V64S_PHI/V64S_PHI + 6, '#4a3428'); ring(R0/V64S_PHI/V64S_PHI, lod < 2 ? v64sPat(g, 'FL', 1, v64sDong() ? 13 : 7, 2) : '#4f8a3a');
-  if(lod === 2 || v64sDong()) return; const r = R0/V64S_PHI/V64S_PHI - 22;
+  if(lod >= 1 || v64sDong()) return; const r = R0/V64S_PHI/V64S_PHI - 22;
   for(let i = 0; i < 12; i++){ const a = i/12*Math.PI*2; v64sT(g, 'N', [0, 3, 6][i % 3], 11, C[0] + Math.cos(a)*r - 12, C[1] + Math.sin(a)*r - 14, 1, 1, 1.5); }
 }
-function v64sFence(g, x0, y0, x1, y1){
-  const F = V64S.fence, N = F.length, O = '#2b1a10', in_ = p => p && p[0] > x0 - 40 && p[0] < x1 + 40 && p[1] > y0 - 30 && p[1] < y1 + 60;
+function v64sFence(g, x0, y0, x1, y1, lod){
+  const F = V64S.fence, N = F.length, O = '#2b1a10', in_ = p => p && p[0] > x0 - 40 && p[0] < x1 + 40 && p[1] > y0 - 30 && p[1] < y1 + 60, step = lod >= 1 ? 2 : 1;
   g.lineCap = 'butt';
-  for(let i = 0; i < N; i++){ const p = F[i], q = F[(i + 1) % N]; if(!in_(p)) continue;
+  for(let i = 0; i < N; i += step){ const p = F[i], q = F[(i + step) % N]; if(!in_(p)) continue;
     if(q){ for(const [dy, wv, c] of [[-14, 7, O], [-6, 7, O], [-14, 3, '#b37a48'], [-6, 3, '#b37a48']]){ g.strokeStyle = c; g.lineWidth = wv; g.beginPath(); g.moveTo(p[0], p[1] + dy); g.lineTo(q[0], q[1] + dy); g.stroke(); } }
     g.fillStyle = O; g.fillRect(p[0] - 4, p[1] - 22, 8, 24); g.fillStyle = '#9a6236'; g.fillRect(p[0] - 2, p[1] - 20, 4, 20); g.fillStyle = v64sDong() ? '#ffffff' : '#c99560'; g.fillRect(p[0] - 3, p[1] - 22, 6, 3); }
 }
 function v64sProp(g, p, lod){
   if(lod === 2){ if(p.k === 'old' || p.k === 'tree' || p.k === 'pine'){ g.fillStyle = v64sDong() ? '#eef3f5' : v64sThu() ? '#d9822b' : '#4c9a3c'; const s = p.k === 'old' ? 60 : 28; g.beginPath(); g.arc(p.x, p.y - s*.8, s*.6, 0, 7); g.fill(); } return; }
+  if(lod === 1){
+    if(p.k === 'old'){ g.drawImage(v64sTreeSpr('old'), p.x - 72, p.y - 138); return; }
+    if(p.k === 'tree'){ g.drawImage(v64sTreeSpr('tree', p.i), p.x - 32, p.y - 60); return; }
+    if(p.k === 'pine'){ g.drawImage(v64sTreeSpr('pine', p.i), p.x - 33, p.y - 96); return; }
+    return;
+  }
   const sh = (rx, ry) => { g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(p.x, p.y, rx, ry, 0, 0, 7); g.fill(); };
   if(p.k === 'old'){ sh(52, 16); g.drawImage(v64sTreeSpr('old'), p.x - 72, p.y - 138); return; }
   if(p.k === 'tree'){ sh(24, 8); g.drawImage(v64sTreeSpr('tree', p.i), p.x - 32, p.y - 60); return; }
@@ -188,10 +195,10 @@ function v64sPaintCampus(g, x0, y0, w, h, lod){
   // biển tên công trình không có nhà
   if(lod === 0) ['bball', 'pond', 'veg', 'play', 'gard', 'park'].forEach(k => { const it = F[k]; if(vis(it)) v64sSign(g, it.r.x0 + 34, k === 'park' || k === 'bball' ? it.r.y1 + 58 : it.r.y0 - 2, it.f.ic + ' ' + it.f.n); });
   // cây, đèn, ghế, bồn hoa (xếp theo y) + hàng rào
-  v64sFence(g, x0, y0, x1, y1);
+  v64sFence(g, x0, y0, x1, y1, lod);
   for(const p of V64S.props){ if(p.x < x0 - 90 || p.x > x1 + 90 || p.y < y0 - 10 || p.y > y1 + 150) continue; v64sProp(g, p, lod); }
   // biển chỉ đường của đảo (bị nền mới phủ) vẽ lại
-  if(lod < 2) for(const t of V46T.deco){ if(t.k === 9 && t.x > x0 - 120 && t.x < x1 + 120 && t.y > y0 - 10 && t.y < y1 + 70 && v64sInCampus(t.x, t.y, 30)) try { v46Sign(g, t); } catch(e){} }
+  if(lod === 0) for(const t of V46T.deco){ if(t.k === 9 && t.x > x0 - 120 && t.x < x1 + 120 && t.y > y0 - 10 && t.y < y1 + 70 && v64sInCampus(t.x, t.y, 30)) try { v46Sign(g, t); } catch(e){} }
   g.restore();
   // sân bóng: cả khu field thuộc trường (kể cả phần nằm ngoài hàng rào tròn) → vẽ ngoài vùng cắt tròn
   try { const fz = V46.ZI.field; if(fz && fz.nr.x1 > x0 && fz.nr.x0 < x1 && fz.nr.y1 > y0 && fz.nr.y0 < y1){ g.save(); g.imageSmoothingEnabled = false; v64sPitch(g, lod); g.restore(); } } catch(e){}

@@ -574,8 +574,24 @@ function drawBody(a, swim){
     else if(ic==='star'){ rect('#c62828', ix, iy+1, 8, 8); rect('#ffd23f', ix+3, iy+2, 2, 6); rect('#ffd23f', ix+1, iy+4, 6, 2); }
   }
 }
+function v46LodMid(){
+  return typeof V46 === 'object' && V46.on && !V46.sky && typeof cam === 'object' && cam.z >= .2 && cam.z < .55 && (typeof mainCtx === 'undefined' || ctx === mainCtx);
+}
+function drawPersonLod(a){
+  const x = Math.round(a.x), y = Math.round(a.y);
+  if(a.boat && !a.flying){
+    ctx.fillStyle = '#8a5a35'; ctx.fillRect(x - 10, y - 6, 20, 6);
+    ctx.fillStyle = a.shirt || '#ef4b4b'; ctx.fillRect(x - 5, y - 17, 10, 11);
+    ctx.fillStyle = a.skin || '#f1c9a5'; ctx.fillRect(x - 4, y - 25, 8, 8);
+    return;
+  }
+  ctx.fillStyle = a.pants || '#33507a'; ctx.fillRect(x - 4, y - 11, 8, 11);
+  ctx.fillStyle = a.shirt || '#ef4b4b'; ctx.fillRect(x - 6, y - 22, 12, 12);
+  ctx.fillStyle = a.skin || '#f1c9a5'; ctx.fillRect(x - 4, y - 31, 8, 9);
+}
 function drawPerson(a){
   if(a.inSub || !a.visible) return;
+  if(v46LodMid()){ drawPersonLod(a); return; }
   const x = Math.round(a.x), y = Math.round(a.y);
   const lying = down(a) || (a.task.startsWith('Ngủ trưa') && !a.moving);
   if(a.boat && !a.flying){ drawBoatPerson(a); return; }
@@ -837,6 +853,7 @@ function updateNpcs(dtR){
   });
 }
 function drawNpc(n){
+  if(v46LodMid()){ drawPersonLod(n); return; }
   ctx.save(); ctx.translate(Math.round(n.x), Math.round(n.y));
   switch(n.kind){
     case 'swim': drawBody(n, true); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(-12, -2 + Math.sin(realT*4 + n.idx)*1.5, 24, 3); break;

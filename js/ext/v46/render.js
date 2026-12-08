@@ -14,39 +14,152 @@ function v46ZoneStatic(z){
   if(V46SCHOOL[id]){ try { drawCameras(); } catch(e){} }
   if(typeof v83fZoneStatic === 'function'){ try { v83fZoneStatic(z); } catch(e){} }
 }
-const V46ZC = {};
+const V46ZC = {}, V46_HLOD = {};
+const v46IsMidLod = () => typeof cam === 'object' && cam.z >= .2 && cam.z < .55;
+function v46HlodSig(){
+  const v80 = typeof V80A === 'object' && V80A.ok ? 1 : 0;
+  const v81b = typeof V81B === 'object' && V81B.ok ? (V81B.night ? 2 : 1) : 0;
+  const v64 = typeof V64S === 'object' && V64S.ok ? 1 : 0;
+  const v65a = typeof V65A === 'object' && V65A.on ? 1 : 0;
+  const v65b = typeof V65B === 'object' && V65B.inited ? 1 : 0;
+  const v65c = typeof V65C === 'object' && V65C.on ? 1 : 0;
+  const v65d = typeof V65D === 'object' && V65D.on ? (V65D.gen || 1) : 0;
+  const v65e = typeof V65E === 'object' && V65E.ok ? 1 : 0;
+  let v83 = '0';
+  if(typeof V83F === 'object' && V83F.on){
+    const ic = Object.keys(V83F.img || {}).length;
+    let nc = 0; for(const k in (V83F.nimg || {})) if(V83F.nimg[k]) nc++;
+    v83 = ic + ':' + nc;
+  }
+  return `${season}|${v80}|${v81b}|${v64}|${v65a}|${v65b}|${v65c}|${v65d}|${v65e}|${v83}`;
+}
+// Bake static cluster props/buildings of a zone into a 0.5x half-res HLOD canvas
+function v46BakeHlodSprites(g, z){
+  const id = z.id, sp = [];
+  const d65 = typeof V65D === 'object' && V65D.on && V65D.zs && V65D.zs[id];
+  if(d65){
+    for(const b of (V65D.B[id] || [])){
+      if(b.live) continue;
+      sp.push({y:b.base - z.d[1], f:() => g.drawImage(v65dBld(b), b.x - z.d[0], b.y - z.d[1], b.w, b.h)});
+    }
+    if(id === 'pstreet' && typeof PLOTS !== 'undefined' && typeof STREET !== 'undefined' && typeof v65dPlotSpr === 'function'){
+      PLOTS.forEach((P, i) => { const s = STREET[i]; if(s) sp.push({y:P.y + P.h - 6, f:() => g.drawImage(v65dPlotSpr(i, s), P.x, P.y + P.h - 6 - 196, 195, 208)}); });
+    }
+  } else {
+    const zp0 = typeof V64S === 'object' ? V64S.zp : false, c0 = typeof V65C === 'object' ? V65C.cur : null;
+    const bOn = typeof v65bOn === 'function' && v65bOn() && typeof V65B === 'object' && V65B.ID && V65B.ID[id];
+    const cOn = typeof V65C === 'object' && typeof V65C_ON === 'object' && V65C_ON[id] && typeof v65cReady === 'function' && v65cReady();
+    if(typeof V64S === 'object') V64S.zp = !!(V64S.ok && ((V64S.zin && V64S.zin[id]) || bOn));
+    if(typeof V65C === 'object') V65C.cur = cOn ? id : null;
+    try {
+      if(typeof TREES !== 'undefined') TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); });
+      if(typeof FOREST_TREES !== 'undefined') FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
+      if(bOn && typeof v65bSprList === 'function' && typeof v65bSprDraw === 'function'){
+        for(const s of v65bSprList(id)) sp.push({y:s.base, f:() => v65bSprDraw(s)});
+      }
+      if(cOn && typeof v65cLayout === 'function' && typeof v65cDrawProp === 'function'){
+        for(const p of (v65cLayout(id) || [])){
+          if(p.k === 'bush' || p.k === 'bed' || p.k === 'hay' || p.k === 'lant' || p.k === 'scope' || p.k === 'fire') continue;
+          sp.push({y:p.y, f:() => v65cDrawProp(g, p)});
+        }
+      }
+      if(typeof V83F === 'object' && V83F.on && V83F.zo){
+        for(const t of V83F.zo){
+          if(t.khu !== id || t.nen) continue;
+          const isBld = typeof V83F_BLD !== 'undefined' && V83F_BLD.test(t.k);
+          if(!isBld && t.w < 32 && t.h < 32) continue;
+          sp.push({y:t.y, f:() => v83fDraw(g, t, 2)});
+        }
+      }
+      if(id === 'rubikpark' && typeof v45Statue === 'function' && typeof R === 'object' && R.rubikpark && !(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.rubikpark)){
+        sp.push({y:v45ParkGeo(R.rubikpark).base, f:() => v45Statue(R.rubikpark)});
+      }
+      sp.sort((a, b) => a.y - b.y);
+      for(const s of sp){ try { s.f(); } catch(err){} }
+    } finally {
+      if(typeof V64S === 'object') V64S.zp = zp0;
+      if(typeof V65C === 'object') V65C.cur = c0;
+    }
+  }
+}
+function v46BuildHlod(z, srcCv){
+  if(!z || z.flip || !srcCv || !srcCv.width) return null;
+  const e = z.e, w = Math.ceil(e.x1 - e.x0), h = Math.ceil(e.y1 - e.y0);
+  const hw = Math.max(1, Math.ceil(w*.5)), hh = Math.max(1, Math.ceil(h*.5)), sig = v46HlodSig();
+  let entry = V46_HLOD[z.id];
+  if(!entry){ entry = V46_HLOD[z.id] = {cv:document.createElement('canvas'), w, h, sig:'', t:0, seenT:realT}; }
+  const cv = entry.cv;
+  if(cv.width !== hw || cv.height !== hh){ cv.width = hw; cv.height = hh; }
+  const g = cv.getContext('2d'), prev = ctx, vb = VB;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, hw, hh);
+  g.imageSmoothingEnabled = true; g.drawImage(srcCv, 0, 0, hw, hh);
+  g.save(); g.setTransform(.5, 0, 0, .5, -e.x0*.5, -e.y0*.5); g.imageSmoothingEnabled = false;
+  g.beginPath(); g.rect(e.x0, e.y0, w, h);
+  z.holes.forEach(o => { const x0 = Math.max(o.x, e.x0), y0 = Math.max(o.y, e.y0), x1 = Math.min(o.x + o.w, e.x1), y1 = Math.min(o.y + o.h, e.y1); if(x1 > x0 && y1 > y0) g.rect(x0, y0, x1 - x0, y1 - y0); });
+  g.clip('evenodd');
+  ctx = g; VB = {x0:e.x0, y0:e.y0, x1:e.x1, y1:e.y1};
+  try { v46BakeHlodSprites(g, z); } catch(err){}
+  ctx = prev; VB = vb; g.restore();
+  entry.w = w; entry.h = h; entry.sig = sig; entry.t = realT; entry.seenT = realT;
+  const keys = Object.keys(V46_HLOD);
+  if(keys.length > 36){
+    keys.sort((a, b) => (V46_HLOD[a].seenT || 0) - (V46_HLOD[b].seenT || 0));
+    for(let i = 0; i < keys.length - 36; i++){ const k = keys[i], old = V46_HLOD[k]; if(old && old.cv) old.cv.width = old.cv.height = 1; delete V46_HLOD[k]; }
+  }
+  return entry;
+}
+function v46GetHlod(z){
+  const h = V46_HLOD[z.id];
+  if(h && h.sig === v46HlodSig()) return h;
+  return null;
+}
 function v46ZoneCache(z, force){
   let c = V46ZC[z.id]; const e = z.e, w = Math.ceil(e.x1 - e.x0), h = Math.ceil(e.y1 - e.y0);
-  if(c && !force) return c;
+  if(c && !force){
+    if(!z.flip && !v46GetHlod(z)) c.hlod = (v46BuildHlod(z, c.cv) || {}).cv || null;
+    return c;
+  }
   if(!c){ c = V46ZC[z.id] = {cv:document.createElement('canvas'), t:0}; c.cv.width = w; c.cv.height = h; }
   const g = c.cv.getContext('2d'), prev = ctx, vb = VB; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false;
   g.translate(-e.x0, -e.y0); g.beginPath(); g.rect(e.x0, e.y0, w, h); z.holes.forEach(o => { const x0 = Math.max(o.x, e.x0), y0 = Math.max(o.y, e.y0), x1 = Math.min(o.x + o.w, e.x1), y1 = Math.min(o.y + o.h, e.y1); if(x1 > x0 && y1 > y0) g.rect(x0, y0, x1 - x0, y1 - y0); }); g.clip('evenodd');
   ctx = g; VB = {x0:e.x0, y0:e.y0, x1:e.x1, y1:e.y1}; try { v46ZoneStatic(z); } catch(e){} ctx = prev; VB = vb; c.t = realT;
+  if(!z.flip) c.hlod = (v46BuildHlod(z, c.cv) || {}).cv || null;
   return c;
 }
 // draw the content of one zone in OLD coordinates (caller has set the transform and VB)
 function v46ZoneContent(z, dt, withLife){
-  const id = z.id;
-  if(withLife){ const c = V46ZC[z.id]; if(c){ c.seenT = realT; ctx.drawImage(c.cv, z.e.x0, z.e.y0); V46.seen.push(z); } else v46ZoneStatic(z); }
-  else v46ZoneStatic(z);
+  const id = z.id, midLod = withLife && v46IsMidLod();
+  let hlodHit = false;
+  if(withLife){
+    if(midLod){
+      const h = v46GetHlod(z);
+      if(h){ h.seenT = realT; ctx.drawImage(h.cv, z.e.x0, z.e.y0, h.w, h.h); hlodHit = true; if(V46ZC[z.id]){ V46ZC[z.id].seenT = realT; V46.seen.push(z); } }
+      else { const c = V46ZC[z.id]; if(c){ c.seenT = realT; ctx.drawImage(c.cv, z.e.x0, z.e.y0); V46.seen.push(z); } else v46ZoneStatic(z); }
+    } else {
+      const c = V46ZC[z.id]; if(c){ c.seenT = realT; ctx.drawImage(c.cv, z.e.x0, z.e.y0); V46.seen.push(z); } else v46ZoneStatic(z);
+    }
+  } else v46ZoneStatic(z);
   if(cracks.length){ ctx.strokeStyle = '#2a1e14'; ctx.lineWidth = 3; cracks.forEach(c => { ctx.beginPath(); c.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }); }
   if(z.o.y < 0){ try { drawNorthDyn(); } catch(e){} }
-  if(z.o.x >= 2636 && z.o.y >= 0){ try { drawForestDyn(); } catch(e){} }
+  if(!midLod && z.o.x >= 2636 && z.o.y >= 0){ try { drawForestDyn(); } catch(e){} }
   if(!withLife) return;
   const sp = [], far = cam.z < .3;
-  TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); });
-  FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
+  if(!hlodHit){
+    TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); });
+    FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
+  }
   agents.forEach(a => { if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
   npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); });
   if(id === 'attend' && season === 'dong') sp.push({y:452, f:drawXmasTree});
   if(inVB(truck.x, truck.y)) sp.push({y:truck.y + 6, f:drawTruck});
   if(inVB(ball.x, ball.y)) sp.push({y:ball.y, f:drawBall});
-  if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
+  if(midLod){}
+  else if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
   sp.sort((p, q) => p.y - q.y); sp.forEach(s => { try { s.f(); } catch(e){} });
 }
 // refresh the cached zones in turns: slow cadence when static, faster during concerts
 function v46ZoneCaches(){
-  const list = V46.seen, near = cam.z >= .8, age = near ? (typeof concert !== 'undefined' && concert ? .382 : 4.236) : 6.854; let n = 1;
+  const list = V46.seen, near = cam.z >= .8, age = near ? (typeof concert !== 'undefined' && concert ? .382 : 4.236) : (typeof concert !== 'undefined' && concert ? 1.618 : 26.18); let n = 1;
   list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => { if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); } });
 }
 function v46ZonePass(z, VBn, dt){
@@ -88,10 +201,11 @@ function v46DrawRaw(a){
 function v46Shore(VBn){
   const L = V46L, C = [L.CX, L.CY], w = WEATHERS[weather], amp = 6 + w.wind*8, R0 = L.ISLAND, z = V46.ZI.harbor.n;
   const cxA = Math.max(VBn.x0, C[0] - R0 - 40), cxB = Math.min(VBn.x1, C[0] + R0 + 40); if(cxA >= cxB) return;
+  const step = v46IsMidLod() ? 3 : 1, fw = step > 1 ? 24 : 10;
   ctx.fillStyle = 'rgba(255,255,255,.7)';
-  for(let i = 0; i < 720; i++){ const a = i/720*Math.PI*2, x = C[0] + Math.cos(a)*R0, y = C[1] + Math.sin(a)*R0;
+  for(let i = 0; i < 720; i += step){ const a = i/720*Math.PI*2, x = C[0] + Math.cos(a)*R0, y = C[1] + Math.sin(a)*R0;
     if(x < VBn.x0 || x > VBn.x1 || y < VBn.y0 || y > VBn.y1 || v46In(z, x, y)) continue;
-    const o = Math.sin(a*60 + realT*1.6)*amp*.5 + Math.sin(a*170 - realT)*2; ctx.fillRect(x + Math.cos(a)*o - 5, y + Math.sin(a)*o - 1, 10, 3); }
+    const o = Math.sin(a*60 + realT*1.6)*amp*.5 + Math.sin(a*170 - realT)*2; ctx.fillRect(x + Math.cos(a)*o - fw*.5, y + Math.sin(a)*o - 1, fw, 3); }
 }
 function v46Lighting(VBn){
   const d = lightLevel(), x0 = VBn.x0, y0 = VBn.y0, w = VBn.x1 - VBn.x0, h = VBn.y1 - VBn.y0;
@@ -124,16 +238,150 @@ function v46OverviewBuildings(g){
   const z = V46.ZI.harbor; g.save(); g.translate(z.d[0], z.d[1]); g.scale(1, -1); g.fillStyle = '#7a4b2a'; g.fillRect(1298, 820, 44, 156); g.restore();
 }
 function v46View(){ return {x0:cam.x - cw/cam.z/2 - 140, x1:cam.x + cw/cam.z/2 + 140, y0:cam.y - ch/cam.z/2 - 160, y1:cam.y + ch/cam.z/2 + 180}; }
+function v46LodInstallHooks(){
+  if(V46._lodHooked) return; V46._lodHooked = 1;
+  V46.hlod = V46_HLOD;
+  if(typeof v53vDrawPerson === 'function'){
+    const vp0 = v53vDrawPerson;
+    v53vDrawPerson = function(a, dp0){
+      if(typeof v46LodMid === 'function' && v46LodMid()){
+        if(!a || a.inSub || !a.visible || (a === PLAYER && typeof V51P === 'object' && V51P.on) || (a === PLAYER && typeof V53C === 'object' && V53C.mode)) return;
+        drawPersonLod(a); return;
+      }
+      return vp0.apply(this, arguments);
+    };
+  }
+  if(typeof v62kDraw === 'function'){
+    const kd0 = v62kDraw;
+    v62kDraw = function(VBn){
+      if(v46IsMidLod() && typeof V62K === 'object' && V62K.T){
+        for(const t of V62K.T){
+          const x = t.p[0], y = t.p[1];
+          if(x < VBn.x0 || x > VBn.x1 || y < VBn.y0 || y > VBn.y1) continue;
+          const L = (t.def || t).L || {};
+          drawPersonLod({x, y, pants:L.pa || '#2a344a', shirt:L.coat ? '#f4f4f4' : (L.sh || '#5c7cfa'), skin:L.sk || '#f1c9a5'});
+        }
+        return;
+      }
+      return kd0.apply(this, arguments);
+    };
+  }
+  if(typeof v70eOver === 'function'){
+    const eo0 = v70eOver;
+    v70eOver = function(VBn){ if(v46IsMidLod()) return; return eo0.apply(this, arguments); };
+  }
+  if(typeof v70eGround === 'function'){
+    const eg0 = v70eGround;
+    v70eGround = function(){
+      if(!v46IsMidLod()) return eg0.apply(this, arguments);
+      const G = typeof v70eGeo === 'function' ? v70eGeo() : null, VBn = V46.VBn || VB;
+      if(!G || G.cx + 420 < VBn.x0 || G.cx - 420 > VBn.x1 || G.cy + 420 < VBn.y0 || G.cy - 420 > VBn.y1) return;
+      const [bx, by] = G.board, [px, py] = G.pod;
+      ctx.fillStyle = '#7a1f1f'; ctx.fillRect(bx - 97, by - 196, 194, 156);
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(bx - 92, by - 191, 184, 26);
+      ctx.fillStyle = '#e8e2d0'; ctx.fillRect(px - 28, py - 40, 56, 40); ctx.fillRect(px - 88, py - 26, 56, 26); ctx.fillRect(px + 32, py - 16, 56, 16);
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(px - 10, py - 76, 20, 36);
+    };
+  }
+  if(typeof v48cDrawItem === 'function'){
+    const di0 = v48cDrawItem;
+    v48cDrawItem = function(it, x, y, night){
+      if(!v46IsMidLod()) return di0.apply(this, arguments);
+      const L = it.lift || 0;
+      ctx.fillStyle = it.k === 'tree' ? '#3e8045' : it.k === 'bud' ? '#ff8fc4' : it.k === 'lamp' ? '#ffd23f' : '#8a5a35';
+      ctx.fillRect(Math.round(x - 8), Math.round(y - 16 - L), 16, 16);
+    };
+  }
+  if(typeof v48cFx === 'function'){
+    const fx0 = v48cFx;
+    v48cFx = function(dt){ if(v46IsMidLod()) return; return fx0.apply(this, arguments); };
+  }
+  if(typeof v52wPerson === 'function'){
+    const wp0 = v52wPerson;
+    v52wPerson = function(g, x, y, p, t, mv){
+      if(v46IsMidLod() && (typeof mainCtx === 'undefined' || g === mainCtx)){
+        const rx = Math.round(x), ry = Math.round(y);
+        g.fillStyle = '#33507a'; g.fillRect(rx - 4, ry - 11, 8, 11);
+        g.fillStyle = (p && p.c) || '#ef4b4b'; g.fillRect(rx - 6, ry - 22, 12, 12);
+        g.fillStyle = (p && p.skin) || '#f1c9a5'; g.fillRect(rx - 4, ry - 31, 8, 9);
+        return;
+      }
+      return wp0.apply(this, arguments);
+    };
+  }
+  if(typeof v70fGlints === 'function'){
+    const gl0 = v70fGlints;
+    v70fGlints = function(VBn){ if(v46IsMidLod()) return; return gl0.apply(this, arguments); };
+  }
+  if(typeof v83nPaintAnim === 'function'){
+    const na0 = v83nPaintAnim;
+    v83nPaintAnim = function(VBn){ if(typeof cam === 'object' && cam.z < .55){ if(typeof V83N === 'object') V83N.drawnAnim = 0; return; } return na0.apply(this, arguments); };
+  }
+  if(typeof v47wStall === 'function'){
+    const ws0 = v47wStall;
+    v47wStall = function(g, s){
+      if(v46IsMidLod() && (typeof mainCtx === 'undefined' || g === mainCtx)){
+        const x = Math.round(s.x - 52), y = Math.round(s.y + 4);
+        g.fillStyle = '#b97a45'; g.fillRect(x, y - 38, 104, 36);
+        g.fillStyle = s.c || '#ef4b4b'; g.fillRect(x - 6, y - 92, 116, 18);
+        return;
+      }
+      return ws0.apply(this, arguments);
+    };
+  }
+  if(typeof v47wPed === 'function'){
+    const wp2 = v47wPed;
+    v47wPed = function(g, x, y, p, t){
+      if(v46IsMidLod() && (typeof mainCtx === 'undefined' || g === mainCtx)){
+        const rx = Math.round(x), ry = Math.round(y);
+        g.fillStyle = '#33507a'; g.fillRect(rx - 4, ry - 11, 8, 11);
+        g.fillStyle = (p && p.c) || '#ef4b4b'; g.fillRect(rx - 6, ry - 22, 12, 12);
+        g.fillStyle = (p && p.skin) || '#f1c9a5'; g.fillRect(rx - 4, ry - 31, 8, 9);
+        return;
+      }
+      return wp2.apply(this, arguments);
+    };
+  }
+}
+function v46DrawLocksMid(VBn){
+  if(typeof LOCKS === 'undefined' || typeof R !== 'object') return;
+  const lvl = (typeof PROF === 'object' && PROF) ? PROF.level : 1;
+  for(const lk of LOCKS){
+    if(lvl >= lk.lvl) continue;
+    const z = V46.Z.find(zz => !zz.flip && R[zz.id] === lk.r);
+    if(!z) continue;
+    const n = z.nr || z.n;
+    if(n.x1 < VBn.x0 || n.x0 > VBn.x1 || n.y1 < VBn.y0 || n.y0 > VBn.y1) continue;
+    ctx.strokeStyle = 'rgba(255,210,63,.85)'; ctx.lineWidth = 3;
+    ctx.strokeRect(n.x0, n.y0, n.x1 - n.x0, n.y1 - n.y0);
+    const cx = (n.x0 + n.x1)*.5, cy = n.y0 + Math.min((n.y1 - n.y0)*.5, 120);
+    ctx.fillStyle = 'rgba(42,28,16,.9)'; ctx.fillRect(cx - 56, cy - 14, 112, 28);
+    ctx.fillStyle = '#ffd23f'; ctx.font = '800 16px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🔒 Lv.' + lk.lvl, cx, cy);
+  }
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
 function v46Render(dt){
+  v46LodInstallHooks();
   const sh = (shake > 0 && !RM.matches) ? shake*7 : 0, ox = rnd(-sh, sh), oy = rnd(-sh, sh);
   ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), Math.round(DPR*(ch/2 - cam.y*cam.z + oy)));
   ctx.imageSmoothingEnabled = false;
   const VBn = v46View(); VB = VBn; V46.VBn = VBn;
   v46DrawGround(VBn); v46Shore(VBn);
-  const far = cam.z < .2; V46.seen = [];
+  const far = cam.z < .2, midLod = v46IsMidLod(); V46.seen = [];
   if(!far) V46.Z.filter(z => z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1).sort((a, b) => a.n.y0 - b.n.y0).forEach(z => v46ZonePass(z, VBn, dt));
   VB = VBn; try { v46ZoneCaches(); } catch(e){}
-  V46.Z.forEach(z => { if(!V46ZC[z.id] && !far && z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1 && !z.flip && !V46.zcBuilt){ V46.zcBuilt = 1; v46ZoneCache(z); } }); V46.zcBuilt = 0;
+  let hlBudget = midLod ? 4 : 1;
+  V46.Z.forEach(z => {
+    if(far || z.flip || z.n.x1 <= VBn.x0 || z.n.x0 >= VBn.x1 || z.n.y1 <= VBn.y0 || z.n.y0 >= VBn.y1) return;
+    if(midLod){
+      if(!v46GetHlod(z) && hlBudget > 0){ hlBudget--; if(V46ZC[z.id]) v46BuildHlod(z, V46ZC[z.id].cv); else v46ZoneCache(z); }
+    } else if(!V46ZC[z.id] && !V46.zcBuilt){
+      V46.zcBuilt = 1; v46ZoneCache(z);
+    }
+  });
+  V46.zcBuilt = 0;
+  if(midLod) try { v46DrawLocksMid(VBn); } catch(e){}
   const raw = agents.filter(a => a.visible && !a.inSub && v46Raw(a.x)).map(a => [v46Pos(a), a]).filter(([p]) => p[0] > VBn.x0 && p[0] < VBn.x1 && p[1] > VBn.y0 && p[1] < VBn.y1);
   raw.sort((p, q) => p[0][1] - q[0][1]).forEach(([, a]) => v46DrawRaw(a));
   v47wWorld(VBn);   // v47: tàu vòng quanh đảo + chợ phố người chơi

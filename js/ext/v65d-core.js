@@ -64,8 +64,15 @@ function v65dCv(key, w, h, draw){
 }
 
 // ---------- 2. toà nhà tĩnh: {x, y, w, h (khung vẽ, toạ độ đảo), base (chân, để xếp lớp), draw(g)} ----------
-function v65dBld(b){ const key = b.id + '|' + season; let c = b._c; if(c && b._k === key) return c; b._k = key; return (b._c = v65dCv(key + '|' + (V65D.gen || 0), b.w, b.h, g => b.draw(g))); }
-function v65dPutB(g, b){ g.drawImage(v65dBld(b), b.x, b.y, b.w, b.h); }
+function v65dBld(b){ const key = b.id + '|' + season; let c = b._c; if(c && b._k === key) return c; b._k = key; b._cLo = null; return (b._c = v65dCv(key + '|' + (V65D.gen || 0), b.w, b.h, g => b.draw(g))); }
+function v65dBldLod(b){
+  const full = v65dBld(b);
+  if(b._cLo && b._kLo === b._k) return b._cLo;
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(b.w*.5)); c.height = Math.max(1, Math.ceil(b.h*.5));
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(full, 0, 0, c.width, c.height);
+  b._kLo = b._k; return (b._cLo = c);
+}
+function v65dPutB(g, b, lod){ g.drawImage(lod >= 1 ? v65dBldLod(b) : v65dBld(b), b.x, b.y, b.w, b.h); }
 
 // ---------- 3. nền: vẽ vào ô nền nướng sẵn của đảo (bọc v46Paint lúc nạp, sau v64s) ----------
 function v65dGrass(g, n, lod){
@@ -87,7 +94,7 @@ function v65dPaint(g, x0, y0, w, h, lod){
     g.save(); g.imageSmoothingEnabled = false; v65dClip(g, z);
     try { v64sRound(g, n.x0 + 6, n.y0 + 6, n.x1 - n.x0 - 12, n.y1 - n.y0 - 12, 40); g.clip(); v65dGrass(g, n, lod);
       const f = V65D_GROUND[id]; if(f) f(g, z, lod);
-      for(const b of (V65D.B[id] || [])){ if(b.dyn || b.x > x1 || b.x + b.w < x0 || b.y > y1 || b.y + b.h < y0) continue; v65dPutB(g, b); }
+      for(const b of (V65D.B[id] || [])){ if(b.dyn || b.x > x1 || b.x + b.w < x0 || b.y > y1 || b.y + b.h < y0) continue; v65dPutB(g, b, lod); }
       g.restore(); g.save(); v65dClip(g, z); g.strokeStyle = 'rgba(58,92,40,.55)'; g.lineWidth = 4; v64sRound(g, n.x0 + 8, n.y0 + 8, n.x1 - n.x0 - 16, n.y1 - n.y0 - 16, 38); g.stroke();
     } catch(e){ console.warn('v65d paint', id, e); }
     g.restore(); }
@@ -103,10 +110,11 @@ v46Paint = function(g, x0, y0, w, h, lod){ v65dPaint0(g, x0, y0, w, h, lod); try
 // ---------- 4. trong lượt vẽ khu: chèn toà nhà vào danh sách sprite (xếp theo y với người) ----------
 function v65dSprites(z, sp){
   const L = V65D.B[z.id]; if(!L) return; const dx = z.d[0], dy = z.d[1], vb = VB;
+  const midLod = typeof v46IsMidLod === 'function' && v46IsMidLod(), hlod = midLod && typeof v46GetHlod === 'function' && !!v46GetHlod(z);
   let P = null; try { if(PLAYER && PLAYER.visible && PLAYER._z === z.id) P = v46Pos(PLAYER); } catch(e){}
-  for(const b of L){ const ox = b.x - dx, oy = b.y - dy; if(ox > vb.x1 || ox + b.w < vb.x0 || oy > vb.y1 + 40 || oy + b.h < vb.y0 - 40) continue;
+  for(const b of L){ if(hlod && !b.live) continue; const ox = b.x - dx, oy = b.y - dy; if(ox > vb.x1 || ox + b.w < vb.x0 || oy > vb.y1 + 40 || oy + b.h < vb.y0 - 40) continue;
     sp.push({y:b.base - dy, f:() => { const behind = P && P[0] > b.x + 8 && P[0] < b.x + b.w - 8 && P[1] < b.base - 6 && P[1] > b.y + 16;
-      if(behind) ctx.globalAlpha = .5; try { if(b.live) b.live(ctx, -dx, -dy); else ctx.drawImage(v65dBld(b), ox, oy, b.w, b.h); } finally { ctx.globalAlpha = 1; } }}); }
+      if(behind) ctx.globalAlpha = .5; try { if(b.live) b.live(ctx, -dx, -dy); else ctx.drawImage(midLod ? v65dBldLod(b) : v65dBld(b), ox, oy, b.w, b.h); } finally { ctx.globalAlpha = 1; } }}); }
 }
 
 // ---------- 5. bật ----------
@@ -121,6 +129,7 @@ function v65dStart(){
   try { v65dBuild(); } catch(e){ console.warn('v65d build', e); V65D.on = false; return; }
   V65D_Z.forEach(id => { V65D.zs[id] = 1; if(V64S.zin) V64S.zin[id] = true; });   // nhân vật + cây NA trong các khu
   V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; for(const k in V46ZC) delete V46ZC[k];
+  if(typeof V46_HLOD === 'object') for(const k in V46_HLOD){ if(V46_HLOD[k] && V46_HLOD[k].cv) V46_HLOD[k].cv.width = V46_HLOD[k].cv.height = 1; delete V46_HLOD[k]; }
 }
 function v65dInit(){
   if(typeof V46 === 'undefined' || !V46.ready || typeof V64S === 'undefined' || /[?&]nov65d/.test(location.search)) return;
