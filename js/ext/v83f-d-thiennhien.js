@@ -235,3 +235,70 @@ v83fDat('houses', [
   ['den-hien', .795, .89, {bong:0}],
   ['da-lat', .12, .99, {nen:1}]
 ]);
+
+// 8. VƯỜN THIỀN TĨNH TÂM (520×590 — bộ P2 Flow)
+v83fDat('zen', [
+  ['chua-thien', .615, .21, {s:1.618}],
+  ['cong-torii', .615, .42, {s:1.618}],
+  ['cay-co-thu-thien', .91, .22, {s:1.618}],
+  ['cum-tre-xanh', .09, .24, {s:1.618}],
+  ['cum-tre-xanh', .12, .44, {s:1.272, lat:1}],
+  ['cau-da-vuon', .77, .80, {s:1.272}],
+  ['den-da-thien', .41, .23, {s:1}],
+  ['den-da-thien', .82, .23, {s:1}],
+  ['hon-non-bo', .27, .28, {s:1.272}],
+  ['da-rong-xep', .74, .45, {s:1}],
+  ['dem-ngoi-thien', .26, .49, {s:1}],
+  ['dem-ngoi-thien', .44, .49, {s:1}],
+  ['ban-tra-thap', .35, .51, {s:1}],
+  ['chau-bonsai', .42, .74, {s:1}],
+  ['ong-tre-nuoc', .92, .78, {s:1}],
+  ['chuong-gio-dong', .72, .19, {s:.618}],
+  ['lu-huong', .615, .26, {s:.618}],
+  ['la-sen-zen', .71, .82, {s:1, bong:0, nen:1}],
+  ['phien-da-thien', .42, .88, {s:1, bong:0, nen:1}]
+]);
+
+// 9. VƯỜN BÁCH THẢO & ĐÀI THIÊN VĂN (720×500 — bộ P2 Flow)
+v83fDat('botanic', [
+  ['dai-thien-van-chinh', .50, .44, {s:1.618}],
+  ['cung-thien-van', .82, .72, {s:1.618}],
+  ['thap-kinh-co', .15, .24, {s:1.272}],
+  ['nha-kinh-cay', .87, .52, {s:1.618}],
+  ['antena-vo-tuyen', .17, .66, {s:1.272}],
+  ['kinh-thien-van-nho', .44, .82, {s:1}],
+  ['guong-nhat-quang', .86, .34, {s:1}],
+  ['cay-co-nhiet-doi', .07, .48, {s:1.272}],
+  ['bui-hoa-tim', .28, .94, {s:1}],
+  ['cay-xuong-rong', .68, .94, {s:1}],
+  ['chau-duong-xi', .40, .94, {s:1}],
+  ['bang-sao-troi', .50, .14, {s:1}],
+  ['ghe-go-vuon', .28, .78, {s:1}],
+  ['den-vuon-co', .32, .82, {s:1}],
+  ['den-vuon-co', .68, .82, {s:1}],
+  ['qua-dia-cau', .58, .82, {s:1}],
+  ['ban-quan-sat', .52, .84, {s:1}]
+]);
+
+// 10. BẾN CẢNG & HẢI ĐĂNG (2200×920 flip:true — bờ cát v=0.02..0.09, cầu tàu u=0.317..0.337 v=0.04..0.21, mặt biển v>0.10)
+v83fDat('harbor', [
+  ['hai-dang', .14, .075, {s:1.618}],
+  ['choi-ben-cang', .42, .055, {s:1.272}],
+  ['cay-dua-bien', .10, .06, {s:1.618}],
+  ['cay-dua-bien', .76, .06, {s:1.272, lat:1}],
+  ['thuyen-buom', .48, .18, {s:1.618, bong:0}],
+  ['tau-danh-ca', .66, .16, {s:1.618, bong:0}],
+  ['thuyen-cau-ca', .24, .20, {s:1.272, bong:0}],
+  ['coc-buoc-day', .318, .12, {s:1}],
+  ['coc-buoc-day', .336, .17, {s:1}],
+  ['thung-go-cang', .38, .06, {s:1}],
+  ['thung-ruou-go', .395, .065, {s:1}],
+  ['neo-tau', .355, .085, {s:1}],
+  ['phao-cuu-ho', .305, .07, {s:.618}],
+  ['luoi-danh-ca', .46, .07, {s:1}],
+  ['can-cau-dung', .318, .19, {s:1}],
+  ['thung-ca', .485, .075, {s:1}],
+  ['den-bao-cang', .336, .11, {s:1}],
+  ['ghe-go-ben', .54, .06, {s:1}],
+  ['vo-oc-sao-bien', .20, .055, {s:.618, bong:0, nen:1}]
+]);

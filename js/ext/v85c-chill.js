@@ -14,12 +14,13 @@ const V85C_THO = {
   chung:['Gió thổi mát rượi…', 'Mây trắng lững lờ trôi ngang trời.', 'Chẳng cần vội, cứ nằm đây một lát.', 'Bầu trời hôm nay rộng thật đấy.'],
   bm:['Bình minh thức dậy thật khẽ…', 'Tia nắng đầu ngày chạm nhẹ mái ngói.'],
   hh:['Hoàng hôn nhuộm hồng cả chân trời…', 'Chiều buông chậm rãi trên đảo Rubik.'],
-  dem:['Đêm nay sao sáng quá…', 'Gió đêm thì thầm qua kẽ lá.'],
+  dem:['Đêm nay sao sáng quá…', 'Gió đêm thì thầm qua kẽ lá.', 'Đom đóm bay lập loè dưới tán cỏ…'],
   mua:['Tiếng mưa rơi tí tách thật bình yên…', 'Nằm nghe mưa hát trên mái hiên.'],
+  dong:['Bông tuyết rơi khẽ chạm đầu ngón tay…', 'Trời đông se lạnh mà lòng thật ấm áp.'],
   bien:['Nghe tiếng sóng vỗ nhẹ ngoài xa…', 'Mặt biển lấp lánh ánh trời êm đềm.']
 };
-const V85C = {on:true, mo:false, cv:null, g:null, raf:0, t:0, last:0, bien:false, may:[], chim:null, bang:null, mua:[], sao:[], co:[],
-  hop:0, cho:0, kk:null, nut:null, camBtn:null, poemEl:null, noteEl:null, noteT:0, troi:null, pan:0, prevMu:null, lastMua:null, lastW:'', grSky:null, grSea:null, poemI:0, poemT:0};
+const V85C = {on:true, mo:false, cv:null, g:null, raf:0, t:0, last:0, bien:false, may:[], chim:null, bang:null, mua:[], tuyet:[], ff:[], sao:[], co:[],
+  hop:0, cho:0, kk:null, nut:null, camBtn:null, poemEl:null, noteEl:null, noteT:0, troi:null, pan:0, prevMu:null, lastMua:null, lastTuyet:null, lastW:'', grSky:null, grSea:null, poemI:0, poemT:0};
 
 function v85cRM(){ try { return typeof v78fRM === 'function' ? v78fRM() : !!(typeof RM === 'object' && RM && RM.matches); } catch(e){ return false; } }
 function v85cKK(){
@@ -70,7 +71,8 @@ function v85cMau(){
   if(v85cMua()){ tren = v85cMix(tren, '#5a6470', .618); duoi = v85cMix(duoi, '#8a949e', .618); }
   return {c, tren, duoi, dem:c < 330 || c > 1150, hh:c >= 1040 && c <= 1120, bm:c >= 330 && c <= 400};
 }
-function v85cMua(){ try { const w = WEATHERS[weather]; return !!(w && (w.rain || /mưa|bão|giông/i.test(w.name || ''))); } catch(e){ return false; } }
+function v85cMua(){ try { const w = WEATHERS[weather]; return !!(w && (w.rain || /mưa|bão|giông/i.test(w.name || '')) && !/tuyết/i.test(weather)); } catch(e){ return false; } }
+function v85cTuyet(){ try { const w = typeof weather === 'string' ? weather : '', se = typeof season === 'string' ? season : ''; return w === 'tuyet' || w === 'baotuyet' || (se === 'dong' && !v85cMua()); } catch(e){ return false; } }
 function v85cWind(){ try { const w = WEATHERS[weather]; return w && typeof w.wind === 'number' ? w.wind : .15; } catch(e){ return .15; } }
 function v85cMayN(){ try { const w = WEATHERS[weather], n = (w && w.name) || ''; return /mưa|bão|âm u|nhiều mây/i.test(n) ? 13 : /nắng|quang/i.test(n) ? 3 : 6; } catch(e){ return 6; } }
 
@@ -112,12 +114,13 @@ function v85cSortMay(){ V85C.may.sort((a, b) => a.l - b.l); }
 
 // ---------- chữ thơ ngắn ----------
 function v85cChonTho(){
-  const m = v85cMau(), mua = v85cMua();
+  const m = v85cMau(), mua = v85cMua(), tuyet = v85cTuyet();
   const pool = [...V85C_THO.chung];
   if(m.bm) pool.push(...V85C_THO.bm);
   if(m.hh) pool.push(...V85C_THO.hh);
   if(m.dem) pool.push(...V85C_THO.dem);
   if(mua) pool.push(...V85C_THO.mua);
+  if(tuyet) pool.push(...V85C_THO.dong);
   if(V85C.bien) pool.push(...V85C_THO.bien);
   return pool[(V85C.poemI++) % pool.length];
 }
@@ -183,7 +186,7 @@ function v85cMo(o){
   if(V85C.mo) return;
   V85C.mo = true; V85C.tay = true; V85C.cvT = 0; V85C.thuT = 0; V85C.bien = !!(o && o.bien);
   V85C.t = 0; V85C.hop = 0; V85C.pan = v85cRM() ? 1 : 0; V85C.poemT = 0;
-  V85C.mua0 = v85cMua(); V85C.lastMua = V85C.mua0; V85C.lastW = typeof weather === 'string' ? weather : '';
+  V85C.mua0 = v85cMua(); V85C.lastMua = V85C.mua0; V85C.lastTuyet = v85cTuyet(); V85C.lastW = typeof weather === 'string' ? weather : '';
   v85cEnsureUI();
   V85C.cv.style.display = 'block';
   document.body.classList.add('v85c-on');
@@ -192,6 +195,8 @@ function v85cMo(o){
   for(let i = 0; i < n; i++) V85C.may.push(v85cMay1(Math.random()*V85C.cv.width, i % 3));
   v85cSortMay();
   V85C.mua = V85C.mua0 ? Array.from({length:68}, () => [Math.random()*V85C.cv.width, Math.random()*V85C.cv.height, 2 + Math.random()*3]) : [];
+  V85C.tuyet = V85C.lastTuyet ? Array.from({length:42}, () => [Math.random()*V85C.cv.width, Math.random()*V85C.cv.height, 1 + Math.random()*1.5, Math.random()*6.28]) : [];
+  V85C.ff = Array.from({length:13}, () => [Math.random()*V85C.cv.width, V85C.cv.height*(.62 + Math.random()*.34), Math.random()*6.28]);
   V85C.sao = Array.from({length:110}, () => [Math.random(), Math.random()*(V85C.bien ? .58 : .95), Math.random()]);
   V85C.poemEl.classList.remove('on');
   requestAnimationFrame(() => { if(V85C.mo && V85C.cv){ V85C.cv.classList.add('open'); v85cSize(); } });
@@ -240,14 +245,19 @@ function v85cVong(){
 }
 function v85cSpr(n){ const A = typeof V83F === 'object' && V83F.at && V83F.at['v85-troi'], im = V83F.img && V83F.img['v85-troi']; return A && im && A.spr[n] ? [im, A.spr[n]] : null; }
 function v85cSyncWeather(W, H){
-  const wStr = typeof weather === 'string' ? weather : '', muaNow = v85cMua();
-  if(muaNow !== V85C.lastMua || wStr !== V85C.lastW){
-    V85C.lastMua = muaNow; V85C.lastW = wStr;
+  const wStr = typeof weather === 'string' ? weather : '', muaNow = v85cMua(), tuyetNow = v85cTuyet();
+  if(muaNow !== V85C.lastMua || tuyetNow !== V85C.lastTuyet || wStr !== V85C.lastW){
+    V85C.lastMua = muaNow; V85C.lastTuyet = tuyetNow; V85C.lastW = wStr;
     if(muaNow){
       V85C.mua0 = true;
       if(!V85C.mua.length) V85C.mua = Array.from({length:68}, () => [Math.random()*W, Math.random()*H, 2 + Math.random()*3]);
     } else {
       V85C.mua = [];
+    }
+    if(tuyetNow){
+      if(!V85C.tuyet.length) V85C.tuyet = Array.from({length:42}, () => [Math.random()*W, Math.random()*H, 1 + Math.random()*1.5, Math.random()*6.28]);
+    } else {
+      V85C.tuyet = [];
     }
     const want = v85cMayN();
     while(V85C.may.length < want) V85C.may.push(v85cMay1(Math.random()*W, V85C.may.length % 3));
@@ -392,9 +402,9 @@ function v85cVe(dt, rawDt){
 
   // gió làm cỏ ven màn hình lay
   if(V85C.co.length){
-    const wind = v85cWind(), spd = 1.2 + wind*2.2, amp = 1.1 + wind*4.2;
-    const baseCol = m.dem ? '#162820' : m.hh ? '#2b4a2e' : '#3a6b35';
-    const tipCol = m.dem ? '#244032' : m.hh ? '#547842' : '#65a346';
+    const wind = v85cWind(), spd = 1.2 + wind*2.2, amp = 1.1 + wind*4.2, dong = V85C.lastTuyet;
+    const baseCol = dong ? '#5c7382' : m.dem ? '#162820' : m.hh ? '#2b4a2e' : '#3a6b35';
+    const tipCol = dong ? '#e4ecf4' : m.dem ? '#244032' : m.hh ? '#547842' : '#65a346';
     g.fillStyle = baseCol;
     for(const c0 of V85C.co){
       const x = c0[0], h = c0[1], sw = Math.sin(T*spd + c0[2])*amp;
@@ -405,8 +415,35 @@ function v85cVe(dt, rawDt){
     for(const c0 of V85C.co){
       const x = c0[0], h = c0[1], sw = Math.sin(T*spd + c0[2])*amp;
       g.fillRect(x + Math.round(sw), H - h, 2, Math.max(2, Math.round(h*.3)));
-      if(c0[3]){ g.fillStyle = '#ffe27a'; g.fillRect(x + Math.round(sw), H - h - 1, 2, 2); g.fillStyle = tipCol; }
+      if(c0[3] && !dong){ g.fillStyle = '#ffe27a'; g.fillRect(x + Math.round(sw), H - h - 1, 2, 2); g.fillStyle = tipCol; }
     }
+  }
+
+  // đom đóm ban đêm (trời quang, không mưa/tuyết)
+  if(m.dem && !V85C.mua.length && !V85C.tuyet.length && V85C.ff.length){
+    for(const f of V85C.ff){
+      f[2] += dt*1.618;
+      f[0] = (f[0] + Math.sin(f[2]*.7)*10*dt + W) % W;
+      f[1] += Math.cos(f[2]*1.1)*6*dt;
+      const b = .3 + .7*Math.max(0, Math.sin(f[2]*2.6));
+      g.globalAlpha = b*.45; g.fillStyle = '#b4e07a'; g.fillRect(Math.round(f[0]) - 2, Math.round(f[1]) - 2, 4, 4);
+      g.globalAlpha = b; g.fillStyle = '#fbf1d3'; g.fillRect(Math.round(f[0]) - 1, Math.round(f[1]) - 1, 2, 2);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // tuyết rơi
+  if(V85C.tuyet.length){
+    const wind = v85cWind();
+    g.fillStyle = '#e4ecf4'; g.globalAlpha = .85;
+    for(const f of V85C.tuyet){
+      f[3] += dt*2; f[1] += (18 + f[2]*10)*dt; f[0] += (Math.sin(f[3])*12 + wind*26)*dt;
+      if(f[1] > H){ f[1] = -4; f[0] = Math.random()*W; }
+      if(f[0] < 0) f[0] += W; else if(f[0] >= W) f[0] -= W;
+      const sz = f[2] > 2 ? 2 : 1;
+      g.fillRect(Math.round(f[0]), Math.round(f[1]), sz, sz);
+    }
+    g.globalAlpha = 1;
   }
 
   // mưa

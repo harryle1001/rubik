@@ -155,3 +155,73 @@ v83fDat('ski', [
   ['xe-truot', .08, .88],
   ['dong-tuyet', .28, .92]
 ]);
+
+// --- 7. stadium (Sân vận động Olympic, 900x610 — bộ P2 Flow) ---
+v83fDat('stadium', [
+  ['khan-dai-lon', .50, .055, {s:1.618}],
+  ['den-pha-svd', .05, .16, {s:1.272}],
+  ['den-pha-svd', .95, .16, {s:1.272, lat:1}],
+  ['bang-diem-svd', .82, .08, {s:1.272}],
+  ['dem-nhay-cao', .57, .38, {s:1.272}],
+  ['buc-nhan-huy-chuong', .72, .30, {s:1.272}],
+  ['cup-vo-dich', .72, .255, {s:.618, bong:0}],
+  ['huy-chuong', .75, .27, {s:.618, bong:0}],
+  ['day-ve-dich', .50, .90, {s:1.272}],
+  ['rao-vuot-1', .32, .62, {s:1}],
+  ['rao-vuot-2', .42, .68, {s:1}],
+  ['rao-vuot-1', .62, .62, {s:1}],
+  ['ban-trong-tai', .18, .66, {s:1}],
+  ['loa-cam-tay', .155, .68, {s:.618}],
+  ['ghe-du-bi', .09, .88, {s:1.272}],
+  ['ghe-du-bi', .91, .88, {s:1.272, lat:1}],
+  ['thung-nuoc', .16, .89, {s:1}],
+  ['co-do', .07, .48, {s:1}],
+  ['co-xanh', .93, .48, {s:1}],
+  ['lao-nem', .62, .56, {s:1}]
+]);
+
+// --- 8. kart (Trường đua Rubik Kart, 1280x630 — bộ P2 Flow) ---
+v83fDat('kart', [
+  ['khan-dai-dua', .50, .06, {s:1.618}],
+  ['gara-doi-dua', .50, .95, {s:1.618}],
+  ['cong-xuat-phat', .906, .50, {s:1.618}],
+  ['tuong-rubik-dua', .50, .52, {s:1.272}],
+  ['xe-kart-do', .86, .54, {s:1.272}],
+  ['xe-kart-xanh', .84, .61, {s:1.272}],
+  ['xe-kart-vang', .15, .52, {s:1.272, lat:1}],
+  ['chong-lop-1', .05, .50, {s:1.272}],
+  ['chong-lop-2', .95, .44, {s:1.272}],
+  ['chong-lop-3', .20, .80, {s:1}],
+  ['non-bao-ho-cam', .34, .48, {s:1}],
+  ['non-bao-ho-cam', .66, .48, {s:1}],
+  ['co-ca-ro', .88, .44, {s:1}],
+  ['tru-bom-lop', .34, .92, {s:1}],
+  ['tu-do-nghe', .66, .92, {s:1}],
+  ['truc-banh-xe', .69, .93, {s:1}],
+  ['bien-bao-cua', .80, .79, {s:1}],
+  ['mu-dua', .37, .94, {s:.618}],
+  ['cup-dua', .62, .09, {s:1}]
+]);
+
+// --- 9. pool (Hồ bơi Olympic 5 làn, 600x300 — bộ P2 Flow) ---
+v83fDat('pool', [
+  ['ghe-cuu-ho', .91, .92, {s:1.272}],
+  ['du-che-do', .24, .94, {s:1.272}],
+  ['du-che-xanh', .66, .94, {s:1.272}],
+  ['ghe-nam-be-boi', .34, .95, {s:1}],
+  ['ghe-nam-be-boi', .56, .95, {s:1, lat:1}],
+  ['van-nhay-cau', .50, .14, {s:1.272}],
+  ['buc-xuat-phat', .03, .30, {s:1}],
+  ['buc-xuat-phat', .03, .70, {s:1}],
+  ['cau-thang-ho-boi', .20, .87, {s:1}],
+  ['cau-thang-ho-boi', .80, .87, {s:1, lat:1}],
+  ['phao-tron-do', .38, .48, {s:1, bong:0}],
+  ['phao-vit-vang', .62, .58, {s:1, bong:0}],
+  ['day-co-boi', .50, .09, {s:1.272}],
+  ['van-tap-boi', .12, .94, {s:.618}],
+  ['tu-do-khan', .89, .10, {s:1}],
+  ['khan-tam-cuon', .82, .12, {s:.618}],
+  ['kinh-boi', .46, .95, {s:.618, bong:0}],
+  ['dong-ho-bam-gio', .10, .10, {s:1}],
+  ['vot-vot-la', .96, .52, {s:1}]
+]);

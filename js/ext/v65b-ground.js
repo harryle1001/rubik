@@ -98,8 +98,8 @@ function v65bPool(g, r, z, lod){
   // bảng chạm đích + cầu thang
   g.fillStyle = '#0277bd'; g.fillRect(px + pw - 6, py, 6, ph);
   [[px + pw - 90, py + ph - 2], [px + 90, py + ph - 2]].forEach(([x, y]) => { g.fillStyle = V65B_O; g.fillRect(x - 1, y - 18, 4, 22); g.fillRect(x + 13, y - 18, 4, 22); g.fillStyle = '#d6dde2'; g.fillRect(x, y - 17, 2, 20); g.fillRect(x + 14, y - 17, 2, 20); g.fillStyle = '#9aa6ad'; for(let k = 0; k < 3; k++) g.fillRect(x + 2, y - 14 + k*6, 12, 2); });
-  // ghế nằm trên bờ dưới
-  for(let i = 0; i < 4; i++){ const x = r.x + 190 + i*44, y = r.y + r.h - 32; v65bBox(g, x, y, 34, 14, ['#ff8a2b', '#26c6da', '#ff6f91', '#ffd23f'][i]); g.fillStyle = 'rgba(255,255,255,.55)'; for(let k = 4; k < 34; k += 6) g.fillRect(x + k, y, 2, 14); g.fillStyle = '#ffffff'; g.fillRect(x, y, 8, 14); }
+  // ghế nằm trên bờ dưới (ẩn khi đã có vật Flow bể bơi)
+  if(!(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.pool)) for(let i = 0; i < 4; i++){ const x = r.x + 190 + i*44, y = r.y + r.h - 32; v65bBox(g, x, y, 34, 14, ['#ff8a2b', '#26c6da', '#ff6f91', '#ffd23f'][i]); g.fillStyle = 'rgba(255,255,255,.55)'; for(let k = 4; k < 34; k += 6) g.fillRect(x + k, y, 2, 14); g.fillStyle = '#ffffff'; g.fillRect(x, y, 8, 14); }
   v65bSignAt(g, lod, r.x + r.w/2, r.y + 7, '🏊 Hồ bơi Olympic · chạm để thi bơi');
 }
 

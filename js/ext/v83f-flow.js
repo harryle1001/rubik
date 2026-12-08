@@ -15,8 +15,10 @@
 const V83F_PHI = 1.61803;
 const V83F = {dir:'assets/art-v83/', at:null, img:{}, timg:{}, timgT:{}, winSpr:{}, winItems:null, lampItems:null, scanCv:null, dat:{}, khu:{}, list:null, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}, _baked:{}};
 const V83F_TINT = {thu:'rgba(220,136,40,.15)', dong:'rgba(202,226,252,.22)'};
-const V83F_BLD = /^(nha-|choi-|gian-hang-|leu-|chuong-|tram-cap-treo|cong-tam-quan|nha-kinh)/;
-const V83F_LAMP = /^(cot-den|den-|day-den-long|lua-trai|bep-bbq)/;
+const V83F_BLD = /^(nha-|choi-|gian-hang-|leu-|chuong-|tram-cap-treo|cong-tam-quan|nha-kinh|gara-doi-dua|chua-thien|dai-thien-van-chinh|cung-thien-van|thap-kinh-co)/;
+const V83F_LAMP = /^(cot-den|den-|day-den-long|lua-trai|bep-bbq|hai-dang|lu-huong)/;
+const V83F_SMOKE_FIRE = /^(lua-trai|bep-bbq|lu-huong)/;
+const V83F_SMOKE_CHIM = /^(nha-go|nha-go-tuyet|quan-ca-phe|nha-do|nha-xanh-duong|nha-xanh-la|nha-cam|nha-tim|nha-vang)$/;
 function v83fSheet(src){
   const im = V83F.img[src]; if(!im) return null;
   const se = typeof season === 'string' ? season : 'ha', col = V83F_TINT[se];
@@ -85,28 +87,32 @@ function v83fDat(id, items){ (V83F.dat[id] = V83F.dat[id] || []).push(...items);
 function v83fKhu(id, name, dx, dy, w, h, o){ V83F.khu[id] = Object.assign({name, dx, dy, w, h}, o || {}); V83F.list = null; if(MAP && MAP.places) MAP.places.v83f = 0; }
 // khu cũ (có trong V46.Z): vật nằm trong toạ độ CŨ của khu, vẽ mỗi khung cùng lượt với người (xếp theo y → người đi sau vật bị che đúng).
 // khu mới (v83fKhu, đất trống trên đảo): vật nướng vào nền đảo (v46Paint).
-function v83fZone(id){ const z = typeof V46 === 'object' && V46.ZI[id]; return z && !z.flip ? z : null; }
+function v83fZone(id){ const z = typeof V46 === 'object' && V46.ZI[id]; return z || null; }
 function v83fRect(id){
   const z = v83fZone(id); if(z) return {x0:z.o.x, x1:z.o.x + z.o.w, y0:z.o.y, y1:z.o.y + z.o.h};
   const k = V83F.khu[id]; if(!k) return null; const cx = V46L.CX + k.dx, cy = V46L.CY + k.dy;
   return {x0:cx - k.w/2, x1:cx + k.w/2, y0:cy - k.h/2, y1:cy + k.h/2};
 }
-function v83fName(id){ const k = V83F.khu[id]; if(k) return k.name; try { return (R[id] && R[id].name) || id; } catch(e){ return id; } }
+function v83fName(id){ const k = V83F.khu[id]; if(k) return k.name; if(id === 'harbor') return 'Bến tàu & Hải đăng'; try { return (R[id] && R[id].name) || id; } catch(e){ return id; } }
 function v83fBuild(){
-  if(V83F.list) return V83F.list; if(!V83F.at || !V46.ready) return null; const out = [], zo = [], wins = [], lamps = [], lights = [];
-  for(const id in V83F.dat){ const r = v83fRect(id); if(!r) continue; const z = v83fZone(id), old = !!z;
+  if(V83F.list) return V83F.list; if(!V83F.at || !V46.ready) return null; const out = [], zo = [], wins = [], lamps = [], lights = [], smokes = [];
+  for(const id in V83F.dat){ const r = v83fRect(id); if(!r) continue; const z = v83fZone(id), old = !!z, flip = !!(z && z.flip);
     for(const it of V83F.dat[id]){ const o = it[3] || {}, src = o.tu || id, A = V83F.at[src], q = A && A.spr[it[0]];
       if(!q){ if(!V83F['w_' + src + it[0]]){ V83F['w_' + src + it[0]] = 1; console.warn('v83f: không có vật "' + it[0] + '" trong khu ' + src); } continue; }
       const s = o.s || 1, w = q[2]*s, h = q[3]*s, x = Math.round(r.x0 + (r.x1 - r.x0)*it[1]), y = Math.round(r.y0 + (r.y1 - r.y0)*it[2]);
-      const obj = {src, q, x, y, w, h, lat:!!o.lat, bong:o.bong !== 0, nen:!!o.nen, k:it[0], khu:id, old};
+      const obj = {src, q, x, y, w, h, lat:!!o.lat, bong:o.bong !== 0, nen:!!o.nen, k:it[0], khu:id, old, flip};
       (old ? zo : out).push(obj);
-      const wx = old ? x + z.d[0] : x, wy = old ? y + z.d[1] : y;
+      const wx = old ? x + z.d[0] : x, wy = old ? (flip ? z.d[1] - y : y + z.d[1]) : y;
       if(V83F_BLD.test(obj.k)){ wins.push({src, k:obj.k, q, wx, wy, w, h, lat:obj.lat}); lights.push([wx, wy - h*.35, Math.max(54, Math.min(130, Math.round(w*1.05))), 'am', {kind:'cuaso'}]); }
-      else if(V83F_LAMP.test(obj.k)){ const fire = /^(lua-trai|bep-bbq)/.test(obj.k), red = /^den-(long-do|ong-sao)/.test(obj.k);
-        lamps.push({wx, wy:wy - h*.58, r:fire ? 14 : 9, red, fire}); lights.push([wx, wy - h*.58, fire ? 88 : 66, fire ? 'lua' : red ? 'do' : 'am', {kind:fire ? 'lua' : 'den'}]); }
+      else if(V83F_LAMP.test(obj.k)){ const fire = /^(lua-trai|bep-bbq|lu-huong)/.test(obj.k), red = /^den-(long-do|ong-sao)/.test(obj.k), lh = obj.k === 'hai-dang';
+        const ly = lh ? wy - h*.86 : wy - h*.58;
+        lamps.push({wx, wy:ly, r:lh ? 22 : fire ? 14 : 9, red, fire}); lights.push([wx, ly, lh ? 130 : fire ? 88 : 66, fire ? 'lua' : red ? 'do' : 'am', {kind:fire ? 'lua' : 'den'}]); }
+      if(V83F_SMOKE_FIRE.test(obj.k)) smokes.push([wx, wy - h*.62, 0]);
+      else if(V83F_SMOKE_CHIM.test(obj.k)) smokes.push([wx + (obj.lat ? -w*.22 : w*.22), wy - h*.92, 1]);
     } }
   out.sort((a, b) => a.y - b.y); V83F.zo = zo; V83F.winItems = wins; V83F.lampItems = lamps;
   if(typeof V81L === 'object' && typeof V81L.setLights === 'function') try { V81L.setLights('v83f', lights); } catch(e){}
+  if(typeof V81L === 'object' && typeof V81L.setSmokes === 'function') try { V81L.setSmokes('v83f', smokes); } catch(e){}
   return V83F.list = out;
 }
 function v83fDraw(g, t, lod){
@@ -169,11 +175,12 @@ function v83fNen(sp){
       if(dem){ const ga = ctx.globalAlpha; ctx.globalAlpha = ga*da; ctx.drawImage(dem, x, y, w, h); ctx.globalAlpha = ga; } ctx.imageSmoothingEnabled = ys; }}); }
 }
 function v83fSprites(sp){
-  if(!V83F.on) return; try { v83fNen(sp); } catch(e){}
+  if(!V83F.on) return; const fz = V83F._flipZone || ''; if(!fz) try { v83fNen(sp); } catch(e){}
   if(!v83fBuild()) return; const Z = V83F.zo, ys = ctx.imageSmoothingEnabled;
-  for(const t of Z){ if(t.nen && typeof V46ZC === 'object' && V46ZC[t.khu] && V83F._baked[t.khu]) continue;
+  for(const t of Z){ if(fz ? t.khu !== fz : t.flip) continue;
+    if(!fz && t.nen && typeof V46ZC === 'object' && V46ZC[t.khu] && V83F._baked[t.khu]) continue;
     if(t.x + t.w/2 < VB.x0 || t.x - t.w/2 > VB.x1 || t.y < VB.y0 || t.y - t.h > VB.y1) continue;
-    sp.push({y:t.nen ? -1e9 + t.y : t.y, f:() => { ctx.imageSmoothingEnabled = false; v83fDraw(ctx, t, 0); ctx.imageSmoothingEnabled = ys; }}); }
+    sp.push({y:(!fz && t.nen) ? -1e9 + t.y : t.y, f:() => { ctx.imageSmoothingEnabled = false; v83fDraw(ctx, t, 0); ctx.imageSmoothingEnabled = ys; }}); }
 }
 function v83fNap(){ V83F.list = null; V83F._baked = {}; try { V46T.L0.clear(); V46T.L1.clear(); if(V46T.ov){ if(typeof V61F !== 'object' || V61F.lastOv !== V46T.ov){ V46T.ov.width = V46T.ov.height = 1; } V46T.ov = null; } if(typeof V46ZC === 'object') for(const k in V46ZC){ V46ZC[k].cv.width = V46ZC[k].cv.height = 1; delete V46ZC[k]; } } catch(e){} return v83fBuild() ? V83F.list.length : 0; }
 // đất trống? hình chữ nhật tâm (dx, dy) tính từ tâm đảo, rộng w cao h: nằm trong vùng cỏ, không đè khu nào, không đè đường
@@ -185,12 +192,12 @@ function v83fTrong(dx, dy, w, h){
   return true;
 }
 function v83fTen(id){ const A = V83F.at && V83F.at[id]; return A ? Object.keys(A.spr).map(k => k + ' ' + A.spr[k][2] + '×' + A.spr[k][3]).join(' · ') : 'chưa có atlas khu ' + id; }
-function v83fDi(id){ const r = v83fRect(id); if(!r) return false; const x = (r.x0 + r.x1)/2, y = r.y1 - 26, p = v83fZone(id) ? [x, y] : v46ToOld(x, y); PLAYER.x = p[0]; PLAYER.y = p[1]; PLAYER.v46p = null; PLAYER._z = null; PLAYER.path = []; return true; }
+function v83fDi(id){ const r = v83fRect(id); if(!r) return false; const z = v83fZone(id), x = (r.x0 + r.x1)/2, y = (z && z.flip) ? r.y0 + 54 : r.y1 - 26, p = z ? [x, y] : v46ToOld(x, y); PLAYER.x = p[0]; PLAYER.y = p[1]; PLAYER.v46p = null; PLAYER._z = null; PLAYER.path = []; return true; }
 // khu nhân vật đang đứng (id) — khu cũ theo V46, khu mới theo hình chữ nhật
 function v83fHere(){
   let p; try { p = v46Pos(PLAYER); } catch(e){ return ''; }
   for(const id in V83F.khu){ if(v83fZone(id)) continue; const r = v83fRect(id); if(r && p[0] > r.x0 && p[0] < r.x1 && p[1] > r.y0 && p[1] < r.y1) return id; }
-  const z = v46ZoneNew(p[0], p[1]); return z && !z.flip && p[0] > z.nr.x0 && p[0] < z.nr.x1 && p[1] > z.nr.y0 && p[1] < z.nr.y1 ? z.id : '';
+  const z = v46ZoneNew(p[0], p[1]); return z && p[0] > z.nr.x0 && p[0] < z.nr.x1 && p[1] > z.nr.y0 && p[1] < z.nr.y1 ? z.id : '';
 }
 // ---------- thẻ cảnh: ảnh toàn cảnh Flow của khu hiện 1 lần mỗi phiên khi bước vào ----------
 function v83fCard(id){
@@ -229,6 +236,7 @@ function v83fInit(){
   } catch(e){}
   const p0 = v46Paint; v46Paint = function(g, x0, y0, w, h, lod){ p0(g, x0, y0, w, h, lod); try { v83fPaint(g, x0, y0, w, h, lod); } catch(e){ console.warn('v83f paint', e); } };
   if(typeof extSprites === 'function'){ const e0 = extSprites; extSprites = function(sp){ const r = e0.apply(this, arguments); try { v83fSprites(sp); } catch(e){} return r; }; }
+  if(typeof v46HarborPass === 'function'){ const hp0 = v46HarborPass; v46HarborPass = function(z, dt){ V83F._flipZone = z.id; try { return hp0.apply(this, arguments); } finally { V83F._flipZone = ''; } }; }
   if(typeof v46Lighting === 'function'){ const l0 = v46Lighting; v46Lighting = function(VBn){ const r = l0.apply(this, arguments); try { if(V83F.on) v83fNightPass(VBn); } catch(e){} return r; }; }
   // khu mới lên bản đồ / lộ trình: toạ độ đảo mã hoá kiểu "đất mở" (x + V46E) như các lớp v52w/v53c
   if(typeof mapPlaces === 'function'){ const mp0 = mapPlaces; mapPlaces = function(){ const P = mp0(); if(!V46.on || !Array.isArray(P) || P.v83f) return P;

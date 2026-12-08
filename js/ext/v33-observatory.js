@@ -44,6 +44,7 @@ function drawObservatory(r, dong){
   plate('ĐÀI THIÊN VĂN QUỐC GIA · VƯỜN BÁCH THẢO', X + Wd/2, Y + 6);
 }
 function v33Sprites(sp){
+  if(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.botanic) return;
   const r = R.botanic, P = OBS.P; if(!P || VB.x1 < r.x - 60 || VB.x0 > r.x + r.w + 60 || VB.y1 < r.y - 160 || VB.y0 > r.y + r.h) return; const t = realT, night = SKYST ? SKYST.night : 0;
   sp.push({y:P.giant.y - 5, f:() => { const g = P.giant, a = -1.0 + Math.sin(t*.07)*.35; ctx.save(); ctx.translate(g.x, g.y - 30); ctx.rotate(a);
     rect('#eceff1', -8, -150, 30, 150); rect('#b0bec5', 14, -150, 8, 150); rect('#263238', -10, -158, 34, 10); rect('#d4a52c', -10, -60, 34, 6); rect('#d4a52c', -10, -110, 34, 4); ctx.restore(); circ(g.x, g.y - 30, 12, '#546e7a'); }});
