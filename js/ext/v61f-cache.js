@@ -3,7 +3,7 @@
 // NGAY TRONG MỘT KHUNG: nền cũ buildGround + buildNorth, ~40 miếng nền khu v47wPatch (getImageData), ảnh toàn cảnh 2048²
 // và 6 ô nền 1024² → một khung 1–2 giây. Giờ: vẫn vẽ cache cũ, dựng cache mới từng phần trong nền (≤ ~8 ms mỗi khung),
 // xong thì đổi một lần. Ảnh toàn cảnh bị xoá vì lý do khác (đổi mẫu nhà, sân bay…) cũng dựng lại từng dải như vậy.
-const V61F = {job:null, ovJob:null, bg:[], slack:22, skip:0, lastOv:null, budget:8, stat:{steps:0, jobs:0, ovJobs:0}};
+const V61F = {job:null, ovJob:null, bg:[], slack:10, skip:0, lastOv:null, budget:3, stat:{steps:0, jobs:0, ovJobs:0}};
 const V61F_STRIP = 700;    // 700 đơn vị thế giới = đúng 128 px ảnh toàn cảnh → ghép dải không lộ mép
 
 // ---------- các bước dựng ảnh toàn cảnh theo dải (dùng chung) ----------
@@ -14,7 +14,19 @@ function* v61fOvSteps(out){
     try { g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, y0, V46L.W, h); g.clip();
       if(typeof V80A === 'object' && V80A.ok){ V80A.deferOv = true; V80A.ovJob = null; try { v46Paint(g, 0, y0, V46L.W, h, 2); } finally { V80A.deferOv = false; } J = V80A.ovJob; V80A.ovJob = null; }
       else v46Paint(g, 0, y0, V46L.W, h, 2); } catch(e){ console.warn('v61f ov', e); } finally { g.restore(); ctx = prev; }
-    if(J){ while(!J.done){ if(v80aStrip(J, 64)) v80aFinish(J); yield; } } else yield; }
+    yield;
+    if(J) while(!J.done){
+      if(v80aStrip(J, Math.round(64 / V80A_PHI))){
+        g.save();
+        try {
+          g.setTransform(s, 0, 0, s, 0, 0);
+          g.beginPath(); g.rect(0, y0, V46L.W, h); g.clip();
+          v80aFinish(J);
+        } finally { g.restore(); }
+      }
+      yield;
+    }
+  }
   const prev = ctx; ctx = g; try { g.setTransform(s, 0, 0, s, 0, 0); v46OverviewBuildings(g); } catch(e){ console.warn('v61f ovb', e); } finally { g.setTransform(1, 0, 0, 1, 0, 0); ctx = prev; }
   yield 'ovb';
   const gc = document.createElement('canvas'); gc.width = gc.height = N; gc.getContext('2d').drawImage(c, 0, 0);
@@ -38,7 +50,25 @@ function* v61fSeasonJob(J){
   N.ov = R2.ov;
   // ô nền quanh camera (lod đang dùng) để vừa đổi xong là nét ngay
   const VBn = V46.VBn || v46View(), lod = cam.z >= .55 ? 0 : 1, span = V46T.TS*(lod ? 2 : 1), ax = Math.max(0, VBn.x0), ay = Math.max(0, VBn.y0), bx = Math.min(V46L.W, VBn.x1), by = Math.min(V46L.H, VBn.y1);
-  if(cam.z >= .2) for(let j = Math.floor(ay/span); j*span < by; j++) for(let i = Math.floor(ax/span); i*span < bx; i++){ inNew(() => { V46T.budget = 1; v61fTile0(lod, i, j); }); yield; }
+  if(cam.z >= .2) for(let j = Math.floor(ay/span); j*span < by; j++) for(let i = Math.floor(ax/span); i*span < bx; i++){
+    let JT = null;
+    inNew(() => {
+      V46T.budget = 1;
+      if(typeof V80A === 'object' && V80A.ok){
+        V80A.deferOv = true; V80A.ovJob = null; let c;
+        try { c = v61fTile0(lod, i, j); } finally { V80A.deferOv = false; }
+        JT = V80A.ovJob; V80A.ovJob = null;
+        if(c && JT && JT.g.canvas === c){ (lod ? V46T.L1 : V46T.L0).delete(i + ',' + j); JT.c = c; JT.toGpu = true; } else JT = null;
+      } else v61fTile0(lod, i, j);
+    });
+    yield;
+    if(JT){
+      while(!JT.done){
+        if(v80aStrip(JT, V80A_TILE_ROWS)){ v80aFinish(JT); (lod ? N.L1 : N.L0).set(i + ',' + j, JT.c); }
+        yield;
+      }
+    }
+  }
   // làm nóng: vẽ thử 1 px mỗi canvas mới lên màn hình chính (bị phủ ngay khung sau) để lần vẽ thật không phải chờ tải ảnh
   yield* v61fWarm([N.ov, ...N.L0.values(), ...N.L1.values()]);
   // đổi một lần
@@ -62,6 +92,7 @@ function v61fTile(lod, i, j){
 }
 function v61fOverview(){
   if(V46T.ov){ const c = v61fOv0(); V61F.lastOv = c; return c; }
+  if(V61L.warm) return v61fOv0();   // v61l đang dựng ảnh đầu tiên, không mở thêm việc dựng lại
   if(!V61F.lastOv) return (V61F.lastOv = v61fOv0());   // lần đầu: dựng ngay
   if(!V61F.ovJob && !V61F.job){ const J = V61F.ovJob = {r:{}, it:null}; J.it = v61fOvSteps(J.r); V61F.stat.ovJobs++; }
   return V61F.lastOv;

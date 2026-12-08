@@ -39,7 +39,7 @@ function v65bPlot(g, z, lod, fill){
 function v65bSprCv(s){
   const key = s.k + '|' + season; let c = V65B.spr[s.k]; if(c && c.key === key) return c;
   const k = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), cv = document.createElement('canvas'); cv.width = Math.ceil(s.w*k); cv.height = Math.ceil(s.h*k);
-  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(k, k);
+  const g = cv.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; g.scale(k, k);
   try { s.draw(g, s.w, s.h); } catch(e){ console.warn('v65b spr', s.k, e); }
   c = V65B.spr[s.k] = {cv, key}; return c;
 }

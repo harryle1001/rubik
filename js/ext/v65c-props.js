@@ -13,7 +13,7 @@ function v65cOval(g, cx, cy, rx, ry, col, half){
 // toà lớn: canvas toạ độ thế giới × k (chữ sắc)
 function v65cBig(key, w, h, draw){
   let c = V65C.spr[key]; if(c) return c; const k = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), cv = document.createElement('canvas');
-  cv.width = Math.ceil(w*k); cv.height = Math.ceil(h*k); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(k, k);
+  cv.width = Math.ceil(w*k); cv.height = Math.ceil(h*k); const g = cv.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; g.scale(k, k);
   try { draw(g); } catch(e){ console.warn('v65c big', key, e); } c = V65C.spr[key] = {cv, w, h}; return c;
 }
 const V65C_O = '#2b1a10';

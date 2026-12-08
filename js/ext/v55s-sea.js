@@ -260,7 +260,7 @@ const v55sPaint0 = v46Paint;
 v46Paint = function(g, x0, y0, w, h, lod){ v55sPaint0(g, x0, y0, w, h, lod); try { v55sSeaPaint(g, x0, y0, w, h, lod); } catch(e){ if(!V55S.msg.paint){ V55S.msg.paint = 1; console.warn('v55s paint', e); } } };
 // nền: ảnh biển xa (cả vùng âm) → ảnh toàn cảnh cũ → các ô gần (lặp cả vùng biển mới)
 v46DrawGround = function(VBn){
-  v46CheckCaches(); V46T.budget = V46T.L0.size < 4 ? 6 : 1;
+  v46CheckCaches(); V46T.budget = V46T.L0.size < 4 ? 2 : 1;
   const ov = v46Overview(), s = V46T.OVS, z = cam.z, X = V55S;
   ctx.fillStyle = V55S.on ? v55sDeep() : S().sea2; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0);
   if(V55S.on){ const fv = v55sFar(), fs = fv.width/(X.X1 - X.X0), ax = Math.max(X.X0, VBn.x0), ay = Math.max(X.Y0, VBn.y0), bx = Math.min(X.X1, VBn.x1), by = Math.min(X.Y1, VBn.y1);

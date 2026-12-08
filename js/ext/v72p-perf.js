@@ -47,7 +47,7 @@ v46Tile = function(lod, i, j){
   const M = lod ? V46T.L1 : V46T.L0, k = i + ',' + j; let c = M.get(k);
   if(c){ M.delete(k); M.set(k, c); return c; }
   if(V46T.budget <= 0) return null; V46T.budget--;
-  const rf = typeof V80A === 'object' && V80A.ok && V80A.defer;
+  const rf = typeof V80A === 'object' && V80A.ok && (V80A.defer || V80A.deferOv);
   c = (rf ? V80A.wPool : V72P.pool).pop(); let g;
   if(c){ g = c.getContext('2d', rf ? {willReadFrequently:true} : undefined); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); V72P.stat.reuse = (V72P.stat.reuse || 0) + 1; }
   else { c = document.createElement('canvas'); c.width = c.height = V46T.TS; g = c.getContext('2d', rf ? {willReadFrequently:true} : undefined); }

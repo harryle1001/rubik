@@ -53,23 +53,35 @@ function v81bBoard(g, x, y, w, h, big, near){
 function v81bBoardText(g, cx, cy, t, col){ g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1f2433'; g.fillText(t, cx + 1, cy + 1); g.fillStyle = col || '#fbf1d3'; g.fillText(t, cx, cy); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; }
 // ---------- 3. đưa canvas về 32 màu (điểm ảnh đục; điểm trong suốt — bóng, viền mờ — giữ nguyên) ----------
 function v81bLut(){
-  if(V81B.near) return; if(typeof V80A === 'object' && V80A.near && V80A.pal){ V81B.near = V80A.near; V81B.pal = V80A.pal; return; }
-  const P = V81B_PAL.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]), near = new Uint8Array(32768);
-  for(let q = 0; q < 32768; q++){ const r = ((q >> 10) & 31)*8 + 4, gg = ((q >> 5) & 31)*8 + 4, b = (q & 31)*8 + 4; let bi = 0, bd = 1e9;
-    for(let i = 0; i < 32; i++){ const dr = r - P[i][0], dg = gg - P[i][1], db = b - P[i][2], d = dr*dr*3 + dg*dg*4 + db*db*2; if(d < bd){ bd = d; bi = i; } } near[q] = bi; }
-  V81B.near = near; V81B.pal = P;
+  if(V81B.near && V81B.palU) return;
+  if(typeof V80A === 'object' && V80A.near && V80A.pal){ V81B.near = V80A.near; V81B.pal = V80A.pal; V81B.palU = V80A.palU; return; }
+  if(!V81B.near){
+    const P = V81B_PAL.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]), near = new Uint8Array(32768);
+    for(let q = 0; q < 32768; q++){ const r = ((q >> 10) & 31)*8 + 4, gg = ((q >> 5) & 31)*8 + 4, b = (q & 31)*8 + 4; let bi = 0, bd = 1e9;
+      for(let i = 0; i < 32; i++){ const dr = r - P[i][0], dg = gg - P[i][1], db = b - P[i][2], d = dr*dr*3 + dg*dg*4 + db*db*2; if(d < bd){ bd = d; bi = i; } } near[q] = bi; }
+    V81B.near = near; V81B.pal = P;
+  }
+  V81B.palU = Uint32Array.from(V81B.pal.map(c => (0xff000000 | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0));
 }
 function v81bSnap(cv){
   if(!cv || cv._v81b || !V81B.ok || !cv.width || !cv.height) return; cv._v81b = 1; const t0 = performance.now();
   try { v81bLut();
-    const w = cv.width, h = cv.height, sc = V81B._sc || (V81B._sc = document.createElement('canvas'));
-    if(sc.width < w) sc.width = w; if(sc.height < h) sc.height = h;
-    const sg = V81B._sg || (V81B._sg = sc.getContext('2d', {willReadFrequently:true}));
-    sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, 0, 0);
-    const D = sg.getImageData(0, 0, w, h), d = D.data, N = V81B.near, P = V81B.pal;
-    for(let o = 0; o < d.length; o += 4){ if(d[o + 3] !== 255) continue; const c = P[N[((d[o] >> 3) << 10) | ((d[o + 1] >> 3) << 5) | (d[o + 2] >> 3)]]; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; }
-    sg.putImageData(D, 0, 0);
-    const g = cv.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(sc, 0, 0, w, h, 0, 0, w, h); g.restore();
+    const w = cv.width, h = cv.height, N = V81B.near, PU = V81B.palU;
+    const cg = cv.getContext('2d'), wrf = !!(cg && cg.getContextAttributes && cg.getContextAttributes().willReadFrequently);
+    if(wrf){
+      const D = cg.getImageData(0, 0, w, h), u = new Uint32Array(D.data.buffer);
+      for(let i = 0; i < u.length; i++){ const p = u[i]; if((p >>> 24) === 255) u[i] = PU[N[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]]; }
+      cg.putImageData(D, 0, 0);
+    } else {
+      const sc = V81B._sc || (V81B._sc = document.createElement('canvas'));
+      if(sc.width < w) sc.width = w; if(sc.height < h) sc.height = h;
+      const sg = V81B._sg || (V81B._sg = sc.getContext('2d', {willReadFrequently:true}));
+      sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, 0, 0);
+      const D = sg.getImageData(0, 0, w, h), u = new Uint32Array(D.data.buffer);
+      for(let i = 0; i < u.length; i++){ const p = u[i]; if((p >>> 24) === 255) u[i] = PU[N[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]]; }
+      sg.putImageData(D, 0, 0);
+      cg.save(); cg.setTransform(1, 0, 0, 1, 0, 0); cg.globalCompositeOperation = 'copy'; cg.drawImage(sc, 0, 0, w, h, 0, 0, w, h); cg.restore();
+    }
   } catch(e){}
   V81B.snapN++; V81B.snapMs += performance.now() - t0;
 }

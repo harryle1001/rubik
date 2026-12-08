@@ -104,32 +104,63 @@ function v71dLabels(){
 
 // ---------- 5 · vị trí thông báo: ngay dưới HUD (đo thật mỗi giây, đổi khi xoay máy) ----------
 function v71dToastPos(){
-  const st = document.getElementById('stage'); if(!st) return; const sr = st.getBoundingClientRect(); let b = 0;
+  const st = (V71D._st && V71D._st.isConnected) ? V71D._st : (V71D._st = document.getElementById('stage')); if(!st) return;
+  const sr = st.getBoundingClientRect(); let b = 0;
   const phone = document.body.classList.contains('v32phone');
-  (phone ? ['#prof'] : ['#prof', '#quick', '.hud']).forEach(q => { const e = document.querySelector(q); if(!e || !e.offsetParent) return; const r = e.getBoundingClientRect(); if(r.height > 0 && r.top - sr.top < 260) b = Math.max(b, r.bottom - sr.top); });
+  const keys = phone ? ['#prof'] : ['#prof', '#quick', '.hud'];
+  const dom = V71D._hud || (V71D._hud = {});
+  for(const q of keys){
+    let e = dom[q]; if(!e || !e.isConnected) e = dom[q] = document.querySelector(q);
+    if(!e || !e.offsetParent) continue;
+    const r = e.getBoundingClientRect(); if(r.height > 0 && r.top - sr.top < 260) b = Math.max(b, r.bottom - sr.top);
+  }
   const v = Math.round((b || 56) + 6) + 'px'; if(V71D.tt !== v){ V71D.tt = v; st.style.setProperty('--v71dTT', v); }
 }
 
 // ---------- 6 · máy tính: chữ < 16px ở bảng cũ → 16px (chỉ phần tử có chữ, bỏ qua canvas/svg) ----------
 function v71dDesk(){ return !document.body.classList.contains('touchdev') && !document.body.classList.contains('v32phone'); }
-function v71dFix(e){
-  if(!e || e.nodeType !== 1 || V71D.seen.has(e)) return; V71D.seen.add(e);
-  const tg = e.tagName; if(tg === 'CANVAS' || tg === 'SCRIPT' || tg === 'STYLE' || e.closest('svg, #v71dChip, .v71dKeep')) return;
+function v71dSkipTag(tg){ return tg === 'CANVAS' || tg === 'SCRIPT' || tg === 'STYLE' || tg === 'svg' || tg === 'SVG'; }
+function v71dCollect(e, out){
+  if(!e || e.nodeType !== 1 || V71D.seen.has(e)) return false;
+  V71D.seen.add(e);
+  const tg = e.tagName; if(v71dSkipTag(tg) || e.id === 'v71dChip' || e.classList?.contains('v71dKeep')) return false;
+  if(e.closest('svg, #v71dChip, .v71dKeep')) return false;
   let txt = false; for(const n of e.childNodes) if(n.nodeType === 3 && n.textContent.trim()){ txt = true; break; }
-  if(!txt && tg !== 'INPUT' && tg !== 'SELECT' && tg !== 'TEXTAREA') return;
-  const fs = parseFloat(getComputedStyle(e).fontSize); if(fs >= 6 && fs < 15.95) e.style.setProperty('font-size', '16px', 'important');
-}
-function v71dSweep(root){ if(!v71dDesk()) return; v71dFix(root); if(root.querySelectorAll) root.querySelectorAll('*').forEach(v71dFix); }
-function v71dFlush(){
-  V71D.qT = 0; const t0 = performance.now(), q = V71D.q; V71D.q = [];
-  for(let i = 0; i < q.length; i++){
-    if(q[i].isConnected) v71dSweep(q[i]);
-    if(i + 1 < q.length && performance.now() - t0 > 3){ V71D.q = q.slice(i + 1).concat(V71D.q); V71D.qT = requestAnimationFrame(v71dFlush); break; }
+  if(txt) e._v71dTxt = 1;
+  if(txt || tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA'){
+    if(!(e.style.fontSize === '16px' && e.style.getPropertyPriority('font-size') === 'important')) out.push(e);
   }
+  return true;
+}
+function v71dFlush(){
+  V71D.qT = 0; if(!v71dDesk()){ V71D.q = []; return; }
+  const t0 = performance.now(), q = V71D.q; V71D.q = [];
+  const reads = [];
+  let i = 0;
+  for(; i < q.length; i++){
+    const e = q[i];
+    if(!e || !e.isConnected || e.nodeType !== 1) continue;
+    const tg = e.tagName;
+    if(v71dSkipTag(tg) || e.id === 'v71dChip' || e.classList?.contains('v71dKeep')) continue;
+    v71dCollect(e, reads);
+    const ch = e.children;
+    if(ch && ch.length){ for(let k = 0; k < ch.length; k++) q.push(ch[k]); }
+    if(reads.length >= 64 || (i & 15) === 15 && performance.now() - t0 > 1.5){ i++; break; }
+  }
+  if(reads.length){
+    const writes = [];
+    for(let j = 0; j < reads.length; j++){ const el = reads[j], fs = parseFloat(getComputedStyle(el).fontSize); if(fs >= 6 && fs < 15.95) writes.push(el); }
+    for(let j = 0; j < writes.length; j++) writes[j].style.setProperty('font-size', '16px', 'important');
+  }
+  if(i < q.length){ V71D.q = q.slice(i).concat(V71D.q); V71D.qT = requestAnimationFrame(v71dFlush); }
 }
 function v71dFonts(){
-  v71dSweep(document.body);
-  new MutationObserver(ms => { if(!v71dDesk()) return; for(const m of ms) m.addedNodes.forEach(n => { if(n.nodeType === 1) V71D.q.push(n); else if(n.nodeType === 3 && n.parentElement){ V71D.seen.delete(n.parentElement); V71D.q.push(n.parentElement); } });
+  if(document.body && v71dDesk()){ V71D.q.push(document.body); V71D.qT = requestAnimationFrame(v71dFlush); }
+  new MutationObserver(ms => { if(!v71dDesk()) return;
+    for(const m of ms){ const a = m.addedNodes;
+      for(let i = 0; i < a.length; i++){ const n = a[i];
+        if(n.nodeType === 1) V71D.q.push(n);
+        else if(n.nodeType === 3 && n.parentElement && !n.parentElement._v71dTxt){ V71D.seen.delete(n.parentElement); V71D.q.push(n.parentElement); } } }
     if(V71D.q.length && !V71D.qT) V71D.qT = requestAnimationFrame(v71dFlush); })
     .observe(document.body, {childList:true, subtree:true});
 }

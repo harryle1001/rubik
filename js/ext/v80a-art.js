@@ -9,7 +9,7 @@
 // Không tốn thêm gì mỗi khung khi ô đã có cache. Ô mới: đổi màu từng dải 64 hàng, tối đa ~5 ms/khung (ảnh toàn cảnh lót bên dưới trong lúc chờ).
 // Atlas không tải được → giữ nguyên cách vẽ cũ. Tắt thử: ?nov80a · thống kê: V80A.ms/V80A.n = ms đổi màu trung bình mỗi ô.
 const V80A_MAP = /*ATLAS*/{"T":32,"ground":{"grass":[[0,0],[32,0],[64,0],[96,0]],"grassThu":[[128,0],[160,0],[192,0],[224,0]],"dirt":[[256,0],[288,0],[320,0],[352,0]],"sand":[[384,0],[416,0],[448,0],[480,0]],"stone":[[0,32],[32,32],[64,32],[96,32]],"wood":[[128,32],[160,32],[192,32],[224,32]],"snow":[[256,32],[288,32],[320,32],[352,32]],"water0":[[384,32],[416,32],[448,32],[480,32]],"water1":[[0,64],[32,64],[64,64],[96,64]],"water2":[[128,64],[160,64],[192,64],[224,64]],"water3":[[256,64],[288,64],[320,64],[352,64]]},"trans":{"grass-dirt":{"N":[0,96],"E":[32,96],"S":[64,96],"W":[96,96],"NE":[128,96],"NW":[160,96],"SE":[192,96],"SW":[224,96],"iNE":[256,96],"iNW":[288,96],"iSE":[320,96],"iSW":[352,96]},"grass-sand":{"N":[384,96],"E":[416,96],"S":[448,96],"W":[480,96],"NE":[0,128],"NW":[32,128],"SE":[64,128],"SW":[96,128],"iNE":[128,128],"iNW":[160,128],"iSE":[192,128],"iSW":[224,128]},"grass-water":{"N":[256,128],"E":[288,128],"S":[320,128],"W":[352,128],"NE":[384,128],"NW":[416,128],"SE":[448,128],"SW":[480,128],"iNE":[0,160],"iNW":[32,160],"iSE":[64,160],"iSW":[96,160]},"grass-stone":{"N":[128,160],"E":[160,160],"S":[192,160],"W":[224,160],"NE":[256,160],"NW":[288,160],"SE":[320,160],"SW":[352,160],"iNE":[384,160],"iNW":[416,160],"iSE":[448,160],"iSW":[480,160]}},"spr":{"tree_xuan_0":[0,192,48,64],"tree_xuan_1":[48,192,48,64],"pine_xuan":[96,192,40,64],"fruit_xuan":[144,192,48,64],"tree_ha_0":[192,192,48,64],"tree_ha_1":[240,192,48,64],"pine_ha":[288,192,40,64],"fruit_ha":[336,192,48,64],"tree_thu_0":[384,192,48,64],"tree_thu_1":[432,192,48,64],"pine_thu":[0,256,40,64],"fruit_thu":[48,256,48,64],"tree_dong_0":[96,256,48,64],"tree_dong_1":[144,256,48,64],"pine_dong":[192,256,40,64],"fruit_dong":[240,256,48,64],"bush_xuan":[288,256,32,32],"berry_xuan":[320,256,32,32],"tuft_xuan_0":[352,256,16,16],"tuft_xuan_1":[368,256,16,16],"tuft_xuan_2":[384,256,16,16],"bush_ha":[400,256,32,32],"berry_ha":[432,256,32,32],"tuft_ha_0":[464,256,16,16],"tuft_ha_1":[480,256,16,16],"tuft_ha_2":[496,256,16,16],"bush_thu":[0,320,32,32],"berry_thu":[32,320,32,32],"tuft_thu_0":[64,320,16,16],"tuft_thu_1":[80,320,16,16],"tuft_thu_2":[96,320,16,16],"bush_dong":[112,320,32,32],"berry_dong":[144,320,32,32],"tuft_dong_0":[176,320,16,16],"tuft_dong_1":[192,320,16,16],"tuft_dong_2":[208,320,16,16],"flower_0":[224,320,16,16],"flower_1":[240,320,16,16],"flower_2":[256,320,16,16],"flower_3":[272,320,16,16],"flower_4":[288,320,16,16],"flower_5":[304,320,16,16],"flower_6":[320,320,16,16],"flower_7":[336,320,16,16],"rock_0":[352,320,32,32],"rock_1":[384,320,32,32],"pebble_0":[416,320,16,16],"pebble_1":[432,320,16,16],"pebble_2":[448,320,16,16],"pebble_3":[464,320,16,16],"stump":[480,320,32,32],"mush_0":[0,352,16,16],"mush_1":[16,352,16,16],"mush_2":[32,352,16,16],"house_red":[48,352,98,104],"house_red_1":[160,352,98,104],"house_red_2":[272,352,98,104],"house_blue":[384,352,98,104],"house_blue_1":[0,464,98,104],"house_blue_2":[112,464,98,104],"house_green":[224,464,98,104],"house_green_1":[336,464,98,104],"house_green_2":[0,576,98,104],"house_orange":[112,576,98,104],"house_orange_1":[224,576,98,104],"house_orange_2":[336,576,98,104],"house_purple":[0,688,98,104],"house_purple_1":[112,688,98,104],"house_purple_2":[224,688,98,104],"shop_red":[336,688,98,104],"shop_blue":[0,800,98,104],"planter_xuan":[112,800,24,40],"planter_ha":[144,800,24,40],"planter_thu":[176,800,24,40],"planter_dong":[208,800,24,40],"shell_0":[240,800,16,16],"shell_1":[256,800,16,16],"reed_0":[272,800,16,24],"reed_1":[288,800,16,24],"fence_h":[304,800,32,32],"fence_post":[336,800,16,32],"bench":[352,800,48,32],"lamp":[400,800,16,56]},"RAMP":{"grass":["#2c5e3b","#3e8045","#5aa24d","#7fc25c","#b4e07a"],"grassThu":["#2c5e3b","#7d8a3a","#a8a64a","#f4c04e","#f2dfac"],"dirt":["#5a3b2e","#84553a","#b07a4c","#d3a46a"],"sand":["#b07a4c","#e6c98a","#f2dfac","#fbf1d3"],"stone":["#84553a","#b07a4c","#e6c98a","#f2dfac"],"wood":["#5a3b2e","#84553a","#b07a4c","#d3a46a"],"snow":["#9aa2b8","#c8cedd","#e4ecf4","#ffffff"],"water":["#1f4f8f","#2f74c0","#4aa3e0","#8fd3f4"]},"BASE":{"grass":2,"grassThu":2,"dirt":2,"sand":2,"stone":2,"wood":2,"snow":2,"water":2},"PAL":["#1f2433","#2c5e3b","#3e8045","#5aa24d","#7fc25c","#b4e07a","#7d8a3a","#a8a64a","#5a3b2e","#84553a","#b07a4c","#d3a46a","#e6c98a","#f2dfac","#fbf1d3","#4a5066","#6e7690","#9aa2b8","#c8cedd","#e4ecf4","#ffffff","#1f4f8f","#2f74c0","#4aa3e0","#8fd3f4","#c75b2c","#e8913a","#f4c04e","#d8483e","#ff9fc0","#8b5fc0","#6b2f4a"]}/*ATLAS*/;
-const V80A = {ok:false, img:null, lut:null, near:null, tex:{}, pal:null, palU:null, rampU:null, lv:null, n:0, ms:0, hold:false, defer:false, deferOv:false, newJob:null, ovJob:null, jobs:new Map(), wPool:[], spent:0, budget:2, why:''};
+const V80A = {ok:false, img:null, lut:null, near:null, tex:{}, pal:null, palU:null, rampU:null, lv:null, n:0, ms:0, hold:false, defer:false, deferOv:false, newJob:null, ovJob:null, jobs:new Map(), wPool:[], p16:[], spent:0, budget:3, f0:0, why:''};
 const V80A_ROADC = ['#e6d5ab', '#efe2be', '#c3a874', '#c9c4b8', '#ece8e0', '#f4f2ec'];
 // chất liệu: số lớn hơn = "nằm trên" (được viền khi giáp chất liệu nhỏ hơn)
 const V80A_OTHER = 0, V80A_WATER = 1, V80A_STONE = 2, V80A_SAND = 3, V80A_DIRT = 4, V80A_SNOW = 5, V80A_GRASS = 6;
@@ -45,20 +45,21 @@ function v80aBuildLut(){
 function v80aBuildTex(){
   const A = V80A_MAP, c = document.createElement('canvas'); c.width = V80A.img.width; c.height = V80A.img.height;
   const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(V80A.img, 0, 0); const D = g.getImageData(0, 0, c.width, c.height).data;
+  const rgb24 = h => { const q = v80aHex(h); return (q[0] << 16) | (q[1] << 8) | q[2]; };
   const grp = {grass:'grass', grassThu:'grassThu', dirt:'dirt', sand:'sand', stone:'stone', snow:'snow', water0:'water'};
-  Object.keys(grp).forEach(name => { const ramp = A.RAMP[grp[name]].map(h => h.toLowerCase()), base = A.BASE[grp[name]];
+  Object.keys(grp).forEach(name => { const ramp = A.RAMP[grp[name]].map(rgb24), base = A.BASE[grp[name]];
     V80A.tex[name] = A.ground[name].map(([x0, y0]) => { const t = new Int8Array(1024);
-      for(let y = 0; y < 32; y++) for(let x = 0; x < 32; x++){ const o = ((y0 + y)*c.width + x0 + x)*4, hx = '#' + [D[o], D[o + 1], D[o + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
-        const k = ramp.indexOf(hx); t[y*32 + x] = k < 0 ? 0 : k - base; }
+      for(let y = 0; y < 32; y++) for(let x = 0; x < 32; x++){ const o = ((y0 + y)*c.width + x0 + x)*4;
+        const k = ramp.indexOf((D[o] << 16) | (D[o + 1] << 8) | D[o + 2]); t[y*32 + x] = k < 0 ? 0 : k - base; }
       return t; }); });
   v80aBuildProf(D, c.width);
 }
 // độ rủ (0–3px) của mép cỏ theo từng cột, đọc từ ô chuyển tiếp "N" của atlas (cỏ↔đất/cát/nước/đá)
 function v80aBuildProf(D, cw){
-  const gr = V80A_MAP.RAMP.grass.map(h => h.toLowerCase()), P = [];
+  const gr = V80A_MAP.RAMP.grass.map(h => { const q = v80aHex(h); return (q[0] << 16) | (q[1] << 8) | q[2]; }), P = [];
   [[V80A_DIRT, 'grass-dirt'], [V80A_SAND, 'grass-sand'], [V80A_WATER, 'grass-water'], [V80A_STONE, 'grass-stone']].forEach(([m, k]) => {
     const t = V80A_MAP.trans && V80A_MAP.trans[k] && V80A_MAP.trans[k].N; if(!t) return; const a = new Uint8Array(32);
-    for(let x = 0; x < 32; x++){ let n = 0; for(let y = 0; y < 32; y++){ const o = ((t[1] + y)*cw + t[0] + x)*4, hx = '#' + [D[o], D[o + 1], D[o + 2]].map(v => v.toString(16).padStart(2, '0')).join(''); if(gr.indexOf(hx) < 0) break; n++; }
+    for(let x = 0; x < 32; x++){ let n = 0; for(let y = 0; y < 32; y++){ const o = ((t[1] + y)*cw + t[0] + x)*4; if(gr.indexOf((D[o] << 16) | (D[o + 1] << 8) | D[o + 2]) < 0) break; n++; }
       a[x] = Math.max(0, Math.min(3, n - 10)); }
     P[m] = a; });
   V80A.prof = P;
@@ -69,71 +70,98 @@ function v80aTexOf(m){ const r = v80aRampOf(m); return r === 'water' ? 'water0' 
 
 // ---------- 1. đổi màu một vùng đã vẽ trong ô nền (chuẩn bị 1 lần + xử lý từng dải hàng) ----------
 // Chuẩn bị: độ sáng nền chính mỗi chất liệu lấy từ ảnh thu nhỏ 64×64 của cả vùng (rẻ) → mọi dải dùng chung → không lộ vết dải.
+function v80aGet16(n){
+  for(let i = V80A.p16.length - 1; i >= 0; i--){ const b = V80A.p16[i]; if(b.length >= n){ V80A.p16.splice(i, 1); return b; } }
+  return new Uint16Array(Math.max(n, 512*512));
+}
+function v80aPut16(b){ if(b && b.length <= 512*512 && V80A.p16.length < 24) V80A.p16.push(b); }
+function v80aFreeJob(J){
+  if(!J) return;
+  v80aPut16(J.lv); v80aPut16(J.lw); J.lv = null; J.lw = null; J.im = null; J.u = null;
+  if(J.toGpu && J.c && V80A.wPool.length < 16) V80A.wPool.push(J.c);
+}
 function v80aPrep(g, x0, y0, w, h, lod){
   const M = g.getTransform(), a = M.a; if(!(a > 0) || M.b || M.c || Math.abs(M.d - a) > 1e-6) return null;
   const cv = g.canvas, px0 = Math.max(0, Math.floor(a*x0 + M.e)), py0 = Math.max(0, Math.floor(a*y0 + M.f));
   const px1 = Math.min(cv.width, Math.ceil(a*(x0 + w) + M.e)), py1 = Math.min(cv.height, Math.ceil(a*(y0 + h) + M.f)), W = px1 - px0, H = py1 - py0;
   if(W < 2 || H < 2) return null;
   const S = {g, M:[M.a, M.b, M.c, M.d, M.e, M.f], a, inv:1/a, px0, py0, W, H, y:0, x0, y0, w, h, lod, mode:new Int32Array(7), ramps:[], texs:[], bases:[], ns:[], dz0:new Int32Array(7), dz1:new Float32Array(7),
-    texOn:a >= .4, dong:season === 'dong', se:season, WZ:v80aWaterZones(x0, y0, w, h), pr:null, colW:new Int32Array(W), colC:new Int32Array(W)};
+    texOn:a >= .4, dong:season === 'dong', se:season, WZ:v80aWaterZones(x0, y0, w, h), pr:null, colW:new Int32Array(W), colC:new Int32Array(W),
+    im:null, u:null, lv:null, lw:null, lvY:0, lwY:0, dxR:null, dyC:null};
   const ref = v80aRefs();
   for(let m = 1; m < 7; m++){
     S.mode[m] = ref[m]; const r = v80aRampOf(m); S.ramps[m] = V80A.rampU[r]; S.ns[m] = S.ramps[m].length; S.bases[m] = V80A_MAP.BASE[r]; S.texs[m] = V80A.tex[v80aTexOf(m)]; S.dz0[m] = V80A_DZ[m][0]; S.dz1[m] = 1/V80A_DZ[m][1]; }
-  S.extra = []; S.colX = new Int32Array(W);
+  S.extra = []; S.colX = new Int32Array(W); S.wxs = new Float32Array(W);
   const prot = V80A.prot; if(prot && prot.x1 > x0 && prot.x0 < x0 + w && prot.y1 > y0 && prot.y0 < y0 + h) S.pr = prot;   // cổng trường có chữ: giữ nguyên
-  for(let x = 0; x < W; x++){ const wx = Math.floor((px0 + x + .5 - M.e)*S.inv); S.colW[x] = wx & 31; S.colC[x] = wx >> 5; S.colX[x] = wx; }
+  for(let x = 0; x < W; x++){ const wxf = (px0 + x + .5 - M.e)*S.inv, wx = Math.floor(wxf); S.wxs[x] = wxf; S.colW[x] = wx & 31; S.colC[x] = wx >> 5; S.colX[x] = wx; }
   return S;
 }
 // độ sáng "nền chuẩn" mỗi chất liệu: CỐ ĐỊNH cho cả đảo theo màu mùa (không tính riêng từng ô → không lộ vệt lưới giữa các ô)
 function v80aRefs(){ const se = S(), key = season; if(V80A.refK === key) return V80A.ref;
   const L = h => { const c = v80aHex(h); return Math.round(.299*c[0] + .587*c[1] + .114*c[2]); };
   V80A.ref = [0, L(se.sea), 160, L(se.sand), 128, 214, L(se.grass)]; V80A.refK = key; return V80A.ref; }
-// xử lý hàng [S.y, S.y + rows): đọc thêm 1 hàng trên/dưới để vẽ viền đúng ở mép dải
+// xử lý hàng [S.y, S.y + rows): chỉ getImageData/putImageData MỘT lần cho cả ô, chạy luỹ tiến từng dải không lặp hàng đệm
 function v80aStrip(S, rows){
-  const t0 = performance.now(), g = S.g, W = S.W, y0 = S.y, y1 = Math.min(S.H, y0 + rows), ra = Math.max(0, y0 - 12), rb = Math.min(S.H, y1 + 12), RH = rb - ra, N = W*RH;
-  const im = g.getImageData(S.px0, S.py0 + ra, W, RH), u = new Uint32Array(im.data.buffer);
-  if(!V80A.lv || V80A.lv.length < N) V80A.lv = new Uint16Array(Math.max(N, 512*72));
-  const lv = V80A.lv, lut = V80A.lut; for(let i = 0; i < N; i++){ const p = u[i]; lv[i] = lut[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]; }
-  let lvx = lv; if(S.a >= .4 && S.WZ){   // chỉ uốn ở ô có nước (biển, hồ); đường mòn hẹp giữa đảo giữ nguyên
-    if(!V80A.lw || V80A.lw.length < N) V80A.lw = new Uint16Array(V80A.lv.length); v80aWarp(S, lv, V80A.lw, ra, RH); lvx = V80A.lw; }
-  const {mode, ramps, texs, bases, ns, dz0, dz1, texOn, dong, WZ, pr, colW, colC, inv} = S, PU = V80A.palU, near = V80A.near, e = S.M[4], f = S.M[5], px0 = S.px0, py0 = S.py0;
+  const t0 = performance.now(), g = S.g, W = S.W, H = S.H, y0 = S.y, y1 = Math.min(H, y0 + rows);
+  if(!S.im){
+    S.im = g.getImageData(S.px0, S.py0, W, H);
+    S.u = new Uint32Array(S.im.data.buffer);
+    S.lv = v80aGet16(W*H); S.lvY = 0; S.lwY = 0;
+    if(S.a >= .4 && S.WZ){
+      S.lw = v80aGet16(W*H);
+      const inv = S.inv, e = S.M[4], f = S.M[5], sc = S.a;
+      const dxR = S.dxR = new Int32Array(H), dyC = S.dyC = new Int32Array(W);
+      const fade = (p, n) => Math.max(0, Math.min(1, Math.min(p, n - 1 - p)/64));
+      for(let y = 0; y < H; y++) dxR[y] = Math.round(v80aWarpX(Math.floor((S.py0 + y + .5 - f)*inv))*sc*fade(y, H));
+      for(let x = 0; x < W; x++) dyC[x] = Math.round(v80aWarpY(Math.floor((S.px0 + x + .5 - e)*inv))*sc*fade(x, W));
+    }
+  }
+  const u = S.u, lv = S.lv, lut = V80A.lut;
+  const needLv = Math.min(H, y1 + 4 + (S.lw ? V80A_WY : 0));
+  for(let y = S.lvY; y < needLv; y++){
+    const st = y*W, en = st + W;
+    for(let i = st; i < en; i++){ const p = u[i]; lv[i] = lut[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]; }
+  }
+  S.lvY = needLv;
+  let lvx = lv;
+  if(S.lw){
+    const needLw = Math.min(H, y1 + 4);
+    if(needLw > S.lwY){ v80aWarp(S, lv, S.lw, S.lwY, needLw); S.lwY = needLw; }
+    lvx = S.lw;
+  }
+  const {mode, ramps, texs, bases, ns, dz0, dz1, texOn, dong, WZ, pr, colW, colC, wxs, inv} = S, PU = V80A.palU, near = V80A.near, f = S.M[5], py0 = S.py0;
   const PR = V80A.prof, G = V80A_GRASS, edgeOn = S.a >= .4, palK = V80A.palK;
-  for(let y = y0 - ra; y < y1 - ra; y++){
-    const wy = Math.floor((py0 + ra + y + .5 - f)*inv), ty = (wy & 31)*32, cyh = ((wy >> 5)*19349663) | 0, row = y*W, top = y > 0, bot = y < RH - 1;
+  for(let y = y0; y < y1; y++){
+    const wy = Math.floor((py0 + y + .5 - f)*inv), ty = (wy & 31)*32, cyh = ((wy >> 5)*19349663) | 0, row = y*W, top = y > 0, bot = y < H - 1;
     const pRow = pr && wy >= pr.y0 && wy < pr.y1;
     for(let x = 0; x < W; x++){ const i = row + x, p = u[i]; if(p < 0x01000000) continue; const L = lvx[i]; let m = L >> 8;
-      { const pi = palK[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]; if(pi && PU[pi - 1] === (p | 0xff000000) >>> 0 ) continue; }   // đã đúng bảng màu (sprite atlas) → giữ
-      if(pRow){ const wx = (px0 + x + .5 - e)*inv; if(wx >= pr.x0 && wx < pr.x1) continue; }
-      // nước chỉ có ở biển + khu có hồ; tuyết chỉ mùa đông → chỗ khác (mái xanh, tường trắng…) chỉ lấy màu gần nhất, không hoa văn
-      // nét đen mảnh vẽ tay nằm giữa cỏ (cỏ cũ, ranh giới 1px) → cỏ
+      const k15 = ((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31);
+      { const pi = palK[k15]; if(pi && PU[pi - 1] === (p | 0xff000000) >>> 0 ) continue; }   // đã đúng bảng màu (sprite atlas) → giữ
+      if(pRow){ const wx = wxs[x]; if(wx >= pr.x0 && wx < pr.x1) continue; }
       if(m === 0 && (L & 255) < 90 && edgeOn){ const ng = (x > 0 && (lvx[i - 1] >> 8) === G) + (x < W - 1 && (lvx[i + 1] >> 8) === G) + (top && (lvx[i - W] >> 8) === G) + (bot && (lvx[i + W] >> 8) === G);
         if(ng >= 2) m = G; }   // nét đen vẽ tay / ranh giới 1px giữa cỏ → cụm cỏ sẫm cùng tông
-      if(m === 0 || (m === V80A_SNOW && !dong) || (m === V80A_WATER && WZ !== true && !(WZ && v80aInWater(WZ, (px0 + x + .5 - e)*inv, wy)))){
-        u[i] = PU[near[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]]; continue; }
+      if(m === 0 || (m === V80A_SNOW && !dong) || (m === V80A_WATER && WZ !== true && !(WZ && v80aInWater(WZ, wxs[x], wy)))){
+        u[i] = PU[near[k15]]; continue; }
       let dl = m === (L >> 8) ? (L & 255) - mode[m] : 0, sh = 0;
-      // bờ nước: bọt trắng đứt quãng sát bờ + dải nước nông sáng hơn (2–4px)
       if(m === V80A_WATER && edgeOn){ let dd = 0; for(let d = 1; d <= 4 && !dd; d++){ if((y - d >= 0 && (lvx[i - d*W] >> 8) > m) || (x - d >= 0 && (lvx[i - d] >> 8) > m) || (x + d < W && (lvx[i + d] >> 8) > m)) dd = d; }
         if(dd === 1 && ((colC[x]*7 + wy*3 + (colW[x] >> 2)) % 5) > 1){ u[i] = ramps[m][3]; continue; }
         if(dd){ sh = 1; dl = 0; } }
-      // cát ướt: dải 1–3px sát mép nước tối hơn một bậc
-      if(m === V80A_SAND && edgeOn){ for(let d = 1; d <= 3; d++){ if((bot && y + d < RH && (lvx[i + d*W] >> 8) === V80A_WATER) || (x - d >= 0 && (lvx[i - d] >> 8) === V80A_WATER) || (x + d < W && (lvx[i + d] >> 8) === V80A_WATER)){ sh = -1; dl = 0; break; } }
-        // đồ bờ biển: mỗi ô thế giới 72×72 có thể có 1 món, đặt đúng chỗ cát gần nước (vỏ sò, sao biển, đá, sỏi)
+      if(m === V80A_SAND && edgeOn){ for(let d = 1; d <= 3; d++){ if((bot && y + d < H && (lvx[i + d*W] >> 8) === V80A_WATER) || (x - d >= 0 && (lvx[i - d] >> 8) === V80A_WATER) || (x + d < W && (lvx[i + d] >> 8) === V80A_WATER)){ sh = -1; dl = 0; break; } }
         if(sh && S.a >= .9 && x > 10 && x < W - 10){ const wx = S.colX[x]; if((wx & 7) === 0 && (wy & 3) === 0){ const hh = (((wx >> 3)*73856093) ^ ((wy >> 2)*19349663)) >>> 0;
           if(hh % 6 === 0){ const q = (hh >> 12) % 7; S.extra.push([wy - 6, wx + ((hh >> 4) % 2 ? -14 : 14), q < 3 ? 'shell_' + (q % 2) : q < 5 ? 'pebble_' + (hh % 4) : 'rock_1', q >= 5 ? 12 : 0]); } } } }
       if(edgeOn){
         const mu = top ? lvx[i - W] >> 8 : m, md = bot ? lvx[i + W] >> 8 : m;
-        // ô chuyển tiếp (atlas): mép cỏ phía trên rủ xuống đất/cát/nước/đá theo đường lượn của ô chuyển tiếp "N"
         if(m !== G && PR[m]){ const dep = PR[m][colW[x]]; let k = 0;
           for(let d = 1; d <= 4 && y - d >= 0; d++){ const q = lvx[i - d*W] >> 8; if(q === G){ k = d; break; } if(q !== m) break; }
           if(k){ if(k < dep){ m = G; dl = 0; } else if(k === dep){ u[i] = ramps[G][0]; continue; } else if(k === dep + 1) sh = -1; } }
         if(m === G && L >> 8 === G){
-          if(md !== G && md < G && PR[md] && PR[md][colW[x]] > 0){ /* mép cỏ còn rủ tiếp xuống dưới → tô cỏ */ }
+          if(md !== G && md < G && PR[md] && PR[md][colW[x]] > 0){ }
           else if((x > 0 && (lvx[i - 1] >> 8) < m) || (x < W - 1 && (lvx[i + 1] >> 8) < m) || md < m){ u[i] = ramps[m][0]; continue; }
-          else if(mu < m){ u[i] = ramps[m][3]; continue; }   // mép trên của cỏ: sáng (nắng trên-trái)
-          if(md === V80A_SAND && S.a >= .9 && x > 10 && x < W - 10 && ((S.colX[x] % 40) + 40) % 40 === 20){ const wx = S.colX[x], cx = Math.floor(wx/40), hh = ((cx*83492791) ^ (wy*2654435761)) >>> 0; if(hh % 9 === 0) S.extra.push([wy + 2, wx, 'reed_' + (hh % 2), 0]); }   // cỏ lau ở mép bãi cát
+          else if(mu < m){ u[i] = ramps[m][3]; continue; }
+          if(md === V80A_SAND && S.a >= .9 && x > 10 && x < W - 10 && ((S.colX[x] % 40) + 40) % 40 === 20){ const wx = S.colX[x], cx = Math.floor(wx/40), hh = ((cx*83492791) ^ (wy*2654435761)) >>> 0; if(hh % 9 === 0) S.extra.push([wy + 2, wx, 'reed_' + (hh % 2), 0]); }
         } else if(m !== G){
           if((x > 0 && (lvx[i - 1] >> 8) < m) || (x < W - 1 && (lvx[i + 1] >> 8) < m) || mu < m || md < m){ u[i] = ramps[m][0]; continue; }
-          if(!sh && mu > m) sh = -1;   // bóng đổ xuống dưới chất liệu cao hơn
+          if(!sh && mu > m) sh = -1;
         }
       }
       const z = dz0[m]; let k = bases[m] + sh;
@@ -141,28 +169,21 @@ function v80aStrip(S, rows){
       if(texOn) k += texs[m][((colC[x]*73856093) ^ cyh) & 3][ty + colW[x]];
       const n = ns[m]; k = k < 1 ? (dl < -z*2 ? 0 : 1) : k > n - 1 ? n - 1 : k; u[i] = ramps[m][k]; }
   }
-  // ghi lại đúng các hàng của dải (không ghi đè hàng đệm)
-  g.putImageData(im, S.px0, S.py0 + ra, 0, y0 - ra, W, y1 - y0);
-  S.y = y1; V80A.ms += performance.now() - t0; return S.y >= S.H;
+  S.y = y1;
+  if(S.y >= H){ g.putImageData(S.im, S.px0, S.py0); S.im = null; S.u = null; v80aPut16(S.lv); v80aPut16(S.lw); S.lv = null; S.lw = null; }
+  V80A.ms += performance.now() - t0; return S.y >= H;
 }
 function v80aRemap(g, x0, y0, w, h, lod){ const S = v80aPrep(g, x0, y0, w, h, lod); if(!S) return; while(!v80aStrip(S, 128)); V80A.n++; }
 
 // ---------- v81: ranh giới cỏ/cát/nước lượn tự nhiên (uốn nền) ----------
-// Mép thẳng như kẻ thước (bờ biển, bãi cát, mép cỏ) → mỗi điểm cỏ/cát/nước lấy chất liệu ở vị trí lệch theo sóng nhiễu của toạ độ thế giới
-// (lệch ngang theo y, lệch dọc theo x). Chỉ đổi giữa 3 chất liệu này với nhau — đường, khu, toà nhà giữ nguyên.
 const V80A_WX = 30, V80A_WY = 10;
 function v80aWarpX(wy){ return Math.round(Math.sin(wy*.013 + 1.7)*V80A_WX*.35 + Math.sin(wy*.047 + .3)*V80A_WX*.4 + Math.sin(wy*.13 + 2.1)*V80A_WX*.25); }
 function v80aWarpY(wx){ return Math.round(Math.sin(wx*.029 + .9)*V80A_WY*.55 + Math.sin(wx*.077 + 2.6)*V80A_WY*.3 + Math.sin(wx*.21 + 1.2)*V80A_WY*.15); }
-function v80aWarp(S, lv, lw, ra, RH){
-  const W = S.W, inv = S.inv, e = S.M[4], f = S.M[5], ref = v80aRefs(), G = V80A_GRASS, SA = V80A_SAND, WA = V80A_WATER, sc = S.a;
-  const dxR = new Int32Array(RH), dyC = new Int32Array(W);
-  // độ uốn giảm dần về 0 ở mép ô (64px cuối) → hai ô cạnh nhau gặp nhau đúng chỗ, không gãy ở ranh giới ô
-  const fade = (p, n) => Math.max(0, Math.min(1, Math.min(p, n - 1 - p)/64));
-  for(let y = 0; y < RH; y++) dxR[y] = Math.round(v80aWarpX(Math.floor((S.py0 + ra + y + .5 - f)*inv))*sc*fade(ra + y, S.H));
-  for(let x = 0; x < W; x++) dyC[x] = Math.round(v80aWarpY(Math.floor((S.px0 + x + .5 - e)*inv))*sc*fade(x, W));
-  for(let y = 0; y < RH; y++){ const row = y*W;
+function v80aWarp(S, lv, lw, yStart, yEnd){
+  const W = S.W, H = S.H, ref = v80aRefs(), G = V80A_GRASS, SA = V80A_SAND, WA = V80A_WATER, dxR = S.dxR, dyC = S.dyC;
+  for(let y = yStart; y < yEnd; y++){ const row = y*W, dx = dxR[y];
     for(let x = 0; x < W; x++){ const i = row + x, L = lv[i], m = L >> 8; lw[i] = L; if(m !== G && m !== SA && m !== WA) continue;
-      const sx = x + dxR[y], sy = y + dyC[x]; if(sx < 0 || sx >= W || sy < 0 || sy >= RH) continue;
+      const sx = x + dx, sy = y + dyC[x]; if(sx < 0 || sx >= W || sy < 0 || sy >= H) continue;
       const mj = lv[sy*W + sx] >> 8; if(mj !== m && (mj === G || mj === SA || mj === WA)) lw[i] = (mj << 8) | ref[mj]; } }
 }
 
@@ -232,16 +253,18 @@ function v80aPaintWrap(p0){
   };
 }
 // chạy tiếp một ô đang đổi màu, trong ngân sách thời gian của khung (ít nhất 1 dải để chắc chắn tiến lên)
+const V80A_PHI = 1.61803;
+const V80A_TILE_ROWS = 32;
 function v80aRun(J){
   try {
-    while(!J.done && V80A.spent < V80A.budget){ const t = performance.now();
-      if(v80aStrip(J, 32)) v80aFinish(J);
+    while(!J.done && V80A.spent < V80A.budget && performance.now() - (V80A.f0 || 0) < 7){ const t = performance.now();
+      if(v80aStrip(J, V80A_TILE_ROWS)) v80aFinish(J);
       V80A.spent += performance.now() - t; }
   } catch(e){ J.done = true; if(!V80A.warned3){ V80A.warned3 = 1; console.warn('v80a run', e); } }
 }
 // mọi chỗ xoá cache ô nền (đổi mùa, nạp ảnh, dựng lại đường…) cũng bỏ các ô đang làm dở
 function v80aDropJobs(){
-  for(const J of V80A.jobs.values()) if(J.toGpu && J.c && V80A.wPool.length < 12) V80A.wPool.push(J.c);
+  for(const J of V80A.jobs.values()) v80aFreeJob(J);
   V80A.jobs.clear();
 }
 function v80aHookMaps(){ [V46T.L0, V46T.L1].forEach(m => { if(!m || m._v80a) return; m._v80a = 1; m.clear = function(){ v80aDropJobs(); return Map.prototype.clear.call(this); }; }); }
@@ -250,25 +273,30 @@ function v80aTileWrap(t0){
     if(!V80A.ok) return t0.apply(this, arguments);
     v80aHookMaps(); const key = lod + '|' + i + ',' + j, M = lod ? V46T.L1 : V46T.L0;
     let J = V80A.jobs.get(key);
-    if(J && (J.map !== M || J.se !== season)){ if(J.toGpu && J.c && V80A.wPool.length < 12) V80A.wPool.push(J.c); V80A.jobs.delete(key); J = null; }
+    if(J && (J.map !== M || J.se !== season)){ v80aFreeJob(J); V80A.jobs.delete(key); J = null; }
     if(J){ v80aRun(J); if(!J.done) return null; V80A.jobs.delete(key); M.set(i + ',' + j, J.c); return J.c; }
     V80A.defer = true; V80A.newJob = null; let c;
     try { c = t0.apply(this, arguments); } finally { V80A.defer = false; }
     const N = V80A.newJob; V80A.newJob = null; if(!c || !N || N.g.canvas !== c) return c;   // ô có sẵn trong cache
     N.c = c; N.toGpu = true; N.map = M; N.ij = i + ',' + j; N.se = season; M.delete(i + ',' + j); v80aRun(N);
     if(N.done){ M.set(i + ',' + j, N.c); return N.c; }
-    V80A.jobs.set(key, N); while(V80A.jobs.size > 10){ const ok = V80A.jobs.keys().next().value, oj = V80A.jobs.get(ok); if(oj && oj.toGpu && oj.c && V80A.wPool.length < 12) V80A.wPool.push(oj.c); V80A.jobs.delete(ok); }
+    V80A.jobs.set(key, N); while(V80A.jobs.size > 24){ const ok = V80A.jobs.keys().next().value, oj = V80A.jobs.get(ok); v80aFreeJob(oj); V80A.jobs.delete(ok); }
     return null;
   };
 }
 // chạy dần các ô đang chờ lúc trình duyệt rảnh (ngoài khung hình) → ô thường đã xong trước khi lọt vào màn hình
 function v80aIdle(dl){
+  const t0 = performance.now();
   try {
-    if(V80A.ok && V80A.jobs.size){ for(const [key, J] of V80A.jobs){ const M = J.lod ? V46T.L1 : V46T.L0;
-        if(J.map !== M || J.se !== season){ if(J.toGpu && J.c && V80A.wPool.length < 12) V80A.wPool.push(J.c); V80A.jobs.delete(key); continue; }
-        while(!J.done && dl.timeRemaining() > 8){ if(v80aStrip(J, 32)) v80aFinish(J); }
+    if(V80A.ok && V80A.jobs.size){
+      while(V80A.jobs.size && dl.timeRemaining() > 8 && performance.now() - t0 < 7){
+        const e = V80A.jobs.entries().next().value; if(!e) break;
+        const [key, J] = e, M = J.lod ? V46T.L1 : V46T.L0;
+        if(J.map !== M || J.se !== season){ v80aFreeJob(J); V80A.jobs.delete(key); continue; }
+        if(!J.done && v80aStrip(J, V80A_TILE_ROWS)) v80aFinish(J);
         if(J.done){ V80A.jobs.delete(key); M.set(J.ij, J.c); }
-        if(dl.timeRemaining() <= 8) break; } }
+      }
+    }
   } catch(e){ console.warn('v80a idle', e); }
   v80aIdleArm();
 }
@@ -332,7 +360,7 @@ function v80aInit(){
   if(typeof v46Paint !== 'function' || typeof v46Tile !== 'function' || typeof V46T !== 'object' || /[?&]nov80a/.test(location.search) || !V80A_MAP.spr) return;
   v46Paint = v80aPaintWrap(v46Paint); v46Tile = v80aTileWrap(v46Tile);
   // ngân sách đổi màu mỗi khung: đặt lại mỗi lần vẽ mặt đất
-  if(typeof v46DrawGround === 'function'){ const dg0 = v46DrawGround; v46DrawGround = function(){ V80A.spent = 0; return dg0.apply(this, arguments); }; }
+  if(typeof v46DrawGround === 'function'){ const dg0 = v46DrawGround; v46DrawGround = function(){ V80A.spent = 0; V80A.f0 = performance.now(); return dg0.apply(this, arguments); }; }
   // đồ trang trí v78w-deco: món dùng ảnh CC0 → vẽ bằng sprite atlas (lều trại tự vẽ giữ nguyên, được đổi màu chung)
   v80aTreeHook(); v80aZoneHook(); v80aIdleArm();
   if(typeof v78wdItem === 'function'){ const it0 = v78wdItem; v78wdItem = function(g, t){ if(V80A.hold && t.k !== 'camp') return; return it0.apply(this, arguments); }; }
