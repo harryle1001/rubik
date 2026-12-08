@@ -137,16 +137,24 @@ function v70eNext(){
   b.style.setProperty('--v70eA', col[0]); b.style.setProperty('--v70eB', col[1]);
   b.innerHTML = `<span class="m"><i>${o.ic}</i></span><span class="t"><small>${o.head || '🏅 Thành tựu mới · bậc ' + T[0]}</small><b>${v70eEsc(o.n)}</b><em>${v70eEsc(o.d || '')}</em></span><span class="sp" aria-hidden="true"></span>`;
   b.hidden = false; const low = !!(V70E.panel && !V70E.panel.hidden); b.classList.toggle('v70eLow', low); b.style.top = '';
-  if(!low){
-    const obs = ['#mentor', '#v70sPill', '#v32MenuBtn', '#mini', '#v32MisBtn', '#v32LogBtn', '#v41Col', '#prof', '#v70sIc', '#hud'].map(q => document.querySelector(q)).filter(e => e && !e.hidden && e.offsetParent !== null).map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
-    const w = Math.max(180, b.offsetWidth || 240), h = Math.max(48, b.offsetHeight || 64), x0 = (innerWidth - w)/2, x1 = x0 + w;
-    const hit = (y) => obs.some(o => x0 < o.right + 4 && x1 > o.left - 4 && y < o.bottom + 4 && y + h > o.top - 4);
-    let ty = 70; if(hit(ty)){ for(let c = 8; c + h <= innerHeight - 64; c += 12){ if(!hit(c)){ ty = c; break; } } }
-    if(hit(ty)) b.classList.add('v70eLow'); else b.style.top = ty + 'px';
+  const obs = ['#mentor', '#v70sPill', '#v32MenuBtn', '#mini', '#v32MisBtn', '#v32LogBtn', '#v41Col', '#prof', '#v70sIc', '#hud', '#v75uFab', '#toast', '#mBtnE', '#v70eGo', '#mtrack', '#mlog', '#quick', '#hint']
+    .map(q => document.querySelector(q))
+    .filter(e => { if(!e || e.hidden) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0; })
+    .map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
+  const w = Math.max(180, b.offsetWidth || 236), h = Math.max(48, b.offsetHeight || 64), x0 = (innerWidth - w)/2, x1 = x0 + w;
+  const hit = (y) => y < 4 || y + h > innerHeight - 4 || obs.some(o => x0 < o.right + 6 && x1 > o.left - 6 && y < o.bottom + 6 && y + h > o.top - 6);
+  let ty = low ? Math.max(72, innerHeight - 74 - h) : 72;
+  if(hit(ty)){
+    for(let c = 72; c + h <= innerHeight - 74; c += 12){ if(!hit(c)){ ty = c; break; } }
   }
+  if(hit(ty)){
+    b.classList.remove('v70eIn'); b.hidden = true;
+    clearTimeout(V70E.nT); V70E.nT = setTimeout(v70eNext, 350); return;
+  }
+  b.classList.remove('v70eLow'); b.style.top = ty + 'px';
   b.classList.remove('v70eIn'); void b.offsetWidth; b.classList.add('v70eIn');
   try { if(o.tier === 2 || o.tier === 3) cheerSfx(); else blipSfx(1320); } catch(e){}
-  clearTimeout(V70E.nT); V70E.nT = setTimeout(() => { b.classList.remove('v70eIn'); setTimeout(v70eNext, 420); }, 3400);
+  clearTimeout(V70E.nT); V70E.nT = setTimeout(() => { b.classList.remove('v70eIn'); setTimeout(() => { if(!b.classList.contains('v70eIn')) b.hidden = true; v70eNext(); }, 260); }, 3200);
 }
 
 // ---------- 5. điểm danh 7 ngày + chuỗi ngày chơi ----------

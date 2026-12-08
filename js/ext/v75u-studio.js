@@ -551,9 +551,12 @@ function v75uExportLayout(){
 function v75uFabPos(){
   const b = document.getElementById('v75uFab'), st = document.getElementById('stage'); if(!b || !st) return; let y = 0, x = 0; const sr = st.getBoundingClientRect();
   ['#v32MisBtn', '#v32LogBtn', '#v70sIc'].forEach(q => { const e = document.querySelector(q); if(!e || !e.getClientRects().length) return; const r = e.getBoundingClientRect(); if(r.left > sr.left + sr.width/2 && r.bottom > y){ y = r.bottom; x = sr.right - r.right; } });
-  if(y){ // chỗ mặc định: dưới cột nút phải; đè khối khác (vd. cột nút tròn đã dời sang phải) → thử sang trái từng 54px
-    const others = v75uBoxes().filter(o => o.k !== 'studio'), W = 46; let bx = sr.right - x - W, by = y + 8;
-    for(let i = 0; i < 6 && others.some(o => v75uHit({x:bx, y:by, w:W, h:W}, o, 2)); i++) bx -= 54;
+  if(y){ // chỗ mặc định: dưới cột nút phải; đè khối khác (gồm cả #v41Col / #v44Lamp) → thử sang trái từng 54px
+    const others = v75uBoxes().filter(o => o.k !== 'studio'), W = 46;
+    const col = document.getElementById('v41Col');
+    if(col && col.getClientRects().length){ const cr = col.getBoundingClientRect(); others.push({k:'_col', x:cr.left, y:cr.top, w:cr.width, h:cr.height}); }
+    let bx = sr.right - x - W, by = y + 8;
+    for(let i = 0; i < 8 && others.some(o => v75uHit({x:bx, y:by, w:W, h:W}, o, 4)); i++) bx -= 54;
     const v = Math.round(by - sr.top) + 'px', h = Math.round(sr.right - bx - W) + 'px'; if(b.style.top !== v) b.style.top = v; if(b.style.right !== h) b.style.right = h; }
   else if(b.style.top){ b.style.top = ''; b.style.right = ''; }
 }
@@ -573,6 +576,6 @@ function v75uInit(){
     if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     if(typeof openModal !== 'undefined' && openModal) return; e.preventDefault(); if(V75U.arr) v75uArr(false, true); else if(V75U.panel.hidden) v75uOpen(); else v75uClose(); }, true);
   setInterval(() => { try { v75uFabPos(); v75uProf(); v75uZoom(); if(!V75U.arr) v75uCheck(); } catch(e){ console.warn('v75u', e); } }, 1000);
-  v75uFabPos(); v75uAll();
+  v75uAll(); v75uFabPos();
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v75u = {V75U, v75uOpen, v75uArr, v75uAll, v75uKindNow, v75uApplyLayout, v75uExportLayout, v75uPairs, v75uResolve};
 }

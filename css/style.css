@@ -698,7 +698,10 @@ body.v32phone.v38full .modal canvas{max-width:100%!important;max-height:calc(100
 #v39Say b{font-size:18px;font-weight:800}#v39Say span{font-size:13px;color:#E8C27A}
 #v39Say.show{animation:v38g 2.6s ease forwards}
 .v39vol{display:grid;gap:8px;padding:8px 0;border-bottom:2px solid var(--line)}
-.v39vol h3{margin:0}.v39vol label{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:8px;font-size:16px}
+.v39vol h3{margin:0}.v39vol label{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:8px;font-size:16px;min-height:44px}
+.v39vol input[type=range]{min-height:28px;height:28px;margin:0;cursor:pointer}
+body.v32phone .v39vol input[type=range],body.touchdev .v39vol input[type=range]{min-height:44px;height:44px}
+@media (pointer:coarse){.v39vol input[type=range]{min-height:44px;height:44px}}
 .v39cred{margin:0;font-size:13px;color:var(--muted)}
 /* mentor: small card bottom-left, folds into an avatar bubble */
 body #mentor.mentor.v39m{left:max(10px, env(safe-area-inset-left))!important;right:auto!important;top:auto!important;bottom:calc(max(12px, env(safe-area-inset-bottom)) + 12px)!important;max-width:min(260px, calc(100vw - 20px))!important;padding:8px 26px 8px 8px!important;gap:8px!important;font-size:13.5px!important;border-radius:16px!important;background:rgba(11,16,32,.9)!important;border:1px solid rgba(232,194,122,.6)!important;box-shadow:0 6px 18px rgba(0,0,0,.45)!important;z-index:60!important;font-family:"Nunito",sans-serif;align-items:flex-start}
