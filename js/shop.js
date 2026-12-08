@@ -1,9 +1,117 @@
 // ================= EXT7: ACCOUNTS, PLAYER, LEVELS, SHOP =================
 var PLAYER = null, PROF = null, ACC_NAME = null, CLOUD = {db:null, user:null, uid:null, tried:false};
 const ACC_KEY = 'truong-accounts-v1';
+const PROF_SCHEMA_VER = 2;
 const needExp = L => Math.round(100*Math.pow(L, 1.75));
 function accLoad(){ try { return JSON.parse(localStorage.getItem(ACC_KEY) || '{}') || {}; } catch(e){ return {}; } }
 function accSaveAll(a){ try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch(e){} }
+const _isPlainObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const _numVal = (v, def, min) => { const n = Number(v); return Number.isFinite(n) ? (min != null ? Math.max(min, n) : n) : def; };
+const _strVal = (v, def) => typeof v === 'string' ? v : (v == null ? def : String(v));
+function migrateProfile(raw, fallbackName){
+  const p = _isPlainObj(raw) ? Object.assign({}, raw) : {};
+  const baseLook = (typeof PRESETS !== 'undefined' && PRESETS[0] && PRESETS[0].look) ? PRESETS[0].look : {skin:0, hs:'short', hc:0, shirt:'#f7f7f7', pants:'#24356b', outfit:'school'};
+  p.schemaVer = PROF_SCHEMA_VER;
+  p.name = _strVal(p.name, fallbackName || 'Học sinh').trim() || fallbackName || 'Học sinh';
+  p.look = Object.assign({}, baseLook, _isPlainObj(p.look) ? p.look : {});
+  p.level = Math.max(1, Math.floor(_numVal(p.level, 1, 1)));
+  p.exp = Math.max(0, Math.round(_numVal(p.exp, 0, 0)));
+  p.money = Math.max(0, Math.round(_numVal(p.money, 30, 0)));
+  p.created = _numVal(p.created, Date.now(), 0);
+  p.inv = _isPlainObj(p.inv) ? p.inv : {};
+  p.equip = _isPlainObj(p.equip) ? p.equip : {};
+  p.books = _isPlainObj(p.books) ? p.books : {};
+  p.fish = _isPlainObj(p.fish) ? p.fish : {};
+  p.cdo = _isPlainObj(p.cdo) ? p.cdo : {};
+  p.readPos = _isPlainObj(p.readPos) ? p.readPos : {};
+  if(p.bag !== undefined && !_isPlainObj(p.bag)) p.bag = {};
+  const st = _isPlainObj(p.stats) ? p.stats : {};
+  p.stats = Object.assign({}, st, {
+    games: Math.max(0, Math.round(_numVal(st.games, 0, 0))),
+    catches: Math.max(0, Math.round(_numVal(st.catches, 0, 0))),
+    read: Math.max(0, Math.round(_numVal(st.read, 0, 0))),
+    medals: Math.max(0, Math.round(_numVal(st.medals, 0, 0)))
+  });
+  // v67l: lương 6 nguồn công
+  const v67Cats = ['work', 'art', 'cont', 'teach', 'it', 'smart'];
+  const v67Zero = () => { const o = {}; v67Cats.forEach(k => o[k] = 0); return o; };
+  const norm67Cat = o => { const r = v67Zero(); if(_isPlainObj(o)) v67Cats.forEach(k => { r[k] = Math.max(0, Math.round(_numVal(o[k], 0, 0))); }); return r; };
+  const s67 = _isPlainObj(p.v67l) ? p.v67l : {};
+  const c67 = _isPlainObj(s67.cnt) ? s67.cnt : {};
+  p.v67l = Object.assign({}, s67, {
+    d: _strVal(s67.d, ''), wk: _strVal(s67.wk, ''),
+    today: norm67Cat(s67.today), week: norm67Cat(s67.week), pend: norm67Cat(s67.pend),
+    pd: _strVal(s67.pd, ''), tot: Math.max(0, Math.round(_numVal(s67.tot, 0, 0))), paid: Math.max(0, Math.round(_numVal(s67.paid, 0, 0))),
+    hist: Array.isArray(s67.hist) ? s67.hist : [],
+    cnt: Object.assign({}, c67, {carry:Math.max(0, Math.round(_numVal(c67.carry, 0, 0))), fix:Math.max(0, Math.round(_numVal(c67.fix, 0, 0))), show:Math.max(0, Math.round(_numVal(c67.show, 0, 0)))}),
+    lam: _strVal(s67.lam, '')
+  });
+  // v70e: lễ hội, thành tựu, điểm danh
+  const s70e = _isPlainObj(p.v70e) ? p.v70e : {};
+  const ck70e = _isPlainObj(s70e.ck) ? s70e.ck : {};
+  p.v70e = Object.assign({}, s70e, {
+    c: _isPlainObj(s70e.c) ? s70e.c : {}, pl: _isPlainObj(s70e.pl) ? s70e.pl : {}, got: _isPlainObj(s70e.got) ? s70e.got : {},
+    title: _strVal(s70e.title, ''), mx: Math.max(0, Math.round(_numVal(s70e.mx, 0, 0))),
+    ck: Object.assign({}, ck70e, {last:_strVal(ck70e.last, ''), n:Math.max(0, Math.round(_numVal(ck70e.n, 0, 0))), streak:Math.max(0, Math.round(_numVal(ck70e.streak, 0, 0))), best:Math.max(0, Math.round(_numVal(ck70e.best, 0, 0)))}),
+    fest: _isPlainObj(s70e.fest) ? s70e.fest : {}, wk: _strVal(s70e.wk, ''), wkp: Math.max(0, Math.round(_numVal(s70e.wkp, 0, 0))), tot: Math.max(0, Math.round(_numVal(s70e.tot, 0, 0)))
+  });
+  // v70s: hành trình cũ
+  const s70s = _isPlainObj(p.v70s) ? p.v70s : {};
+  p.v70s = Object.assign({}, s70s, {
+    v: _numVal(s70s.v, 1, 1), on: s70s.on == null ? 1 : (s70s.on ? 1 : 0),
+    ch: Math.max(0, Math.round(_numVal(s70s.ch, 0, 0))), q: Math.max(0, Math.round(_numVal(s70s.q, 0, 0))), n: Math.max(0, Math.round(_numVal(s70s.n, 0, 0))),
+    done: Array.isArray(s70s.done) ? s70s.done : [], qd: Array.isArray(s70s.qd) ? s70s.qd : [], titles: Array.isArray(s70s.titles) ? s70s.titles : [],
+    title: _strVal(s70s.title, ''), intro: s70s.intro ? 1 : 0, fin: s70s.fin ? 1 : 0, open: _strVal(s70s.open, '')
+  });
+  // v75u: studio giao diện
+  const s75u = _isPlainObj(p.v75u) ? p.v75u : {};
+  const lay75 = _isPlainObj(s75u.lay) ? s75u.lay : {};
+  const play75 = _isPlainObj(s75u.play) ? s75u.play : {};
+  p.v75u = Object.assign({}, s75u, {
+    v: _numVal(s75u.v, 1, 1), t: Math.max(0, _numVal(s75u.t, 0, 0)),
+    lay: {phone:_isPlainObj(lay75.phone) ? lay75.phone : {}, land:_isPlainObj(lay75.land) ? lay75.land : {}, desk:_isPlainObj(lay75.desk) ? lay75.desk : {}},
+    play: Object.assign({spd:1, swipe:1, zoom:0, guide:'foot', door:true, ui:1, alpha:1}, play75)
+  });
+  // v78l: 24 màn chơi
+  const s78l = _isPlainObj(p.v78l) ? p.v78l : {};
+  const norm78l = {};
+  Object.keys(s78l).forEach(id => {
+    const r = s78l[id];
+    if(_isPlainObj(r)) norm78l[id] = {s:Math.max(0, Math.min(3, Math.round(_numVal(r.s, 0, 0)))), t:Math.max(0, Math.round(_numVal(r.t, 0, 0))), v:r.v === undefined ? 0 : r.v, at:Math.max(0, Math.round(_numVal(r.at, 0, 0)))};
+    else if(typeof r === 'number' && r > 0) norm78l[id] = {s:Math.max(1, Math.min(3, Math.round(r))), t:0, v:0, at:0};
+  });
+  p.v78l = norm78l;
+  // v78s: cốt truyện 6 chương
+  const s78s = _isPlainObj(p.v78s) ? p.v78s : {};
+  const lv78sIn = _isPlainObj(s78s.lv) ? s78s.lv : {}, lv78sOut = {};
+  Object.keys(lv78sIn).forEach(id => { const v = Math.round(_numVal(lv78sIn[id], 0, 0)); if(v > 0) lv78sOut[id] = Math.min(3, v); });
+  Object.keys(norm78l).forEach(id => { if(norm78l[id].s > 0 && /^c[1-6]-/.test(id)) lv78sOut[id] = Math.max(lv78sOut[id] || 0, norm78l[id].s); });
+  p.v78s = Object.assign({}, s78s, {
+    v: _numVal(s78s.v, 1, 1), on: s78s.on ? 1 : 0, intro: s78s.intro ? 1 : 0, lv: lv78sOut,
+    ch: Array.isArray(s78s.ch) ? Array.from(new Set(s78s.ch.filter(x => typeof x === 'string' && x))) : [],
+    seen: Array.isArray(s78s.seen) ? Array.from(new Set(s78s.seen.filter(x => typeof x === 'string' && x))) : [],
+    last: _strVal(s78s.last, '')
+  });
+  // v78r: tiến trình, sưu tập, tình bạn
+  const s78r = _isPlainObj(p.v78r) ? p.v78r : {};
+  const nut78r = _isPlainObj(s78r.nut) ? s78r.nut : {};
+  const frIn = _isPlainObj(s78r.fr) ? s78r.fr : {}, frOut = {};
+  Object.keys(frIn).forEach(fid => {
+    const f = frIn[fid];
+    if(_isPlainObj(f)) frOut[fid] = {h:Math.max(0, Math.min(10, _numVal(f.h, 0, 0))), t:_strVal(f.t, ''), g:_strVal(f.g, ''), m:Math.max(0, Math.round(_numVal(f.m, 0, 0)))};
+  });
+  const lv78r = _isPlainObj(s78r.lv) ? Object.assign({}, s78r.lv) : {};
+  Object.keys(lv78sOut).forEach(id => { if(lv78sOut[id] > 0) lv78r[id] = Math.max(Math.round(_numVal(lv78r[id], 0, 0)), lv78sOut[id]); });
+  const ch78r = _isPlainObj(s78r.ch) ? Object.assign({}, s78r.ch) : {};
+  const todayIso = new Date().toISOString().slice(0, 10);
+  p.v78s.ch.forEach(cid => { const m = /^c([1-6])$/.exec(cid); if(m && !ch78r[m[1]]) ch78r[m[1]] = todayIso; });
+  p.v78r = Object.assign({}, s78r, {
+    lv: lv78r, ch: ch78r, dex: _isPlainObj(s78r.dex) ? s78r.dex : {}, fr: frOut, sec: _isPlainObj(s78r.sec) ? s78r.sec : {},
+    nut: {on: nut78r.on ? 1 : 0, got: _isPlainObj(nut78r.got) ? nut78r.got : {}},
+    dashOff: s78r.dashOff ? 1 : 0
+  });
+  return p;
+}
 const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
 async function passHash(pass, salt){
   try {
@@ -16,7 +124,7 @@ async function passHash(pass, salt){
   return 'f1:' + h1.toString(16) + h2.toString(16);
 }
 const newSalt = () => { const a = new Uint8Array(12); (window.crypto || {getRandomValues:x => x.map(() => Math.random()*256|0)}).getRandomValues(a); return hex(a); };
-function newProfile(name, look){ return {name, look, level:1, exp:0, money:30, inv:{bike1:Date.now()}, equip:{bike:'bike1'}, books:{}, fish:{}, stats:{games:0, catches:0, read:0, medals:0}, created:Date.now(), cdo:{}}; }
+function newProfile(name, look){ return migrateProfile({name, look, level:1, exp:0, money:30, inv:{bike1:Date.now()}, equip:{bike:'bike1'}, books:{}, fish:{}, stats:{games:0, catches:0, read:0, medals:0}, created:Date.now(), cdo:{}}, name); }
 async function cloudInit(){
   if(CLOUD.tried) return CLOUD.db; CLOUD.tried = true;
   try { if(!window.claude || !claude.use) return null; const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if(!db || !user) return null; CLOUD.db = db; CLOUD.user = user; CLOUD.uid = await user.id(); } catch(e){ CLOUD.db = null; }
@@ -26,11 +134,12 @@ async function cloudGetAccount(name){ const db = await cloudInit(); if(!db || !C
 var cloudT = null;
 function saveProfile(){
   if(!PROF || !ACC_NAME) return;
+  if(!PROF.schemaVer || PROF.schemaVer < PROF_SCHEMA_VER) PROF = migrateProfile(PROF, ACC_NAME);
   const all = accLoad(); if(all.users && all.users[ACC_NAME]){ all.users[ACC_NAME].profile = PROF; all.last = ACC_NAME; accSaveAll(all); }
   clearTimeout(cloudT); cloudT = setTimeout(async () => {
-    const db = await cloudInit(); if(!db || !CLOUD.uid) return; const u = accLoad().users[ACC_NAME]; if(!u) return;
-    try { await db.doc(`data/users/${CLOUD.uid}/acc-${ACC_NAME.toLowerCase()}`).set({salt:u.salt, hash:u.hash, profile:JSON.stringify(PROF), at:Date.now()}); } catch(e){}
-    try { await db.doc(`board/${CLOUD.uid}`).set({u:PROF.name, lvl:PROF.level, exp:PROF.exp, tot:totalExp(), money:PROF.money, look:JSON.stringify(PROF.look).slice(0, 600), at:Date.now()}); } catch(e){}
+    const db = await cloudInit(); if(!db || !CLOUD.uid) return; const allCloud = accLoad(); const u = allCloud.users && allCloud.users[ACC_NAME]; if(!u) return;
+    if(u.salt && u.hash){ try { await db.doc(`data/users/${CLOUD.uid}/acc-${ACC_NAME.toLowerCase()}`).set({salt:u.salt, hash:u.hash, schemaVer:PROF.schemaVer, profile:JSON.stringify(PROF), at:Date.now()}); } catch(e){} }
+    try { await db.doc(`board/${CLOUD.uid}`).set({u:PROF.name, lvl:PROF.level, exp:PROF.exp, tot:totalExp(), money:PROF.money, look:JSON.stringify(PROF.look || {}).slice(0, 600), at:Date.now()}); } catch(e){}
   }, 2500);
 }
 const totalExp = () => { let t = PROF.exp; for(let l=1;l<PROF.level;l++) t += needExp(l); return t; };
@@ -38,18 +147,44 @@ async function doRegister(name, pass){
   name = name.trim(); if(!/^[\p{L}\p{N}_.\- ]{3,20}$/u.test(name)) return 'Tên đăng nhập cần 3–20 ký tự (chữ, số, dấu cách, _ . -).';
   if(pass.length < 4) return 'Mật khẩu cần ít nhất 4 ký tự.';
   const all = accLoad(); all.users = all.users || {};
-  if(all.users[name] || await cloudGetAccount(name)) return 'Tên này đã có người dùng trên máy này. Hãy chọn tên khác hoặc đăng nhập.';
-  const salt = newSalt(); all.users[name] = {salt, hash:await passHash(pass, salt), profile:null}; all.last = name; accSaveAll(all);
+  const ex = all.users[name];
+  const claimRestored = !!(ex && ex.restoredFromBackup && !ex.hash);
+  if((ex && !claimRestored) || await cloudGetAccount(name)) return 'Tên này đã có người dùng trên máy này. Hãy chọn tên khác hoặc đăng nhập.';
+  const salt = newSalt();
+  if(claimRestored){
+    ex.salt = salt; ex.hash = await passHash(pass, salt); delete ex.restoredFromBackup;
+    all.last = name; ACC_NAME = name;
+    PROF = migrateProfile(ex.profile, name); ex.profile = PROF; accSaveAll(all);
+    enterGame(false);
+    return null;
+  }
+  all.users[name] = {salt, hash:await passHash(pass, salt), profile:null}; all.last = name; accSaveAll(all);
   ACC_NAME = name; return null;
 }
 async function doLogin(name, pass){
   name = name.trim(); const all = accLoad(); all.users = all.users || {};
   let u = all.users[name];
-  if(!u){ const c = await cloudGetAccount(name); if(c){ u = {salt:c.salt, hash:c.hash, profile:JSON.parse(c.profile || 'null')}; all.users[name] = u; } }
+  if(!u){ const c = await cloudGetAccount(name); if(c){ let cp = null; try { cp = (window.HQFB && HQFB.parseProfile) ? HQFB.parseProfile(c.profile) : (typeof c.profile === 'string' ? JSON.parse(c.profile || 'null') : c.profile); } catch(e){ cp = null; } u = {salt:c.salt, hash:c.hash, profile:cp}; all.users[name] = u; } }
   if(!u) return 'Không tìm thấy tài khoản này. Hãy bấm "Tạo tài khoản mới".';
+  if(!u.salt || !u.hash){
+    if(u.restoredFromBackup && !pass){
+      all.last = name; ACC_NAME = name;
+      PROF = migrateProfile(u.profile, name); u.profile = PROF; accSaveAll(all);
+      enterGame(false);
+      return null;
+    }
+    return u.restoredFromBackup
+      ? 'Tài khoản khôi phục từ bản lưu chưa đặt mật khẩu: để trống mật khẩu rồi bấm "Đăng nhập", hoặc bấm "Tạo tài khoản mới" để đặt mật khẩu.'
+      : 'Tài khoản khôi phục từ bản lưu chưa có mật khẩu. Hãy tạo tài khoản mới hoặc dùng Khôi phục bản lưu.';
+  }
   if(await passHash(pass, u.salt) !== u.hash) return 'Sai mật khẩu.';
-  all.last = name; accSaveAll(all); ACC_NAME = name;
-  if(u.profile){ PROF = Object.assign(newProfile(name, u.profile.look), u.profile); enterGame(); } else openCreator();
+  all.last = name; ACC_NAME = name;
+  if(u.profile){
+    PROF = migrateProfile(u.profile, name);
+    all.users[name].profile = PROF;
+    accSaveAll(all);
+    enterGame();
+  } else { accSaveAll(all); openCreator(); }
   return null;
 }
 function logout(){ saveProfile(); if(PLAYER){ extUncontrol(PLAYER); PLAYER.controlled = false; PLAYER.visible = false; } PROF = null; ACC_NAME = null; PLAYER = null; renderProfHud(); openLogin(); }
@@ -398,11 +533,114 @@ function enterGame(first){
   hideModal(); updateExtButtons(); if(window.onlineHello) onlineHello(); setTimeout(() => { try { dailyWisdom(); } catch(e){} }, 3000);
 }
 function backToPlayer(){ if(!PLAYER){ openLogin(); return; } cancelAuto(); select(PLAYER, true); if(!PLAYER.controlled) setControl(true); followCam = true; }
+function setBackupMsg(msg){
+  ['#pfBackupMsg', '#stBackupMsg'].forEach(sel => { const e = $(sel); if(e) e.textContent = msg || ''; });
+}
+function exportProfileData(){
+  if(!PROF) return null;
+  if(typeof V75U !== 'undefined' && V75U && V75U.S && (!PROF.v75u || (V75U.S.t || 0) > (PROF.v75u.t || 0))){
+    PROF.v75u = JSON.parse(JSON.stringify(V75U.S));
+  }
+  PROF = migrateProfile(PROF, ACC_NAME || PROF.name);
+  const profCopy = JSON.parse(JSON.stringify(PROF));
+  return {
+    format: 'rubikschool2d-save',
+    schemaVer: PROF_SCHEMA_VER,
+    exportedAt: new Date().toISOString(),
+    account: { name: ACC_NAME || profCopy.name || '' },
+    profile: profCopy
+  };
+}
+function exportProfileJson(){
+  const data = exportProfileData();
+  if(!data){ const m = 'Hãy đăng nhập hoặc khôi phục hồ sơ trước khi xuất bản lưu.'; setBackupMsg(m); toast(m); return null; }
+  const json = JSON.stringify(data, null, 2);
+  const safe = String(data.profile.name || 'rubik-save').replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'rubik-save';
+  const dayStr = new Date().toISOString().slice(0, 10);
+  try {
+    const blob = new Blob([json], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `${safe}-rubikschool2d-v${PROF_SCHEMA_VER}-${dayStr}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch(e){}
+  const msg = `Đã xuất bản lưu (${data.profile.name} · Lv.${data.profile.level} · $${data.profile.money}).`;
+  setBackupMsg(msg); toast('💾 ' + msg);
+  return json;
+}
+function importProfileData(raw){
+  if(!_isPlainObj(raw)) return {ok:false, error:'Dữ liệu bản lưu không hợp lệ.'};
+  let rawProf = null, accHint = '';
+  if(raw.format === 'rubikschool2d-save' || _isPlainObj(raw.profile)){
+    if(!_isPlainObj(raw.profile)) return {ok:false, error:'Thiếu dữ liệu hồ sơ trong file JSON.'};
+    rawProf = raw.profile;
+    if(_isPlainObj(raw.account) && typeof raw.account.name === 'string') accHint = raw.account.name.trim();
+  } else if(typeof raw.name === 'string' || raw.level != null || raw.money != null || _isPlainObj(raw.inv) || _isPlainObj(raw.v78s) || _isPlainObj(raw.v78r) || _isPlainObj(raw.v70s) || _isPlainObj(raw.v70e) || _isPlainObj(raw.v67l) || _isPlainObj(raw.v78l) || _isPlainObj(raw.v75u)){
+    rawProf = raw;
+  } else {
+    return {ok:false, error:'File JSON không phải bản lưu của Trường Rubik 2D.'};
+  }
+  const migrated = migrateProfile(rawProf, accHint || rawProf.name || ACC_NAME || 'HocSinh');
+  const all = accLoad(); all.users = all.users || {};
+  const hasActiveAcc = !!(ACC_NAME && all.users[ACC_NAME]);
+  let target = hasActiveAcc ? ACC_NAME : (accHint || migrated.name || 'HocSinh').trim();
+  if(!/^[\p{L}\p{N}_.\- ]{3,20}$/u.test(target)) target = 'HocSinh';
+  if(!hasActiveAcc){
+    if(all.users[target] && all.users[target].hash){
+      let idx = 2; while(all.users[`${target.slice(0, 16)}-${idx}`]) idx++;
+      target = `${target.slice(0, 16)}-${idx}`;
+    }
+    all.users[target] = all.users[target] || {salt:'', hash:'', profile:null, restoredFromBackup:true};
+  }
+  all.users[target].profile = migrated;
+  all.last = target;
+  accSaveAll(all);
+  ACC_NAME = target;
+  PROF = migrated;
+  try {
+    if(migrated.v75u && migrated.v75u.t > 0){
+      localStorage.setItem('truong-v75u', JSON.stringify(migrated.v75u));
+      if(typeof V75U !== 'undefined'){ V75U.prof = null; if(V75U.S) V75U.S.t = 0; if(typeof v75uProf === 'function') v75uProf(); }
+    }
+  } catch(e){}
+  if(PLAYER && PLAYER.visible){
+    if(PLAYER.btn){ const pn = PLAYER.btn.querySelector('.pn'); if(pn) pn.textContent = PROF.name; const dt = PLAYER.btn.querySelector('.dot'); if(dt) dt.style.background = PROF.look.shirt; }
+    PLAYER.name = PROF.name;
+    applyLook(PLAYER, lookWithEquip());
+    spawnPet(); renderProfHud(); updateExtButtons();
+  } else {
+    enterGame(false);
+  }
+  try { if(typeof V78S !== 'undefined') V78S.gems = null; } catch(e){}
+  try { if(typeof v78rSync === 'function') v78rSync(); } catch(e){}
+  try { if(typeof v78sUiSync === 'function') v78sUiSync(); } catch(e){}
+  try { if(typeof v70sUi === 'function') v70sUi(); } catch(e){}
+  try { if(typeof v70eCheck === 'function') v70eCheck(true); } catch(e){}
+  saveProfile();
+  if(openModal && openModal.id === 'mProfile') openProfile();
+  else if(openModal && openModal.id === 'mLogin') hideModal();
+  const msg = `Đã khôi phục hồ sơ ${PROF.name} (Level ${PROF.level} · $${PROF.money}).`;
+  setBackupMsg(msg); toast('📂 ' + msg);
+  return {ok:true, profile:PROF, account:target};
+}
+function importProfileJsonText(text){
+  let parsed = null;
+  try { parsed = JSON.parse(String(text || '')); }
+  catch(e){ const err = 'Không đọc được file JSON (cú pháp không hợp lệ).'; setBackupMsg(err); toast(err); return {ok:false, error:err}; }
+  const res = importProfileData(parsed);
+  if(!res.ok){ setBackupMsg(res.error); toast(res.error); }
+  return res;
+}
+function triggerProfileImport(){
+  const inp = $('#profImportFile'); if(!inp) return;
+  inp.value = ''; inp.click();
+}
 function openProfile(){
   if(!PROF){ openLogin(); return; } showModal('mProfile');
+  PROF = migrateProfile(PROF, ACC_NAME || PROF.name);
   const n = needExp(PROF.level);
   $('#pfInfo').innerHTML = '';
-  const rows = [['Tên', PROF.name], ['Level', PROF.level], ['Kinh nghiệm', `${PROF.exp} / ${n} EXP (tổng ${totalExp()})`], ['Tiền', '$' + PROF.money], ['Mini game đã chơi', PROF.stats.games], ['Sách đã hoàn thành', Object.keys(PROF.books).length], ['Cá đã câu', PROF.stats.catches], ['Huy chương Olympic', PROF.stats.medals], ['Phong cách', PROF.look.preset || '']];
+  const rows = [['Tên', PROF.name], ['Level', PROF.level], ['Kinh nghiệm', `${PROF.exp} / ${n} EXP (tổng ${totalExp()})`], ['Tiền', '$' + PROF.money], ['Mini game đã chơi', PROF.stats.games], ['Sách đã hoàn thành', Object.keys(PROF.books).length], ['Cá đã câu', PROF.stats.catches], ['Huy chương Olympic', PROF.stats.medals], ['Phong cách', PROF.look.preset || ''], ['Phiên bản dữ liệu', 'v' + (PROF.schemaVer || PROF_SCHEMA_VER)]];
   rows.forEach(([k, v]) => { const d = el('div', {className:'pfrow'}); d.innerHTML = '<span></span><b></b>'; d.firstChild.textContent = k; d.lastChild.textContent = v; $('#pfInfo').appendChild(d); });
   const inv = $('#pfInv'); inv.innerHTML = ''; const own = SHOP.filter(i => has(i.id)); if(!own.length) inv.textContent = 'Túi đồ trống. Kiếm tiền từ mini game rồi vào Cửa hàng nhé!';
   own.forEach(i => { const s = el('span', {className:'chipi'}); s.textContent = i.n + (equipSlot(i) && PROF.equip[equipSlot(i)] === i.id ? ' ✓' : ''); inv.appendChild(s); });
@@ -423,6 +661,21 @@ function ext7Init(){
   $('#crDone').onclick = finishCreator;
   $('#prof').onclick = () => PROF ? openProfile() : openLogin();
   $('#pfShop').onclick = () => openShop(); $('#pfLogout').onclick = () => { hideModal(); logout(); };
+  const bind = (id, fn) => { const el2 = $('#' + id); if(el2) el2.onclick = fn; };
+  bind('pfExport', exportProfileJson); bind('pfImport', triggerProfileImport);
+  bind('stExport', exportProfileJson); bind('stImport', triggerProfileImport);
+  bind('lgImport', triggerProfileImport);
+  const pfInp = $('#profImportFile');
+  if(pfInp) pfInp.onchange = e => {
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { const res = importProfileJsonText(rd.result); if(!res.ok && $('#lgMsg')) $('#lgMsg').textContent = res.error; };
+    rd.onerror = () => { const err = 'Không đọc được file bản lưu.'; setBackupMsg(err); toast(err); };
+    rd.readAsText(f);
+  };
+  if(['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)){
+    window.__rsSave = {PROF_SCHEMA_VER, migrateProfile, exportProfileData, exportProfileJson, importProfileData, importProfileJsonText, getProf:() => PROF, getAcc:() => ACC_NAME};
+  }
   $('#pfRestyle').onclick = () => { CR.look = Object.assign({}, PROF.look); CR.preset = Math.max(0, PRESETS.findIndex(p => p.n === PROF.look.preset)); showModal('mCreator'); renderCreator(); crAnim(); $('#crDone').onclick = () => { PROF.look = Object.assign({}, CR.look, {preset:PRESETS[CR.preset].n}); afterEquip(); hideModal(); $('#crDone').onclick = finishCreator; }; };
   const B = (id, f) => { const b = $('#' + id); if(b) b.onclick = f; };
   B('hShop', () => openShop()); B('hBike', toggleBike); B('hMe', backToPlayer); B('hOnline', () => openLobby && openLobby()); B('xShop', () => openShop());

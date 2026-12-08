@@ -56,6 +56,20 @@
   const uid = () => auth && auth.currentUser ? auth.currentUser.uid : null;
 
   // ---------- db: cùng kiểu gọi với claude.use('db') ----------
+  const isPlain = v => { if(!v || typeof v !== 'object' || Array.isArray(v)) return false; const p = Object.getPrototypeOf(v); return p === Object.prototype || p === null; };
+  function cleanFsData(v){
+    if(Array.isArray(v)) return v.map(x => x === undefined ? null : cleanFsData(x));
+    if(isPlain(v)){
+      const o = {};
+      Object.keys(v).forEach(k => { if(v[k] !== undefined) o[k] = cleanFsData(v[k]); });
+      return o;
+    }
+    return v;
+  }
+  function safeParseProfile(raw){
+    if(!raw) return null;
+    try { return typeof raw === 'string' ? JSON.parse(raw) : (isPlain(raw) ? raw : null); } catch(e){ return null; }
+  }
   const wrapSnap = s => ({ id: s.id, exists: s.exists, data: () => s.data(), metadata: s.metadata });
   const wrapQSnap = q => ({ docs: q.docs.map(wrapSnap), size: q.size, empty: q.empty });
   function docRef(path) {
@@ -63,8 +77,8 @@
     return {
       id: r.id,
       get: () => r.get().then(wrapSnap),
-      set: (d, o) => r.set(d, o || {}),
-      update: d => r.update(d),
+      set: (d, o) => r.set(cleanFsData(d), o || {}),
+      update: d => r.update(cleanFsData(d)),
       delete: () => r.delete(),
       onSnapshot: (fn, err) => r.onSnapshot({ includeMetadataChanges: false }, s => fn(wrapSnap(s)), err),
       acquire: async () => ({ acquired: true, release: async () => {} })
@@ -145,7 +159,7 @@
   }
   let roomInst = null, srvOff = null;
 
-  window.HQFB = { ready, account, logout, uid, now: () => Date.now() + (srvOff || 0), offset: () => srvOff };
+  window.HQFB = { ready, account, logout, uid, now: () => Date.now() + (srvOff || 0), offset: () => srvOff, clean: cleanFsData, parseProfile: safeParseProfile };
   window.claude = {
     use: async name => {
       if (!(await ready)) return null;
