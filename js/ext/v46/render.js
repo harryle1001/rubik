@@ -13,11 +13,19 @@ function v46ZoneStatic(z){
   try { v20Soft(); } catch(e){} try { v20Rooms(); } catch(e){}
   if(V46SCHOOL[id]){ try { drawCameras(); } catch(e){} }
 }
-const V46ZC = {};
+const V46ZC = {}, V46ZC_Q = [];
 function v46ZoneCache(z, force){
   let c = V46ZC[z.id]; const e = z.e, w = Math.ceil(e.x1 - e.x0), h = Math.ceil(e.y1 - e.y0);
-  if(c && !force) return c;
-  if(!c){ c = V46ZC[z.id] = {cv:document.createElement('canvas'), t:0}; c.cv.width = w; c.cv.height = h; }
+  if(c && !force){
+    const qi = V46ZC_Q.indexOf(z.id);
+    if(qi >= 0 && qi !== V46ZC_Q.length - 1){ V46ZC_Q.splice(qi, 1); V46ZC_Q.push(z.id); }
+    return c;
+  }
+  if(!c){
+    while(V46ZC_Q.length >= 16){ const ok = V46ZC_Q.shift(), old = V46ZC[ok]; if(old && old.cv) old.cv.width = old.cv.height = 0; delete V46ZC[ok]; }
+    c = V46ZC[z.id] = {cv:document.createElement('canvas'), t:0}; c.cv.width = w; c.cv.height = h;
+    V46ZC_Q.push(z.id);
+  }
   const g = c.cv.getContext('2d'), prev = ctx, vb = VB; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false;
   g.translate(-e.x0, -e.y0); g.beginPath(); g.rect(e.x0, e.y0, w, h); z.holes.forEach(o => { const x0 = Math.max(o.x, e.x0), y0 = Math.max(o.y, e.y0), x1 = Math.min(o.x + o.w, e.x1), y1 = Math.min(o.y + o.h, e.y1); if(x1 > x0 && y1 > y0) g.rect(x0, y0, x1 - x0, y1 - y0); }); g.clip('evenodd');
   ctx = g; VB = {x0:e.x0, y0:e.y0, x1:e.x1, y1:e.y1}; try { v46ZoneStatic(z); } catch(e){} ctx = prev; VB = vb; c.t = realT;
@@ -45,7 +53,8 @@ function v46ZoneContent(z, dt, withLife){
 }
 // refresh the cached zones in turns: close up ~8×/s, far away ~1×/s
 function v46ZoneCaches(){
-  const list = V46.seen, near = cam.z >= .8, age = near ? 1.5 : 3.0; let n = 1;
+  if(typeof V25 !== 'undefined' && V25.low) return;
+  const list = V46.seen.filter(z => V46ZC[z.id]), near = cam.z >= .8, age = near ? 4.0 : 8.0; let n = 1;
   list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => { if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); } });
 }
 function v46ZonePass(z, VBn, dt){
@@ -85,12 +94,19 @@ function v46DrawRaw(a){
   ctx.save(); ctx.translate(Math.round(P[0] - 1605), Math.round(P[1] - 400)); try { drawPerson(a); } catch(e){} ctx.restore(); a.x = ox; a.y = oy;
 }
 function v46Shore(VBn){
-  const L = V46L, C = [L.CX, L.CY], w = WEATHERS[weather], amp = 6 + w.wind*8, R0 = L.ISLAND, z = V46.ZI.harbor.n;
+  const L = V46L, C = [L.CX, L.CY], w = WEATHERS[weather], amp = 6 + w.wind*8, R0 = L.ISLAND;
   const cxA = Math.max(VBn.x0, C[0] - R0 - 40), cxB = Math.min(VBn.x1, C[0] + R0 + 40); if(cxA >= cxB) return;
-  ctx.fillStyle = 'rgba(255,255,255,.7)';
-  for(let i = 0; i < 720; i++){ const a = i/720*Math.PI*2, x = C[0] + Math.cos(a)*R0, y = C[1] + Math.sin(a)*R0;
-    if(x < VBn.x0 || x > VBn.x1 || y < VBn.y0 || y > VBn.y1 || v46In(z, x, y)) continue;
-    const o = Math.sin(a*60 + realT*1.6)*amp*.5 + Math.sin(a*170 - realT)*2; ctx.fillRect(x + Math.cos(a)*o - 5, y + Math.sin(a)*o - 1, 10, 3); }
+  const cyA = Math.max(VBn.y0, C[1] - R0 - 40), cyB = Math.min(VBn.y1, C[1] + R0 + 40); if(cyA >= cyB) return;
+  if(!V46._shore){
+    const z = V46.ZI.harbor.n, pts = [];
+    for(let i = 0; i < 720; i++){ const a = i/720*Math.PI*2, ca = Math.cos(a), sa = Math.sin(a), x = C[0] + ca*R0, y = C[1] + sa*R0;
+      if(!v46In(z, x, y)) pts.push([a, ca, sa, x, y]); }
+    V46._shore = pts;
+  }
+  const pts = V46._shore; ctx.fillStyle = 'rgba(255,255,255,.7)';
+  for(let i = 0; i < pts.length; i++){ const p = pts[i], x = p[3], y = p[4];
+    if(x < VBn.x0 || x > VBn.x1 || y < VBn.y0 || y > VBn.y1) continue;
+    const a = p[0], o = Math.sin(a*60 + realT*1.6)*amp*.5 + Math.sin(a*170 - realT)*2; ctx.fillRect(x + p[1]*o - 5, y + p[2]*o - 1, 10, 3); }
 }
 function v46Lighting(VBn){
   const d = lightLevel(), x0 = VBn.x0, y0 = VBn.y0, w = VBn.x1 - VBn.x0, h = VBn.y1 - VBn.y0;

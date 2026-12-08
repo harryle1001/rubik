@@ -87,6 +87,6 @@ function v44Hud(){
   lamp.onclick = e => { e.stopPropagation(); SETTINGS.lantern = SETTINGS.lantern === false; try { setSave(); } catch(err){} sync(); toast(SETTINGS.lantern ? '🏮 Đã cầm đèn dầu (sáng khi trời tối)' : 'Đã cất đèn dầu'); };
   const add = () => { const col = $('#v41Col'); if(!col){ setTimeout(add, 500); return; } col.prepend(lamp); sync(); };
   add();
-  setInterval(() => { const P = PLAYER, f = $('#v41Fly'), b = $('#v41Boat'); if(f) f.hidden = !(P && P.v16fly); if(b) b.hidden = !(P && P.boat); }, 300);
+  setInterval(() => { const P = PLAYER, f = $('#v41Fly'), b = $('#v41Boat'); if(f){ const v = !(P && P.v16fly); if(f.hidden !== v) f.hidden = v; } if(b){ const v = !(P && P.boat); if(b.hidden !== v) b.hidden = v; } }, 300);
 }
 function v44Init(){ v44Arcade(); v44Windows(); v44World(); v44Hud(); }

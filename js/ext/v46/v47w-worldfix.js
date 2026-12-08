@@ -1,13 +1,16 @@
 // ================= v47 · WORLD FIX: mép khu sạch, phố người chơi đông vui, biển mở quanh đảo, đường vào phòng =================
 // Mọi tên toàn cục ở đây có tiền tố v47w. Gắn vào v46 bằng cách bọc hàm (không sửa file cũ ngoài v46/).
-const V47W = {pc:{}, key:'', band:null, stalls:null, ped:null};
+const V47W = {pc:{}, pcQ:[], key:'', band:null, stalls:null, ped:null};
 const V47W_FEATHER = 55;   // school yard margin kept around buildings, faded over its outer 61.8%
 const V47W_BIG = {sail:1, navy:1, pirate2:1, cargo:1, tour:1, fish:1};   // tàu lớn: chạy vòng quanh đảo ngoài khơi
 
 // ---------- 1. nền khu: bỏ màu cỏ cũ (để cỏ mới của đảo lộ ra) + bỏ dải đường cũ ở lề khu ----------
 function v47wPatch(z){
-  const k = season + '|' + (groundCache ? 1 : 0) + (northCache ? 1 : 0); if(V47W.key !== k){ V47W.key = k; V47W.pc = {}; }
-  let c = V47W.pc[z.id]; if(c) return c;
+  const k = season + '|' + (groundCache ? 1 : 0) + (northCache ? 1 : 0);
+  if(V47W.key !== k){ V47W.key = k; for(const id in V47W.pc){ const o = V47W.pc[id]; if(o) o.width = o.height = 0; } V47W.pc = {}; V47W.pcQ.length = 0; }
+  let c = V47W.pc[z.id];
+  if(c){ const qi = V47W.pcQ.indexOf(z.id); if(qi >= 0 && qi !== V47W.pcQ.length - 1){ V47W.pcQ.splice(qi, 1); V47W.pcQ.push(z.id); } return c; }
+  while(V47W.pcQ.length >= 16){ const ok = V47W.pcQ.shift(), old = V47W.pc[ok]; if(old) old.width = old.height = 0; delete V47W.pc[ok]; }
   const e = z.e, w = Math.ceil(e.x1 - e.x0), h = Math.ceil(e.y1 - e.y0); c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', {willReadFrequently:true});
   const src = (cv, sy0, sy1, oy) => { if(!cv) return; const ya = Math.max(e.y0, sy0), yb = Math.min(e.y1, sy1), xa = Math.max(0, e.x0), xb = Math.min(W, e.x1); if(yb <= ya || xb <= xa) return; g.drawImage(cv, xa, ya - oy, xb - xa, yb - ya, xa - e.x0, ya - e.y0, xb - xa, yb - ya); };
@@ -26,7 +29,7 @@ function v47wPatch(z){
           if(dd > V47W_FEATHER) d[i + 3] = 0; else if(dd > 0) d[i + 3] = Math.round(d[i + 3]*(1 - dd/V47W_FEATHER)); } } }   // v62f: mờ dần ngay từ mép nhà (không còn dải gạch xám cứng)
     g.putImageData(im, 0, 0);
   } catch(err){}
-  V47W.pc[z.id] = c; return c;
+  V47W.pc[z.id] = c; V47W.pcQ.push(z.id); return c;
 }
 
 // ---------- 2. phố nhà & cửa hàng người chơi: nhà rút gọn khi nhìn xa, quầy hàng + người đi lại ----------

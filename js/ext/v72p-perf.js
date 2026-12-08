@@ -41,20 +41,25 @@ function v72pStep(VBn, dt){
 // ---------- dùng lại canvas ô nền đã bị bỏ (đo được: tạo canvas 1024² mới chiếm ~50% thời gian nướng + rác bộ nhớ 4 MB mỗi ô) ----------
 // Thay v46Tile lúc nạp file (trước khi v61fInit giữ bản gốc) — logic y hệt bản trong v46/bake.js, chỉ khác chỗ lấy/trả canvas.
 V72P.pool = [];
+V72P.alloc = function(){
+  let c = V72P.pool.pop(), g;
+  if(c){ g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); V72P.stat.reuse = (V72P.stat.reuse || 0) + 1; return c; }
+  c = document.createElement('canvas'); c.width = c.height = V46T.TS; return c;
+};
 // ô nền 512² thay vì 1024²: mỗi lần gặp ô mới chỉ tốn ~¼ (nướng + đưa ảnh lên màn hình) → giật nhỏ hẳn; số ô giữ trong bộ nhớ ×4 để tổng diện tích như cũ
 V46T.TS = 512; V72P.cap = [72, 40];
 v46Tile = function(lod, i, j){
   const M = lod ? V46T.L1 : V46T.L0, k = i + ',' + j; let c = M.get(k);
   if(c){ M.delete(k); M.set(k, c); return c; }
   if(V46T.budget <= 0) return null; V46T.budget--;
-  c = V72P.pool.pop(); let g;
-  if(c){ g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); V72P.stat.reuse = (V72P.stat.reuse || 0) + 1; }
-  else { c = document.createElement('canvas'); c.width = c.height = V46T.TS; g = c.getContext('2d'); }
+  const useSc = typeof V80A !== 'undefined' && V80A.defer && V80A.sc;
+  c = useSc ? V80A.sc() : V72P.alloc();
+  const g = c.getContext('2d', useSc ? {willReadFrequently:true} : undefined);
   const span = V46T.TS*(lod ? 2 : 1), sc = 1/(lod ? 2 : 1);
   g.imageSmoothingEnabled = false; g.setTransform(sc, 0, 0, sc, -i*span*sc, -j*span*sc); const prev = ctx; ctx = g;
   try { v46Paint(g, i*span, j*span, span, span, lod); if(lod === 0) v46TileStatics(g, i*span, j*span, span); } catch(e){ console.warn('v46 tile', e); }
   ctx = prev; M.set(k, c); const cap = V72P.cap[lod ? 1 : 0];
-  while(M.size > cap){ const ok = M.keys().next().value, old = M.get(ok); M.delete(ok); if(old && old.width === V46T.TS && V72P.pool.length < 12) V72P.pool.push(old); }
+  while(M.size > cap){ const ok = M.keys().next().value, old = M.get(ok); M.delete(ok); if(old && old.width === V46T.TS && !old._v80aSc && V72P.pool.length < 12) V72P.pool.push(old); }
   return c;
 };
 function v72pInit(){

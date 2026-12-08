@@ -182,8 +182,15 @@ function v55sWaves(VBn){
 function v55sSurf(VBn){
   if(!v55sMain()) return; const L = V46L, t = realT, N = 2600; ctx.fillStyle = 'rgba(255,255,255,.66)';
   const [rc] = v55sPol((VBn.x0 + VBn.x1)/2, (VBn.y0 + VBn.y1)/2), half = Math.hypot(VBn.x1 - VBn.x0, VBn.y1 - VBn.y0)/2; if(Math.abs(rc - 11200) > half + 1200) return;
-  for(let i = 0; i < N; i++){ const a = i/N*Math.PI*2, r = v52wRout(a) + 46 + Math.sin(a*90 + t*1.4)*7, x = L.CX + Math.cos(a)*r, y = L.CY + Math.sin(a)*r; if(!v55sIn(VBn, x, y, 0)) continue;
-    if(v52wRiverD(x, y) < 70) continue; ctx.fillRect(x - 6, y - 1, 12, 3); }
+  if(!V55S._surf && typeof v52wRout === 'function'){
+    const pts = [];
+    for(let i = 0; i < N; i++){ const a = i/N*Math.PI*2, ca = Math.cos(a), sa = Math.sin(a), r0 = v52wRout(a) + 46, x0 = L.CX + ca*r0, y0 = L.CY + sa*r0;
+      if(typeof v52wRiverD !== 'function' || v52wRiverD(x0, y0) >= 70) pts.push([a, ca, sa, r0]); }
+    V55S._surf = pts;
+  }
+  const pts = V55S._surf; if(!pts) return;
+  for(let i = 0; i < pts.length; i++){ const p = pts[i], r = p[3] + Math.sin(p[0]*90 + t*1.4)*7, x = L.CX + p[1]*r, y = L.CY + p[2]*r; if(!v55sIn(VBn, x, y, 0)) continue;
+    ctx.fillRect(x - 6, y - 1, 12, 3); }
 }
 function v55sIsleFoam(VBn){ const t = realT; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3;
   for(const s of V55S.isl){ if(s.k === 'plane' || !v55sIn(VBn, s.x, s.y, s.r + 80)) continue; const R = s.r + 40 + Math.sin(t*1.3 + s.ph)*6; ctx.beginPath(); ctx.ellipse(s.x, s.y, R, R*.92, 0, 0, Math.PI*2); ctx.setLineDash([16, 22]); ctx.lineDashOffset = -t*12; ctx.stroke(); }

@@ -133,14 +133,16 @@ function v75uPlace(k, force){
 }
 // kiểm nhẹ mỗi giây: chỉ đọc vị trí; gốc đổi (chữ dài ra, game dời khối, translate bị ghi đè) thì đặt lại
 function v75uCheck(){
-  v75uMt(); const L = V75U.S.lay[V75U.kind];
+  if(document.hidden) return;
+  v75uMt(); const L = V75U.S.lay[V75U.kind], ui1 = (V75U.S.play.ui || 1) === 1, todo = [];
   for(const k in L){ if(!V75U.B[k]) continue; const el = v75uEl(k); if(!el) continue; v75uWatch(k, el);
-    const d = L[k]; if(d.fx == null && !d.s && (V75U.S.play.ui || 1) === 1){ if(el.style.getPropertyValue('scale') || el.style.getPropertyValue('translate')) v75uPlace(k); continue; }
-    if(!v75uVis(el)) continue; const c = V75U.comp.get(k); if(d.fx == null || !c){ v75uPlace(k); continue; }
-    if(d.fw && (V75U.B[k].o.fit === 'hud') && el.scrollWidth > el.clientWidth + 1){ v75uPlace(k, true); continue; }
+    const d = L[k]; if(d.fx == null && !d.s && ui1){ if(el.style.getPropertyValue('scale') || el.style.getPropertyValue('translate')) todo.push([k, false]); continue; }
+    if(!v75uVis(el)) continue; const c = V75U.comp.get(k); if(d.fx == null || !c){ todo.push([k, false]); continue; }
+    if(d.fw && (V75U.B[k].o.fit === 'hud') && el.scrollWidth > el.clientWidth + 1){ todo.push([k, true]); continue; }
     const r = el.getBoundingClientRect(), nx = r.left - c.dx, ny = r.top - c.dy;
-    if(el.style.getPropertyValue('translate') !== c.tv || Math.abs(nx - c.nx) > 2 || Math.abs(ny - c.ny) > 2 || Math.abs(r.width - c.w) > 2 || Math.abs(r.height - c.h) > 2) v75uPlace(k);
+    if(el.style.getPropertyValue('translate') !== c.tv || Math.abs(nx - c.nx) > 2 || Math.abs(ny - c.ny) > 2 || Math.abs(r.width - c.w) > 2 || Math.abs(r.height - c.h) > 2) todo.push([k, false]);
   }
+  for(let i = 0; i < todo.length; i++) v75uPlace(todo[i][0], todo[i][1]);
 }
 // khối hiện/ẩn hoặc đổi lớp → đặt lại ngay trước khi vẽ (MutationObserver chạy trước khung hình)
 function v75uWatch(k, el){

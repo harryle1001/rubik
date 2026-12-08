@@ -90,12 +90,13 @@ function v70fPuddles(VBn){
 }
 // ---------- lấp lánh mặt nước (biển quanh đảo): ban ngày ánh nắng, ban đêm ánh trăng xanh ----------
 function v70fGlints(VBn){
-  const q = V70F.q; if(q === 0) return; const g = ctx, L = V46L, C = q === 2 ? 70 : 100, R2 = (L.ISLAND + 60)**2, i0 = Math.floor(VBn.x0/C), i1 = Math.floor(VBn.x1/C), j0 = Math.floor(VBn.y0/C), j1 = Math.floor(VBn.y1/C);
+  const q = V70F.q; if(q === 0) return; const g = ctx, L = V46L, C = q === 2 ? 90 : 130, R2 = (L.ISLAND + 60)**2, i0 = Math.floor(VBn.x0/C), i1 = Math.floor(VBn.x1/C), j0 = Math.floor(VBn.y0/C), j1 = Math.floor(VBn.y1/C);
   if((i1 - i0)*(j1 - j0) > 1400) return; const d = lightLevel(), cloudy = V70F_RAIN.has(weather) || weather === 'suongmu' || weather === 'may';
-  const col = d > .45 ? 'rgba(200,225,255,' : 'rgba(255,252,230,', base = cloudy ? .35 : 1, t = realT;
+  g.fillStyle = d > .45 ? '#c8e1ff' : '#fffce6'; const base = (cloudy ? .35 : 1)*.85, t = realT, prevA = g.globalAlpha;
   for(let i = i0; i <= i1; i++) for(let j = j0; j <= j1; j++){ const x = i*C + v70fH(i, j)*C, y = j*C + v70fH(j, i)*C; if((x - L.CX)**2 + (y - L.CY)**2 < R2) continue;
     const s = Math.sin(t*(1.4 + v70fH(i + 3, j)*2.2) + v70fH(i, j + 5)*40); if(s < .72) continue; const a = (s - .72)/.28*base, w = 3 + v70fH(j + 2, i)*6;
-    g.fillStyle = col + (a*.85).toFixed(2) + ')'; g.fillRect(x - w, y, w*2, 1.6); g.fillRect(x - .8, y - w*.45, 1.6, w*.9 + 1.6); }
+    g.globalAlpha = prevA*a; g.fillRect(x - w, y, w*2, 1.6); g.fillRect(x - .8, y - w*.45, 1.6, w*.9 + 1.6); }
+  g.globalAlpha = prevA;
 }
 
 // ---------- quầng sáng ấm các điểm nhấn ban đêm (sau lớp tối, cộng sáng) ----------

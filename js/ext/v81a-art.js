@@ -16,7 +16,7 @@ function v81aFit(g, name, x, y, w, h, s){
 // canvas đệm theo khoá (khoá có mùa → đổi mùa tự dựng ảnh mới; tối đa 80 ảnh)
 function v81aCv(key, w, h, draw){
   let c = V81A.cv.get(key); if(c) return c; c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; try { draw(g); } catch(e){ console.warn('v81a', e); }
+  const g = c.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; try { draw(g); } catch(e){ console.warn('v81a', e); }
   if(V81A.cv.size > 80) V81A.cv.clear(); V81A.cv.set(key, c); return c;
 }
 function v81aInit(){

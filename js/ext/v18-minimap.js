@@ -70,7 +70,7 @@ function drawGuideWorld(){ if(!GUIDE) return; const pts = guidePts(), off = -(re
   ctx.strokeStyle = '#ef4b4b'; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(GUIDE.x, GUIDE.y, 18*pulse, 0, Math.PI*2); ctx.stroke(); circ(GUIDE.x, GUIDE.y - 22, 9, '#ef4b4b'); tri(GUIDE.x - 8, GUIDE.y - 18, GUIDE.x + 8, GUIDE.y - 18, GUIDE.x, GUIDE.y - 4, '#ef4b4b'); circ(GUIDE.x, GUIDE.y - 22, 3.5, '#fff');
   ctx.restore(); plate(GUIDE.name, GUIDE.x, GUIDE.y - 46); }
 // ---------- mission tracker on the right ----------
-function trackRender(){ const box = $('#mtrackList'); if(!box) return; const left = MISSIONS.filter(m => !mstate[m.id + '_done']), done = MISSIONS.length - left.length; $('#mtrackN').textContent = `${done}/${MISSIONS.length}`;
+function trackRender(){ const box = $('#mtrackList'); if(!box) return; const left = MISSIONS.filter(m => !mstate[m.id + '_done']), done = MISSIONS.length - left.length, nEl = $('#mtrackN'), nTxt = `${done}/${MISSIONS.length}`; if(nEl && nEl.textContent !== nTxt) nEl.textContent = nTxt; if(box.offsetParent === null) return;
   const html = left.slice(0, document.body.classList.contains('v32phone') ? 999 : 6).map(m => { const p = m.goal ? Math.min(1, (mstate[m.id] || 0)/m.goal) : 0; return `<li><span>${m.t.replace(/[<>&]/g, '')}</span>${m.goal ? `<i><b style="width:${Math.round(p*100)}%"></b></i><small>${Math.floor(mstate[m.id] || 0)}/${m.goal}</small>` : ''}</li>`; }).join('') || '<li>Bạn đã hoàn thành mọi nhiệm vụ!</li>';
   if(box.innerHTML !== html) box.innerHTML = html; }
 // ---------- keyboard zoom & map key ----------

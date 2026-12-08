@@ -230,6 +230,20 @@ function v80aPaintWrap(p0){
     try { v80aProps(g, S ? it.concat(S.extra).sort((p, q) => p[0] - q[0]) : it); } catch(e){}
   };
 }
+// bể canvas CPU tạm ({willReadFrequently:true}) cho bước sơn + đọc/ghi pixel từng dải; xong mới blit một lần sang canvas GPU trong V46T
+V80A.scPool = [];
+V80A.sc = function(){
+  const sz = (typeof V46T !== 'undefined' && V46T.TS) || 512;
+  while(V80A.scPool.length){ const c = V80A.scPool.pop(); if(c.width === sz && c.height === sz){ const g = c.getContext('2d', {willReadFrequently:true}); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, sz, sz); return c; } }
+  const c = document.createElement('canvas'); c.width = c.height = sz; c._v80aSc = 1; c.getContext('2d', {willReadFrequently:true}); return c;
+};
+V80A.freeSc = function(c){ if(!c || !c._v80aSc) return; const sz = (typeof V46T !== 'undefined' && V46T.TS) || 512; if(c.width === sz && c.height === sz && V80A.scPool.length < 40) V80A.scPool.push(c); };
+function v80aDrop(key, J){ V80A.jobs.delete(key); if(J && J.g && J.g.canvas && J.g.canvas._v80aSc) V80A.freeSc(J.g.canvas); }
+function v80aToGpu(sc){
+  if(!sc || !sc._v80aSc || typeof V72P === 'undefined' || !V72P.alloc) return sc;
+  const gc = V72P.alloc(), gg = gc.getContext('2d'); gg.setTransform(1, 0, 0, 1, 0, 0); gg.imageSmoothingEnabled = false; gg.drawImage(sc, 0, 0);
+  V80A.freeSc(sc); return gc;
+}
 // chạy tiếp một ô đang đổi màu, trong ngân sách thời gian của khung (ít nhất 1 dải để chắc chắn tiến lên)
 function v80aRun(J){
   try {
@@ -239,36 +253,38 @@ function v80aRun(J){
   } catch(e){ J.done = true; if(!V80A.warned3){ V80A.warned3 = 1; console.warn('v80a run', e); } }
 }
 // mọi chỗ xoá cache ô nền (đổi mùa, nạp ảnh, dựng lại đường…) cũng bỏ các ô đang làm dở
-function v80aHookMaps(){ [V46T.L0, V46T.L1].forEach(m => { if(!m || m._v80a) return; m._v80a = 1; m.clear = function(){ V80A.jobs.clear(); return Map.prototype.clear.call(this); }; }); }
+function v80aClearJobs(){ for(const [k, j] of V80A.jobs) if(j && j.g && j.g.canvas && j.g.canvas._v80aSc) V80A.freeSc(j.g.canvas); V80A.jobs.clear(); }
+function v80aHookMaps(){ [V46T.L0, V46T.L1].forEach(m => { if(!m || m._v80a) return; m._v80a = 1; m.clear = function(){ v80aClearJobs(); return Map.prototype.clear.call(this); }; }); }
 function v80aTileWrap(t0){
   return function(lod, i, j){
     if(!V80A.ok) return t0.apply(this, arguments);
     v80aHookMaps(); const key = lod + '|' + i + ',' + j, M = lod ? V46T.L1 : V46T.L0;
     let J = V80A.jobs.get(key);
-    if(J && (J.map !== M || J.se !== season)){ V80A.jobs.delete(key); J = null; }
+    if(J && (J.map !== M || J.se !== season)){ v80aDrop(key, J); J = null; }
     if(J){ v80aRun(J); if(!J.done) return null; V80A.jobs.delete(key); M.set(i + ',' + j, J.c); return J.c; }
     V80A.defer = true; V80A.newJob = null; let c;
     try { c = t0.apply(this, arguments); } finally { V80A.defer = false; }
-    const N = V80A.newJob; V80A.newJob = null; if(!c || !N || N.g.canvas !== c) return c;   // ô có sẵn trong cache
+    const N = V80A.newJob; V80A.newJob = null;
+    if(!c || !N || N.g.canvas !== c){ if(c && c._v80aSc){ c = v80aToGpu(c); M.set(i + ',' + j, c); } return c; }   // ô có sẵn trong cache hoặc không qua V80A
     N.c = c; N.map = M; N.ij = i + ',' + j; N.se = season; M.delete(i + ',' + j); v80aRun(N);
-    if(N.done){ M.set(i + ',' + j, c); return c; }
-    V80A.jobs.set(key, N); while(V80A.jobs.size > 10) V80A.jobs.delete(V80A.jobs.keys().next().value);
+    if(N.done){ M.set(i + ',' + j, N.c); return N.c; }
+    V80A.jobs.set(key, N); while(V80A.jobs.size > 36){ const ok = V80A.jobs.keys().next().value; v80aDrop(ok, V80A.jobs.get(ok)); }
     return null;
   };
 }
 // chạy dần các ô đang chờ lúc trình duyệt rảnh (ngoài khung hình) → ô thường đã xong trước khi lọt vào màn hình
 function v80aIdle(dl){
   try {
-    if(V80A.ok && V80A.jobs.size){ for(const [key, J] of V80A.jobs){ const M = J.lod ? V46T.L1 : V46T.L0;
-        if(J.map !== M || J.se !== season){ V80A.jobs.delete(key); continue; }
-        while(!J.done && dl.timeRemaining() > 3){ if(v80aStrip(J, 64)) v80aFinish(J); }
+    if(V80A.ok && V80A.jobs.size){ const t0 = performance.now(); for(const [key, J] of V80A.jobs){ const M = J.lod ? V46T.L1 : V46T.L0;
+        if(J.map !== M || J.se !== season){ v80aDrop(key, J); continue; }
+        while(!J.done && dl.timeRemaining() > 3 && performance.now() - t0 < 5){ if(v80aStrip(J, 64)) v80aFinish(J); }
         if(J.done){ V80A.jobs.delete(key); M.set(J.ij, J.c); }
-        if(dl.timeRemaining() <= 3) break; } }
+        if(dl.timeRemaining() <= 3 || performance.now() - t0 >= 5) break; } }
   } catch(e){ console.warn('v80a idle', e); }
   v80aIdleArm();
 }
-function v80aIdleArm(){ if(typeof requestIdleCallback === 'function') requestIdleCallback(v80aIdle, {timeout:400}); else setTimeout(() => v80aIdle({timeRemaining:() => 6}), 60); }
-function v80aFinish(J){ const M = J.g.getTransform(); J.g.setTransform(J.M[0], J.M[1], J.M[2], J.M[3], J.M[4], J.M[5]); v80aProps(J.g, (J.it || []).concat(J.extra).sort((p, q) => p[0] - q[0])); J.g.setTransform(M); J.done = true; V80A.n++; }
+function v80aIdleArm(){ if(typeof requestIdleCallback === 'function') requestIdleCallback(v80aIdle, {timeout:400}); else setTimeout(() => v80aIdle({timeRemaining:() => 5}), 60); }
+function v80aFinish(J){ const M = J.g.getTransform(); J.g.setTransform(J.M[0], J.M[1], J.M[2], J.M[3], J.M[4], J.M[5]); v80aProps(J.g, (J.it || []).concat(J.extra).sort((p, q) => p[0] - q[0])); J.g.setTransform(M); if(J.g.canvas && J.g.canvas._v80aSc) J.c = v80aToGpu(J.g.canvas); J.done = true; V80A.n++; }
 // cây cũ trong các khu (drawTree / drawPine của map.js, ảnh CC0 của v64s/v65c) → cây atlas cùng nét
 function v80aTreeHook(){
   if(typeof drawTree === 'function'){ const t0 = drawTree; drawTree = function(t, i){ if(!V80A.ok) return t0.apply(this, arguments);
