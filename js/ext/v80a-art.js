@@ -248,7 +248,7 @@ function v80aToGpu(sc){
 function v80aRun(J){
   try {
     while(!J.done && V80A.spent < V80A.budget){ const t = performance.now();
-      if(v80aStrip(J, 64)) v80aFinish(J);
+      if(v80aStrip(J, 32)) v80aFinish(J);
       V80A.spent += performance.now() - t; }
   } catch(e){ J.done = true; if(!V80A.warned3){ V80A.warned3 = 1; console.warn('v80a run', e); } }
 }
@@ -277,9 +277,9 @@ function v80aIdle(dl){
   try {
     if(V80A.ok && V80A.jobs.size){ const t0 = performance.now(); for(const [key, J] of V80A.jobs){ const M = J.lod ? V46T.L1 : V46T.L0;
         if(J.map !== M || J.se !== season){ v80aDrop(key, J); continue; }
-        while(!J.done && dl.timeRemaining() > 3 && performance.now() - t0 < 5){ if(v80aStrip(J, 64)) v80aFinish(J); }
+        while(!J.done && dl.timeRemaining() > 3 && performance.now() - t0 < 4){ if(v80aStrip(J, 32)) v80aFinish(J); }
         if(J.done){ V80A.jobs.delete(key); M.set(J.ij, J.c); }
-        if(dl.timeRemaining() <= 3 || performance.now() - t0 >= 5) break; } }
+        if(dl.timeRemaining() <= 3 || performance.now() - t0 >= 4) break; } }
   } catch(e){ console.warn('v80a idle', e); }
   v80aIdleArm();
 }
@@ -307,21 +307,16 @@ function v80aPalCtx(g){
   ['fillStyle', 'strokeStyle'].forEach(k => { const d = Object.getOwnPropertyDescriptor(P, k); if(!d) return;
     Object.defineProperty(g, k, {configurable:true, get(){ return d.get.call(this); }, set(v){ d.set.call(this, v80aPalColor(v)); }}); });
 }
-function v80aZoneHook(){
-  if(typeof v46ZoneCache !== 'function') return; const z0 = v46ZoneCache;
-  v46ZoneCache = function(z, force){ if(!V80A.ok || !z) return z0.apply(this, arguments); let c = V46ZC[z.id];
-    if(!c){ const e = z.e; c = V46ZC[z.id] = {cv:document.createElement('canvas'), t:0}; c.cv.width = Math.ceil(e.x1 - e.x0); c.cv.height = Math.ceil(e.y1 - e.y0); force = true; }
-    v80aPalCtx(c.cv.getContext('2d')); return z0.call(this, z, force); };
-}
+function v80aZoneHook(){}
 function v80aRebake(){
-  try { V80A.jobs.clear(); V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; } catch(e){}
+  try { v80aClearJobs(); V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; } catch(e){}
   try { if(typeof V60T_M === 'object'){ V60T_M.T.clear(); V60T_M.ngDirty = true; } } catch(e){}
 }
 function v80aReady(){
   try { v80aBuildLut(); v80aBuildTex(); } catch(e){ V80A.why = 'atlas lỗi'; console.warn('v80a', e); return; }
   try { const G = v46Gate(); V80A.prot = {x0:G[0] - 106, y0:G[1] - 98, x1:G[0] + 106, y1:G[1] - 64}; } catch(e){}
   V80A.ok = true; v80aRebake();
-  try { for(const k in V46ZC) delete V46ZC[k]; } catch(e){}   // dựng lại cache khu với 32 màu
+  try { for(const k in V46ZC){ if(V46ZC[k] && V46ZC[k].cv) V46ZC[k].cv.width = V46ZC[k].cv.height = 0; delete V46ZC[k]; } if(typeof V46ZC_Q !== 'undefined') V46ZC_Q.length = 0; } catch(e){}   // dựng lại cache khu với 32 màu
   // ảnh đệm của các lớp cũ vẽ trước khi atlas tải xong → dựng lại (v64s, v65d, v65e)
   try { if(typeof V64S === 'object') V64S.spr = {}; } catch(e){}
   try { if(typeof V65D === 'object'){ V65D.spr = {}; V65D.gen = (V65D.gen || 0) + 1; } } catch(e){}

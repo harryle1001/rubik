@@ -19,7 +19,7 @@ const V81L_HEX = ['#1f2433', '#2c5e3b', '#3e8045', '#5aa24d', '#7fc25c', '#b4e07
 const V81L_RGB = V81L_HEX.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
 const V81L_NAME = {am:27, vang:27, nang:27, cam:26, lua:26, do:28, hong:29, tim:30, man:31, lanh:24, xanh:24, nuoc:23, trang:14, kem:13, la:5, co:4};
 // số hạt tối đa theo bậc [Mượt, Cân bằng, Đẹp]
-const V81L_CAP = {rain:[96, 210, 360], snow:[80, 170, 300], leaf:[14, 34, 64], ff:[0, 18, 36]};
+const V81L_CAP = {rain:[64, 130, 320], snow:[48, 96, 260], leaf:[12, 26, 60], ff:[0, 16, 36]};
 const V81L_PN = 640;
 const V81L = {on:false, off:/[?&]nov81l/.test(location.search), q:1, t:0, dt:0, sdt:0, fk:1, gpu:false,
   // nguồn sáng: lưới ô 512 theo toạ độ đảo
@@ -327,12 +327,12 @@ function v81lNight(V){
   if(nk < .05) return 0; const S = v81lSpr(), rt = typeof realT === 'number' ? realT : 0, rm = v81lRM(); let nl = 0;
   g.save(); g.globalCompositeOperation = 'lighter';
   // quầng màu các nguồn sáng đăng ký (GPU tự vẽ quầng bằng lượt đèn của v78w → bỏ ở đây)
-  V81L.nk = nk; nl = v81lEachLight(V, V81L.gpu ? v81lNoop : v81lHalo);
+  V81L.nk = nk; nl = (!V81L.gpu && typeof V25 === 'object' && V25.low) ? 0 : v81lEachLight(V, V81L.gpu ? v81lNoop : v81lHalo);
   // vũng sáng dưới chân đèn đường đảo (Cân bằng/Đẹp); ~6% số đèn chập chờn
-  if(typeof V46T === 'object' && V46T.lamps){ const on = typeof v25Ramp === 'function' ? v25Ramp(t, 1080, 330) : W.night, A = V46T.lamps; let n = 0;
+  if(typeof V46T === 'object' && V46T.lamps){ const on = typeof v25Ramp === 'function' ? v25Ramp(t, 1080, 330) : W.night, A = V46T.lamps; let n = 0; const lim = (!V81L.gpu && typeof V25 === 'object' && V25.low) ? 14 : (q === 2 ? 64 : q === 1 ? 32 : 16);
     if(on > 0) for(let j = 0; j < A.length; j++){ const x = A[j][0], y = A[j][1]; if(x < V.x0 - 60 || x > V.x1 + 60 || y < V.y0 - 40 || y > V.y1 + 40) continue;
       const h = v81lHash(x, y), fl = h < .06 && !rm ? (Math.sin(rt*17 + h*90) > .2 ? 1 : .45) : 1;
-      g.globalAlpha = .46*on*nk*fl; g.drawImage(S.pool, x - 72, y - 16, 144, 48); if(++n >= (q === 2 ? 64 : q === 1 ? 32 : 16)) break; } }
+      g.globalAlpha = .46*on*nk*fl; g.drawImage(S.pool, x - 72, y - 16, 144, 48); if(++n >= lim) break; } }
   // đom đóm (canvas; GPU có đom đóm riêng trong shader)
   const F = V81L.FF; if(F && F.n && !V81L.gpu){
     for(let i = 0; i < F.n; i++){ const b = .5 + .5*Math.sin(F.p[i]*2.6 + i*1.7); if(b < .15) continue; g.globalAlpha = b*nk; g.drawImage(S.ff, Math.round(F.x[i]) - 6, Math.round(F.y[i]) - 6); } }
