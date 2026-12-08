@@ -91,7 +91,7 @@ function v18Init(){
   cv.addEventListener('wheel', e => { e.preventDefault(); const [wx, wy] = bmToWorld(e); BM.z *= e.deltaY < 0 ? 1.18 : .85; bmClamp(); const [nx, ny] = bmToWorld(e); BM.cx += wx - nx; BM.cy += wy - ny; bmDraw(); }, {passive:false});
   cv.addEventListener('pointerdown', e => { BM.drag = [e.clientX, e.clientY, BM.cx, BM.cy]; BM.moved = false; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { if(!BM.drag) return; const b = cv.getBoundingClientRect(), dx = (e.clientX - BM.drag[0])*cv.width/b.width, dy = (e.clientY - BM.drag[1])*cv.height/b.height; if(Math.abs(dx) + Math.abs(dy) > 6) BM.moved = true; if(BM.moved){ BM.cx = BM.drag[2] - dx/BM.z; BM.cy = BM.drag[3] - dy/BM.z; bmDraw(); } });
-  cv.addEventListener('pointerup', e => { const was = BM.drag; BM.drag = null; if(was && !BM.moved){ const [x, y] = bmToWorld(e); let hit = null, bd = 22/BM.z; v18Stations().forEach(st => { const d = Math.hypot(st.x - x, st.y - y); if(d < bd){ bd = d; hit = st; } }); setGuide(hit ? hit.x : x, hit ? hit.y : y, hit ? hit.name : null, hit); } });
+  cv.addEventListener('pointerup', e => { const was = BM.drag; BM.drag = null; if(was && !BM.moved){ const [x, y] = bmToWorld(e); const isV46 = typeof V46 !== 'undefined' && V46.on && typeof v46ToOld === 'function'; let hit = null, hitP = null, bd = 22/BM.z; v18Stations().forEach(st => { const sp = isV46 ? v46ToOld(st.x, st.y) : [st.x, st.y]; const d = Math.hypot(sp[0] - x, sp[1] - y); if(d < bd){ bd = d; hit = st; hitP = sp; } }); setGuide(hitP ? hitP[0] : x, hitP ? hitP[1] : y, hit ? hit.name : null, hit); } });
   $('#bmGo').onclick = guideWalk; $('#bmClear').onclick = () => { GUIDE = null; $('#bmInfo').textContent = 'Chưa chọn điểm đến'; if($('#bmTp')) $('#bmTp').disabled = true; bmDraw(); };
   if($('#bmTp')) $('#bmTp').onclick = () => { if(!GUIDE) return; const tgt = {x:GUIDE.wx != null ? GUIDE.wx : GUIDE.x, y:GUIDE.wy != null ? GUIDE.wy : GUIDE.y, name:GUIDE.name, k:GUIDE.k, place:GUIDE.place}; hideModal(); v18FastTravel(tgt); };
   if($('#hFast')) $('#hFast').onclick = () => v18OpenFastMenu();
@@ -102,11 +102,11 @@ function v18Init(){
   try { if(localStorage.getItem('truong-mtrack-fold')){ $('#mtrackList').hidden = true; $('#mtrackFold').textContent = '▸'; } } catch(e){}
   
   const ct = $('#camToggle'); if(ct && ct.getAttribute('aria-expanded') === 'true') ct.click();
-  setInterval(() => { trackRender(); guideUpdate(); if(!$('#mBigMap').hidden){ bmDraw(); if(GUIDE && $('#bmTp')) v18SyncBtn($('#bmTp'), GUIDE); } if($('#mFastTravel') && !$('#mFastTravel').hidden) v18RenderFastMenu(); }, 500); trackRender();
+  setInterval(() => { trackRender(); guideUpdate(); if(!$('#mBigMap').hidden){ bmDraw(); if(GUIDE && $('#bmTp')) v18SyncBtn($('#bmTp'), GUIDE); } if($('#mFastTravel') && !$('#mFastTravel').hidden) v18RenderFastMenu(true); }, 500); trackRender();
 }
 
 // ---------- fast travel: school bus stops & mainland portals ----------
-const V18_FT = {cdMs:6860, lastT:-1e9, busy:false, visited:{}, css:false, fromId:''};
+const V18_FT = {cdMs:6860, lastT:-1e9, busy:false, visited:{}, css:false, fromId:'', _sts:null, _v46:null, _mlLen:-1, _tok:0};
 function v18FastCss(){
   if(V18_FT.css) return; V18_FT.css = true;
   const s = document.createElement('style'); s.id = 'v18FastCss';
@@ -128,8 +128,12 @@ function v18FastCss(){
   document.head.appendChild(s);
 }
 function v18Stations(){
+  const v46on = !!(typeof V46 !== 'undefined' && V46.on && V46.ready);
+  const ml = v46on ? (typeof v52wFastStations === 'function' ? v52wFastStations() : ((typeof V52W !== 'undefined' && V52W.ft) || [])) : null;
+  const mlLen = ml ? ml.length : 0;
+  if(V18_FT._sts && V18_FT._v46 === v46on && V18_FT._mlLen === mlLen) return V18_FT._sts;
   const list = [];
-  if(typeof V46 !== 'undefined' && V46.on && V46.ready){
+  if(v46on){
     const G = typeof v46Gate === 'function' ? v46Gate() : [V46L.CX, V46L.CY + 150];
     list.push({id:'gate', k:'gate', kind:'bus', ic:'🚌', name:'Cổng trường', x:Math.round(G[0]), y:Math.round(G[1]), place:'', desc:'Trạm xe buýt trường · Quảng trường trung tâm'});
     const zp = V46.ZI && (V46.ZI.pstreet || V46.ZI.houses);
@@ -140,8 +144,7 @@ function v18Stations(){
     if(sh && sh.entry) list.push({id:'shopst', k:'shopst', kind:'bus', ic:'🚌', name:'Phố mua sắm', x:Math.round(sh.entry[0]), y:Math.round(sh.entry[1]), place:'shopst', desc:'Trạm xe buýt trường · Phố mua sắm'});
     const fo = V46.ZI && (V46.ZI.picnic || V46.ZI.lake);
     if(fo && fo.entry) list.push({id:'forest', k:'forest', kind:'bus', ic:'🚌', name:'Rừng thông', x:Math.round(fo.entry[0]), y:Math.round(fo.entry[1]), place:'park', desc:'Trạm xe buýt trường · Rừng thông & picnic'});
-    const ml = typeof v52wFastStations === 'function' ? v52wFastStations() : ((typeof V52W !== 'undefined' && V52W.ft) || []);
-    ml.forEach(s => list.push(s));
+    if(ml) ml.forEach(s => list.push(s));
   } else {
     list.push(
       {id:'gate', k:'gate', kind:'bus', ic:'🚌', name:'Cổng trường', x:40, y:400, place:'', desc:'Trạm xe buýt trường'},
@@ -149,6 +152,7 @@ function v18Stations(){
       {id:'forest', k:'forest', kind:'bus', ic:'🚌', name:'Rừng thông', x:2820, y:420, place:'park', desc:'Rừng thông'}
     );
   }
+  V18_FT._sts = list; V18_FT._v46 = v46on; V18_FT._mlLen = mlLen;
   return list;
 }
 function v18LoadVisited(){
@@ -166,15 +170,20 @@ function v18Visited(id, place){
 }
 function v18MarkVisited(id, place){
   v18LoadVisited();
-  if(id){ V18_FT.visited[id] = 1; try { localStorage.setItem('truong-v18-ft', JSON.stringify(V18_FT.visited)); } catch(e){} }
+  let changed = false;
+  if(id && !V18_FT.visited[id]){
+    V18_FT.visited[id] = 1; changed = true;
+    try { localStorage.setItem('truong-v18-ft', JSON.stringify(V18_FT.visited)); } catch(e){}
+  }
   try {
     if(typeof PROF !== 'undefined' && PROF){
-      if(!PROF.v78r) PROF.v78r = {lv:{}, ch:{}, dex:{}, fr:{}, sec:{}, nut:{on:0, got:{}}, dashOff:0};
+      if(!PROF.v78r) PROF.v78r = {lv:{}, ch:{}, dex:{}, fr:{}, sec:{}, ft:{}, nut:{on:0, got:{}}, dashOff:0};
       if(!PROF.v78r.ft) PROF.v78r.ft = {};
-      if(id) PROF.v78r.ft[id] = 1;
+      if(id && !PROF.v78r.ft[id]){ PROF.v78r.ft[id] = 1; changed = true; }
     }
-    if(place && typeof v70ePlace === 'function') v70ePlace(place);
+    if(place && typeof v70ePlace === 'function' && (!PROF || !PROF.v70e || !PROF.v70e.pl || !PROF.v70e.pl[place])) v70ePlace(place);
   } catch(e){}
+  return changed;
 }
 function v18ResolveTarget(target){
   if(!target) return null;
@@ -228,7 +237,8 @@ function v18CanFastTravel(target){
   const isV46 = typeof V46 !== 'undefined' && V46.on;
   const o = isV46 && typeof v46ToOld === 'function' ? v46ToOld(t.x, t.y) : [t.x, t.y];
   if(typeof LOCKS !== 'undefined' && Array.isArray(LOCKS)){
-    const lk = LOCKS.find(z => (t.k && typeof R !== 'undefined' && R[t.k] && z.r === R[t.k]) || (!v46Raw(o[0]) && typeof inside === 'function' && inside(z.r, o[0], o[1])));
+    const rawCheck = typeof v46Raw === 'function' ? !v46Raw(o[0]) : true;
+    const lk = LOCKS.find(z => (t.k && typeof R !== 'undefined' && R[t.k] && z.r === R[t.k]) || (rawCheck && typeof inside === 'function' && inside(z.r, o[0], o[1])));
     if(lk){
       const lv = (typeof PROF !== 'undefined' && PROF && PROF.level) || 0;
       if(lv < lk.lvl) return {ok:false, locked:true, lvl:lk.lvl, target:t, reason:`🔒 ${lk.name}: cần Level ${lk.lvl} mới mở khoá (bạn đang ${lv ? 'Level ' + lv : 'Chưa đăng nhập'}).`};
@@ -296,26 +306,44 @@ function v18FastTravel(target, opts, extraName){
         resolve(true);
       }
     };
-    if(typeof v78fTransition === 'function'){ try { v78fTransition('iris', applyMove); return; } catch(e){} }
+    const openIris = () => {
+      const d = document.getElementById('v78fTr'); if(!d) return;
+      const tok = ++V18_FT._tok; d._ftTok = tok;
+      const rm = typeof v78fRM === 'function' && v78fRM();
+      const dur = rm ? 120 : 262;
+      const ir = d.querySelector('.ir'), fd = d.querySelector('.fd');
+      if(d.classList.contains('fade') && fd){ fd.style.transition = `opacity ${dur}ms ease-out`; fd.style.opacity = '0'; }
+      else if(ir){ ir.style.transition = `transform ${dur}ms cubic-bezier(.25,.6,.3,1)`; ir.style.transform = 'scale(1)'; }
+      setTimeout(() => { if(d._ftTok === tok && d.classList.contains('on')) d.className = ''; }, dur + 16);
+    };
+    if(typeof v78fTransition === 'function'){ try { v78fTransition('iris-close', applyMove).then(openIris, openIris); return; } catch(e){} }
     applyMove();
   });
 }
-function v18RenderFastMenu(){
+function v18RenderFastMenu(tickOnly){
   const grid = $('#ftGrid'), stEl = $('#ftStatus'); if(!grid) return;
-  const rem = v18CooldownLeft(), me = (typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible && typeof v46Pos === 'function') ? v46Pos(PLAYER) : null;
-  if(stEl) stEl.textContent = rem > 0 ? `⏳ Trạm đang nạp năng lượng: chờ ${(rem/1000).toFixed(1)}s` : 'Chọn trạm xe buýt trường hoặc cổng dịch chuyển để đi ngay:';
-  grid.textContent = '';
-  v18Stations().forEach(st => {
+  const sts = v18Stations(), rem = v18CooldownLeft(), me = (typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible && typeof v46Pos === 'function') ? v46Pos(PLAYER) : null;
+  const stTxt = rem > 0 ? `⏳ Trạm đang nạp năng lượng: chờ ${(rem/1000).toFixed(1)}s` : 'Chọn trạm xe buýt trường hoặc cổng dịch chuyển để đi ngay:';
+  if(stEl && stEl.textContent !== stTxt) stEl.textContent = stTxt;
+  const rebuild = !tickOnly || grid.childElementCount !== sts.length;
+  if(rebuild) grid.textContent = '';
+  sts.forEach((st, idx) => {
     const chk = v18CanFastTravel(st), d = me ? Math.round(Math.hypot(st.x - me[0], st.y - me[1])/8) : 0, here = me && Math.hypot(st.x - me[0], st.y - me[1]) < 140;
-    const b = document.createElement('button'); b.type = 'button';
-    b.className = 'ftbtn' + (st.kind === 'portal' ? ' portal' : '') + (here ? ' here' : '');
-    b.disabled = !chk.ok;
+    const cls = 'ftbtn' + (st.kind === 'portal' ? ' portal' : '') + (here ? ' here' : '');
     const badge = !chk.ok ? `🔒 Cần Level ${chk.lvl}` : here ? '📍 Đang ở đây' : rem > 0 ? `⏳ Chờ ${Math.ceil(rem/1000)}s` : `${chk.visited ? '✓ Đã ghé · ' : ''}cách ${d}m`;
-    b.innerHTML = `<span class="ftic">${st.ic}</span><span class="fttx"><b></b><small></small></span>`;
-    b.querySelector('b').textContent = st.name;
-    b.querySelector('small').textContent = badge;
-    b.onclick = () => { if(here){ toast(`Bạn đang ở ngay ${st.name}!`); return; } hideModal(); v18FastTravel(st); };
-    grid.appendChild(b);
+    let b = rebuild ? null : grid.children[idx];
+    if(!b){
+      b = document.createElement('button'); b.type = 'button';
+      b.innerHTML = `<span class="ftic">${st.ic}</span><span class="fttx"><b></b><small></small></span>`;
+      b.querySelector('b').textContent = st.name;
+      b._sm = b.querySelector('small');
+      b.onclick = () => { if(b._here){ toast(`Bạn đang ở ngay ${st.name}!`); return; } hideModal(); v18FastTravel(st); };
+      grid.appendChild(b);
+    }
+    b._here = !!here;
+    if(b.className !== cls) b.className = cls;
+    if(b.disabled !== !chk.ok) b.disabled = !chk.ok;
+    if(b._sm && b._sm.textContent !== badge) b._sm.textContent = badge;
   });
 }
 function v18OpenFastMenu(fromId){

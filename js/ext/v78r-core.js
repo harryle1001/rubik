@@ -265,7 +265,7 @@ function v78rWorldInit(){
   if(typeof V46 === 'undefined' || !V46.ready) return;
   const sh0 = v46Shore; v46Shore = function(VBn){ const r = sh0.apply(this, arguments); try { if(V46.on && !V46.sky) v78rGround(VBn); } catch(e){ console.warn('v78r ground', e); } return r; };
   const ww0 = v47wWorld; v47wWorld = function(VBn){ const r = ww0.apply(this, arguments); try { if(V46.on && !V46.sky){ v78rOver(VBn); if(typeof v18DrawStations === 'function') v18DrawStations(VBn); } } catch(e){ console.warn('v78r over', e); } return r; };
-  if(typeof v36Doors === 'function' && typeof v18Stations === 'function'){ const vd0 = v36Doors; v36Doors = function(d){ vd0(d); if(V46.on && !V46.sky && typeof v18OpenFastMenu === 'function') v18Stations().forEach(st => d.push({x:st.x + V46E, y:st.y, n:`⚡ ${st.name} · Dịch chuyển nhanh`, f:() => v18OpenFastMenu(st.id)})); }; }
+  if(typeof v36Doors === 'function' && typeof v18Stations === 'function'){ const vd0 = v36Doors; v36Doors = function(d){ vd0(d); if(V46.on && !V46.sky && typeof v18OpenFastMenu === 'function'){ const sts = v18Stations(); if(V78R._ftDoorsSts !== sts){ V78R._ftDoorsSts = sts; V78R._ftDoors = sts.map(st => ({x:st.x + V46E, y:st.y, n:`⚡ ${st.name} · Dịch chuyển nhanh`, f:() => v18OpenFastMenu(st.id)})); } for(let i = 0; i < V78R._ftDoors.length; i++) d.push(V78R._ftDoors[i]); } }; }
   // va chạm: rào thấp (Cam nhảy qua), tường cây + cửa đỏ (Đỏ), mặt hồ (Xanh dương)
   const cm0 = canMove; canMove = function(ox, oy, nx, ny){
     const r = cm0(ox, oy, nx, ny); if(!r || !V46.on || V46.sky || !v46Raw(nx) || !v46Raw(ox)) return r;
