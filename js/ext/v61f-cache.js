@@ -22,10 +22,20 @@ function* v61fOvSteps(out){
     catch(e){ console.warn('v61f ov', e); }
     yield;
   }
-  const prev = ctx; ctx = g; try { g.setTransform(s, 0, 0, s, 0, 0); v46OverviewBuildings(g); } catch(e){ console.warn('v61f ovb', e); } finally { g.setTransform(1, 0, 0, 1, 0, 0); ctx = prev; }
+  // chuyển sang canvas GPU trước khi vẽ công trình từng khu (tránh fillRect pattern trên willReadFrequently)
+  const gpu = document.createElement('canvas'); gpu.width = gpu.height = N; gpu.getContext('2d').drawImage(c, 0, 0);
+  yield 'copy';
+  const gg = gpu.getContext('2d');
+  for(const z of V46.Z){
+    if(z.flip) continue;
+    const prev = ctx; ctx = gg;
+    try { gg.setTransform(s, 0, 0, s, 0, 0); v46OverviewZone(gg, z); } catch(e){ console.warn('v61f ovz', e); }
+    finally { gg.setTransform(1, 0, 0, 1, 0, 0); ctx = prev; }
+    yield 'ovz';
+  }
+  { const prev = ctx; ctx = gg; try { gg.setTransform(s, 0, 0, s, 0, 0); v46OverviewHarbor(gg); } catch(e){ console.warn('v61f ovb', e); } finally { gg.setTransform(1, 0, 0, 1, 0, 0); ctx = prev; } }
   yield 'ovb';
   // các lớp bọc v46Overview (v57p vẽ sân bay lên ảnh lần đầu dùng) chạy luôn ở đây, trước khi làm nóng
-  const gpu = document.createElement('canvas'); gpu.width = gpu.height = N; gpu.getContext('2d').drawImage(c, 0, 0);
   { const keep = V46T.ov; V46T.ov = gpu; try { v61fOv0(); } catch(e){} finally { V46T.ov = keep; } }
   out.ov = gpu; yield* v61fWarm([gpu]);
 }
@@ -36,12 +46,16 @@ function* v61fSeasonJob(J){
   const put = o => { groundCache = o.gc; groundSeason = o.gs; northCache = o.nc; northSeason = o.ns; V47W.key = o.wk; V47W.pc = o.wp; V46T.L0 = o.L0; V46T.L1 = o.L1; V46T.key = o.tk; V46T.gc = o.tg; V46T.nc = o.tn; };
   const N = {gs:s, ns:s, wp:{}, L0:new Map(), L1:new Map(), tk:s};
   const inNew = f => { const o = old(); put(Object.assign({}, o, N)); try { f(); } catch(e){ console.warn('v61f season', e); } finally { Object.assign(N, {gc:groundCache, nc:northCache, wk:V47W.key, wp:V47W.pc}); put(o); } };
-  { const o = old(); try { buildGround(); N.gc = groundCache; } finally { put(o); } } yield 'ground';
-  { const o = old(); try { buildNorth(); N.nc = northCache; } finally { put(o); } } yield 'north';
+  { const o = old(); const it = typeof buildGroundGen === 'function' ? buildGroundGen() : null;
+    if(it){ for(;;){ let d; try { d = it.next().done; } finally { N.gc = groundCache; put(o); } if(d) break; yield 'ground'; } }
+    else { try { buildGround(); N.gc = groundCache; } finally { put(o); } yield 'ground'; } }
+  { const o = old(); const it = typeof buildNorthGen === 'function' ? buildNorthGen() : null;
+    if(it){ for(;;){ let d; try { d = it.next().done; } finally { N.nc = northCache; put(o); } if(d) break; yield 'north'; } }
+    else { try { buildNorth(); N.nc = northCache; } finally { put(o); } yield 'north'; } }
   N.tg = N.gc; N.tn = N.nc; N.wk = s + '|' + (N.gc ? 1 : 0) + (N.nc ? 1 : 0);
   for(const z of V46.Z){ if(z.flip) continue;
     if(typeof V65E === 'object' && V65E.ok && (z.id === 'library' || z.id === 'academy')){ inNew(() => v47wPatch(z)); yield 'patch'; continue; }
-    const pt = v47wPatchGen(z, 128); for(;;){ let d; inNew(() => { d = pt.next().done; }); if(d) break; yield 'patch'; } }
+    const pt = v47wPatchGen(z, 64); for(;;){ let d; inNew(() => { d = pt.next().done; }); if(d) break; yield 'patch'; } }
   // ảnh toàn cảnh mới: mỗi dải chạy trong bối cảnh cache mùa mới
   const R2 = {}, it = v61fOvSteps(R2); for(;;){ let d; inNew(() => { d = it.next().done; }); if(d) break; yield 'ov'; }
   N.ov = R2.ov;
@@ -59,6 +73,7 @@ function* v61fWarm(list){ for(const c of list){ if(!c) continue; try { mainCtx.s
 // ---------- bọc hàm v46 ----------
 let v61fCC0 = null, v61fTile0 = null, v61fOv0 = null;
 function v61fCheckCaches(){
+  if(typeof V61L === 'object' && V61L.warm) return;
   const ready = groundCache && northCache && (V46T.ov || V61F.lastOv);
   if(!ready || season === groundSeason && season === northSeason){ if(V61F.job && V61F.job.s !== season) V61F.job = null; return v61fCC0(); }
   if(!V61F.job || V61F.job.s !== season){ V61F.job = {s:season, it:null, done:false}; V61F.job.it = v61fSeasonJob(V61F.job); V61F.stat.jobs++; }

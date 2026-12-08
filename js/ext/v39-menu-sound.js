@@ -175,7 +175,9 @@ function v39SoundHooks(){
   const ft = flyToggle; flyToggle = function(){ const r = ft.apply(this, arguments); v39Sfx(PLAYER && PLAYER.v16fly ? 'wake' : 'k-land', .55); return r; };
   const bb = boardBoat; boardBoat = function(){ const r = bb.apply(this, arguments); if(PLAYER && PLAYER.boat) v39Sfx('k-impact', .4, .7); return r; };
   const ts = toast; toast = function(t){ const r = ts.apply(this, arguments); const s = String(t); if(/Thắng|thắng|Hoàn thành|Chúc mừng/.test(s)) v39Sfx('success', .45); else if(/Chưa đủ|không thể|Không thể|lỗi|Sai/.test(s)) v39Sfx('error', .35); else if(now39() - (V39S.last.toast || 0) > 4000){ V39S.last.toast = now39(); v39Sfx('notification', .22); } return r; };
-  const unlock = () => { V39S.unlocked = true; ['press', 'open', 'close', 'select', 'k-coin', 'k-step', 'notification'].forEach(v39Load); v39VolApply(); window.removeEventListener('pointerdown', unlock, true); window.removeEventListener('keydown', unlock, true); }; window.addEventListener('pointerdown', unlock, true); window.addEventListener('keydown', unlock, true);
+  const unlock = () => { V39S.unlocked = true; window.removeEventListener('pointerdown', unlock, true); window.removeEventListener('keydown', unlock, true);
+    const list = ['press', 'open', 'close', 'select', 'k-coin', 'k-step', 'notification'];
+    setTimeout(() => { try { v39VolApply(); } catch(e){} list.forEach((n, i) => setTimeout(() => v39Load(n), i*40)); }, 20); }; window.addEventListener('pointerdown', unlock, true); window.addEventListener('keydown', unlock, true);
 }
 const now39 = () => performance.now();
 function v39Steps(dt){

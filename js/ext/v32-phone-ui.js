@@ -4,7 +4,7 @@ const V32 = {phone:false, idleT:0, walk:null, nav:null, navT:0, joyFloat:false, 
 const v32Phone = () => MOB.touch && Math.min(innerWidth, innerHeight) <= 900;
 // ---------- 6. Logo: vẽ một lần và mã hóa bất đồng bộ ----------
 function v32Logo(){
-  const c = document.createElement('canvas'), W0 = 720, H0 = 260; c.width = W0; c.height = H0; const g = c.getContext('2d');
+  const c = document.createElement('canvas'), W0 = 720, H0 = 260; c.width = W0; c.height = H0; const g = c.getContext('2d', {willReadFrequently:true});
   const col = ['#ef4b4b', '#ffd23f', '#3d7bff', '#2fbf71', '#f4f4f4', '#ff8a2b'];
   const cx = 130, cy = 140, s = 26, iso = (x, y, z) => [cx + (x - y)*s*.87, cy + (x + y)*s*.5 - z*s];
   const face = (pts, fill) => { g.fillStyle = fill; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); g.strokeStyle = '#0a0f22'; g.lineWidth = 3; g.stroke(); };
@@ -322,7 +322,7 @@ function v32PublishLogo(){
     document.querySelectorAll('#v32LogoImg, .v32logo').forEach(im => { im.src = src; });
     const icon = document.createElement('canvas');
     icon.width = icon.height = 64;
-    icon.getContext('2d').drawImage(logo, 0, 0, logo.height, logo.height, 0, 0, icon.width, icon.height);
+    icon.getContext('2d', {willReadFrequently:true}).drawImage(logo, 0, 0, logo.height, logo.height, 0, 0, icon.width, icon.height);
     icon.toBlob(blob => {
       if(!blob) return;
       let link = document.querySelector('link[rel="icon"]');
@@ -336,7 +336,9 @@ function v32Init(){
   const lg = $('#mLogin .mbox'); if(lg && !lg.querySelector('.v32logo')){ const im = document.createElement('img'); im.className = 'v32logo'; im.alt = 'The Rubik School'; lg.insertBefore(im, lg.firstChild); }
   v32Ui(); v32JoyInit(); v32TapInit(); v32MenuInit(); v32MapInit();
   (document.fonts?.load('46px Bungee') || Promise.resolve()).catch(() => {}).then(() => {
-    requestAnimationFrame(() => setTimeout(v32PublishLogo, 0));
+    const run = () => requestAnimationFrame(v32PublishLogo);
+    if(typeof requestIdleCallback === 'function') requestIdleCallback(run, {timeout:1500});
+    else setTimeout(run, 150);
   });
   const big = document.createElement('div'); big.id = 'v32Big'; stage.appendChild(big);
   openBigMap = v32MapOpen; setGuide = (x, y, name) => v32Nav(x, y, name, false);

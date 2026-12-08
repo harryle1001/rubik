@@ -4,11 +4,20 @@
 const V59G = {STEP:42, MAX:46};
 function v59gWalk(pts, step, f){ let acc = 0, i = 0, n = 0; for(let k = 1; k < pts.length && n < V59G.MAX*3; k++){ const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], L = Math.hypot(x1 - x0, y1 - y0); if(!L) continue; const ux = (x1 - x0)/L, uy = (y1 - y0)/L;
   while(acc <= L){ f(x0 + ux*acc, y0 + uy*acc, ux, uy, i++); n++; acc += step; } acc -= L; } }
+function v59gSpr(dong){
+  const k = dong ? 1 : 0; if(V59G.fp && V59G.fp[k]) return V59G.fp[k];
+  V59G.fp = V59G.fp || [];
+  const c = document.createElement('canvas'); c.width = 48; c.height = 32; const g = c.getContext('2d');
+  g.fillStyle = dong ? 'rgba(120,140,160,.75)' : 'rgba(92,64,38,.8)';
+  g.beginPath(); g.ellipse(27, 16, 9.2, 5.8, 0, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(14.8, 16, 4.4, 4.2, 0, 0, 7); g.fill();
+  return (V59G.fp[k] = c);
+}
 function v59gPrint(x, y, ux, uy, side, a, s){
   const nx = -uy, ny = ux, cx = x + nx*side*6*s, cy = y + ny*side*6*s, ang = Math.atan2(uy, ux);
-  ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); ctx.globalAlpha = a; ctx.fillStyle = season === 'dong' ? 'rgba(120,140,160,.75)' : 'rgba(92,64,38,.8)';
-  ctx.beginPath(); ctx.ellipse(1.5*s, 0, 4.6*s, 2.9*s, 0, 0, 7); ctx.fill();            // bàn chân
-  ctx.beginPath(); ctx.ellipse(-4.6*s, 0, 2.2*s, 2.1*s, 0, 0, 7); ctx.fill();           // gót
+  const spr = v59gSpr(season === 'dong');
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); ctx.globalAlpha = a;
+  ctx.drawImage(spr, -12*s, -8*s, 24*s, 16*s);
   ctx.restore();
 }
 function v59gWind(pts, s){

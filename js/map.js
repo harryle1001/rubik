@@ -159,54 +159,64 @@ function drawPine(x, y, i){
   if(season === 'dong'){ tri(x-10+sway, y-52, x+10+sway, y-52, x+sway*1.2, y-80, 'rgba(255,255,255,.7)'); rect('rgba(255,255,255,.7)', x-16+sway*.3, y-16, 32, 3); }
 }
 let groundCache = null, groundSeason = null;
-function buildGround(){
+function* buildGroundGen(){
   const c = document.createElement('canvas'); c.width = W; c.height = 790;
-  const prev = ctx; ctx = c.getContext('2d', typeof V46 === 'object' ? {willReadFrequently:true} : undefined);
+  const g = c.getContext('2d', typeof V46 === 'object' ? {willReadFrequently:true} : undefined);
+  const run = fn => { const prev = ctx; ctx = g; try { fn(); } finally { ctx = prev; } };
   const se = S();
-  rect(se.grass, 0, 0, W, 790);
-  ctx.fillStyle = se.grass2;
-  for(let y=0; y<790; y+=20) for(let x=(y/20)%2*20; x<W; x+=40) ctx.fillRect(x, y, 20, 20);
-  rect('#b9b2a3', 40, 300, 1150, 170);
-  ctx.fillStyle = '#aaa294';
-  for(let y=300; y<470; y+=16) for(let x=40+((y/16)%2)*16; x<1190; x+=32) ctx.fillRect(x, y, 16, 16);
-  rect('#b9b2a3', 712, 470, 46, 320);
-  for(let y=470; y<790; y+=16) rect('#aaa294', 712 + ((y/16)%2)*23, y, 23, 16);
-  rect('#b9b2a3', 735, 690, 840, 36);
-  for(let x=735; x<1575; x+=32) rect('#aaa294', x, 690 + (((x-735)/32)%2)*18, 16, 18);
-  const road = (x,y,w,h,vert) => { rect('#d2d0c8', x-4, y-4, w+8, h+8); rect('#5c5f6b', x, y, w, h); ctx.fillStyle = '#e8e2c8'; if(vert){ for(let yy=y+10; yy<y+h; yy+=40) ctx.fillRect(x+w/2-2, yy, 4, 20); } else { for(let xx=x+10; xx<x+w; xx+=40) ctx.fillRect(xx, y+h/2-2, 20, 4); } };
-  road(0, 0, 40, 790, true);
-  road(1580, 0, 50, 790, true);
-  road(1630, 686, W-1630, 44, false);
-  road(2198, 36, 44, 650, true);
-  ctx.fillStyle = '#f4f4f4'; for(let i=0;i<5;i++) ctx.fillRect(1584 + i*10, 690, 6, 36);
-  ctx.font = '18px VT323, monospace'; ctx.fillStyle = '#f4f1e0'; ctx.save(); ctx.translate(1612, 300); ctx.rotate(-Math.PI/2); ctx.fillText('ĐƯỜNG BÌNH PHÀM', 0, 0); ctx.restore();
-  ctx.fillText('ĐƯỜNG VỀ NHÀ →', 2260, 714);
-  rect('#7a4b2a', 34, 360, 10, 16); rect('#7a4b2a', 34, 426, 10, 16);
-  rect('#2d4a8a', 46, 436, 50, 34); rect('#1d2c52', 42, 430, 58, 8); rect('#bfe3ff', 56, 446, 14, 10);
-  if(season === 'dong') rect('#ffffff', 42, 428, 58, 4);
-  rect('#b9b2a3', 1130, 0, 40, 60);   // v44: school fences removed (open paths everywhere)
-  rect('#9aa1b3', 1430, 742, 120, 3); for(let i=0;i<7;i++) rect('#9aa1b3', 1432 + i*19, 734, 2, 12);
-  ctx.fillStyle = '#3a3f4f'; ctx.font = '14px VT323, monospace'; ctx.fillText('Bãi xe đạp', 1440, 728);
-  const f = R.field;
-  for(let i=0;i<8;i++) rect(i%2 ? se.pitch : se.pitch2, f.x + i*60, f.y, 60, f.h);
-  ctx.strokeStyle = '#f7f7f0'; ctx.lineWidth = 3;
-  ctx.strokeRect(f.x+10, f.y+10, f.w-20, f.h-20);
-  ctx.beginPath(); ctx.moveTo(1920, f.y+10); ctx.lineTo(1920, f.y+f.h-10); ctx.stroke();
-  ctx.beginPath(); ctx.arc(1920, 515, 46, 0, Math.PI*2); ctx.stroke();
-  ctx.strokeRect(f.x+10, 455, 60, 120); ctx.strokeRect(f.x+f.w-70, 455, 60, 120);
-  rect('#ffffff', 1676, 477, 14, 3); rect('#ffffff', 1676, 551, 14, 3); rect('#ffffff', 1676, 477, 3, 77);
-  rect('#ffffff', 2150, 477, 14, 3); rect('#ffffff', 2150, 551, 14, 3); rect('#ffffff', 2161, 477, 3, 77);
-  ctx.fillStyle = 'rgba(255,255,255,.25)'; for(let y=480;y<552;y+=6){ ctx.fillRect(1679,y,10,1); ctx.fillRect(2151,y,10,1); }
-  rect('#7a4b2a', 1700, 662, 120, 8); rect('#7a4b2a', 1980, 662, 120, 8);
-  HOUSES.forEach((h,i) => drawHouse(h, students[i].name));
-  drawPlayground(2560, 546);
-  drawForestStatic();
-  DALAT.forEach(drawDalat);
-  if(season === 'dong'){ ctx.fillStyle = 'rgba(255,255,255,.7)'; for(let i=0;i<90;i++){ const x=(i*373)%(W-40)+20, y=(i*211)%740+30; if(x > 2636 || (regionAt(x,y) === 'road' && (x < 1640 || (y > 680 && y < 735) || (x > 2195 && x < 2245)))) continue; ctx.fillRect(x, y, 18+(i%3)*8, 6); } }
-  if(season === 'xuan' || season === 'ha'){ for(let i=0;i<110;i++){ const x=(i*373)%(W-40)+20, y=(i*211)%740+30; const rg = regionAt(x,y); if(rg !== 'yard' && rg !== 'road') continue; if(y > 296 && y < 474 && x < 1192) continue; if(x < 44 || (x > 1576 && x < 1636) || (y > 680 && y < 736 && x > 1600) || (x > 2194 && x < 2246)) continue; rect(i%3 ? '#ffd23f' : season==='xuan' ? '#ff8fc4' : '#ff5a5a', x, y, 4, 4); } }
-  drawEastStatic();
-  ctx = prev; groundCache = c; groundSeason = season;
+  run(() => {
+    rect(se.grass, 0, 0, W, 790);
+    { const pc = document.createElement('canvas'); pc.width = pc.height = 40; const pg = pc.getContext('2d'); pg.fillStyle = se.grass2; pg.fillRect(0, 0, 20, 20); pg.fillRect(20, 20, 20, 20); ctx.fillStyle = ctx.createPattern(pc, 'repeat'); ctx.fillRect(0, 0, W, 790); }
+    rect('#b9b2a3', 40, 300, 1150, 170);
+    ctx.fillStyle = '#aaa294';
+    for(let y=300; y<470; y+=16) for(let x=40+((y/16)%2)*16; x<1190; x+=32) ctx.fillRect(x, y, 16, 16);
+    rect('#b9b2a3', 712, 470, 46, 320);
+    for(let y=470; y<790; y+=16) rect('#aaa294', 712 + ((y/16)%2)*23, y, 23, 16);
+    rect('#b9b2a3', 735, 690, 840, 36);
+    for(let x=735; x<1575; x+=32) rect('#aaa294', x, 690 + (((x-735)/32)%2)*18, 16, 18);
+    const road = (x,y,w,h,vert) => { rect('#d2d0c8', x-4, y-4, w+8, h+8); rect('#5c5f6b', x, y, w, h); ctx.fillStyle = '#e8e2c8'; if(vert){ for(let yy=y+10; yy<y+h; yy+=40) ctx.fillRect(x+w/2-2, yy, 4, 20); } else { for(let xx=x+10; xx<x+w; xx+=40) ctx.fillRect(xx, y+h/2-2, 20, 4); } };
+    road(0, 0, 40, 790, true);
+    road(1580, 0, 50, 790, true);
+    road(1630, 686, W-1630, 44, false);
+    road(2198, 36, 44, 650, true);
+    ctx.fillStyle = '#f4f4f4'; for(let i=0;i<5;i++) ctx.fillRect(1584 + i*10, 690, 6, 36);
+    ctx.font = '18px VT323, monospace'; ctx.fillStyle = '#f4f1e0'; ctx.save(); ctx.translate(1612, 300); ctx.rotate(-Math.PI/2); ctx.fillText('ĐƯỜNG BÌNH PHÀM', 0, 0); ctx.restore();
+    ctx.fillText('ĐƯỜNG VỀ NHÀ →', 2260, 714);
+    rect('#7a4b2a', 34, 360, 10, 16); rect('#7a4b2a', 34, 426, 10, 16);
+    rect('#2d4a8a', 46, 436, 50, 34); rect('#1d2c52', 42, 430, 58, 8); rect('#bfe3ff', 56, 446, 14, 10);
+    if(season === 'dong') rect('#ffffff', 42, 428, 58, 4);
+    rect('#b9b2a3', 1130, 0, 40, 60);   // v44: school fences removed (open paths everywhere)
+    rect('#9aa1b3', 1430, 742, 120, 3); for(let i=0;i<7;i++) rect('#9aa1b3', 1432 + i*19, 734, 2, 12);
+    ctx.fillStyle = '#3a3f4f'; ctx.font = '14px VT323, monospace'; ctx.fillText('Bãi xe đạp', 1440, 728);
+    const f = R.field;
+    for(let i=0;i<8;i++) rect(i%2 ? se.pitch : se.pitch2, f.x + i*60, f.y, 60, f.h);
+    ctx.strokeStyle = '#f7f7f0'; ctx.lineWidth = 3;
+    ctx.strokeRect(f.x+10, f.y+10, f.w-20, f.h-20);
+    ctx.beginPath(); ctx.moveTo(1920, f.y+10); ctx.lineTo(1920, f.y+f.h-10); ctx.stroke();
+    ctx.beginPath(); ctx.arc(1920, 515, 46, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeRect(f.x+10, 455, 60, 120); ctx.strokeRect(f.x+f.w-70, 455, 60, 120);
+    rect('#ffffff', 1676, 477, 14, 3); rect('#ffffff', 1676, 551, 14, 3); rect('#ffffff', 1676, 477, 3, 77);
+    rect('#ffffff', 2150, 477, 14, 3); rect('#ffffff', 2150, 551, 14, 3); rect('#ffffff', 2161, 477, 3, 77);
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; for(let y=480;y<552;y+=6){ ctx.fillRect(1679,y,10,1); ctx.fillRect(2151,y,10,1); }
+    rect('#7a4b2a', 1700, 662, 120, 8); rect('#7a4b2a', 1980, 662, 120, 8);
+  });
+  yield;
+  for(let i = 0; i < HOUSES.length; i += 6){
+    run(() => { for(let j = i; j < Math.min(i + 6, HOUSES.length); j++) drawHouse(HOUSES[j], students[j].name); });
+    yield;
+  }
+  run(() => { drawPlayground(2560, 546); drawForestStatic(); });
+  yield;
+  run(() => { DALAT.forEach(drawDalat); });
+  yield;
+  run(() => {
+    if(season === 'dong'){ ctx.fillStyle = 'rgba(255,255,255,.7)'; for(let i=0;i<90;i++){ const x=(i*373)%(W-40)+20, y=(i*211)%740+30; if(x > 2636 || (regionAt(x,y) === 'road' && (x < 1640 || (y > 680 && y < 735) || (x > 2195 && x < 2245)))) continue; ctx.fillRect(x, y, 18+(i%3)*8, 6); } }
+    if(season === 'xuan' || season === 'ha'){ for(let i=0;i<110;i++){ const x=(i*373)%(W-40)+20, y=(i*211)%740+30; const rg = regionAt(x,y); if(rg !== 'yard' && rg !== 'road') continue; if(y > 296 && y < 474 && x < 1192) continue; if(x < 44 || (x > 1576 && x < 1636) || (y > 680 && y < 736 && x > 1600) || (x > 2194 && x < 2246)) continue; rect(i%3 ? '#ffd23f' : season==='xuan' ? '#ff8fc4' : '#ff5a5a', x, y, 4, 4); } }
+    drawEastStatic();
+  });
+  groundCache = c; groundSeason = season;
 }
+function buildGround(){ const it = buildGroundGen(); while(!it.next().done); }
 function drawGround(){
   if(!groundCache || groundSeason !== season) buildGround();
   ctx.drawImage(groundCache, 0, 0);
@@ -1063,42 +1073,53 @@ function drawCloudSea(st, x0, x1){
 // ================= NORTH PARK =================
 let northCache = null, northSeason = null;
 const BALLOONS = Array.from({length:5}, (_, i) => ({x:i*1100 + 200, y:-480 + (i%3)*120, v:8 + i*2, c:[['#ef4b4b','#ffd23f'],['#3d7bff','#f4f4f4'],['#2fbf71','#ff8a2b'],['#b06bff','#ffd23f'],['#ff6f91','#26c6da']][i]}));
-function buildNorth(){
+function* buildNorthGen(){
   const c = document.createElement('canvas'); c.width = W; c.height = -NY;
-  const prev = ctx; ctx = c.getContext('2d', typeof V46 === 'object' ? {willReadFrequently:true} : undefined); ctx.translate(0, -NY);
+  const gc = c.getContext('2d', typeof V46 === 'object' ? {willReadFrequently:true} : undefined);
+  const run = fn => { const prev = ctx; ctx = gc; gc.save(); gc.translate(0, -NY); try { fn(); } finally { gc.restore(); ctx = prev; } };
   const se = S(), dong = season === 'dong';
-  rect(se.grass, 0, NY, W, -NY); ctx.fillStyle = se.grass2; for(let y=NY; y<0; y+=20) for(let x=((y - NY)/20)%2*20; x<2636; x+=40) ctx.fillRect(x, y, 20, 20);
-  rect('#b9b2a3', 40, -64, 1540, 40); for(let x=40; x<1580; x+=32) rect('#aaa294', x, -64 + ((x/32)%2)*20, 16, 20);
-  rect('#b9b2a3', 1130, -64, 40, 64);
-  const g = GBOARD, bw = g.s*8;
-  rect('#8d8070', g.x - 26, g.y - 26, bw + 52, bw + 52); rect('#6d6050', g.x - 10, g.y - 10, bw + 20, bw + 20);
-  for(let i=0;i<8;i++) for(let j=0;j<8;j++) rect((i + j)%2 ? '#7a5230' : '#f0dcb4', g.x + i*g.s, g.y + j*g.s, g.s, g.s);
-  ctx.font = '16px VT323, monospace'; ctx.fillStyle = '#fff'; for(let i=0;i<8;i++){ ctx.fillText('abcdefgh'[i], g.x + i*g.s + 20, g.y + bw + 22); ctx.fillText(String(8 - i), g.x - 22, g.y + i*g.s + 28); }
-  plate('QUẢNG TRƯỜNG CỜ VUA KHỔNG LỒ · BẤM ĐỂ CHƠI', g.x + bw/2, g.y - 52);
-  for(let i=0;i<4;i++){ rect('#7a4b2a', g.x + bw + 40, g.y + 40 + i*90, 14, 50); }
-  rect('#9e9e9e', RMON.x - 80, RMON.y + 64, 160, 40); rect('#bdbdbd', RMON.x - 92, RMON.y + 100, 184, 14);
-  for(let i=0;i<10;i++){ rect('#2e7d32', RMON.x - 160 + (i%5)*70, RMON.y - 200 + Math.floor(i/5)*380, 50, 16); }
-  plate('TƯỢNG ĐÀI RUBIK · BẤM ĐỂ XOAY', RMON.x, RMON.y + 124);
-  ctx.fillStyle = '#9e9e9e'; ctx.beginPath(); ctx.ellipse(POND.cx, POND.cy, POND.rx + 8, POND.ry + 8, 0, 0, Math.PI*2); ctx.fill();
-  const pg = ctx.createRadialGradient(POND.cx, POND.cy, 10, POND.cx, POND.cy, POND.rx); pg.addColorStop(0, dong ? '#d6ecf3' : '#3aa0b8'); pg.addColorStop(1, dong ? '#b5d8e6' : '#277a92');
-  ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(POND.cx, POND.cy, POND.rx, POND.ry, 0, 0, Math.PI*2); ctx.fill();
-  rect('#8d6e4a', POND.cx - 14, POND.cy + POND.ry - 40, 28, 80); for(let y = POND.cy + POND.ry - 40; y < POND.cy + POND.ry + 40; y += 8) rect('#6d5236', POND.cx - 14, y, 28, 2);
-  if(!dong) for(let i=0;i<14;i++){ const a = i*2.5, rr = .4 + (i%5)*.1; circ(POND.cx + Math.cos(a)*POND.rx*rr, POND.cy + Math.sin(a)*POND.ry*rr, 7, '#4caf50'); }
-  plate('HỒ CÂU THƯ GIÃN · BẤM ĐỂ CÂU CÁ', POND.cx, POND.cy - POND.ry - 34);
-  const fields = [['#a77bd8','Oải hương'],['#ffd23f','Hướng dương'],['#ff6f91','Tulip'],['#f4f4f4','Cúc trắng'],['#ff8a2b','Cúc vạn thọ'],['#e53950','Hoa hồng'],['#7c9cff','Cẩm tú cầu']];
-  fields.forEach(([col, nm], k) => { const y = -540 + k*74; rect(dong ? '#e3ebee' : '#6b8f3a', 1600, y, 1020, 58); if(!dong || k === 3) for(let x=1606; x<2614; x+=10) for(let yy=y+6; yy<y+54; yy+=12) rect(col, x + ((yy/12)%2)*4, yy, 4, 4); ctx.font = '15px VT323, monospace'; ctx.fillStyle = '#1a1206'; ctx.fillText(nm, 1606, y + 70); });
-  plate('CÁNH ĐỒNG HOA', 2110, -556 + 2);
-  const hc = dong ? ['#cfdadf','#bccad1','#aebcc3'] : season === 'thu' ? ['#7e8a3e','#6d7a36','#5c682e'] : ['#4f8a3c','#427a32','#366a2a'];
-  [[2700,-30,520],[3300,-30,620],[4200,-30,560],[4900,-30,480]].forEach(([cx, cy, r], k) => { ctx.fillStyle = hc[k%3]; ctx.beginPath(); ctx.ellipse(cx, cy, r, 380, 0, Math.PI, 0); ctx.fill(); });
-  ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 2; for(let k=0;k<6;k++){ ctx.beginPath(); ctx.ellipse(3300, -30, 560 - k*80, 340 - k*52, 0, Math.PI, 0); ctx.stroke(); }
-  for(let i=0;i<160;i++){ const x = 2650 + (i*317) % 2540, y = -540 + (i*211) % 500; if(Math.abs(x - 3920) < 90 || zoneBlock(x, y)) continue; tri(x - 9, y + 10, x + 9, y + 10, x, y - 16, dong ? '#5c7a6a' : '#235c34'); rect('#5a3a1e', x - 1, y + 10, 3, 5); if(dong) rect('rgba(255,255,255,.7)', x - 4, y - 10, 8, 3); }
-  rect('#6d6f78', 3850, -540, 140, 250); rect('#8a8d96', 3860, -540, 120, 20);
-  ctx.fillStyle = dong ? '#d6ecf3' : '#3aa0b8'; ctx.beginPath(); ctx.ellipse(3920, -250, 90, 36, 0, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = dong ? '#d6ecf3' : '#3aa0b8'; ctx.lineWidth = 18; ctx.beginPath(); ctx.moveTo(3920, -220); ctx.quadraticCurveTo(3880, -120, 3930, 36); ctx.stroke();
-  plate('THÁC NƯỚC', 3920, -556 + 2); plate('ĐỒI THÔNG', 3000, -556 + 2);
-  drawZonesStatic(); drawNorthEastStatic();
-  ctx = prev; northCache = c; northSeason = season;
+  run(() => {
+    rect(se.grass, 0, NY, W, -NY);
+    { const pc = document.createElement('canvas'); pc.width = pc.height = 40; const pg = pc.getContext('2d'); pg.fillStyle = se.grass2; pg.fillRect(0, 0, 20, 20); pg.fillRect(20, 20, 20, 20); ctx.fillStyle = ctx.createPattern(pc, 'repeat'); ctx.fillRect(0, NY, 2636, -NY); }
+    rect('#b9b2a3', 40, -64, 1540, 40); for(let x=40; x<1580; x+=32) rect('#aaa294', x, -64 + ((x/32)%2)*20, 16, 20);
+    rect('#b9b2a3', 1130, -64, 40, 64);
+    const g = GBOARD, bw = g.s*8;
+    rect('#8d8070', g.x - 26, g.y - 26, bw + 52, bw + 52); rect('#6d6050', g.x - 10, g.y - 10, bw + 20, bw + 20);
+    for(let i=0;i<8;i++) for(let j=0;j<8;j++) rect((i + j)%2 ? '#7a5230' : '#f0dcb4', g.x + i*g.s, g.y + j*g.s, g.s, g.s);
+    ctx.font = '16px VT323, monospace'; ctx.fillStyle = '#fff'; for(let i=0;i<8;i++){ ctx.fillText('abcdefgh'[i], g.x + i*g.s + 20, g.y + bw + 22); ctx.fillText(String(8 - i), g.x - 22, g.y + i*g.s + 28); }
+    plate('QUẢNG TRƯỜNG CỜ VUA KHỔNG LỒ · BẤM ĐỂ CHƠI', g.x + bw/2, g.y - 52);
+    for(let i=0;i<4;i++){ rect('#7a4b2a', g.x + bw + 40, g.y + 40 + i*90, 14, 50); }
+    rect('#9e9e9e', RMON.x - 80, RMON.y + 64, 160, 40); rect('#bdbdbd', RMON.x - 92, RMON.y + 100, 184, 14);
+    for(let i=0;i<10;i++){ rect('#2e7d32', RMON.x - 160 + (i%5)*70, RMON.y - 200 + Math.floor(i/5)*380, 50, 16); }
+    plate('TƯỢNG ĐÀI RUBIK · BẤM ĐỂ XOAY', RMON.x, RMON.y + 124);
+    ctx.fillStyle = '#9e9e9e'; ctx.beginPath(); ctx.ellipse(POND.cx, POND.cy, POND.rx + 8, POND.ry + 8, 0, 0, Math.PI*2); ctx.fill();
+    const pg = ctx.createRadialGradient(POND.cx, POND.cy, 10, POND.cx, POND.cy, POND.rx); pg.addColorStop(0, dong ? '#d6ecf3' : '#3aa0b8'); pg.addColorStop(1, dong ? '#b5d8e6' : '#277a92');
+    ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(POND.cx, POND.cy, POND.rx, POND.ry, 0, 0, Math.PI*2); ctx.fill();
+    rect('#8d6e4a', POND.cx - 14, POND.cy + POND.ry - 40, 28, 80); for(let y = POND.cy + POND.ry - 40; y < POND.cy + POND.ry + 40; y += 8) rect('#6d5236', POND.cx - 14, y, 28, 2);
+    if(!dong) for(let i=0;i<14;i++){ const a = i*2.5, rr = .4 + (i%5)*.1; circ(POND.cx + Math.cos(a)*POND.rx*rr, POND.cy + Math.sin(a)*POND.ry*rr, 7, '#4caf50'); }
+    plate('HỒ CÂU THƯ GIÃN · BẤM ĐỂ CÂU CÁ', POND.cx, POND.cy - POND.ry - 34);
+  });
+  yield;
+  run(() => {
+    const fields = [['#a77bd8','Oải hương'],['#ffd23f','Hướng dương'],['#ff6f91','Tulip'],['#f4f4f4','Cúc trắng'],['#ff8a2b','Cúc vạn thọ'],['#e53950','Hoa hồng'],['#7c9cff','Cẩm tú cầu']];
+    fields.forEach(([col, nm], k) => { const y = -540 + k*74; rect(dong ? '#e3ebee' : '#6b8f3a', 1600, y, 1020, 58); if(!dong || k === 3) for(let x=1606; x<2614; x+=10) for(let yy=y+6; yy<y+54; yy+=12) rect(col, x + ((yy/12)%2)*4, yy, 4, 4); ctx.font = '15px VT323, monospace'; ctx.fillStyle = '#1a1206'; ctx.fillText(nm, 1606, y + 70); });
+    plate('CÁNH ĐỒNG HOA', 2110, -556 + 2);
+    const hc = dong ? ['#cfdadf','#bccad1','#aebcc3'] : season === 'thu' ? ['#7e8a3e','#6d7a36','#5c682e'] : ['#4f8a3c','#427a32','#366a2a'];
+    [[2700,-30,520],[3300,-30,620],[4200,-30,560],[4900,-30,480]].forEach(([cx, cy, r], k) => { ctx.fillStyle = hc[k%3]; ctx.beginPath(); ctx.ellipse(cx, cy, r, 380, 0, Math.PI, 0); ctx.fill(); });
+    ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 2; for(let k=0;k<6;k++){ ctx.beginPath(); ctx.ellipse(3300, -30, 560 - k*80, 340 - k*52, 0, Math.PI, 0); ctx.stroke(); }
+    for(let i=0;i<160;i++){ const x = 2650 + (i*317) % 2540, y = -540 + (i*211) % 500; if(Math.abs(x - 3920) < 90 || zoneBlock(x, y)) continue; tri(x - 9, y + 10, x + 9, y + 10, x, y - 16, dong ? '#5c7a6a' : '#235c34'); rect('#5a3a1e', x - 1, y + 10, 3, 5); if(dong) rect('rgba(255,255,255,.7)', x - 4, y - 10, 8, 3); }
+    rect('#6d6f78', 3850, -540, 140, 250); rect('#8a8d96', 3860, -540, 120, 20);
+    ctx.fillStyle = dong ? '#d6ecf3' : '#3aa0b8'; ctx.beginPath(); ctx.ellipse(3920, -250, 90, 36, 0, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = dong ? '#d6ecf3' : '#3aa0b8'; ctx.lineWidth = 18; ctx.beginPath(); ctx.moveTo(3920, -220); ctx.quadraticCurveTo(3880, -120, 3930, 36); ctx.stroke();
+    plate('THÁC NƯỚC', 3920, -556 + 2); plate('ĐỒI THÔNG', 3000, -556 + 2);
+  });
+  yield;
+  run(() => drawZonesStatic());
+  yield;
+  run(() => drawNorthEastStatic());
+  northCache = c; northSeason = season;
 }
+function buildNorth(){ const it = buildNorthGen(); while(!it.next().done); }
 const GLYPH = {k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟'};
 function drawNorthDyn(){
   const g = GBOARD;

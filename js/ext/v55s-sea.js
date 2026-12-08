@@ -337,8 +337,10 @@ function v55sInit(){
   V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null;
   // "là nước?" dùng chung: thuyền ngoài khơi (v47 + v53s) giờ đi được cả eo biển, sông Bạc và biển lớn
   v47wSea = function(x, y){ return v55sWater(x, y); };
-  // vị trí tàu lớn: lớp bọc của phiên khác (né tàu hải tặc) không được đẩy tàu lên đất
-  const ps1 = v47wShipPos; v47wShipPos = function(s){ const P = ps1(s), m = V55S.byShip.get(s); if(!m || v55sWater(P[0], P[1], 40)) return P; const Q = v55sMovePos(m); return [Q[0], Q[1], Q[2] < 0 ? -1 : 1]; };
+  // vị trí tàu lớn: lớp bọc của phiên khác (né tàu hải tặc) chỉ kiểm nước nếu vị trí lệch khỏi tuyến chuẩn
+  const ps1 = v47wShipPos; v47wShipPos = function(s){ const P = ps1(s), m = V55S.byShip.get(s); if(!m) return P; const Q = v55sMovePos(m);
+    if(Math.abs(P[0] - Q[0]) <= 1 && Math.abs(P[1] - Q[1]) <= 1) return P;
+    return v55sWater(P[0], P[1], 40) ? P : [Q[0], Q[1], Q[2] < 0 ? -1 : 1]; };
   // lớp biển động: sau nền + bờ, trước các khu và người (người chơi trên thuyền luôn nổi trên)
   const sh0 = v46Shore; v46Shore = function(VBn){ sh0(VBn); try { v55sLayer(VBn); } catch(e){ if(!V55S.msg.layer){ V55S.msg.layer = 1; console.warn('v55s layer', e); } } };
   const ww0 = v47wWorld; v47wWorld = function(VBn){ ww0(VBn); try { v55sTop(VBn); } catch(e){} };
@@ -359,7 +361,6 @@ function v55sInit(){
     const q = v55sNearWalk(x, y, 380, 25); if(!q){ toast('⛵ Lái thuyền vào sát bờ (đảo, đất liền hoặc bờ sông) rồi bấm Cập bờ nhé!'); return; }
     c.boat = null; c.x = q[0] + V46E; c.y = q[1]; c._z = null; toast(`🏖️ ${c.name} cập bờ.`); try { updateExtButtons(); updatePanel(); } catch(e){} };
   setInterval(() => { try { v55sTick(); } catch(e){} }, 500);
-  try { v55sArea(); } catch(e){}
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v55s = {V55S, v55sWater, v55sDepth, v55sAudit, v55sArea, v55sLandAt};
 }
 // ---------- cầu nối cho góc nhìn hành tinh v56p: tên hàm v56p tìm (v55sIsWater, v55sOuter) ----------

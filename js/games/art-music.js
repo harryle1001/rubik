@@ -308,7 +308,7 @@ function musicInit(){
   const gc = $('#gchords'); CH_KEYS.forEach((ch, i) => { const b = el('button', {type:'button'}, `${ch} <span class="kbd">${(i + 1) % 10}</span>`); b.dataset.c = ch; b.onclick = () => gSetChord(ch); gc.appendChild(b); });
   $('#gdown').onclick = () => gStrum('down'); $('#gup').onclick = () => gStrum('up'); $('#gauto').onclick = gAutoToggle; $('#gfret').addEventListener('pointerdown', fretClick);
   const gp = $('#gprog'); PROGS.forEach((p, i) => gp.appendChild(el('option', {value:i}, p.join(' – '))));
-  gSetChord('C');
+  GT.chord = 'C'; const cb = gc.querySelector('button[data-c="C"]'); if(cb) cb.setAttribute('aria-pressed', 'true');
 }
 function musicKey(e, isDown){
   const tg = e.target.tagName; if(tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return false;

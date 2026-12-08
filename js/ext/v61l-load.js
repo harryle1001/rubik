@@ -28,37 +28,65 @@ function v61lOvTemp(){
 function v61lOvBuild(ov0){
   const N = 2048, s = V46T.OVS, L = V46L;
   const gen = () => V46T.key + '|' + (V46T.gc ? 1 : 0) + (V46T.nc ? 1 : 0) + '|' + V46T.deco.length + '|' + V80A.ok + '|' + (typeof V64S === 'object' && V64S.ok ? 1 : 0) + (typeof V65E === 'object' && V65E.ok ? 1 : 0) + (typeof V81B === 'object' && V81B.ok ? 1 : 0);
-  let c = null, g = null, g0 = '', steps = [], fontsOk = !(document.fonts && document.fonts.ready);
+  let c = null, gpu = null, g = null, g0 = '', steps = [], fontsOk = !(document.fonts && document.fonts.ready), gIt = null, nIt = null;
   if(!fontsOk) document.fonts.ready.then(() => { fontsOk = true; });
-  // bước 0: buildGround + buildNorth ở 2 lượt riêng sau khi font sẵn sàng; tiếp theo: từng dải v47wPatch; cuối: v46Paint + v46OverviewBuildings
-  const plan = () => { c = document.createElement('canvas'); c.width = c.height = N; c._rf = 1; g = c.getContext('2d', {willReadFrequently:true}); g0 = gen();
+  // bước 0: buildGroundGen + buildNorthGen từng bước sau khi font sẵn sàng; tiếp theo: từng dải v47wPatch; tiếp: từng dải v46Paint + v80a; cuối: chuyển sang GPU canvas và vẽ từng khu
+  const plan = () => { c = document.createElement('canvas'); c.width = c.height = N; c._rf = 1; gpu = null; V61L.patchesOk = false; g = c.getContext('2d', {willReadFrequently:true}); g0 = gen();
     const d = z => { try { return Math.hypot((z.n.x0 + z.n.x1)/2 - cam.x, (z.n.y0 + z.n.y1)/2 - cam.y); } catch(e){ return 0; } };   // khu gần camera trước
     steps = [];
     for(const z of V46.Z.filter(z => !z.flip).sort((a, b) => d(a) - d(b))){
       if(typeof V65E === 'object' && V65E.ok && (z.id === 'library' || z.id === 'academy')){ steps.push(() => v47wPatch(z)); continue; }
-      const it = v47wPatchGen(z, 128);
+      const it = v47wPatchGen(z, 64);
       const runP = () => { if(!it.next().done) steps.unshift(runP); };
       steps.push(runP);
     }
-    const paint = v80aOverviewPaint(() => { g.setTransform(s, 0, 0, s, 0, 0); v46Paint(g, 0, 0, L.W, L.H, 2); });
-    const advance = () => { if(!paint.next().done) steps.unshift(advance); };
-    steps.push(advance, () => v46OverviewBuildings(g));
+    steps.push(() => { V61L.patchesOk = true; });
+    const STRIP = 700;
+    for(let y0 = 0; y0 < L.H; y0 += STRIP){
+      const yy = y0, hh = Math.min(STRIP, L.H - yy);
+      steps.push(() => {
+        const clipped = draw => {
+          const prev = ctx; ctx = g; g.save();
+          try { g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, yy, L.W, hh); g.clip(); draw(); }
+          finally { g.restore(); ctx = prev; }
+        };
+        const paint = v80aOverviewPaint(() => clipped(() => v46Paint(g, 0, yy, L.W, hh, 2)), clipped);
+        const adv = () => { if(!paint.next().done) steps.unshift(adv); };
+        adv();
+      });
+    }
+    steps.push(() => {
+      gpu = document.createElement('canvas'); gpu.width = gpu.height = N;
+      gpu.getContext('2d').drawImage(c, 0, 0);
+      c = null; g = gpu.getContext('2d'); g.setTransform(s, 0, 0, s, 0, 0); ctx = g;
+    });
+    for(const z of V46.Z){
+      if(!z.flip) steps.push(() => v46OverviewZone(g, z));
+    }
+    steps.push(() => v46OverviewHarbor(g));
   };
-  const done = () => { V61L.warm = false; V61L.tmp = null; };
+  const done = () => { V61L.warm = false; V61L.tmp = null; c = null; };
   const step = () => {
     if(!V61L.warm) return; if(V46T.ov){ done(); return; }
     if(!fontsOk){ requestAnimationFrame(() => setTimeout(step, 0)); return; }
-    if(!groundCache || groundSeason !== season){ try { buildGround(); } catch(e){} requestAnimationFrame(() => setTimeout(step, 0)); return; }
-    if(!northCache || northSeason !== season){ try { buildNorth(); } catch(e){} requestAnimationFrame(() => setTimeout(step, 0)); return; }
+    if(!groundCache || groundSeason !== season){
+      if(!gIt) gIt = typeof buildGroundGen === 'function' ? buildGroundGen() : (buildGround(), {next:()=>({done:true})});
+      try { if(!gIt.next().done){ requestAnimationFrame(() => setTimeout(step, 0)); return; } } catch(e){}
+      gIt = null; requestAnimationFrame(() => setTimeout(step, 0)); return;
+    }
+    if(!northCache || northSeason !== season){
+      if(!nIt) nIt = typeof buildNorthGen === 'function' ? buildNorthGen() : (buildNorth(), {next:()=>({done:true})});
+      try { if(!nIt.next().done){ requestAnimationFrame(() => setTimeout(step, 0)); return; } } catch(e){}
+      nIt = null; requestAnimationFrame(() => setTimeout(step, 0)); return;
+    }
     if(V46T.key !== season || V46T.gc !== groundCache || V46T.nc !== northCache){ V46T.key = season; V46T.gc = groundCache; V46T.nc = northCache; }
-    if(!c || gen() !== g0) plan();
+    if((!c && !gpu) || gen() !== g0) plan();
     const t0 = performance.now(); const prev = ctx; ctx = g;
     try { while(steps.length && performance.now() - t0 < 4) steps.shift()(); } catch(e){ ctx = prev; console.warn('v61l ov', e); done(); return; }
     ctx = prev;
     if(steps.length){ requestAnimationFrame(() => setTimeout(step, 0)); return; }
-    if(gen() !== g0){ c = null; requestAnimationFrame(() => setTimeout(step, 0)); return; }
-    const gpu = document.createElement('canvas'); gpu.width = gpu.height = N; gpu.getContext('2d').drawImage(c, 0, 0);
-    V46T.ov = gpu; done(); try { ov0(); } catch(e){ console.warn('v61l ov0', e); }
+    if(gen() !== g0){ c = null; gpu = null; requestAnimationFrame(() => setTimeout(step, 0)); return; }
+    V46T.ov = gpu; gpu = null; done(); try { ov0(); } catch(e){ console.warn('v61l ov0', e); }
   };
   requestAnimationFrame(() => setTimeout(step, 0));
 }
@@ -74,7 +102,7 @@ function v61lInit(){
     const t0 = v46Tile; V61L.fr = 0; V61L.tb = -1;
     const fr = () => { V61L.fr++; if(V61L.warm) requestAnimationFrame(fr); }; requestAnimationFrame(fr);
     v46Tile = function(lod, i, j){ if(!V61L.warm) return t0(lod, i, j); const M = lod ? V46T.L1 : V46T.L0;
-      if(!M.has(i + ',' + j)){ if(V61L.fr < 3 || V61L.tb === V61L.fr) return null; V61L.tb = V61L.fr; } return t0(lod, i, j); }; }
+      if(!M.has(i + ',' + j)){ if(!groundCache || !northCache || !V61L.patchesOk || V61L.fr < 3 || V61L.tb === V61L.fr) return null; V61L.tb = V61L.fr; } return t0(lod, i, j); }; }
   // sách lớn (thư viện): chỉ tải ~3 MB khi mở sách lần đầu
   if(TEXT_GZ === null){ const o = loadTexts;
     loadTexts = function(){ if(TEXT_GZ !== null) return o(); return v61lAsset('books').then(s => { TEXT_GZ = s; return o(); }, e => { console.warn('v61l books', e); return {}; }); }; }

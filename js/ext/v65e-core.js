@@ -61,6 +61,10 @@ function v65eBlockPat(g, k, c, r, w, h){   // mẫu lát từ khối w×h ô (ho
   return g.createPattern(cv, 'repeat');
 }
 function v65ePave(g, x, y, w, h, k){
+  if(g && g.canvas && g.canvas._rf && g.getTransform().a < .25){
+    g.fillStyle = {cob:'#8a867e', orn:'#c9b48a', brick:'#b0624c', slab:'#b8b2a6', dark:'#504e58', grey:'#9aa0a8'}[k || 'cob'] || '#8a867e';
+    g.fillRect(x, y, w, h); return;
+  }
   const T = {cob:['FI', 1, 13, 1, 1], orn:['FI', 15, 0, 4, 4], brick:['FI', 5, 8, 1, 1], slab:['FI', 20, 2, 2, 2], dark:['FI', 13, 13, 1, 1], grey:['FI', 20, 8, 2, 2]}[k || 'cob'];
   g.fillStyle = T[3] > 1 ? v65eBlockPat(g, T[0], T[1], T[2], T[3], T[4]) : v64sPat(g, T[0], T[1], T[2], 2); g.fillRect(x, y, w, h); if(v65eDong()){ g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, w, h); } }
 function v65eTree(g, x, y, kind, v){

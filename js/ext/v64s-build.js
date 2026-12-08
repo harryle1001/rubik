@@ -63,8 +63,13 @@ function v64sGateSpr(){
 function v64sSprs(){ const L = V64S.fac.filter(it => it.f.b).map(v64sBuildSpr); if(V64S.gate) L.push(v64sGateSpr()); return L; }
 // lớp vẽ trên đảo (sau người đi đường, trước lâu đài/thầy cô/ánh sáng): toà nhà + vẽ lại người đứng trước nhà
 function v64sWorld(VBn){
-  if(!V64S.ok || cam.z < .2) return; const L = v64sSprs(), seen = [];
-  for(const c of L){ if(c.x + c.w < VBn.x0 || c.x > VBn.x1 || c.y + c.h < VBn.y0 || c.y > VBn.y1) continue; ctx.drawImage(c.cv, c.x, c.y, c.w, c.h); seen.push(c); }
+  if(!V64S.ok || cam.z < .2) return; const seen = [];
+  for(const it of V64S.fac){
+    if(!it.f.b) continue; const r = it.r;
+    if(r.x1 + 20 < VBn.x0 || r.x0 - 20 > VBn.x1 || r.y1 + 20 < VBn.y0 || r.y0 - 48 > VBn.y1) continue;
+    const c = v64sBuildSpr(it); ctx.drawImage(c.cv, c.x, c.y, c.w, c.h); seen.push(c);
+  }
+  if(V64S.gate){ const G = V64S.gate; if(G.x + 190 >= VBn.x0 && G.x - 190 <= VBn.x1 && G.y + 20 >= VBn.y0 && G.y - 200 <= VBn.y1){ const c = v64sGateSpr(); ctx.drawImage(c.cv, c.x, c.y, c.w, c.h); seen.push(c); } }
   if(!seen.length) return;
   for(const a of agents){ if(!a.visible || a.inSub || !v46Raw(a.x)) continue; const p = v46Pos(a);
     for(const c of seen){ const base = c.y + c.h - 10; if(p[1] > base - 4 && p[1] < base + 48 && p[0] > c.x - 20 && p[0] < c.x + c.w + 20){ try { v46DrawRaw(a); } catch(e){} break; } } }

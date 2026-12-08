@@ -175,11 +175,16 @@ function v52lDrawStations(VBn){
 // ---------- no bụng ----------
 function v52lLevel(h){ return h < 10 ? 3 : h < 30 ? 2 : h < 60 ? 1 : 0; }   // 0 no · 1 hơi đói · 2 đói · 3 rất đói
 function v52lHud(){
-  const m = document.getElementById('v45Heart') || document.getElementById('profMoney'); if(!m) return; let s = document.getElementById('v52lHun');
-  if(!s){ s = document.createElement('button'); s.type = 'button'; s.id = 'v52lHun'; s.className = 'v52lhun'; s.innerHTML = '<span class="ic">🍚</span><span class="bar"><i></i></span><b></b>'; s.title = 'No bụng: bấm để xem nên ăn gì';
-    s.onclick = e => { e.stopPropagation(); v52lPanel(v52lNearId() || 'pocket'); }; m.after(s); }
-  if(!PROF){ s.hidden = true; return; } s.hidden = false; const h = Math.round(v52lS().hun), L = v52lLevel(h);
-  if(V52L.hudOn !== h + ':' + L){ V52L.hudOn = h + ':' + L; s.querySelector('i').style.width = h + '%'; s.querySelector('b').textContent = h; s.dataset.lv = L; s.setAttribute('aria-label', 'No bụng ' + h + ' phần trăm' + (L >= 2 ? ', đang đói' : '')); s.querySelector('.ic').textContent = L >= 2 ? '😋' : '🍚'; }
+  let s = V52L._hunEl;
+  if(!s || !s.isConnected){
+    const m = document.getElementById('v45Heart') || document.getElementById('profMoney'); if(!m) return;
+    s = document.getElementById('v52lHun');
+    if(!s){ s = document.createElement('button'); s.type = 'button'; s.id = 'v52lHun'; s.className = 'v52lhun'; s.innerHTML = '<span class="ic">🍚</span><span class="bar"><i></i></span><b></b>'; s.title = 'No bụng: bấm để xem nên ăn gì';
+      s.onclick = e => { e.stopPropagation(); v52lPanel(v52lNearId() || 'pocket'); }; m.after(s); }
+    V52L._hunEl = s; V52L._hunI = s.querySelector('i'); V52L._hunB = s.querySelector('b'); V52L._hunIc = s.querySelector('.ic');
+  }
+  if(!PROF){ if(!s.hidden) s.hidden = true; return; } if(s.hidden) s.hidden = false; const h = Math.round(v52lS().hun), L = v52lLevel(h);
+  if(V52L.hudOn !== h + ':' + L){ V52L.hudOn = h + ':' + L; V52L._hunI.style.width = h + '%'; V52L._hunB.textContent = h; s.dataset.lv = L; s.setAttribute('aria-label', 'No bụng ' + h + ' phần trăm' + (L >= 2 ? ', đang đói' : '')); V52L._hunIc.textContent = L >= 2 ? '😋' : '🍚'; }
 }
 function v52lSporty(){ return !!(typeof openModal !== 'undefined' && openModal && /^(mOly|mArcade)$/.test(openModal.id)); }
 function v52lTick(){

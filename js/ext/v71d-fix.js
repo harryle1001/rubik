@@ -142,9 +142,9 @@ function v71dInit(){
   if(!document.getElementById('v71dCss')){ const s = document.createElement('style'); s.id = 'v71dCss'; s.textContent = V71D_CSS; document.head.appendChild(s); }
   const step = (n, f) => { try { f(); } catch(e){ console.warn('v71d ' + n, e); } };
   step('treas', v71dTreas); step('day', v71dDayNote); step('menu', v71dMenu); step('labels', v71dLabels); step('fonts', v71dFonts);
-  step('toast', v71dToastPos);
+  requestAnimationFrame(() => { try { v71dToastPos(); } catch(e){} });
   window.addEventListener('resize', v71dToastPos); window.addEventListener('orientationchange', () => setTimeout(v71dToastPos, 150));
-  if(typeof toast === 'function'){ const t0 = toast; toast = function(){ try { v71dToastPos(); } catch(e){} return t0.apply(this, arguments); }; }
+  if(typeof toast === 'function'){ const t0 = toast; toast = function(){ if(!V71D.ttR){ V71D.ttR = requestAnimationFrame(() => { V71D.ttR = 0; try { v71dToastPos(); } catch(e){} }); } return t0.apply(this, arguments); }; }
   setInterval(() => { try { v71dChipTick(); } catch(e){} }, 500);
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v71d = {V71D, v71dTreasLeft};
 }

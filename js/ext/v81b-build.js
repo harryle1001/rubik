@@ -93,12 +93,10 @@ function v81bScanGlass(cv, shop){
     if(m){ m[0] = (m[0]*m[2] + c[0])/(m[2] + 1); m[1] = (m[1]*m[2] + c[1])/(m[2] + 1); m[2]++; } else out.push(c.slice()); }
   return (cv._v81bGlass = out.map(o => [Math.round(o[0]), Math.round(o[1])]));
 }
-function v81bLights(){
-  if(typeof V81L !== 'object' || !V81L || typeof V81L.setLights !== 'function' || typeof V65D !== 'object' || !V65D.built) return;
-  const sig = (V65D.gen || 0) + '|' + (typeof STREET !== 'undefined' ? STREET.length : 0); if(V81B.lsig === sig) return; V81B.lsig = sig;
+function* v81bLightsGen(){
+  const sig = (V65D.gen || 0) + '|' + (typeof STREET !== 'undefined' ? STREET.length : 0);
   const g = (V81B.dg || (V81B.dg = document.createElement('canvas').getContext('2d'))), L = [];
   const push = (lx, ly, r, kd) => {
-    // tránh đặt chồng hai quầng quá sát nhau gây cháy sáng trắng ở mặt tiền đông cửa sổ
     if(L.some(q => Math.hypot(q[0] - lx, q[1] - ly) < (kd === 'den' ? 28 : 24))) return;
     L.push([lx, ly, r, '#f4c04e', {kind:kd, on:'dem'}]);
   };
@@ -106,12 +104,34 @@ function v81bLights(){
     const got = V81B.rec.length;
     for(const [x, y, T, kd] of V81B.rec) push(ox + x, oy + y, Math.round(T*(kd === 'den' ? .85 : 1.15)), kd);
     V81B.rec = null; return got; };
-  try { for(const id in V65D.B) for(const b of V65D.B[id]) if(b.draw) rec(b.x, b.y, () => b.draw(g)); } catch(e){}
-  try { const z = V46.ZI.pstreet; if(z && typeof PLOTS !== 'undefined') PLOTS.forEach((P, i) => { const s = STREET[i]; if(!s) return;
-    const ox = P.x + z.d[0], oy = P.y + P.h - 6 - 196 + z.d[1];
-    const got = rec(ox, oy, () => { V81B.recDraw = g; try { v65dPlotSpr(i, s); } finally { V81B.recDraw = null; } });
-    if(!got){ const cv = v65dPlotSpr(i, s); if(cv && cv.width) for(const [wx, wy] of v81bScanGlass(cv, s.kind === 'shop' || s.kind === 'pshop')) push(ox + wx, oy + wy, 36, 'cuaso'); } }); } catch(e){}
-  V81B.lights = L.length; try { V81L.setLights('v81b', L); } catch(e){ console.warn('v81b lights', e); }
+  try {
+    for(const id in V65D.B) for(const b of V65D.B[id]){
+      if(b.draw) rec(b.x, b.y, () => b.draw(g));
+      yield;
+    }
+  } catch(e){}
+  try {
+    const z = V46.ZI.pstreet;
+    if(z && typeof PLOTS !== 'undefined') for(let i = 0; i < PLOTS.length; i++){
+      const P = PLOTS[i], s = STREET[i]; if(!s) continue;
+      const ox = P.x + z.d[0], oy = P.y + P.h - 6 - 196 + z.d[1];
+      const got = rec(ox, oy, () => { V81B.recDraw = g; try { v65dPlotSpr(i, s); } finally { V81B.recDraw = null; } });
+      if(!got){ const cv = v65dPlotSpr(i, s); if(cv && cv.width) for(const [wx, wy] of v81bScanGlass(cv, s.kind === 'shop' || s.kind === 'pshop')) push(ox + wx, oy + wy, 36, 'cuaso'); }
+      yield;
+    }
+  } catch(e){}
+  V81B.lsig = sig; V81B.lights = L.length;
+  try { V81L.setLights('v81b', L); } catch(e){ console.warn('v81b lights', e); }
+}
+function v81bLights(){
+  if(typeof V81L !== 'object' || !V81L || typeof V81L.setLights !== 'function' || typeof V65D !== 'object' || !V65D.built) return;
+  const sig = (V65D.gen || 0) + '|' + (typeof STREET !== 'undefined' ? STREET.length : 0);
+  if(V81B.lsig === sig){ V81B._lJob = null; return; }
+  if(!V81B._lJob || V81B._lJobSig !== sig){ V81B._lJobSig = sig; V81B._lJob = v81bLightsGen(); }
+  const t0 = performance.now();
+  while(V81B._lJob && performance.now() - t0 < 2){
+    if(V81B._lJob.next().done){ V81B._lJob = null; break; }
+  }
 }
 function v81bBust(ground){
   V81B.bustN++;
@@ -124,6 +144,7 @@ function v81bBust(ground){
   if(ground){ try { if(typeof v80aRebake === 'function') v80aRebake(); else { V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; } } catch(e){} }
 }
 function v81bTick(){ if(!V81B.ok) return; const n = v81bNightNow(); if(n !== V81B.night){ V81B.night = n; v81bBust(false); }
+  if(V81B._lJob){ try { v81bLights(); } catch(e){ V81B._lJob = null; } return; }
   const t = performance.now(); if(t - (V81B.lt || 0) > 2000){ V81B.lt = t; try { v81bLights(); } catch(e){} } }
 
 // ---------- 5. gắn vào các hàm cũ ----------

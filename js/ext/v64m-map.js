@@ -119,8 +119,9 @@ function v64mBuild(){
   const {N, M} = V64M, mk = () => { const c = document.createElement('canvas'); c.width = N*16; c.height = M*16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
   const [cw2, gw] = mk(), [cl, gl] = mk(), job = V64M.job = {j:0, key}; V64M.dbg.grid = Math.round(performance.now() - t0);
   const step = () => { if(V64M.job !== job) return; const s = performance.now();
-    try { while(job.j < M && performance.now() - s < 6) v64mRow(gw, gl, job.j++); } catch(e){ console.warn('v64m row', e); V64M.job = null; return; }
+    try { while(job.j < M && performance.now() - s < 3) v64mRow(gw, gl, job.j++); } catch(e){ console.warn('v64m row', e); V64M.job = null; return; }
     if(job.j < M) return requestAnimationFrame(step);
+    if(!job.fin){ job.fin = true; return requestAnimationFrame(step); }
     try {
       if(key[0] === 'W'){ gl.globalCompositeOperation = 'source-atop'; gl.fillStyle = 'rgba(236,244,250,.62)'; gl.fillRect(0, 0, cl.width, cl.height); gl.globalCompositeOperation = 'source-over'; }
       gw.drawImage(cl, 0, 0); v64mTop(gw);

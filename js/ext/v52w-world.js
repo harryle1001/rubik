@@ -62,7 +62,7 @@ function v52wBridgeClear(a){
   for(let r = R1 + 40; r < L.ISLAND + 60; r += 30){ const p = v52wP(a, r); for(const z of V46.Z){ const n = z.n; if(p[0] > n.x0 - 70 && p[0] < n.x1 + 70 && p[1] > n.y0 - 70 && p[1] < n.y1 + 70) return false; } }
   return true;
 }
-function v52wBuild(){
+function v52wBuild(keepDeco){
   const L = V46L, A = V52W.A = {}, rnd = v52wRnd, se = null, RING = V52W_L.ring;
   V52W.lines = []; V52W.bridges = []; V52W.blocks = []; V52W.bcell.clear(); V52W.houses = []; V52W.doors = []; V52W.places = []; V52W.lamps = [];
   // 1. đại lộ vành đai
@@ -129,20 +129,25 @@ function v52wBuild(){
     if(v52wInStreet(x, y) || (x > M.x0 - 60 && x < M.x1 + 60 && y > M.y0 - 60 && y < M.y1 + 80)) return false; if(Math.hypot(x - vc[0], y - vc[1]) < 640) return false; if(Math.hypot(x - CP[0], y - CP[1]) < 260) return false;
     for(const f of V52W.fields) if(x > f.x0 - 20 && x < f.x1 + 20 && y > f.y0 - 10 && y < f.y1 + 40) return false; for(const f of V52W.flowers) if(x > f.x0 - 20 && x < f.x1 + 20 && y > f.y0 - 10 && y < f.y1 + 40) return false;
     if(Math.hypot(x - HC[0], (y - HC[1])*1.6) < 300) return false; return true; };
-  const deco = [], FA = V52W_L.forest;
-  for(let i = 0; i < 26000 && deco.length < 7200; i++){ const a = rnd()*Math.PI*2 - Math.PI, rr = 6300 + rnd()*5000, p = v52wP(a, rr), inF = v52wAng(a - (FA[0] + FA[1])/2) > -(FA[1] - FA[0])/2 && v52wAng(a - (FA[0] + FA[1])/2) < (FA[1] - FA[0])/2;
-    const beach = Math.abs(v52wAng(a - B.a)) < B.w; if(!inF && rnd() < (beach ? .82 : .62)) continue;
-    if(!okTree(p[0], p[1], 56)) continue; const sand = rr > v52wRout(a) - v52wSandW(a) - 30; if(sand && !beach) continue;
-    const k = beach && sand ? 7 : inF ? (rnd() < .62 ? 1 : 0) : (rnd() < .5 ? 0 : rnd() < .5 ? 2 : 1); deco.push({x:p[0], y:p[1], k, s:.85 + rnd()*.5, c:rnd()}); }
-  for(let i = 0; i < 9000; i++){ const a = rnd()*Math.PI*2, p = v52wP(a, 6300 + rnd()*5000); if(!okTree(p[0], p[1], 30) || p[0] !== p[0]) continue; const [r] = v52wPolar(p[0], p[1]); if(r > v52wRout(a) - v52wSandW(a) - 20) continue; deco.push({x:p[0], y:p[1], k:3 + (rnd() < .5 ? 1 : 0), s:1, c:rnd()}); }
-  for(let i = 0; i < 260; i++){ const a = V52W_L.hills.a + (rnd() - .5)*.6, p = v52wP(a, V52W_L.hills.r + (rnd() - .5)*1600); if(okTree(p[0], p[1], 30)) deco.push({x:p[0], y:p[1], k:6, s:.7 + rnd()*.8, c:rnd()}); }
+  const deco = [];
+  if(keepDeco && V52W.deco && V52W.deco.length){
+    deco.push(...V52W.deco);
+  } else {
+    const FA = V52W_L.forest;
+    for(let i = 0; i < 26000 && deco.length < 7200; i++){ const a = rnd()*Math.PI*2 - Math.PI, rr = 6300 + rnd()*5000, p = v52wP(a, rr), inF = v52wAng(a - (FA[0] + FA[1])/2) > -(FA[1] - FA[0])/2 && v52wAng(a - (FA[0] + FA[1])/2) < (FA[1] - FA[0])/2;
+      const beach = Math.abs(v52wAng(a - B.a)) < B.w; if(!inF && rnd() < (beach ? .82 : .62)) continue;
+      if(!okTree(p[0], p[1], 56)) continue; const sand = rr > v52wRout(a) - v52wSandW(a) - 30; if(sand && !beach) continue;
+      const k = beach && sand ? 7 : inF ? (rnd() < .62 ? 1 : 0) : (rnd() < .5 ? 0 : rnd() < .5 ? 2 : 1); deco.push({x:p[0], y:p[1], k, s:.85 + rnd()*.5, c:rnd()}); }
+    for(let i = 0; i < 9000; i++){ const a = rnd()*Math.PI*2, p = v52wP(a, 6300 + rnd()*5000); if(!okTree(p[0], p[1], 30) || p[0] !== p[0]) continue; const [r] = v52wPolar(p[0], p[1]); if(r > v52wRout(a) - v52wSandW(a) - 20) continue; deco.push({x:p[0], y:p[1], k:3 + (rnd() < .5 ? 1 : 0), s:1, c:rnd()}); }
+    for(let i = 0; i < 260; i++){ const a = V52W_L.hills.a + (rnd() - .5)*.6, p = v52wP(a, V52W_L.hills.r + (rnd() - .5)*1600); if(okTree(p[0], p[1], 30)) deco.push({x:p[0], y:p[1], k:6, s:.7 + rnd()*.8, c:rnd()}); }
+  }
   // đèn đường dọc đại lộ và đường nhánh: mỗi 260·φ px
   V52W.lamps = []; V52W.lines.forEach(l => { if(!l.w || l.k === 'bridge' || l.k === 'lane') return; let acc = 0; for(let i = 1; i < l.P.length; i++){ const a = l.P[i - 1], b = l.P[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); acc += d;
     if(acc > 260*V52W_PHI){ acc = 0; const nx = -(b[1] - a[1])/d, ny = (b[0] - a[0])/d, s = (i % 2 ? 1 : -1)*(l.w/2 + 16), x = b[0] + nx*s, y = b[1] + ny*s; if(v52wLand(x, y) && v52wRiverD(x, y) > 90 && !v52wBlocked(x, y) && !v52wInStreet(x, y)){ deco.push({x, y, k:8}); V52W.lamps.push([x, y]); } } } });
   V52W.bridges.forEach(b => { [.2, .5, .8].forEach(t => { const i = Math.floor((b.P.length - 1)*t), p = b.P[i], q = b.P[Math.min(b.P.length - 1, i + 1)], d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1])/d, ny = (q[0] - p[0])/d;
     [1, -1].forEach(s => V52W.lamps.push([p[0] + nx*s*(b.w/2 + 8), p[1] + ny*s*(b.w/2 + 8)])); }); });
   A.street.lights = []; for(let y = S.y0 + 30; y < S.y1; y += 118) A.street.lights.push([S.x0 + 8, y], [S.x1 - 8, y]);
-  deco.sort((a, b) => a.y - b.y); V52W.deco = deco; V52W.buck.clear(); deco.forEach(t => { const k = Math.floor(t.x/1024) + ',' + Math.floor(t.y/1024); if(!V52W.buck.has(k)) V52W.buck.set(k, []); V52W.buck.get(k).push(t); });
+  deco.sort((a, b) => a.y - b.y); V52W.deco = deco; if(!keepDeco || !V52W.buck.size){ V52W.buck.clear(); deco.forEach(t => { const k = Math.floor(t.x/1024) + ',' + Math.floor(t.y/1024); if(!V52W.buck.has(k)) V52W.buck.set(k, []); V52W.buck.get(k).push(t); }); }
   // cầu qua sông: đoạn đường nằm trên mặt sông
   V52W.rdeck = []; V52W.lines.forEach(l => { if(!l.w || l.k === 'bridge') return; for(let i = 1; i < l.P.length; i++){ const p = l.P[i - 1], q = l.P[i]; if(v52wRiverD((p[0] + q[0])/2, (p[1] + q[1])/2) < 90) V52W.rdeck.push([p, q, l.w]); } });
   V52W.paths = null; v52wArea();

@@ -23,13 +23,13 @@ function* v47wPatchGen(z, rows){
     if(rows && rows < rh) yield;
     try {
       const se = S(), hx = s => (0xff000000 | (parseInt(s.slice(5, 7), 16) << 16) | (parseInt(s.slice(3, 5), 16) << 8) | parseInt(s.slice(1, 3), 16)) >>> 0;
-      const g0 = hx(se.grass), g1 = hx(se.grass2), im = g.getImageData(rx0, ry0, rw, rh), u = new Uint32Array(im.data.buffer), d = im.data;
-      const step = rows && rows > 0 ? rows : rh;
-      if(rows && rows < rh) yield;
-      for(let yStart = 0; yStart < rh; yStart += step){
-        const yEnd = Math.min(rh, yStart + step);
-        for(let yy = yStart; yy < yEnd; yy++){
-          const y = ry0 + yy, oy = !school ? 0 : y < iy0 ? iy0 - y : y > iy1 ? y - iy1 : 0, row = yy*rw;
+      const g0 = hx(se.grass), g1 = hx(se.grass2);
+      const bandH = (rows && rows > 0 && rows < rh) ? Math.max(16, Math.min(rows, Math.floor(32768 / Math.max(1, rw)))) : rh;
+      for(let yStart = 0; yStart < rh; yStart += bandH){
+        const bh = Math.min(bandH, rh - yStart);
+        const im = g.getImageData(rx0, ry0 + yStart, rw, bh), u = new Uint32Array(im.data.buffer), d = im.data;
+        for(let yy = 0; yy < bh; yy++){
+          const y = ry0 + yStart + yy, oy = !school ? 0 : y < iy0 ? iy0 - y : y > iy1 ? y - iy1 : 0, row = yy*rw;
           for(let xx = 0; xx < rw; xx++){
             const x = rx0 + xx, p = row + xx, px = u[p]; if((px & 0xff000000) === 0) continue;
             const rgb = (px | 0xff000000) >>> 0;
@@ -38,9 +38,9 @@ function* v47wPatchGen(z, rows){
               if(dd > V47W_FEATHER) u[p] = 0; else if(dd > 0) d[p*4 + 3] = Math.round(d[p*4 + 3]*(1 - dd/V47W_FEATHER)); }
           }
         }
-        if(yEnd < rh) yield;
+        g.putImageData(im, rx0, ry0 + yStart);
+        if(yStart + bh < rh) yield;
       }
-      g.putImageData(im, rx0, ry0);
     } catch(err){}
   }
   V47W.pc[z.id] = c; return c;

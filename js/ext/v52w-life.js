@@ -198,7 +198,7 @@ function v52wInit(){
   const dr0 = v46DrawRaw; v46DrawRaw = function(a){ if(V52W.spi < V52W.sp.length){ const p = v46Pos(a); v52wFlush(p[1]); } return dr0(a); };
   const ww0 = v47wWorld; v47wWorld = function(VBn){ v52wFlush(1e9); return ww0(VBn); };
   // island roads rebuilt (map arrange) → rebuild my lands on top of the new island layout
-  const rd0 = v46Roads; v46Roads = function(){ rd0(); V52W.isle = null; if(V52W.on){ try { v52wBuild(); v52wDoors(); v52wPlaces(); } catch(e){ console.warn('v52w rebuild', e); } } };
+  const rd0 = v46Roads; v46Roads = function(){ rd0(); V52W.isle = null; if(V52W.on){ try { v52wBuild(true); v52wDoors(); v52wPlaces(); } catch(e){ console.warn('v52w rebuild', e); } } };
   const de0 = v46Deco; v46Deco = function(){ de0(); if(V52W.on){ v52wDecoTrim(); V46T.lamps = (V46T.lamps || []).concat(V52W.lamps); } };
   // doors, lights, map places
   const d36 = v36Doors; v36Doors = function(d){ d36(d); if(V52W.on && !V46.sky) V52W.doors.forEach(x => d.push(x)); };

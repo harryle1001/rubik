@@ -9,7 +9,7 @@
 // Không tốn thêm gì mỗi khung khi ô đã có cache. Ô mới: đổi màu từng dải 64 hàng, tối đa ~5 ms/khung (ảnh toàn cảnh lót bên dưới trong lúc chờ).
 // Atlas không tải được → giữ nguyên cách vẽ cũ. Tắt thử: ?nov80a · thống kê: V80A.ms/V80A.n = ms đổi màu trung bình mỗi ô.
 const V80A_MAP = /*ATLAS*/{"T":32,"ground":{"grass":[[0,0],[32,0],[64,0],[96,0]],"grassThu":[[128,0],[160,0],[192,0],[224,0]],"dirt":[[256,0],[288,0],[320,0],[352,0]],"sand":[[384,0],[416,0],[448,0],[480,0]],"stone":[[0,32],[32,32],[64,32],[96,32]],"wood":[[128,32],[160,32],[192,32],[224,32]],"snow":[[256,32],[288,32],[320,32],[352,32]],"water0":[[384,32],[416,32],[448,32],[480,32]],"water1":[[0,64],[32,64],[64,64],[96,64]],"water2":[[128,64],[160,64],[192,64],[224,64]],"water3":[[256,64],[288,64],[320,64],[352,64]]},"trans":{"grass-dirt":{"N":[0,96],"E":[32,96],"S":[64,96],"W":[96,96],"NE":[128,96],"NW":[160,96],"SE":[192,96],"SW":[224,96],"iNE":[256,96],"iNW":[288,96],"iSE":[320,96],"iSW":[352,96]},"grass-sand":{"N":[384,96],"E":[416,96],"S":[448,96],"W":[480,96],"NE":[0,128],"NW":[32,128],"SE":[64,128],"SW":[96,128],"iNE":[128,128],"iNW":[160,128],"iSE":[192,128],"iSW":[224,128]},"grass-water":{"N":[256,128],"E":[288,128],"S":[320,128],"W":[352,128],"NE":[384,128],"NW":[416,128],"SE":[448,128],"SW":[480,128],"iNE":[0,160],"iNW":[32,160],"iSE":[64,160],"iSW":[96,160]},"grass-stone":{"N":[128,160],"E":[160,160],"S":[192,160],"W":[224,160],"NE":[256,160],"NW":[288,160],"SE":[320,160],"SW":[352,160],"iNE":[384,160],"iNW":[416,160],"iSE":[448,160],"iSW":[480,160]}},"spr":{"tree_xuan_0":[0,192,48,64],"tree_xuan_1":[48,192,48,64],"pine_xuan":[96,192,40,64],"fruit_xuan":[144,192,48,64],"tree_ha_0":[192,192,48,64],"tree_ha_1":[240,192,48,64],"pine_ha":[288,192,40,64],"fruit_ha":[336,192,48,64],"tree_thu_0":[384,192,48,64],"tree_thu_1":[432,192,48,64],"pine_thu":[0,256,40,64],"fruit_thu":[48,256,48,64],"tree_dong_0":[96,256,48,64],"tree_dong_1":[144,256,48,64],"pine_dong":[192,256,40,64],"fruit_dong":[240,256,48,64],"bush_xuan":[288,256,32,32],"berry_xuan":[320,256,32,32],"tuft_xuan_0":[352,256,16,16],"tuft_xuan_1":[368,256,16,16],"tuft_xuan_2":[384,256,16,16],"bush_ha":[400,256,32,32],"berry_ha":[432,256,32,32],"tuft_ha_0":[464,256,16,16],"tuft_ha_1":[480,256,16,16],"tuft_ha_2":[496,256,16,16],"bush_thu":[0,320,32,32],"berry_thu":[32,320,32,32],"tuft_thu_0":[64,320,16,16],"tuft_thu_1":[80,320,16,16],"tuft_thu_2":[96,320,16,16],"bush_dong":[112,320,32,32],"berry_dong":[144,320,32,32],"tuft_dong_0":[176,320,16,16],"tuft_dong_1":[192,320,16,16],"tuft_dong_2":[208,320,16,16],"flower_0":[224,320,16,16],"flower_1":[240,320,16,16],"flower_2":[256,320,16,16],"flower_3":[272,320,16,16],"flower_4":[288,320,16,16],"flower_5":[304,320,16,16],"flower_6":[320,320,16,16],"flower_7":[336,320,16,16],"rock_0":[352,320,32,32],"rock_1":[384,320,32,32],"pebble_0":[416,320,16,16],"pebble_1":[432,320,16,16],"pebble_2":[448,320,16,16],"pebble_3":[464,320,16,16],"stump":[480,320,32,32],"mush_0":[0,352,16,16],"mush_1":[16,352,16,16],"mush_2":[32,352,16,16],"house_red":[48,352,98,104],"house_red_1":[160,352,98,104],"house_red_2":[272,352,98,104],"house_blue":[384,352,98,104],"house_blue_1":[0,464,98,104],"house_blue_2":[112,464,98,104],"house_green":[224,464,98,104],"house_green_1":[336,464,98,104],"house_green_2":[0,576,98,104],"house_orange":[112,576,98,104],"house_orange_1":[224,576,98,104],"house_orange_2":[336,576,98,104],"house_purple":[0,688,98,104],"house_purple_1":[112,688,98,104],"house_purple_2":[224,688,98,104],"shop_red":[336,688,98,104],"shop_blue":[0,800,98,104],"planter_xuan":[112,800,24,40],"planter_ha":[144,800,24,40],"planter_thu":[176,800,24,40],"planter_dong":[208,800,24,40],"shell_0":[240,800,16,16],"shell_1":[256,800,16,16],"reed_0":[272,800,16,24],"reed_1":[288,800,16,24],"fence_h":[304,800,32,32],"fence_post":[336,800,16,32],"bench":[352,800,48,32],"lamp":[400,800,16,56]},"RAMP":{"grass":["#2c5e3b","#3e8045","#5aa24d","#7fc25c","#b4e07a"],"grassThu":["#2c5e3b","#7d8a3a","#a8a64a","#f4c04e","#f2dfac"],"dirt":["#5a3b2e","#84553a","#b07a4c","#d3a46a"],"sand":["#b07a4c","#e6c98a","#f2dfac","#fbf1d3"],"stone":["#84553a","#b07a4c","#e6c98a","#f2dfac"],"wood":["#5a3b2e","#84553a","#b07a4c","#d3a46a"],"snow":["#9aa2b8","#c8cedd","#e4ecf4","#ffffff"],"water":["#1f4f8f","#2f74c0","#4aa3e0","#8fd3f4"]},"BASE":{"grass":2,"grassThu":2,"dirt":2,"sand":2,"stone":2,"wood":2,"snow":2,"water":2},"PAL":["#1f2433","#2c5e3b","#3e8045","#5aa24d","#7fc25c","#b4e07a","#7d8a3a","#a8a64a","#5a3b2e","#84553a","#b07a4c","#d3a46a","#e6c98a","#f2dfac","#fbf1d3","#4a5066","#6e7690","#9aa2b8","#c8cedd","#e4ecf4","#ffffff","#1f4f8f","#2f74c0","#4aa3e0","#8fd3f4","#c75b2c","#e8913a","#f4c04e","#d8483e","#ff9fc0","#8b5fc0","#6b2f4a"]}/*ATLAS*/;
-const V80A = {ok:false, img:null, cpuImg:null, lut:null, near:null, tex:{}, pal:null, palU:null, rampU:null, lv:null, n:0, ms:0, hold:false, defer:false, newJob:null, jobs:new Map(), cpuPool:[], spent:0, budget:3.5, why:''};
+const V80A = {ok:false, img:null, cpuImg:null, lut:null, near:null, tex:{}, pal:null, palU:null, rampU:null, lv:null, n:0, ms:0, hold:false, defer:false, newJob:null, jobs:new Map(), cpuPool:[], spent:0, budget:2.5, why:''};
 const V80A_ROADC = ['#e6d5ab', '#efe2be', '#c3a874', '#c9c4b8', '#ece8e0', '#f4f2ec'];
 // chất liệu: số lớn hơn = "nằm trên" (được viền khi giáp chất liệu nhỏ hơn)
 const V80A_OTHER = 0, V80A_WATER = 1, V80A_STONE = 2, V80A_SAND = 3, V80A_DIRT = 4, V80A_SNOW = 5, V80A_GRASS = 6;
@@ -88,21 +88,45 @@ function v80aPrep(g, x0, y0, w, h, lod){
 function v80aRefs(){ const se = S(), key = season; if(V80A.refK === key) return V80A.ref;
   const L = h => { const c = v80aHex(h); return Math.round(.299*c[0] + .587*c[1] + .114*c[2]); };
   V80A.ref = [0, L(se.sea), 160, L(se.sand), 128, 214, L(se.grass)]; V80A.refK = key; return V80A.ref; }
-// xử lý hàng [S.y, S.y + rows): đọc ImageData và tính LUT/uốn biên MỘT lần cho cả ô/dải, sau đó chỉ xử lý trong RAM
+// xử lý hàng [S.y, S.y + rows): đọc ImageData, tính LUT và uốn biên theo từng dải để không chặn khung hình
 function v80aStrip(S, rows){
-  const t0 = performance.now(), g = S.g, W = S.W, H = S.H, y0 = S.y, y1 = Math.min(H, y0 + rows);
-  if(y0 >= H) return true;
+  const t0 = performance.now(), g = S.g, W = S.W, H = S.H, asyncStrip = rows < H;
   if(!S.im){
     const N = W*H, im = S.im = g.getImageData(S.px0, S.py0, W, H), u = new Uint32Array(im.data.buffer);
-    S.u = u;
-    const lv = S.lv = new Uint16Array(N), lut = V80A.lut;
-    for(let i = 0; i < N; i++){ const p = u[i]; lv[i] = lut[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]; }
-    if(S.a >= .4 && S.WZ){ S.lw = new Uint16Array(N); v80aWarp(S, lv, S.lw, 0, H); S.lvx = S.lw; }
-    else S.lvx = lv;
-    S.y = 0;
-    // Nếu vừa đọc hết ImageData đã tốn thời gian, nhường phần xử lý pixel sang bước sau nếu cần khi gọi theo từng dải
-    if(rows < H && performance.now() - t0 > 3){ V80A.ms += performance.now() - t0; return false; }
+    S.u = u; S.lv = new Uint16Array(N); S.pPhase = 1; S.pY = 0; S.y = 0;
+    if(asyncStrip && performance.now() - t0 > 2){ V80A.ms += performance.now() - t0; return false; }
   }
+  if(S.pPhase === 1){
+    const u = S.u, lv = S.lv, lut = V80A.lut, step = asyncStrip ? Math.max(rows*2, 64) : H;
+    const yEnd = Math.min(H, S.pY + step), i0 = S.pY*W, i1 = yEnd*W;
+    for(let i = i0; i < i1; i++){ const p = u[i]; lv[i] = lut[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]; }
+    S.pY = yEnd;
+    if(S.pY >= H){
+      if(S.a >= .4 && S.WZ){
+        S.lw = new Uint16Array(W*H); S.dxR = new Int32Array(H); S.dyC = new Int32Array(W);
+        const fade = (p, n) => Math.max(0, Math.min(1, Math.min(p, n - 1 - p)/64)), inv = S.inv, e = S.M[4], f = S.M[5], sc = S.a;
+        for(let y = 0; y < H; y++) S.dxR[y] = Math.round(v80aWarpX(Math.floor((S.py0 + y + .5 - f)*inv))*sc*fade(y, H));
+        for(let x = 0; x < W; x++) S.dyC[x] = Math.round(v80aWarpY(Math.floor((S.px0 + x + .5 - e)*inv))*sc*fade(x, W));
+        S.pY = 0; S.pPhase = 2;
+      } else { S.lvx = S.lv; S.pPhase = 3; }
+    }
+    if(asyncStrip && S.pPhase !== 3 && performance.now() - t0 > 2){ V80A.ms += performance.now() - t0; return false; }
+  }
+  if(S.pPhase === 2){
+    const lv = S.lv, lw = S.lw, dxR = S.dxR, dyC = S.dyC, ref = v80aRefs(), G = V80A_GRASS, SA = V80A_SAND, WA = V80A_WATER;
+    const step = asyncStrip ? Math.max(rows*2, 48) : H, yEnd = Math.min(H, S.pY + step);
+    for(let y = S.pY; y < yEnd; y++){
+      const row = y*W, dx = dxR[y];
+      for(let x = 0; x < W; x++){ const i = row + x, L = lv[i], m = L >> 8; lw[i] = L; if(m !== G && m !== SA && m !== WA) continue;
+        const sx = x + dx, sy = y + dyC[x]; if(sx < 0 || sx >= W || sy < 0 || sy >= H) continue;
+        const mj = lv[sy*W + sx] >> 8; if(mj !== m && (mj === G || mj === SA || mj === WA)) lw[i] = (mj << 8) | ref[mj]; }
+    }
+    S.pY = yEnd;
+    if(S.pY >= H){ S.lvx = S.lw; S.dxR = S.dyC = null; S.pPhase = 3; }
+    if(asyncStrip && S.pPhase !== 3 && performance.now() - t0 > 2){ V80A.ms += performance.now() - t0; return false; }
+  }
+  const y0 = S.y, y1 = Math.min(H, y0 + rows);
+  if(y0 >= H) return true;
   const u = S.u, lvx = S.lvx, {mode, ramps, texs, bases, ns, dz0, dz1, texOn, dong, WZ, pr, colW, colC, inv} = S, PU = V80A.palU, near = V80A.near, e = S.M[4], f = S.M[5], px0 = S.px0, py0 = S.py0;
   const PR = V80A.prof, G = V80A_GRASS, edgeOn = S.a >= .4, palK = V80A.palK;
   for(let y = y0; y < y1; y++){
@@ -149,7 +173,7 @@ function v80aStrip(S, rows){
       const n = ns[m]; k = k < 1 ? (dl < -z*2 ? 0 : 1) : k > n - 1 ? n - 1 : k; u[i] = ramps[m][k]; }
   }
   S.y = y1;
-  if(S.y >= H){ g.putImageData(S.im, S.px0, S.py0); S.im = S.u = S.lv = S.lw = S.lvx = null; }
+  if(S.y >= H){ g.putImageData(S.im, S.px0, S.py0); S.im = S.u = S.lv = S.lw = S.lvx = S.dxR = S.dyC = null; }
   V80A.ms += performance.now() - t0; return S.y >= H;
 }
 function v80aRemap(g, x0, y0, w, h, lod){ const S = v80aPrep(g, x0, y0, w, h, lod); if(!S) return; while(!v80aStrip(S, 128)); V80A.n++; }
@@ -267,12 +291,13 @@ function v80aGpu(c){
   if(c._v80aCpu && V80A.cpuPool.length < 12) V80A.cpuPool.push(c);
   return gpu;
 }
-function v80aDropJob(J){ if(J){ J.im = J.u = J.lv = J.lw = J.lvx = null; if(J.c && J.c._v80aCpu && V80A.cpuPool.length < 12){ V80A.cpuPool.push(J.c); J.c = null; } } }
+function v80aDropJob(J){ if(J){ J.im = J.u = J.lv = J.lw = J.lvx = J.dxR = J.dyC = null; if(J.c && J.c._v80aCpu && V80A.cpuPool.length < 12){ V80A.cpuPool.push(J.c); J.c = null; } } }
 function v80aRun(J){
   try {
-    if(J.fin){ v80aFinish(J); return; }
+    if(V80A.spent >= V80A.budget) return;
+    if(J.fin){ const t = performance.now(); v80aFinish(J); V80A.spent += performance.now() - t; return; }
     while(!J.done && V80A.spent < V80A.budget){ const t = performance.now();
-      if(v80aStrip(J, 32)){ if(performance.now() - t < 2.5) v80aFinish(J); else J.fin = true; }
+      if(v80aStrip(J, 32)){ if(performance.now() - t < 2) v80aFinish(J); else J.fin = true; }
       V80A.spent += performance.now() - t; }
   } catch(e){ J.done = true; if(!V80A.warned3){ V80A.warned3 = 1; console.warn('v80a run', e); } }
 }
@@ -285,9 +310,10 @@ function v80aTileWrap(t0){
     let J = V80A.jobs.get(key);
     if(J && (J.map !== M || J.se !== season)){ v80aDropJob(J); V80A.jobs.delete(key); J = null; }
     if(J){ v80aRun(J); if(!J.done) return null; V80A.jobs.delete(key); M.set(i + ',' + j, J.c); return J.c; }
-    V80A.defer = true; V80A.newJob = null; let c;
+    V80A.defer = true; V80A.newJob = null; let c; const pt0 = performance.now();
     try { c = t0.apply(this, arguments); } finally { V80A.defer = false; }
     const N = V80A.newJob; V80A.newJob = null; if(!c || !N || N.g.canvas !== c) return c;   // ô có sẵn trong cache
+    V80A.spent += performance.now() - pt0;
     N.c = c; N.map = M; N.ij = i + ',' + j; N.se = season; M.delete(i + ',' + j); v80aRun(N);
     if(N.done){ M.set(i + ',' + j, N.c); return N.c; }
     V80A.jobs.set(key, N); while(V80A.jobs.size > 10){ const fk = V80A.jobs.keys().next().value; v80aDropJob(V80A.jobs.get(fk)); V80A.jobs.delete(fk); }
@@ -297,14 +323,14 @@ function v80aTileWrap(t0){
 // chạy dần các ô đang chờ lúc trình duyệt rảnh (ngoài khung hình) → ô thường đã xong trước khi lọt vào màn hình
 function v80aIdle(dl){
   try {
-    if(V80A.ok && V80A.jobs.size && !dl.didTimeout && dl.timeRemaining() > 9){ const t0 = performance.now(); for(const [key, J] of V80A.jobs){ const M = J.lod ? V46T.L1 : V46T.L0;
+    if(V80A.ok && V80A.jobs.size && !dl.didTimeout && dl.timeRemaining() > 10){ const t0 = performance.now(); for(const [key, J] of V80A.jobs){ const M = J.lod ? V46T.L1 : V46T.L0;
         if(J.map !== M || J.se !== season){ v80aDropJob(J); V80A.jobs.delete(key); continue; }
-        if(J.fin){ v80aFinish(J); V80A.jobs.delete(key); M.set(J.ij, J.c); if(dl.timeRemaining() <= 8 || performance.now() - t0 >= 4) break; continue; }
-        while(!J.done && !J.fin && dl.timeRemaining() > 9 && performance.now() - t0 < 4){
-          if(v80aStrip(J, 32)){ if(performance.now() - t0 < 3.5 && dl.timeRemaining() > 6) v80aFinish(J); else J.fin = true; }
+        if(J.fin){ v80aFinish(J); V80A.jobs.delete(key); M.set(J.ij, J.c); if(dl.timeRemaining() <= 10 || performance.now() - t0 >= 3) break; continue; }
+        while(!J.done && !J.fin && dl.timeRemaining() > 10 && performance.now() - t0 < 3){
+          if(v80aStrip(J, 32)){ if(performance.now() - t0 < 2.5 && dl.timeRemaining() > 7) v80aFinish(J); else J.fin = true; }
         }
         if(J.done){ V80A.jobs.delete(key); M.set(J.ij, J.c); }
-        if(dl.timeRemaining() <= 9 || performance.now() - t0 >= 4) break; } }
+        if(dl.timeRemaining() <= 10 || performance.now() - t0 >= 3) break; } }
   } catch(e){ console.warn('v80a idle', e); }
   v80aIdleArm();
 }
