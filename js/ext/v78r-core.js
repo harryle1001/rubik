@@ -5,7 +5,7 @@ const V78R = {on:false, G:null, Gs:null, btn:'', run:null, hintT:{}, q:[], popOn
 
 // ---------- 1. lưu ----------
 function v78rDefRep(){ return {score:50, onTime:0, help:0, cleanDays:0, viol:0, lastAttDay:-1, lastCleanDay:-1, violDay:-1, log:[]}; }
-function v78rDef(){ return {lv:{}, ch:{}, dex:{}, fr:{}, sec:{}, nut:{on:0, got:{}}, dashOff:0, rep:v78rDefRep(), v38:{visits:{}, names:{}, total:0, chatDay:{}}}; }
+function v78rDef(){ return {lv:{}, ch:{}, dex:{}, fr:{}, sec:{}, nut:{on:0, got:{}}, dashOff:0, rep:v78rDefRep(), v38:{visits:{}, names:{}, total:0, chatDay:{}, visitDay:{}}}; }
 const v78rLogged = () => typeof PROF !== 'undefined' && !!PROF;
 function v78rS(){
   let s;
@@ -15,8 +15,8 @@ function v78rS(){
   const R0 = v78rDefRep(); if(!s.rep || typeof s.rep !== 'object') s.rep = R0;
   for(const k in R0) if(s.rep[k] == null) s.rep[k] = R0[k];
   if(!Array.isArray(s.rep.log)) s.rep.log = [];
-  if(!s.v38 || typeof s.v38 !== 'object') s.v38 = {visits:{}, names:{}, total:0, chatDay:{}};
-  if(!s.v38.visits) s.v38.visits = {}; if(!s.v38.names) s.v38.names = {}; if(!s.v38.chatDay) s.v38.chatDay = {};
+  if(!s.v38 || typeof s.v38 !== 'object') s.v38 = {visits:{}, names:{}, total:0, chatDay:{}, visitDay:{}};
+  if(!s.v38.visits) s.v38.visits = {}; if(!s.v38.names) s.v38.names = {}; if(!s.v38.chatDay) s.v38.chatDay = {}; if(!s.v38.visitDay) s.v38.visitDay = {};
   if(!(s.v38.total >= 0)) s.v38.total = Object.values(s.v38.visits).reduce((a, b) => a + (+b || 0), 0);
   return s;
 }
@@ -216,20 +216,29 @@ function v78rCheckBikeRule(){
   const pName = P.name || (typeof PROF !== 'undefined' && PROF && PROF.name) || 'Học sinh';
   try { if(typeof log === 'function') log('sao', `Sao đỏ ${spotter.name} nhắc nhở ${pName} không đạp xe ${whereTxt} và ghi sổ.`, spotter.id); } catch(e){}
   const s = v78rS(); s.rep.viol++; s.rep.violDay = d;
+  if(s.rep.lastCleanDay === d){
+    s.rep.cleanDays = Math.max(0, s.rep.cleanDays - 1);
+    s.rep.lastCleanDay = -1;
+    v78rRepAdd(-2, `Thu hồi thưởng ngày sạch (vi phạm ngày ${d})`, true);
+  }
   v78rRepAdd(-3, `Sao đỏ ${spotter.name} nhắc luật xe đạp`);
   try { toast(`🚩 Sao đỏ ${spotter.name} nhắc: xuống dắt xe ${whereTxt}! (-3 Danh tiếng)`); } catch(e){}
 }
 function v78rCheckCleanDay(forDay){
   const s = v78rS(), r = s.rep;
   if(forDay == null || forDay <= 0 || r.lastCleanDay === forDay || r.violDay === forDay) return;
-  const active = (typeof PROF !== 'undefined' && PROF && PROF.attDay === forDay) || r.lastAttDay === forDay || (typeof day === 'number' && forDay === day && typeof clock === 'number' && clock >= 960);
-  if(!active) return;
+  if(r.lastAttDay !== forDay) return;
   r.lastCleanDay = forDay; r.cleanDays++;
   v78rRepAdd(2, 'Không vi phạm luật xe đạp ngày ' + forDay, true);
 }
 function v78rVisitHost(key, name){
   if(!key) return 1;
-  const s = v78rS();
+  const s = v78rS(), dKey = v78rDay() + (typeof day === 'number' ? '|' + day : '');
+  if(s.v38.visitDay[key] === dKey){
+    if(name && !s.v38.names[key]) s.v38.names[key] = name;
+    return s.v38.visits[key] || 1;
+  }
+  s.v38.visitDay[key] = dKey;
   s.v38.visits[key] = (s.v38.visits[key] || 0) + 1;
   s.v38.total = (s.v38.total || 0) + 1;
   if(name) s.v38.names[key] = name;

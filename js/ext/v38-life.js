@@ -122,7 +122,13 @@ const V38_ITEMS = [['Đồng xu vàng', 8, '#ffd23f'], ['Viên ngọc xanh', 15,
 const V38H = {key:'', npc:null, pets:[], loot:[], talk:0, bub:null, tgt:null, act:null, visits:1};
 function v38VisitInc(key, name){
   try { if(typeof v78rVisitHost === 'function') return v78rVisitHost(key, name); } catch(e){}
-  try { const g = JSON.parse(localStorage.getItem('truong-v38-visits') || '{}') || {}; g[key] = (g[key] || 0) + 1; localStorage.setItem('truong-v38-visits', JSON.stringify(g)); return g[key]; } catch(e){ return 1; }
+  try {
+    const g = JSON.parse(localStorage.getItem('truong-v38-visits') || '{}') || {};
+    const dKey = new Date().toDateString() + (typeof day === 'number' ? '|' + day : '');
+    g._d = g._d || {};
+    if(g._d[key] !== dKey){ g._d[key] = dKey; g[key] = (g[key] || 0) + 1; localStorage.setItem('truong-v38-visits', JSON.stringify(g)); }
+    return g[key] || 1;
+  } catch(e){ return 1; }
 }
 function v38GreetText(name, n){
   if(n >= 7) return `Người nhà thân thiết ghé lần thứ ${n} rồi đây! Cứ coi nhà ${name} như nhà của cháu nhé, có bánh trái trong bếp đấy!`;
