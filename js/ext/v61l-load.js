@@ -40,7 +40,7 @@ function v61lOvBuild(ov0){
     if(!V61L.warm) return; if(V46T.ov){ done(); return; }
     if(!c || gen() !== g0) plan();
     const t0 = performance.now(); const prev = ctx; ctx = g;
-    try { while(steps.length && performance.now() - t0 < 12) steps.shift()(); } catch(e){ ctx = prev; console.warn('v61l ov', e); done(); return; }
+    try { while(steps.length && performance.now() - t0 < 5) steps.shift()(); } catch(e){ ctx = prev; console.warn('v61l ov', e); done(); return; }
     ctx = prev;
     if(steps.length){ requestAnimationFrame(() => setTimeout(step, 0)); return; }
     if(gen() !== g0){ c = null; requestAnimationFrame(() => setTimeout(step, 0)); return; }

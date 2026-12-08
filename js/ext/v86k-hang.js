@@ -355,7 +355,7 @@ function v86kMoCauDo(){
         <div class="v86k-hd"><div><div class="v86k-sub">Tầng ${c.tang} · Chạm từng phiến đá để xoay thẳng hướng (→)</div><h3>🧩 ${loaiTen}</h3></div>
           <button type="button" class="v86k-btn" data-x>✕</button></div>
         <div class="v86k-sub" style="margin-bottom:8px">💡 ${v86kEsc(cd.goi_y)}</div>
-        <div class="v86k-pgrid" style="grid-template-columns:repeat(${n},1fr)">${rots.map((r, i) => `<button type="button" class="v86k-tile ${r % 4 === 0 ? 'ok' : ''}" data-i="${i}" style="font-size:24px;transform:rotate(${r*90}deg)">➜</button>`).join('')}</div>
+        <div class="v86k-pgrid" style="grid-template-columns:repeat(${n},1fr)">${rots.map((r, i) => `<button type="button" class="v86k-tile ${r % 4 === 0 ? 'ok' : ''}" data-i="${i}" style="font-size:24px"><span style="display:inline-block;transform:rotate(${r*90}deg)">➜</span></button>`).join('')}</div>
         <div class="v86k-ft">${done ? '<button type="button" class="v86k-btn go" data-win>✨ Mở cửa tầng!</button>' : ''}</div>
       </div>`;
       w.querySelector('[data-x]').onclick = dong;
