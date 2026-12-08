@@ -262,7 +262,7 @@ function v86cDungMay(idx){
     try { toast('🪑 Ngồi nghỉ trên ghế gỗ mát rượi (+13 ⚡ sức).'); } catch(e){}
     return;
   }
-  if(m.id === 'lo-banh'){ if(typeof v85kMo === 'function') v85kMo('home'); else v86cMo(); return; }
+  if(m.id === 'lo-banh'){ if(typeof v85kMoBep === 'function') v85kMoBep('home'); else if(typeof v85kMo === 'function') v85kMo('home'); else v86cMo(); return; }
   if(m.id.startsWith('binh-tuoi-tu-dong')){ v86cTuoiTuDong(); return; }
   v86cMo();
 }

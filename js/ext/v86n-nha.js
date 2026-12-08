@@ -342,7 +342,11 @@ function v86nThucHienDiem(d){
     return;
   }
   if(d.loai === 'bep'){
-    if(typeof v85kMo === 'function') v85kMo('home');
+    if(typeof v85kMoBep === 'function'){
+      v85kMoBep('home');
+      const km = document.getElementById('v85kM');
+      if(km) km.style.zIndex = '220';
+    } else if(typeof v85kMo === 'function') v85kMo('home');
     else try { toast('🍳 Bếp sẵn sàng!'); } catch(e){}
     return;
   }

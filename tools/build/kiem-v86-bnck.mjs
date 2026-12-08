@@ -459,9 +459,13 @@ async function run() {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.evaluate(() => { try { saveProfile(); } catch {} });
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 120000 });
-    await page.waitForFunction(() => !!window.__RS_RAN, null, { timeout: 90000 }).catch(() => {});
+    await page.waitForFunction(() => !!window.__RS_RAN && (!document.getElementById('cv-cover') || document.getElementById('cv-cover').style.opacity === '0' || !!document.getElementById('v78fTitle')), null, { timeout: 90000 }).catch(() => {});
     await page.locator('#cv-cover').click({ timeout: 2500 }).catch(() => {});
-    await page.locator('#v78fTitle [data-v="go"], #v78fTitle .v78ft-skip').first().click({ timeout: 5000 }).catch(() => {});
+    await page.locator('#v78fTitle').waitFor({ state: 'visible', timeout: 8000 }).catch(() => {});
+    if (await page.locator('#v78fTitle').isVisible().catch(() => false)) {
+      await page.locator('#v78fTitle .v78ft-skip, #v78fTitle [data-v="go"]').first().click({ timeout: 4000 }).catch(() => {});
+      await page.locator('#v78fTitle').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+    }
     await page.locator('#mLogin').waitFor({ state: 'visible', timeout: 8000 });
     await page.fill('#lgName', uname);
     await page.fill('#lgPass', 'qa12345');
