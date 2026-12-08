@@ -101,11 +101,32 @@ const v65dPaint0 = v46Paint;
 v46Paint = function(g, x0, y0, w, h, lod){ v65dPaint0(g, x0, y0, w, h, lod); try { v65dPaint(g, x0, y0, w, h, lod); } catch(e){ console.warn('v65d paint', e); } };
 
 // ---------- 4. trong lượt vẽ khu: chèn toà nhà vào danh sách sprite (xếp theo y với người) ----------
+const V65D_HOUSES_OPEN = {resort:1, laudai:1, nhasan:1, nhago:1, nhatron:1, nhat:1};
+function v65dOccBox(z, b){
+  if(!b || b.dyn) return null;
+  const id = z.id;
+  if(id === 'dalat') return {x0:b.x + 14, y0:b.y + 18, x1:b.x + b.w - 14, y1:b.base, y:b.base, pass:2, zone:id, id:'v65d_' + b.id, src:'v65d'};
+  if(id === 'shopst' && b.id && b.id.startsWith('sh')) return {x0:b.x + 8, y0:b.y + 16, x1:b.x + b.w - 8, y1:b.base, y:b.base, pass:2, zone:id, id:'v65d_' + b.id, src:'v65d'};
+  if(id === 'hall2p') return {x0:b.x + 8, y0:b.y + 8, x1:b.x + b.w - 8, y1:b.base - 4, y:b.base, pass:2, zone:id, id:'v65d_' + b.id, src:'v65d'};
+  if(id === 'houses' && b.id && b.id.startsWith('hs')){
+    const idx = parseInt(b.id.slice(2), 10), h = typeof HOUSES !== 'undefined' ? HOUSES[idx] : null;
+    if(!h || V65D_HOUSES_OPEN[h.k]) return null;
+    const ox = Math.round((b.w - h.w)/2);
+    if(h.k === 'nhakinh') return {x0:b.x + ox + 4, y0:b.base - h.h + 16, x1:b.x + ox + h.w - 4, y1:b.base, y:b.base, pass:2, zone:id, id:'v65d_' + b.id, src:'v65d'};
+    if(h.k === 'container') return {x0:b.x + ox + 10, y0:b.base - h.h + 10, x1:b.x + ox + h.w - 10, y1:b.base, y:b.base, pass:2, zone:id, id:'v65d_' + b.id, src:'v65d'};
+    const wT = Math.max(2, Math.round(h.w/24)), rT = h.k === 'nhaong' ? 1 : (h.h >= 84 ? 2 : 1), rH = (rT === 2 ? 32 : 24)*1.5;
+    const tot = rH + Math.max(1, Math.round((h.h - rH)/24))*24, hx = b.x + ox + Math.round((h.w - wT*24)/2);
+    return {x0:hx + 6, y0:b.base - tot + 8, x1:hx + wT*24 - 6, y1:b.base, y:b.base, pass:2, zone:id, id:'v65d_' + b.id, src:'v65d'};
+  }
+  return null;
+}
 function v65dSprites(z, sp){
   const L = V65D.B[z.id]; if(!L) return; const dx = z.d[0], dy = z.d[1], vb = VB;
   let P = null; try { if(PLAYER && PLAYER.visible && PLAYER._z === z.id) P = v46Pos(PLAYER); } catch(e){}
   for(const b of L){ const ox = b.x - dx, oy = b.y - dy; if(ox > vb.x1 || ox + b.w < vb.x0 || oy > vb.y1 + 40 || oy + b.h < vb.y0 - 40) continue;
-    sp.push({y:b.base - dy, f:() => { const behind = P && P[0] > b.x + 8 && P[0] < b.x + b.w - 8 && P[1] < b.base - 6 && P[1] > b.y + 16;
+    const behind = P && P[0] > b.x + 8 && P[0] < b.x + b.w - 8 && P[1] < b.base - 6 && P[1] > b.y + 16;
+    if(!behind && typeof v46OccAdd === 'function'){ const ob = v65dOccBox(z, b); if(ob) v46OccAdd(ob); }
+    sp.push({y:b.base - dy, occ:b.dyn ? null : [ox, oy, ox + b.w, oy + b.h], f:() => {
       if(behind) ctx.globalAlpha = .5; try { if(b.live) b.live(ctx, -dx, -dy); else ctx.drawImage(v65dBld(b), ox, oy, b.w, b.h); } finally { ctx.globalAlpha = 1; } }}); }
 }
 
@@ -137,6 +158,24 @@ function v65dInit(){
   const pi0 = drawPine; drawPine = function(x, y, i){ if(V65D.cz) return; return pi0(x, y, i); };
   const lay0 = v64sLayout; v64sLayout = function(){ lay0(); if(V65D.on) V65D_Z.forEach(id => { V64S.zin[id] = true; }); };
   try { v65dStreetInit(); } catch(e){ console.warn('v65d street', e); }
+  // đăng ký hộp che đục cho các lô nhà phố người chơi khi không trong suốt
+  if(typeof streetSprites === 'function' && typeof v46OccAdd === 'function'){
+    const ss1 = streetSprites;
+    streetSprites = function(sp){
+      if(V65D.on && V65D.cz && V65D.cz.id === 'pstreet' && typeof PLOTS !== 'undefined' && typeof STREET !== 'undefined'){
+        const r = R.pstreet, z = V65D.cz;
+        if(!(VB.x1 < r.x || VB.x0 > r.x + r.w || VB.y0 > r.y + r.h || VB.y1 < r.y)){
+          PLOTS.forEach((P, i) => {
+            const s = STREET[i]; if(!s) return;
+            const x = P.x, gy = P.y + P.h - 6;
+            let behind = false; try { behind = PLAYER && PLAYER.y < gy - 6 && PLAYER.y > gy - 150 && PLAYER.x > x + 24 && PLAYER.x < x + P.w - 24; } catch(e){}
+            if(!behind) v46OccAdd({x0:x + 22 + z.d[0], y0:gy - 156 + z.d[1], x1:x + 174 + z.d[0], y1:gy + z.d[1], y:gy + z.d[1], pass:2, zone:'pstreet', id:'v65d_plot_' + i, src:'v65d'});
+          });
+        }
+      }
+      return ss1(sp);
+    };
+  }
   try { v65dPlazaInit(); } catch(e){ console.warn('v65d plaza', e); }
   if(V64S.loaded) v65dStart(); else { let k = 0; const iv = setInterval(() => { if(V64S.loaded || ++k > 120){ clearInterval(iv); if(V64S.loaded) v65dStart(); } }, 250); }
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v65d = {V65D, v65dBuild, v65dStart};

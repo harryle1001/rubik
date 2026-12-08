@@ -43,6 +43,33 @@ function v53cGeo(id){
 }
 const v53cIds = () => Object.keys(V53C_Z);
 
+// hộp che đục (opaque bounding box) của các công trình v53c trong toạ độ đảo mới
+function v53cOccBoxes(VBn){
+  const out = [], P = V53C_PHI;
+  for(const id of v53cIds()){
+    const G = v53cGeo(id), top = id === 'tower81' ? G.th + 120 : 200;
+    if(VBn && (G.x1 < VBn.x0 - 40 || G.x0 > VBn.x1 + 40 || G.y1 + 40 < VBn.y0 || G.y0 - top > VBn.y1)) continue;
+    if(id === 'tower81'){
+      const pod = Math.round(G.bh/P), base = G.gy - pod, cw = Math.round(G.tw/7);
+      out.push({x0:G.x0, y0:base, x1:G.x1, y1:G.gy, y:G.gy, pass:1, id:'v53c_tower81_pod', src:'v53c'});
+      // 7 cột bó tre đối xứng: gộp thành 4 dải chữ nhật lồng nhau (dưới đỉnh vát 12px để đảm bảo 100% đục)
+      for(let k = 3; k >= 0; k--){
+        const hw = (k + .5)*cw, h = Math.round(G.th*Math.pow(P, -k/2));
+        out.push({x0:G.cx - hw, y0:base - h + 12, x1:G.cx + hw, y1:base, y:base, pass:1, id:'v53c_tower81_c' + k, src:'v53c'});
+      }
+    } else if(id === 'fire'){
+      const rH = Math.round(G.bh/P**4), tw = Math.round(G.bh/P**3), th = Math.round(G.bh*P), tx = G.x0 + G.bw - tw - 4;
+      out.push({x0:G.x0, y0:G.y0 + rH, x1:G.x0 + G.bw, y1:G.gy, y:G.gy, pass:1, id:'v53c_fire', src:'v53c'});
+      out.push({x0:tx, y0:G.gy - th, x1:tx + tw, y1:G.gy, y:G.gy, pass:1, id:'v53c_fire_tw', src:'v53c'});
+    } else if(id === 'police'){
+      const rH = Math.round(G.bh/P**4);
+      out.push({x0:G.x0, y0:G.y0 + rH, x1:G.x0 + G.bw, y1:G.gy, y:G.gy, pass:1, id:'v53c_police', src:'v53c'});
+    }
+  }
+  return out;
+}
+V53C.occBoxes = v53cOccBoxes;
+
 // ---------- 2. lưu & cài đặt ----------
 function v53cDef(){ return {badges:{}, fires:0, helps:0, deck:0, em:0, day:{d:'', n:{}}, best:{}}; }
 function v53cState(){

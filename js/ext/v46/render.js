@@ -1,5 +1,114 @@
 // ================= v46 · 5/9 RENDER: vẽ đảo + dán từng khu (translate + clip) + biển phía bắc (lật dọc) =================
 const V46SCHOOL = {rubik:1, chess:1, music:1, hall:1, rubikyard:1, office:1, attend:1, elec:1, field:1};
+// Occlusion Culling: hộp che đục (opaque bounding box) theo toạ độ đảo mới + kiểm tra bỏ qua sprite/bóng khuất sau toà nhà
+const V46O = {
+  on: typeof location !== 'undefined' ? !/[?&]noocc/.test(location.search) : true,
+  boxes: [],
+  hooked: false,
+  frame: {tested:0, culled:0, boxes:0},
+  stat: {tested:0, culled:0, frames:0, boxes:0, lastCulled:0, lastTested:0}
+};
+function v46OccAdd(b){
+  if(!b || b.x1 <= b.x0 || b.y1 <= b.y0) return;
+  V46O.boxes.push(b);
+}
+function v46OccTest(x0, y0, x1, y1, y, pass, zoneId){
+  if(!V46O.on) return false;
+  V46O.frame.tested++; V46O.stat.tested++;
+  const B = V46O.boxes;
+  for(let i = 0; i < B.length; i++){
+    const b = B[i];
+    if(b.pass !== 1 && b.pass < pass) continue;
+    if(b.pass === 2 && b.zone !== zoneId) continue;
+    if(y < b.y && x0 >= b.x0 && x1 <= b.x1 && y0 >= b.y0 && y1 <= b.y1){
+      V46O.frame.culled++; V46O.stat.culled++;
+      return true;
+    }
+  }
+  return false;
+}
+function v46OccV52wBox(s){
+  const o = s.o; if(!o) return null;
+  switch(s.k){
+    case 'ped':    return [o.x - 14, o.y - 36, o.x + 14, o.y + 6];
+    case 'plant':  return [o.x - 24, o.y - 34, o.x + 24, o.y + 10];
+    case 'cart':   return [o.x - 36, o.y - 74, o.x + 48, o.y + 6];
+    case 'act':    return [o.x - 50, o.y - 80, o.x + 90, o.y + 44];
+    case 'fount':  return [o.x - 90, o.y - 104, o.x + 90, o.y + 46];
+    case 'mill':   return [o.x - 100, o.y - 250, o.x + 100, o.y + 8];
+    case 'tent':   return [o.x - 48, o.y - 64, o.x + 48, o.y + 6];
+    case 'fire':   return [o.x - 16, o.y - 100, o.x + 16, o.y + 6];
+    case 'well':   return [o.x - 34, o.y - 72, o.x + 34, o.y + 8];
+    case 'banyan': return [o.x - 92, o.y - 162, o.x + 92, o.y + 24];
+    case 'house':  return [o.x - o.a/2 - 12, o.y - (o.F ? o.F.Hb : 120) - 16, o.x + o.a/2 + 12, o.y + 12];
+  }
+  return null;
+}
+function v46OccEnsureHooks(){
+  if(V46O.hooked) return; V46O.hooked = true;
+  if(typeof v52wDrawSp === 'function'){
+    const ds0 = v52wDrawSp;
+    v52wDrawSp = function(s){
+      if(V46O.on){
+        const bb = v46OccV52wBox(s);
+        if(bb && v46OccTest(bb[0], bb[1], bb[2], bb[3], s.y, 3, null)) return;
+      }
+      return ds0.apply(this, arguments);
+    };
+  }
+  if(typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) window.__v46o = V46O;
+}
+function v46OccBegin(VBn){
+  v46OccEnsureHooks();
+  V46O.boxes.length = 0; V46O.frame.tested = 0; V46O.frame.culled = 0; V46O.frame.boxes = 0;
+  if(!V46O.on) return;
+  // 1. Tháp Rubik 81, Trạm cứu hoả, Đồn cảnh sát (v53c)
+  if(typeof V53C === 'object' && typeof V53C.occBoxes === 'function'){
+    try { const L = V53C.occBoxes(VBn); for(let i = 0; i < L.length; i++) v46OccAdd(L[i]); } catch(e){}
+  }
+  // 2. TTTM Cầu Vồng (v52w)
+  if(typeof V52W === 'object' && V52W.on && cam.z >= .2 && V52W.A && V52W.A.mall){
+    const M = V52W.A.mall, x0 = Math.round(M.x0), y0 = Math.round(M.y0), w = Math.round(M.x1 - M.x0), h = Math.round(M.y1 - M.y0);
+    if(x0 + w > VBn.x0 && x0 < VBn.x1 && y0 + h + 40 > VBn.y0 && y0 < VBn.y1){
+      v46OccAdd({x0, y0, x1:x0 + w, y1:y0 + h, y:M.y1, pass:3, id:'v52w_mall', src:'v52w'});
+    }
+  }
+  // 3. Hội trường lớn & Tháp lâu đài (v48c)
+  if(typeof v48cHall === 'function' && cam.z >= .12 && !(typeof V48C === 'object' && V48C.noW)){
+    try {
+      const H = v48cHall(), n = H && H.n;
+      if(n && n.x1 + 90 >= VBn.x0 && n.x0 - 90 <= VBn.x1 && n.y1 + 80 >= VBn.y0 && n.y0 - 340 <= VBn.y1){
+        const w = n.x1 - n.x0, kw = Math.round(w/Math.pow(1.618, 3)), cx = (n.x0 + n.x1)/2, base = n.y0 - 32;
+        if(typeof V64S === 'object' && V64S.ok){
+          const wT = Math.max(4, Math.round(kw*1.3/32)), x = cx - wT*16;
+          v46OccAdd({x0:x + 8, y0:base - 146, x1:x + wT*32 - 8, y1:base, y:base, pass:4, id:'v48c_hall_keep', src:'v48c'});
+        } else {
+          const bh = kw*1.618, x = cx - kw/2;
+          v46OccAdd({x0:x + 2, y0:base - bh + 2, x1:x + kw - 2, y1:base, y:base, pass:4, id:'v48c_hall_keep', src:'v48c'});
+          const tw = Math.round(Math.max(34, Math.min(56, w/Math.pow(1.618, 4)))), tbh = tw*1.618;
+          [[n.x0 - tw/2 + 4, n.y0 + 6], [n.x1 + tw/2 - 4, n.y0 + 6], [n.x0, n.y1 + 4], [n.x1, n.y1 + 4]].forEach(([tcx, tb], i) => {
+            v46OccAdd({x0:tcx - tw/2, y0:tb - tbh, x1:tcx + tw/2, y1:tb, y:tb, pass:4, id:'v48c_hall_tw' + i, src:'v48c'});
+          });
+        }
+      }
+    } catch(e){}
+  }
+  // 4. Các toà nhà trường học NA (v64s)
+  if(typeof V64S === 'object' && V64S.ok && cam.z >= .2 && Array.isArray(V64S.fac)){
+    for(let i = 0; i < V64S.fac.length; i++){
+      const it = V64S.fac[i]; if(!it || !it.f || !it.f.b || it.f.b.shed) continue;
+      const r = it.r; if(r.x1 < VBn.x0 || r.x0 > VBn.x1 || r.y1 < VBn.y0 || r.y0 > VBn.y1) continue;
+      v46OccAdd({x0:r.x0 + 6, y0:r.y0 + 6, x1:r.x1 - 6, y1:r.y1, y:r.y1 - 6, pass:4, id:'v64s_' + it.k, src:'v64s'});
+    }
+  }
+}
+function v46OccEnd(){
+  V46O.frame.boxes = V46O.boxes.length;
+  V46O.stat.frames++;
+  V46O.stat.boxes = V46O.frame.boxes;
+  V46O.stat.lastTested = V46O.frame.tested;
+  V46O.stat.lastCulled = V46O.frame.culled;
+}
 function v46TileStatics(){}
 function v46OldVB(z, V){
   const n = z.n, a = Math.max(V.x0, n.x0), b = Math.min(V.x1, n.x1), c = Math.max(V.y0, n.y0), d = Math.min(V.y1, n.y1);
@@ -33,16 +142,20 @@ function v46ZoneContent(z, dt, withLife){
   if(z.o.y < 0){ try { drawNorthDyn(); } catch(e){} }
   if(z.o.x >= 2636 && z.o.y >= 0){ try { drawForestDyn(); } catch(e){} }
   if(!withLife) return;
-  const sp = [], far = cam.z < .3;
-  TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); });
-  FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
-  agents.forEach(a => { if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
-  npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); });
+  const sp = [], far = cam.z < .3, dx = z.d[0], dy = z.d[1];
+  TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], occ:[t[0] - 32, t[1] - 60, t[0] + 32, t[1] + 8], f:() => drawTree(t, i)}); });
+  FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])){ const p = t[2] === 'pine'; sp.push({y:t[1], occ:p ? [t[0] - 34, t[1] - 98, t[0] + 34, t[1] + 8] : [t[0] - 32, t[1] - 60, t[0] + 32, t[1] + 8], f:() => p ? drawPine(t[0], t[1], i) : drawTree(t, i)}); } });
+  agents.forEach(a => { if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, occ:(!a.boat && !a.flying && !a.v16fly) ? [a.x - 22, a.y - 50, a.x + 22, a.y + 8] : null, f:() => drawPerson(a)}); });
+  npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, occ:[n.x - 22, n.y - 50, n.x + 22, n.y + 8], f:() => drawNpc(n)}); });
   if(id === 'attend' && season === 'dong') sp.push({y:452, f:drawXmasTree});
-  if(inVB(truck.x, truck.y)) sp.push({y:truck.y + 6, f:drawTruck});
-  if(inVB(ball.x, ball.y)) sp.push({y:ball.y, f:drawBall});
+  if(inVB(truck.x, truck.y)) sp.push({y:truck.y + 6, occ:[truck.x - 60, truck.y - 60, truck.x + 60, truck.y + 20], f:drawTruck});
+  if(inVB(ball.x, ball.y)) sp.push({y:ball.y, occ:[ball.x - 12, ball.y - 20, ball.x + 12, ball.y + 12], f:drawBall});
   if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
-  sp.sort((p, q) => p.y - q.y); sp.forEach(s => { try { s.f(); } catch(e){} });
+  sp.sort((p, q) => p.y - q.y);
+  sp.forEach(s => {
+    if(V46O.on && s.occ && v46OccTest(s.occ[0] + dx, s.occ[1] + dy, s.occ[2] + dx, s.occ[3] + dy, s.y + dy, 2, id)) return;
+    try { s.f(); } catch(e){}
+  });
 }
 // refresh the cached zones in turns: slow cadence when static, faster during concerts
 function v46ZoneCaches(){
@@ -82,7 +195,9 @@ function v46HarborPass(z, dt){
 }
 // agents walking on the island roads (raw new coordinates): drawn at a safe old "road" spot, then moved
 function v46DrawRaw(a){
-  const P = v46Pos(a), ox = a.x, oy = a.y; a.x = 1605; a.y = 400;
+  const P = v46Pos(a);
+  if(V46O.on && !a.boat && !a.flying && !a.v16fly && v46OccTest(P[0] - 22, P[1] - 50, P[0] + 22, P[1] + 8, P[1], 3, null)) return;
+  const ox = a.x, oy = a.y; a.x = 1605; a.y = 400;
   ctx.save(); ctx.translate(Math.round(P[0] - 1605), Math.round(P[1] - 400)); try { drawPerson(a); } catch(e){} ctx.restore(); a.x = ox; a.y = oy;
 }
 function v46Shore(VBn){
@@ -129,6 +244,7 @@ function v46Render(dt){
   ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), Math.round(DPR*(ch/2 - cam.y*cam.z + oy)));
   ctx.imageSmoothingEnabled = false;
   const VBn = v46View(); VB = VBn; V46.VBn = VBn;
+  try { v46OccBegin(VBn); } catch(e){}
   v46DrawGround(VBn); v46Shore(VBn);
   const far = cam.z < .2; V46.seen = [];
   if(!far) V46.Z.filter(z => z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1).sort((a, b) => a.n.y0 - b.n.y0).forEach(z => v46ZonePass(z, VBn, dt));
@@ -137,6 +253,7 @@ function v46Render(dt){
   const raw = agents.filter(a => a.visible && !a.inSub && v46Raw(a.x)).map(a => [v46Pos(a), a]).filter(([p]) => p[0] > VBn.x0 && p[0] < VBn.x1 && p[1] > VBn.y0 && p[1] < VBn.y1);
   raw.sort((p, q) => p[0][1] - q[0][1]).forEach(([, a]) => v46DrawRaw(a));
   v47wWorld(VBn);   // v47: tàu vòng quanh đảo + chợ phố người chơi
+  v46OccEnd();
   try { v46DrawGuide(); } catch(e){}
   try { drawParticles(dt); } catch(e){} try { drawMapClouds(); } catch(e){}
   try { v46Lighting(VBn); } catch(e){ console.warn('v46 light', e); }
