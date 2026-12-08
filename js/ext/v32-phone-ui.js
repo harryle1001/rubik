@@ -50,7 +50,8 @@ function navFind(sx, sy, tx, ty){
 // one navigation system for the map, events, "Tự đi tới…" and taps
 function v32Nav(x, y, name, walk, onArrive){
   const me = PLAYER && PLAYER.visible ? PLAYER : null; const pts = me ? navFind(me.x, me.y, x, y) : [[x, y]];
-  GUIDE = {x, y, pts, name: name || placeName(x, y)}; V32.nav = {x, y, name:GUIDE.name, onArrive, t:realT};
+  const nw = (typeof V46 !== 'undefined' && V46.on && typeof v46ToNew === 'function') ? v46ToNew(x, y) : null;
+  GUIDE = {x, y, wx:nw ? nw[0] : x, wy:nw ? nw[1] : y, pts, name: name || placeName(x, y)}; V32.nav = {x, y, name:GUIDE.name, onArrive, t:realT};
   if(walk && me) v32Walk(pts, x, y, GUIDE.name); try { mprog('map'); } catch(e){}
 }
 function v32Walk(pts, x, y, name){
@@ -319,7 +320,26 @@ function v32Init(){
   const lg = $('#mLogin .mbox'); if(lg && !lg.querySelector('.v32logo')){ const im = document.createElement('img'); im.className = 'v32logo'; im.alt = 'The Rubik School'; im.src = logo; lg.insertBefore(im, lg.firstChild); }
   v32Ui(); v32JoyInit(); v32TapInit(); v32MenuInit(); v32MapInit();
   const big = document.createElement('div'); big.id = 'v32Big'; stage.appendChild(big);
-  openBigMap = v32MapOpen; setGuide = (x, y, name) => v32Nav(x, y, name, false);
+  openBigMap = v32MapOpen;
+  setGuide = (x, y, name, meta) => {
+    v32Nav(x, y, name || (meta && meta.name), false);
+    if(typeof GUIDE === 'object' && GUIDE){
+      if(meta){
+        if(meta.x != null) GUIDE.wx = meta.x;
+        if(meta.y != null) GUIDE.wy = meta.y;
+        if(meta.k || meta.id) GUIDE.k = meta.k || meta.id;
+        if(meta.place) GUIDE.place = meta.place;
+      } else if(typeof V46 !== 'undefined' && V46.on && typeof v46ToNew === 'function'){
+        const n = v46ToNew(x, y); GUIDE.wx = n[0]; GUIDE.wy = n[1];
+      }
+      if($('#mBigMap') && !$('#mBigMap').hidden){
+        if($('#bmGo')) $('#bmGo').disabled = !(((typeof V46 !== 'undefined' && V46.on) || (y > NY + 20 && y < 1010)) && PLAYER && PLAYER.visible);
+        if($('#bmTp') && typeof v18SyncBtn === 'function') v18SyncBtn($('#bmTp'), GUIDE);
+        if($('#bmInfo')) $('#bmInfo').textContent = 'Đích: ' + (GUIDE.name || '');
+        if(typeof bmDraw === 'function') bmDraw();
+      }
+    }
+  };
   guideUpdate = () => {}; // replaced by v32NavTick
   // "Tự đi tới…" list uses the same navigation
   const dest = $('#hDest'); if(dest) dest.addEventListener('change', e => { const D = DESTS.find(d => d[0] === dest.value); if(D){ e.stopImmediatePropagation(); dest.value = ''; v32Nav(D[2], D[3], D[1], true); } }, true);
