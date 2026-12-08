@@ -11,11 +11,61 @@ const V53C_Z = {
 };
 const V53C = {spr:{}, geo:{}, gk:{}, G:null, set:null, mode:'', veh:{}, fires:[], drops:[], puffs:[], ui:{}, k:{}, stick:{x:0, y:0}, msgT:0, t:0, fps:60, fpsN:0, fpsT:0, near:'', snd:{}};
 
+// ---------- 0b. 1/4-res impostor + crisp sign overlay cho công trình lớn ở zoom trung/xa (0.2 <= cam.z < 0.45) ----------
+function v53cImpMake(src, signSpec){
+  if(!src || !src.width || !src.height) return null;
+  if(src._imp && src._impW === src.width && src._impH === src.height) return src._imp;
+  const iw = Math.max(1, Math.ceil(src.width/4)), ih = Math.max(1, Math.ceil(src.height/4));
+  const c = document.createElement('canvas'); c.width = iw; c.height = ih;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium';
+  g.drawImage(src, 0, 0, src.width, src.height, 0, 0, iw, ih);
+  c.ox = src.ox; c.oy = src.oy; c.tw = src.tw; c.th = src.th; c.base = src.base; c.pod = src.pod; c.spire = src.spire;
+  c._fullW = src.width; c._fullH = src.height;
+  src._imp = c; src._impW = src.width; src._impH = src.height;
+  if(signSpec && !src._sign){
+    const sx = Math.max(0, Math.floor(signSpec[0])), sy = Math.max(0, Math.floor(signSpec[1]));
+    const sw = Math.min(src.width - sx, Math.ceil(signSpec[2])), sh = Math.min(src.height - sy, Math.ceil(signSpec[3]));
+    if(sw > 0 && sh > 0){
+      const sc = document.createElement('canvas'); sc.width = sw; sc.height = sh;
+      sc.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+      src._sign = {cv:sc, sx, sy, sw, sh};
+    }
+  }
+  return c;
+}
+function v53cSignSpec(id, src){
+  const G = v53cGeo(id), P = V53C_PHI, ox = src.ox || 12, oy = src.oy || 0;
+  if(id === 'fire'){ const main = Math.round(G.bw/P), rH = Math.round(G.bh/P**4); return [ox + main/2 - 110, oy + rH + 5, 220, 40]; }
+  if(id === 'police'){ const rH = Math.round(G.bh/P**4); return [ox + G.bw/2 - 120, oy + rH + 19, 240, 38]; }
+  if(id === 'tower81'){ const pod = Math.round(G.bh/P); return [ox + G.W/2 - 80, oy + G.bh - pod - 24, 160, 20]; }
+  return null;
+}
+function v53cImpInit(){
+  if(V53C._impHooked || (typeof location === 'object' && /[?&]noimp/.test(location.search))) return; V53C._impHooked = true;
+  const wrapDraw = fn => function(VBn){
+    if(typeof cam !== 'object' || cam.z < .2 || cam.z >= .45) return fn.apply(this, arguments);
+    if(typeof v53cSprOf === 'function') for(const id of v53cIds()) try { const sp = v53cSprOf(id); if(sp) v53cImpMake(sp, v53cSignSpec(id, sp)); } catch(e){}
+    if(typeof v53cTowerGlow === 'function') try { v53cImpMake(v53cTowerGlow(), null); } catch(e){}
+    const d0 = ctx.drawImage;
+    ctx.drawImage = function(img, dx, dy){
+      if(arguments.length === 3 && img && img._imp){
+        d0.call(this, img._imp, dx, dy, img.width, img.height);
+        if(img._sign) d0.call(this, img._sign.cv, dx + img._sign.sx, dy + img._sign.sy);
+        return;
+      }
+      return d0.apply(this, arguments);
+    };
+    try { return fn.apply(this, arguments); } finally { ctx.drawImage = d0; }
+  };
+  if(typeof v53cWorld === 'function') v53cWorld = wrapDraw(v53cWorld);
+  if(typeof v53cGlowNight === 'function') v53cGlowNight = wrapDraw(v53cGlowNight);
+}
+
 // ---------- 0. đăng ký khu trên đảo (chạy lúc nạp file, TRƯỚC v46Init) ----------
 for(const id in V53C_Z){ const z = V53C_Z[id]; V46L.zones[id] = {x:z.x, y:z.y, v53c:1};
   if(typeof V48M !== 'undefined'){ V48M.def[id] = [z.x, z.y]; try { const s = v48mLoad(); const p = s && s[id]; if(Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])){ V46L.zones[id].x = Math.round(p[0]); V46L.zones[id].y = Math.round(p[1]); } } catch(e){} } }
 const v53cBuild0 = v46Build;
-v46Build = function(){ const Z = V46L.zones, keep = {}; for(const k in Z) if(Z[k] && Z[k].v53c){ keep[k] = Z[k]; delete Z[k]; }
+v46Build = function(){ if(typeof v53cImpInit === 'function') v53cImpInit(); const Z = V46L.zones, keep = {}; for(const k in Z) if(Z[k] && Z[k].v53c){ keep[k] = Z[k]; delete Z[k]; }
   try { return v53cBuild0.apply(this, arguments); } finally { Object.assign(Z, keep); } };
 if(typeof v48mFoot === 'function'){
   const f0 = v48mFoot; v48mFoot = function(){ const F = f0(); for(const id in V53C_Z){ const z = V53C_Z[id], e = [-z.W/2, -z.H/2, z.W/2, z.H/2]; F[id] = {e, r:e.slice()}; } return F; };
