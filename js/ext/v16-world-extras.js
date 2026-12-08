@@ -10,22 +10,22 @@ if(location.protocol === 'file:' || location.hostname === 'localhost') window.__
 
 // ---------- unique bikes: every design has its own silhouette, colour is the buyer's choice ----------
 const V16_BIKES = [
-  {id:'bike6',  n:'Xe BMX biểu diễn',          price:220, lvl:2, s:290, col:'#ff6f91', design:'bmx',      d:'Khung thấp, bánh nhỏ, nhảy bậc thang.'},
-  {id:'bike7',  n:'Xe đạp đôi tandem',         price:300, lvl:3, s:300, col:'#2fbf71', design:'tandem',   d:'Hai yên, hai bàn đạp, đi cùng bạn thân.'},
-  {id:'bike8',  n:'Xe chở hàng có thùng',      price:320, lvl:3, s:260, col:'#ff8a2b', design:'cargo',    d:'Thùng gỗ phía trước chở sách và hoa.'},
-  {id:'bike9',  n:'Xe bánh béo đi cát',        price:420, lvl:4, s:300, col:'#7e57c2', design:'fat',      d:'Lốp siêu to, chạy trên cát và tuyết.'},
-  {id:'bike10', n:'Xe bánh lớn cổ (penny)',    price:560, lvl:5, s:310, col:'#8d6e4a', design:'penny',    d:'Bánh trước khổng lồ từ thế kỷ 19.'},
-  {id:'bike11', n:'Xe đạp gấp',                price:260, lvl:2, s:270, col:'#26c6da', design:'folding',  d:'Gấp gọn mang lên tàu điện.'},
-  {id:'bike12', n:'Xe đạp nằm',                price:640, lvl:6, s:360, col:'#ef4b4b', design:'recumbent',d:'Ngả lưng mà đạp, khí động học.'},
-  {id:'bike13', n:'Xe ba bánh',                price:180, lvl:1, s:220, col:'#ffd23f', design:'tricycle', d:'Vững vàng cho bạn nhỏ mới tập.'},
-  {id:'bike14', n:'Xe chopper tay lái cao',    price:880, lvl:7, s:370, col:'#212121', design:'chopper',  d:'Càng trước dài, tay lái cao chất ngầu.'},
-  {id:'bike15', n:'Xe cruiser đi biển',        price:380, lvl:3, s:280, col:'#80deea', design:'cruiser',  d:'Khung cong mềm mại, dạo bờ biển.'}
+  {id:'bike6',  n:'Xe BMX biểu diễn',          price:phiPrice(40, 1), lvl:2, s:290, col:'#ff6f91', design:'bmx',      d:'Khung thấp, bánh nhỏ, nhảy bậc thang.'},
+  {id:'bike7',  n:'Xe đạp đôi tandem',         price:phiPrice(40, 2), lvl:3, s:300, col:'#2fbf71', design:'tandem',   d:'Hai yên, hai bàn đạp, đi cùng bạn thân.'},
+  {id:'bike8',  n:'Xe chở hàng có thùng',      price:phiPrice(40, 2), lvl:3, s:260, col:'#ff8a2b', design:'cargo',    d:'Thùng gỗ phía trước chở sách và hoa.'},
+  {id:'bike9',  n:'Xe bánh béo đi cát',        price:phiPrice(40, 2), lvl:4, s:300, col:'#7e57c2', design:'fat',      d:'Lốp siêu to, chạy trên cát và tuyết.'},
+  {id:'bike10', n:'Xe bánh lớn cổ (penny)',    price:phiPrice(40, 3), lvl:5, s:310, col:'#8d6e4a', design:'penny',    d:'Bánh trước khổng lồ từ thế kỷ 19.'},
+  {id:'bike11', n:'Xe đạp gấp',                price:phiPrice(40, 1), lvl:2, s:270, col:'#26c6da', design:'folding',  d:'Gấp gọn mang lên tàu điện.'},
+  {id:'bike12', n:'Xe đạp nằm',                price:phiPrice(40, 3), lvl:6, s:360, col:'#ef4b4b', design:'recumbent',d:'Ngả lưng mà đạp, khí động học.'},
+  {id:'bike13', n:'Xe ba bánh',                price:phiPrice(40, 0), lvl:1, s:220, col:'#ffd23f', design:'tricycle', d:'Vững vàng cho bạn nhỏ mới tập.'},
+  {id:'bike14', n:'Xe chopper tay lái cao',    price:phiPrice(40, 4), lvl:7, s:370, col:'#212121', design:'chopper',  d:'Càng trước dài, tay lái cao chất ngầu.'},
+  {id:'bike15', n:'Xe cruiser đi biển',        price:phiPrice(40, 2), lvl:3, s:280, col:'#80deea', design:'cruiser',  d:'Khung cong mềm mại, dạo bờ biển.'}
 ];
 const V16_CHESS = [
-  {id:'chess1', cat:'chess', n:'Bộ cờ vua gỗ', price:120, lvl:1, col:'#8d6e4a', design:'wood', d:'Mang theo để thách đấu bất kỳ ai, ở bất cứ đâu.'},
-  {id:'chess2', cat:'chess', n:'Bộ cờ du lịch nam châm', price:90, lvl:1, col:'#3d7bff', design:'travel', d:'Gấp gọn, quân hút nam châm không rơi.'},
-  {id:'chess3', cat:'chess', n:'Bộ cờ đá cẩm thạch', price:420, lvl:3, col:'#eceff1', design:'marble', d:'Bàn đá mát lạnh, quân nặng tay.'},
-  {id:'chess4', cat:'chess', n:'Bộ cờ pha lê', price:900, lvl:5, col:'#b3e5fc', design:'glass', d:'Quân cờ trong suốt lấp lánh ánh sáng.'}
+  {id:'chess1', cat:'chess', n:'Bộ cờ vua gỗ', price:phiPrice(90, 1), lvl:1, col:'#8d6e4a', design:'wood', d:'Mang theo để thách đấu bất kỳ ai, ở bất cứ đâu.'},
+  {id:'chess2', cat:'chess', n:'Bộ cờ du lịch nam châm', price:phiPrice(90, 0), lvl:1, col:'#3d7bff', design:'travel', d:'Gấp gọn, quân hút nam châm không rơi.'},
+  {id:'chess3', cat:'chess', n:'Bộ cờ đá cẩm thạch', price:phiPrice(90, 2), lvl:3, col:'#eceff1', design:'marble', d:'Bàn đá mát lạnh, quân nặng tay.'},
+  {id:'chess4', cat:'chess', n:'Bộ cờ pha lê', price:phiPrice(90, 3), lvl:5, col:'#b3e5fc', design:'glass', d:'Quân cờ trong suốt lấp lánh ánh sáng.'}
 ];
 function v16BikeCol(bk){ return (PROF && PROF.colors && PROF.colors[bk.id]) || bk._pick || bk.col; }
 function v16Frame(x, y, bk, col, spin, glow){
