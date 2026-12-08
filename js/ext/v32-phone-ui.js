@@ -97,24 +97,31 @@ function v32NearDoor(wx, wy, r){
 }
 // điểm chạm đầu tiên (theo thứ tự HOTSPOTS rồi XHOT) chứa (wx, wy)
 function v32HotAt(wx, wy){
-  if(SH.off) return HOTSPOTS.concat(XHOT).find(h => inside(h.r, wx, wy));
+  if(SH.off) return HOTSPOTS.concat(XHOT).find(h => h && h.r && inside(h.r, wx, wy));
   const now = performance.now(), sig = HOTSPOTS.length + ',' + XHOT.length;
   if(!V32SH.hot || V32SH.hSig !== sig || now - V32SH.hT > 1618){
     const list = HOTSPOTS.concat(XHOT), G = {m:new Map(), over:[]};
-    list.forEach((h, i) => { const r = h.r; if(!r){ G.over.push(i); return; }
+    list.forEach((h, i) => { const r = h && h.r; if(!r){ G.over.push(i); return; }
       const gx0 = Math.floor(r.x/SH_C), gx1 = Math.floor((r.x + r.w)/SH_C), gy0 = Math.floor(r.y/SH_C), gy1 = Math.floor((r.y + r.h)/SH_C);
-      if(!(gx1 >= gx0 && gy1 >= gy0) || (gx1 - gx0 + 1)*(gy1 - gy0 + 1) > 64){ G.over.push(i); return; }
+      if(!(gx1 >= gx0 && gy1 >= gy0) || (gx1 - gx0 + 1)*(gy1 - gy0 + 1) > 64 || gx0 < -SH_LIM || gx1 >= SH_LIM || gy0 < -SH_LIM || gy1 >= SH_LIM){ G.over.push(i); return; }
       for(let gx = gx0; gx <= gx1; gx++) for(let gy = gy0; gy <= gy1; gy++) shPut(G, shKey(gx*SH_C, gy*SH_C), i); });
     V32SH.hot = list; V32SH.hg = G; V32SH.hSig = sig; V32SH.hT = now; }
   const list = V32SH.hot, n = shQuery(V32SH.hg, {x0:wx, x1:wx, y0:wy, y1:wy});
-  if(n < 0) return list.find(h => inside(h.r, wx, wy));
-  for(let k = 0; k < n; k++){ const h = list[SH.buf[k]]; if(h.r && inside(h.r, wx, wy)) return h; }
+  if(n < 0) return list.find(h => h && h.r && inside(h.r, wx, wy));
+  for(let k = 0; k < n; k++){ const h = list[SH.buf[k]]; if(h && h.r && inside(h.r, wx, wy)) return h; }
+  return undefined;
+}
+function v32HouseDoor(hx, hy){
+  if(SH.off) return DOORS().find(q => Math.abs(q.x - hx) < 4 && Math.abs(q.y - hy) < 8);
+  const doors = v32Doors(), n = shQuery(V32SH.dg, {x0:hx - 4, x1:hx + 4, y0:hy - 8, y1:hy + 8});
+  if(n < 0) return doors.find(q => Math.abs(q.x - hx) < 4 && Math.abs(q.y - hy) < 8);
+  for(let k = 0; k < n; k++){ const q = doors[SH.buf[k]]; if(Math.abs(q.x - hx) < 4 && Math.abs(q.y - hy) < 8) return q; }
   return undefined;
 }
 function v32Target(wx, wy){
-  const best = v32NearDoor(wx, wy, 80); if(best) return best; const doors = SH.off ? DOORS() : v32Doors();
-  for(const h of HOUSES) if(wx >= h.x && wx <= h.x + h.w && wy >= h.y && wy <= h.y + h.h){ const d = doors.find(q => Math.abs(q.x - (h.x + h.w/2)) < 4 && Math.abs(q.y - (h.y + h.h + 6)) < 8); if(d) return d; }
-  for(const k in R){ const r = R[k]; if(!r || !r.w || r.w*r.h > 1.6e6 || wx < r.x || wx > r.x + r.w || wy < r.y || wy > r.y + r.h) continue; const ref = r.dout || [r.x + r.w/2, r.y + r.h]; let bb = null, b2 = 260; doors.forEach(d => { const dd = Math.hypot(d.x - ref[0], d.y - ref[1]); if(dd < b2){ b2 = dd; bb = d; } }); if(bb) return bb; }
+  const best = v32NearDoor(wx, wy, 80); if(best) return best;
+  for(const h of HOUSES) if(wx >= h.x && wx <= h.x + h.w && wy >= h.y && wy <= h.y + h.h){ const d = v32HouseDoor(h.x + h.w/2, h.y + h.h + 6); if(d) return d; }
+  for(const k in R){ const r = R[k]; if(!r || !r.w || r.w*r.h > 1.6e6 || wx < r.x || wx > r.x + r.w || wy < r.y || wy > r.y + r.h) continue; const ref = r.dout || [r.x + r.w/2, r.y + r.h]; const bb = v32NearDoor(ref[0], ref[1], 260); if(bb) return bb; }
   return null;
 }
 function v32Tap(wx, wy){
@@ -344,6 +351,11 @@ function v32Init(){
   const big = document.createElement('div'); big.id = 'v32Big'; stage.appendChild(big);
   openBigMap = v32MapOpen; setGuide = (x, y, name) => v32Nav(x, y, name, false);
   guideUpdate = () => {}; // replaced by v32NavTick
+  if(typeof doorUpdate === 'function') doorUpdate = function(){
+    const btn = $('#hEnter'); if(!btn) return; let best = null;
+    if(PLAYER && PLAYER.visible && PLAYER.controlled && !PLAYER.boat) best = v32NearDoor(PLAYER.x, PLAYER.y, 42);
+    if(best !== NEAR_DOOR){ NEAR_DOOR = best; btn.hidden = !best; if(best){ btn.textContent = best.host ? `💬 ${best.n} (E)` : `Vào: ${best.n} (E)`; blipSfx(1500); } }
+  };
   // "Tự đi tới…" list uses the same navigation
   const dest = $('#hDest'); if(dest) dest.addEventListener('change', e => { const D = DESTS.find(d => d[0] === dest.value); if(D){ e.stopImmediatePropagation(); dest.value = ''; v32Nav(D[2], D[3], D[1], true); } }, true);
   const ham = $('#hMenu'); if(ham) ham.onclick = () => v32MenuToggle(); const adm = $('#hAdmin'); if(adm) adm.onclick = () => v32OwnerPanel();

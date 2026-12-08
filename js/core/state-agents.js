@@ -31,7 +31,7 @@ const SH = {off:(() => { try { return /[?&]nosh\b/.test(location.search); } catc
   stat:{q:0, cand:0, lin:0, moves:0, rebuild:0}};
 // khoá ô (số nguyên, không tạo chuỗi) · -1 = tràn
 function shKey(x, y){
-  if(!(x === x && y === y)) return -1; const gx = Math.floor(x/SH_C), gy = Math.floor(y/SH_C);
+  if(!Number.isFinite(x) || !Number.isFinite(y)) return -1; const gx = Math.floor(x/SH_C), gy = Math.floor(y/SH_C);
   if(gx < -SH_LIM || gx >= SH_LIM || gy < -SH_LIM || gy >= SH_LIM) return -1;
   return (gx + SH_LIM)*(2*SH_LIM) + gy + SH_LIM;
 }
