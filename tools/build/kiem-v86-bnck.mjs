@@ -269,7 +269,7 @@ async function run() {
       const dao = v86kDao(0);
       const ruong = v86kMoRuong(1);
       const rocks = V86K_RT.cur && V86K_RT.cur.m && V86K_RT.cur.m.rocks || 0;
-      const layout1 = V86K_RT.cur && V86K_RT.cur.m ? `${V86K_RT.cur.m.file}|${V86K_RT.cur.m.flipX}|${V86K_RT.cur.m.flipY}|${rocks}` : '';
+      const layout1 = V86K_RT.cur && V86K_RT.cur.m ? [V86K_RT.cur.m.file, V86K_RT.cur.m.flipX, V86K_RT.cur.m.flipY, rocks].join('|') : '';
       return { daoOk: dao.ok, got: dao.got, ruong, rocks, layout1 };
     })()`));
     // Kiểm tra chống mở rương vô hạn & chống đào mỏ lại trong cùng ngày, nhưng mỏ hồi sang ngày mới
@@ -429,7 +429,7 @@ async function run() {
       chuDe: V86K_RT.cur && V86K_RT.cur.t && V86K_RT.cur.t.chu_de,
       cao: v86kS().cao,
       rocks: V86K_RT.cur && V86K_RT.cur.m && V86K_RT.cur.m.rocks || 0,
-      layout21: V86K_RT.cur && V86K_RT.cur.m ? `${V86K_RT.cur.m.file}|${V86K_RT.cur.m.flipX}|${V86K_RT.cur.m.flipY}|${V86K_RT.cur.m.rocks}` : ''
+      layout21: V86K_RT.cur && V86K_RT.cur.m ? [V86K_RT.cur.m.file, V86K_RT.cur.m.flipX, V86K_RT.cur.m.flipY, V86K_RT.cur.m.rocks].join('|') : ''
     })`));
     await page.keyboard.press('Escape');
     const antiFarmOk = !kAntiFarm.ruongLai && !kAntiFarm.daoLaiCungNgay && kNextDay.daoNgayMoi && !kNextDay.ruongNgayMoi;
