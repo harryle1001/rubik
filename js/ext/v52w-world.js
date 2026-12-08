@@ -21,7 +21,7 @@ const V52W_L = {
   rice: [[0.86, 1.14], [1.58, 1.86]]                     // đồng lúa hai bên làng
 };
 const V52W = {on:false, isle:null, lines:[], deco:[], buck:new Map(), river:[], rcell:new Map(), bridges:[], rdeck:[], fields:[], flowers:[], hills:[], trail:[],
-  blocks:[], bcell:new Map(), houses:[], places:[], doors:[], lamps:[], sp:[], spi:0, pool:[], peds:null, mills:[], umb:[], tents:[], paths:null, A:null,
+  blocks:[], bcell:new Map(), houses:[], places:[], doors:[], lamps:[], ft:[], sp:[], spi:0, pool:[], peds:null, mills:[], umb:[], tents:[], paths:null, A:null,
   area:{before:0, after:0}, mallSpr:null, msg:{}};
 const v52wAng = a => Math.atan2(Math.sin(a), Math.cos(a));
 const v52wC = () => [V46L.CX, V46L.CY];
@@ -64,7 +64,7 @@ function v52wBridgeClear(a){
 }
 function v52wBuild(){
   const L = V46L, A = V52W.A = {}, rnd = v52wRnd, se = null, RING = V52W_L.ring;
-  V52W.lines = []; V52W.bridges = []; V52W.blocks = []; V52W.bcell.clear(); V52W.houses = []; V52W.doors = []; V52W.places = []; V52W.lamps = [];
+  V52W.lines = []; V52W.bridges = []; V52W.blocks = []; V52W.bcell.clear(); V52W.houses = []; V52W.doors = []; V52W.places = []; V52W.lamps = []; V52W.ft = [];
   // 1. đại lộ vành đai
   const ringP = []; for(let i = 0, n = Math.round(Math.PI*2*RING/56); i < n; i++){ const a = i/n*Math.PI*2; ringP.push(v52wP(a, RING)); }
   const ring = v52wLine(ringP, 60, 'ring52', {closed:true, hw:1});
@@ -122,7 +122,12 @@ function v52wBuild(){
   const promL = v52wLine(prom, 36, 'road52'); v52wLine(v52wStraight(v52wNearOn([ring], prom[Math.floor(prom.length/2)]), prom[Math.floor(prom.length/2)]), 40, 'road52');
   V52W.umb = []; for(let a = B.a - B.w*.7; a <= B.a + B.w*.7; a += .022){ const r = v52wRout(a) - v52wSandW(a)*.45, p = v52wP(a, r + (rnd() - .5)*90); V52W.umb.push({x:p[0], y:p[1], c:['#ef5350', '#42a5f5', '#ffca28', '#66bb6a', '#ab47bc'][V52W.umb.length % 5]}); }
   A.guard = v52wP(B.a + .05, v52wRout(B.a + .05) - v52wSandW(B.a + .05)*.6); A.dive = v52wP(B.a - .12, v52wRout(B.a - .12) + 160); A.diveShore = v52wP(B.a - .12, v52wRout(B.a - .12) - 70);
-  // 11. hoa viên trước cầu + trạm xe buýt nhỏ: biển tên ở mỗi đầu cầu
+  // 11. hoa viên trước cầu + trạm dịch chuyển nhanh đất liền (3 cụm v52w: TTTM/Phố đi bộ, Làng Gió Xanh, Đồi Mây)
+  V52W.ft = [
+    {id:'v52mall', k:'v52mall', kind:'portal', ic:'🌀', name:'TTTM Cầu Vồng & Phố đi bộ', x:Math.round(S.x0), y:Math.round(S.y0 + 180), place:'mall', desc:'Cổng dịch chuyển đất liền · TTTM & Phố đi bộ'},
+    {id:'v52village', k:'v52village', kind:'portal', ic:'🌀', name:'Làng Gió Xanh', x:Math.round(A.village.x), y:Math.round(A.village.y + 404), place:'v52village', desc:'Cổng dịch chuyển đất liền · Làng Gió Xanh'},
+    {id:'v52hill', k:'v52hill', kind:'portal', ic:'🌀', name:'Đồi Mây', x:Math.round(A.peak.x), y:Math.round(A.peak.y + 20), place:'v52hill', desc:'Cổng dịch chuyển đất liền · Đồi Mây'}
+  ];
   // 12. cây cối: rừng dày ở phía tây, rải rác nơi khác; không mọc trên đường, sông, đồng, nhà, phố
   v52wGraph();
   const okTree = (x, y, m) => { if(!v52wLand(x, y, 40)) return false; if(v52wRiverD(x, y) < 110) return false; if(v52wNearRoad(x, y, m)) return false; if(v52wBlocked(x, y)) return false;
@@ -147,6 +152,8 @@ function v52wBuild(){
   V52W.rdeck = []; V52W.lines.forEach(l => { if(!l.w || l.k === 'bridge') return; for(let i = 1; i < l.P.length; i++){ const p = l.P[i - 1], q = l.P[i]; if(v52wRiverD((p[0] + q[0])/2, (p[1] + q[1])/2) < 90) V52W.rdeck.push([p, q, l.w]); } });
   V52W.paths = null; v52wArea();
 }
+// fast travel stations on mainland (3 clusters)
+function v52wFastStations(){ return (V52W && V52W.ft) || []; }
 // join my roads into the island road graph (pathfinding / auto-walk reach the new lands)
 function v52wGraph(){
   if(!V52W.isle) V52W.isle = V46R.lines.filter(l => !l.v52);

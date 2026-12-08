@@ -156,6 +156,7 @@ function v64mLabels(g, P, ox, oy, z, Wc, Hc){
   if(!V64M.ui || realT - V64M.uiT > 1){ V64M.uiT = realT; const cr = g.canvas.getBoundingClientRect(); V64M.ui = ['#v32Map .v32mtop', '#v32MapMe', '#v32MapCard', '#v32MapList'].map(q => document.querySelector(q)).filter(e => e && !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [r.left - cr.left - 4, r.top - cr.top - 4, r.right - cr.left + 4, r.bottom - cr.top + 4]; }); }
   V64M.ui.forEach(r => box.push(r[0], r[1], r[2], r[3]));
   const me = PLAYER && PLAYER.visible ? v46Pos(PLAYER) : null; if(me){ const x = ox + me[0]*z, y = oy + me[1]*z; box.push(x - 16, y - 16, x + 16, y + 16); }
+  if(typeof v18Stations === 'function'){ v18Stations().forEach(st => { const x = ox + st.x*z, y = oy + st.y*z; box.push(x - 14, y - 14, x + 14, y + 14); }); }
   for(const p of V64M.labS){ if(p.small && z < .16) continue; const x = ox + p.x*z, y = oy + p.y*z; if(x < -80 || x > Wc + 80 || y < -40 || y > Hc + 40) continue;
     const name = String(p.name || '').trim(); if(!name || /undefined/.test(name)) continue; const t = (p.ic ? p.ic + ' ' : '') + name;
     if(p._v64t !== t){ p._v64t = t; p._v64w = g.measureText(t).width + 16; } const w = p._v64w, h = 24;
@@ -180,6 +181,23 @@ function v64mMapDraw(){
     g.strokeStyle = '#ffd23f'; g.lineWidth = 5/z; g.setLineDash([10/z, 7/z]); g.lineDashOffset = -(realT*30) % 17/z; g.stroke(); g.setLineDash([]); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); const ox = Wc/2 - MAP.cx*z, oy = Hc/2 - MAP.cy*z;
   v64mLabels(g, mapPlaces(), ox, oy, z, Wc, Hc);
+  if(typeof v18Stations === 'function'){
+    v18Stations().forEach(st => {
+      const x = ox + st.x*z, y = oy + st.y*z; if(x < -40 || x > Wc + 40 || y < -40 || y > Hc + 40) return;
+      const chk = typeof v18CanFastTravel === 'function' ? v18CanFastTravel(st) : {ok:true};
+      const sel = MAP.sel && (MAP.sel.id === st.id || MAP.sel.k === st.k);
+      const R0 = sel ? 15 : 12;
+      g.save();
+      if(sel){ const p = .5 + .5*Math.sin(realT*5); g.strokeStyle = `rgba(255,210,63,${.55 + .4*p})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R0 + 5, 0, Math.PI*2); g.stroke(); }
+      g.fillStyle = !chk.ok ? '#455a64' : st.kind === 'portal' ? '#00838f' : '#1565c0';
+      g.strokeStyle = !chk.ok ? '#b0bec5' : st.kind === 'portal' ? '#26c6da' : '#ffd23f';
+      g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, R0, 0, Math.PI*2); g.fill(); g.stroke();
+      g.font = `${sel ? 15 : 13}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(!chk.ok ? '🔒' : st.ic, x, y + 1);
+      g.restore();
+    });
+  }
   (ONLINE.peers || []).forEach(q => { const pr = q.presence || {}; if(pr.x == null) return; const n = v46ToNew(+pr.x, +pr.y), x = ox + n[0]*z, y = oy + n[1]*z; g.fillStyle = '#0a0f22'; g.beginPath(); g.arc(x, y, 7, 0, Math.PI*2); g.fill(); g.fillStyle = '#26c6da'; g.beginPath(); g.arc(x, y, 5, 0, Math.PI*2); g.fill(); });
   if(PLAYER && PLAYER.visible){ const n = v46Pos(PLAYER), x = ox + n[0]*z, y = oy + n[1]*z, pr = (realT*1.2) % 1; g.strokeStyle = `rgba(255,210,63,${1 - pr})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 10 + pr*20, 0, Math.PI*2); g.stroke();
     v64mArrow(g, x, y, v64mHead(), 1.25); }
@@ -188,6 +206,16 @@ function v64mMapDraw(){
 function v64mMini(){
   const r = V64M.rm0(); if(!v64mReady() || !V46.on || V46.sky) return r;
   try { const R = miniCv.getBoundingClientRect(); if(!R.width) return r; const dpr = Math.min(2, window.devicePixelRatio || 1), g = miniCtx, mx = R.width/2, my = R.height/2;
+    if(typeof v18Stations === 'function'){
+      const me = PLAYER && PLAYER.visible ? v46Pos(PLAYER) : [cam.x, cam.y], SP = 3000, k = R.width/SP;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      v18Stations().forEach(st => {
+        const dx = (st.x - me[0])*k, dy = (st.y - me[1])*k;
+        if(Math.hypot(dx, dy) > R.width/2 - 6) return;
+        g.fillStyle = st.kind === 'portal' ? '#26c6da' : '#ffd23f'; g.strokeStyle = '#0a0f22'; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(mx + dx, my + dy, 4, 0, Math.PI*2); g.fill(); g.stroke();
+      });
+    }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(mx, my, 12, 0, Math.PI*2); g.fill(); v64mArrow(g, mx, my, v64mHead(), .95); } catch(e){}
   return r;
 }

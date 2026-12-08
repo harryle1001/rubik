@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<!--v61l-build--><script>window.V61L_BUILD={"js":"dist/game.ee6072d9c6.js","sig":"8e2c7cf9","kb":745,"lazy":{"piano":"dist/piano.666dfec6ba.json","cat":"dist/cat.3e417e9e52.json","books":"dist/books.ac53496e42.json","code":"dist/lazy.cc9ac356e8.json"}};</script><!--/v61l-build-->
+<!--v61l-build--><script>window.V61L_BUILD={"js":"dist/game.a908d27161.js","sig":"8e2c7cf9","kb":748,"lazy":{"piano":"dist/piano.666dfec6ba.json","cat":"dist/cat.3e417e9e52.json","books":"dist/books.ac53496e42.json","code":"dist/lazy.708bcece89.json"}};</script><!--/v61l-build-->
 
 <script>(function(){var B=window.V61L_BUILD;if(!B)return;var q=location.search,d=location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);if(/nobundle/.test(q)||(d&&!/[?&]bundle/.test(q)))return;var l=document.createElement('link');l.rel='preload';l.as='script';l.href=B.js;document.head.appendChild(l);})();</script>
 <meta name="description" content="HA QUAN RUBIK SCHOOL 2D – thế giới trường học Rubik cho học sinh: vừa học vừa chơi. Giải Rubik 3D, cờ vua, cờ vây, thư viện sách, toán nhanh, piano, câu cá, nông trại, đấu online với bạn bè. Miễn phí, chơi ngay trên điện thoại và máy tính.">
@@ -75,7 +75,7 @@ body.touchdev #quick > button, body.touchdev #quick > select { min-height: 44px;
       <div class="pinfo"><div class="prow"><b id="profName">Khách</b><span id="profLvl" class="lv">Chưa đăng nhập</span><span id="profMoney" class="money"></span></div>
         <div class="pbar"><i id="profBar"></i></div><div id="profExp" class="pexp">Bấm để đăng nhập hoặc tạo tài khoản</div></div>
     </div>
-    <div class="quick" id="quick"><button id="hMenu" class="primary" title="Trò chơi, mini game, âm nhạc">☰ Menu</button><button id="hSet" title="Cài đặt (phím O)" aria-label="Cài đặt">⚙ Cài đặt</button><button id="hAdmin" hidden>🛠 Bảng chủ game</button><button id="hMe">Nhân vật của tôi</button><button id="hBike">Đạp xe</button><button id="hBoat">Lên thuyền</button><button id="hFish" hidden class="primary">Câu cá trên tàu</button><button id="hShop">Cửa hàng</button><button id="hHome">Nhà tôi</button><button id="hMarket">Chợ</button><button id="hEnter" class="primary enter" hidden>Vào</button><button id="hSchool" class="primary">Đi đến trường</button><button id="hWhere">Tôi ở đâu?</button><select id="hDest" aria-label="Tự đi tới"><option value="">Tự đi tới…</option></select><button id="hOnline">Online</button><button id="hFly">🎈 Bay lên trời</button><button id="hChal" hidden>♞ Thách đấu cờ</button><button id="hSound" aria-pressed="true">Âm thanh: bật</button><span class="ambname" id="ambName"></span></div>
+    <div class="quick" id="quick"><button id="hMenu" class="primary" title="Trò chơi, mini game, âm nhạc">☰ Menu</button><button id="hFast" title="Dịch chuyển nhanh tới trạm đã mở">⚡ Dịch chuyển</button><button id="hSet" title="Cài đặt (phím O)" aria-label="Cài đặt">⚙ Cài đặt</button><button id="hAdmin" hidden>🛠 Bảng chủ game</button><button id="hMe">Nhân vật của tôi</button><button id="hBike">Đạp xe</button><button id="hBoat">Lên thuyền</button><button id="hFish" hidden class="primary">Câu cá trên tàu</button><button id="hShop">Cửa hàng</button><button id="hHome">Nhà tôi</button><button id="hMarket">Chợ</button><button id="hEnter" class="primary enter" hidden>Vào</button><button id="hSchool" class="primary">Đi đến trường</button><button id="hWhere">Tôi ở đâu?</button><select id="hDest" aria-label="Tự đi tới"><option value="">Tự đi tới…</option></select><button id="hOnline">Online</button><button id="hFly">🎈 Bay lên trời</button><button id="hChal" hidden>♞ Thách đấu cờ</button><button id="hSound" aria-pressed="true">Âm thanh: bật</button><span class="ambname" id="ambName"></span></div>
     <div class="lvlup" id="lvlUp" hidden><div class="rays"></div><div class="lvltxt">LEVEL UP!</div><div class="lvlnum" id="lvlNum">2</div><div class="lvlun" id="lvlUnlock"></div></div>
     <div class="mentor" id="mentor" hidden role="status" aria-live="polite"><canvas id="mtAv" width="64" height="72" aria-hidden="true"></canvas><div class="mtx"><b id="mtName"></b><p id="mtLine"></p><q id="mtQuote"></q><span id="mtSrc"></span></div></div>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -681,8 +681,17 @@ body.touchdev #quick > button, body.touchdev #quick > select { min-height: 44px;
   <div class="mbox wide">
     <div class="mhead"><h2 id="mBigMapT">Bản đồ Trường Rubik</h2><button class="mclose" data-close aria-label="Đóng">×</button></div>
     <canvas id="bmCv" class="v16cv bmcv" width="1100" height="640" aria-label="Bản đồ lớn: lăn chuột để phóng to, kéo để di chuyển, bấm một điểm để chỉ đường"></canvas>
-    <div class="row"><b class="now" id="bmInfo">Chưa chọn điểm đến</b><button id="bmGo" class="primary" disabled>Tự đi tới đó</button><button id="bmClear">Xóa đường</button></div>
+    <div class="row"><b class="now" id="bmInfo">Chưa chọn điểm đến</b><button id="bmTp" class="primary" disabled>⚡ Dịch chuyển tới đây</button><button id="bmGo" disabled>Tự đi tới đó</button><button id="bmClear">Xóa đường</button></div>
     <p class="legend">Hoặc chọn nhanh một địa điểm:</p><div class="bmdests" id="bmDests"></div>
+  </div>
+</div>
+
+<div class="modal" id="mFastTravel" role="dialog" aria-modal="true" aria-labelledby="mFastTravelT" hidden>
+  <div class="mbox wide">
+    <div class="mhead"><h2 id="mFastTravelT">⚡ Dịch chuyển nhanh</h2><button class="mclose" data-close aria-label="Đóng">×</button></div>
+    <p class="now" id="ftStatus">Chọn trạm xe buýt trường hoặc cổng dịch chuyển đã mở để đi ngay.</p>
+    <div id="ftGrid" class="ftgrid"></div>
+    <p class="legend">Trạm xe buýt nối các khu trên đảo; cổng dịch chuyển nối nhanh ra đất liền. Khu bị khóa theo Level cần đủ cấp mới mở.</p>
   </div>
 </div>
 

@@ -4,7 +4,7 @@
 const V78R = {on:false, G:null, Gs:null, btn:'', run:null, hintT:{}, q:[], popOn:false, hopT:0, plT:0, panel:null, tab:'dex', cat:'all', sel:''};
 
 // ---------- 1. lưu ----------
-function v78rDef(){ return {lv:{}, ch:{}, dex:{}, fr:{}, sec:{}, nut:{on:0, got:{}}, dashOff:0}; }
+function v78rDef(){ return {lv:{}, ch:{}, dex:{}, fr:{}, sec:{}, ft:{}, nut:{on:0, got:{}}, dashOff:0}; }
 const v78rLogged = () => typeof PROF !== 'undefined' && !!PROF;
 function v78rS(){
   let s;
@@ -117,7 +117,7 @@ function v78rWater(x, y){ const d = v78rLagD(x, y); return d < V78R_SEC.lagoon.r
 // điểm đến của từng chỗ bí mật (để chỉ đường)
 function v78rSecPos(k){ const G = v78rGeo(); return k === 'mist' ? G.mist : k === 'wind' ? G.bA : k === 'fence' ? [G.fence.c[0], G.fence.y1 + 50] : k === 'red' ? [G.door, G.red.y1 + 50] : k === 'wild' ? G.ani[0].p : [G.lag[0], G.lag[1] + Math.round(V78R_SEC.lagoon.r*.62) + 40]; }
 function v78rNav(k){ const p = v78rSecPos(k), S = V78R_SEC[k]; try { v32Nav(p[0] + V46E, p[1], S.n, true); toast(`🧭 Đang dẫn đường tới ${S.ic} ${S.n}`); } catch(e){ toast(`${S.ic} ${S.n} ở trên đảo, em tự tìm nhé!`); } }
-function v78rTp(k){ const p = v78rSecPos(k); PLAYER.x = p[0] + V46E; PLAYER.y = p[1]; PLAYER._z = null; PLAYER.v46t = null; PLAYER.path = null; cam.x = p[0]; cam.y = p[1]; try { clampCam(); } catch(e){} return k; }
+function v78rTp(k){ const p = v78rSecPos(k); if(typeof V54Q !== 'undefined'){ V54Q.tp = Math.max(V54Q.tp || 0, 8); V54Q.last = null; } PLAYER.x = p[0] + V46E; PLAYER.y = p[1]; PLAYER._z = null; PLAYER.v46t = null; PLAYER.path = null; cam.x = p[0]; cam.y = p[1]; try { clampCam(); } catch(e){} return k; }
 
 // mở chỗ bí mật → 1 ô Rubik + thưởng
 function v78rSecret(k, extra){
@@ -135,8 +135,9 @@ function v78rTick(){
   const P = typeof PLAYER !== 'undefined' ? PLAYER : null;
   if(!P || !P.visible || !V46.on || V46.sky || (V78R.panel && !V78R.panel.hidden) || V78R.popOn || (typeof V53C !== 'undefined' && V53C.mode)){ v78rBtn(null); return; }
   const p = v46Pos(P), G = v78rGeo(), s = v78rS(), now = performance.now();
-  // khu có sẵn → sổ
+  // khu có sẵn → sổ & trạm dịch chuyển đã ghé
   try { const z = v46ZoneNew(p[0], p[1]); if(z && V78R_ZONE[z.id]) V78R_ZONE[z.id].forEach(id => v78rDex(id)); } catch(e){}
+  try { if(typeof v18Stations === 'function' && typeof v18MarkVisited === 'function'){ for(const st of v18Stations()) if(Math.hypot(p[0] - st.x, p[1] - st.y) < 180) v18MarkVisited(st.id, st.place || st.k); } } catch(e){}
   if(now - V78R.plT > 5000){ V78R.plT = now; try { v78rSync(); } catch(e){} try { const pl = (PROF && PROF.v70e && PROF.v70e.pl) || {}; Object.keys(V78R_PLACE).forEach(k => { if(pl[k]) v78rDex(V78R_PLACE[k]); }); if(PROF && PROF.stats && PROF.stats.catches > 0) v78rDex('ca'); } catch(e){} }
   let btn = null;
   // chuông gió (năng lực Vàng): chạm chuông 1 rồi tới chuông 2 kịp giờ
@@ -263,7 +264,8 @@ function v78rOver(VBn){
 function v78rWorldInit(){
   if(typeof V46 === 'undefined' || !V46.ready) return;
   const sh0 = v46Shore; v46Shore = function(VBn){ const r = sh0.apply(this, arguments); try { if(V46.on && !V46.sky) v78rGround(VBn); } catch(e){ console.warn('v78r ground', e); } return r; };
-  const ww0 = v47wWorld; v47wWorld = function(VBn){ const r = ww0.apply(this, arguments); try { if(V46.on && !V46.sky) v78rOver(VBn); } catch(e){ console.warn('v78r over', e); } return r; };
+  const ww0 = v47wWorld; v47wWorld = function(VBn){ const r = ww0.apply(this, arguments); try { if(V46.on && !V46.sky){ v78rOver(VBn); if(typeof v18DrawStations === 'function') v18DrawStations(VBn); } } catch(e){ console.warn('v78r over', e); } return r; };
+  if(typeof v36Doors === 'function' && typeof v18Stations === 'function'){ const vd0 = v36Doors; v36Doors = function(d){ vd0(d); if(V46.on && !V46.sky && typeof v18OpenFastMenu === 'function') v18Stations().forEach(st => d.push({x:st.x + V46E, y:st.y, n:`⚡ ${st.name} · Dịch chuyển nhanh`, f:() => v18OpenFastMenu(st.id)})); }; }
   // va chạm: rào thấp (Cam nhảy qua), tường cây + cửa đỏ (Đỏ), mặt hồ (Xanh dương)
   const cm0 = canMove; canMove = function(ox, oy, nx, ny){
     const r = cm0(ox, oy, nx, ny); if(!r || !V46.on || V46.sky || !v46Raw(nx) || !v46Raw(ox)) return r;
@@ -301,6 +303,6 @@ function v78rInit(){
   try { v78rCss(); } catch(e){ console.warn('v78r css', e); }
   try { v78rAch(); } catch(e){ console.warn('v78r ach', e); }
   try { v78rWorldInit(); } catch(e){ console.warn('v78r world', e); }
-  if(typeof v32Items === 'function'){ const mi = v32Items; v32Items = function(){ const L = mi(); L.push({ic:'star', en:'Collection & Powers', vi:'📒 Sổ sưu tập & Năng lực', grp:'life', f:() => v78rOpen('dex')}); return L; }; }
+  if(typeof v32Items === 'function'){ const mi = v32Items; v32Items = function(){ const L = mi(); L.push({ic:'star', en:'Collection & Powers', vi:'📒 Sổ sưu tập & Năng lực', grp:'life', f:() => v78rOpen('dex')}); if(typeof v18OpenFastMenu === 'function') L.push({ic:'map', en:'Fast Travel', vi:'⚡ Dịch chuyển nhanh', grp:'world', f:() => v18OpenFastMenu()}); return L; }; }
   if(typeof openProfile === 'function'){ const op = openProfile; openProfile = function(){ const r = op.apply(this, arguments); try { v78rProfBtn(); } catch(e){} return r; }; }
 }

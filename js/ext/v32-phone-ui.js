@@ -228,9 +228,17 @@ function mapDraw(){
 }
 function mapToWorld(cx, cy){ const cv = $('#v32MapCv'), r = cv.getBoundingClientRect(); return [MAP.cx + (cx - r.left - r.width/2)/MAP.z, MAP.cy + (cy - r.top - r.height/2)/MAP.z]; }
 function mapCard(p){ MAP.sel = p; const c = $('#v32MapCard'); c.hidden = false; const d = PLAYER ? Math.round(Math.hypot(p.x - PLAYER.x, p.y - PLAYER.y)/8) : 0;
-  c.querySelector('b').textContent = `${p.ic} ${p.name}`; c.querySelector('span').textContent = `${p.desc || ''} · cách ${d}m`; }
+  c.querySelector('b').textContent = `${p.ic} ${p.name}`; c.querySelector('span').textContent = `${p.desc || ''} · cách ${d}m`;
+  const tp = $('#v32MapTp'); if(tp && typeof v18SyncBtn === 'function') v18SyncBtn(tp, p); }
 function mapGo(walk){ const p = MAP.sel; if(!p) return; v32MapClose(); const tx = p.door ? p.door[0] : p.x, ty = p.door ? p.door[1] + 12 : (p.r ? p.r.y + p.r.h + 10 : p.y); v32Nav(tx, ty, p.name, walk); }
 function mapList(q){ const box = $('#v32MapList'); box.textContent = ''; const groups = {school:'🏫 Trường học', world:'✨ Thế giới mới', sport:'🏅 Thể thao', nature:'🌳 Thiên nhiên', water:'🌊 Nước & biển', shop:'🛍️ Mua sắm', home:'🏠 Nhà ở'}; const ql = (q || '').toLowerCase();
+  if(typeof v18Stations === 'function'){
+    const fts = v18Stations().filter(st => !ql || st.name.toLowerCase().includes(ql) || (st.desc || '').toLowerCase().includes(ql));
+    if(fts.length){ const h = document.createElement('h4'); h.textContent = '⚡ Trạm dịch chuyển nhanh'; box.appendChild(h);
+      fts.forEach(st => { const chk = v18CanFastTravel(st), d = PLAYER ? Math.round(Math.hypot(st.x - PLAYER.x, st.y - PLAYER.y)/8) : 0;
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = `${st.ic} ${st.name} · ${chk.ok ? '⚡ ' + d + 'm' : '🔒 Lv ' + chk.lvl}`;
+        b.onclick = () => { MAP.cx = st.x; MAP.cy = st.y; MAP.z = Math.max(MAP.z, .2); mapCard(st); box.hidden = true; }; box.appendChild(b); }); }
+  }
   Object.keys(groups).forEach(cat => { const list = mapPlaces().filter(p => p.cat === cat && (!ql || p.name.toLowerCase().includes(ql))).map(p => [p, PLAYER ? Math.hypot(p.x - PLAYER.x, p.y - PLAYER.y) : 0]).sort((a, b) => a[1] - b[1]); if(!list.length) return;
     const h = document.createElement('h4'); h.textContent = groups[cat]; box.appendChild(h); list.forEach(([p, d]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${p.ic} ${p.name} · ${Math.round(d/8)}m`; b.onclick = () => { MAP.cx = p.x; MAP.cy = p.y; MAP.z = Math.max(MAP.z, .2); mapCard(p); box.hidden = true; }; box.appendChild(b); }); }); }
 function v32MapOpen(){
@@ -240,11 +248,12 @@ function v32MapOpen(){
 function v32MapClose(){ $('#v32Map').hidden = true; V32.mapOpen = false; cancelAnimationFrame(MAP.raf); }
 function v32MapInit(){
   const m = document.createElement('div'); m.id = 'v32Map'; m.hidden = true; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Bản đồ');
-  m.innerHTML = '<canvas id="v32MapCv" aria-label="Bản đồ: kéo để di chuyển, chụm để phóng to, chạm một địa điểm"></canvas><div class="v32mtop"><input id="v32MapQ" placeholder="🔎 Tìm địa điểm…" autocomplete="off"><button type="button" id="v32MapListBtn">☰ Địa điểm</button><button type="button" id="v32MapClose" aria-label="Đóng bản đồ">✕</button></div><div id="v32MapList" hidden></div><button type="button" id="v32MapMe">📍 Vị trí của tôi</button><div id="v32MapCard" hidden><b></b><span></span><div class="row"><button type="button" class="primary" id="v32MapNav">🧭 Chỉ đường</button><button type="button" id="v32MapWalk">🚶 Tự đi tới</button></div></div>';
+  m.innerHTML = '<canvas id="v32MapCv" aria-label="Bản đồ: kéo để di chuyển, chụm để phóng to, chạm một địa điểm"></canvas><div class="v32mtop"><input id="v32MapQ" placeholder="🔎 Tìm địa điểm…" autocomplete="off"><button type="button" id="v32MapListBtn">☰ Địa điểm</button><button type="button" id="v32MapClose" aria-label="Đóng bản đồ">✕</button></div><div id="v32MapList" hidden></div><button type="button" id="v32MapMe">📍 Vị trí của tôi</button><div id="v32MapCard" hidden><b></b><span></span><div class="row"><button type="button" class="primary" id="v32MapTp">⚡ Dịch chuyển tới đây</button><button type="button" id="v32MapNav">🧭 Chỉ đường</button><button type="button" id="v32MapWalk">🚶 Tự đi tới</button></div></div>';
   document.body.appendChild(m); const cv = $('#v32MapCv');
   $('#v32MapClose').onclick = v32MapClose; $('#v32MapMe').onclick = () => { if(PLAYER){ MAP.cx = PLAYER.x; MAP.cy = PLAYER.y; MAP.z = Math.max(MAP.z, .22); } };
   $('#v32MapListBtn').onclick = () => { const l = $('#v32MapList'); l.hidden = !l.hidden; if(!l.hidden) mapList($('#v32MapQ').value); };
   $('#v32MapQ').oninput = e => { const l = $('#v32MapList'); l.hidden = false; mapList(e.target.value); };
+  $('#v32MapTp').onclick = () => { if(!MAP.sel) return; const sel = MAP.sel; v32MapClose(); if(typeof v18FastTravel === 'function') v18FastTravel(sel); };
   $('#v32MapNav').onclick = () => mapGo(false); $('#v32MapWalk').onclick = () => mapGo(true);
   cv.addEventListener('wheel', e => { e.preventDefault(); const [wx, wy] = mapToWorld(e.clientX, e.clientY); MAP.z *= e.deltaY < 0 ? 1.15 : .87; const [nx, ny] = mapToWorld(e.clientX, e.clientY); MAP.cx += wx - nx; MAP.cy += wy - ny; }, {passive:false});
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); MAP.pins.set(e.pointerId, [e.clientX, e.clientY]); MAP.vx = MAP.vy = 0; if(MAP.pins.size === 1) MAP.drag = {x:e.clientX, y:e.clientY, t:performance.now(), moved:false, lx:e.clientX, ly:e.clientY}; else { const p = [...MAP.pins.values()]; MAP.pinch = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); MAP.drag = null; } });
@@ -252,7 +261,9 @@ function v32MapInit(){
     if(MAP.pins.size === 2){ const p = [...MAP.pins.values()], d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); if(MAP.pinch){ const mx = (p[0][0] + p[1][0])/2, my = (p[0][1] + p[1][1])/2, [wx, wy] = mapToWorld(mx, my); MAP.z *= d/MAP.pinch; const [nx, ny] = mapToWorld(mx, my); MAP.cx += wx - nx; MAP.cy += wy - ny; } MAP.pinch = d; return; }
     const dr = MAP.drag; if(!dr) return; const dx = e.clientX - dr.lx, dy = e.clientY - dr.ly; if(Math.hypot(e.clientX - dr.x, e.clientY - dr.y) > 8) dr.moved = true; MAP.cx -= dx/MAP.z; MAP.cy -= dy/MAP.z; MAP.vx = dx; MAP.vy = dy; dr.lx = e.clientX; dr.ly = e.clientY; });
   const up = e => { MAP.pins.delete(e.pointerId); if(MAP.pins.size < 2) MAP.pinch = 0; const dr = MAP.drag; MAP.drag = null; if(!dr || dr.moved) return;
-    const [wx, wy] = mapToWorld(e.clientX, e.clientY); let best = null, bd = 30/MAP.z; mapPlaces().forEach(p => { if(p.small && MAP.z < .16) return; const d = Math.hypot(p.x - wx, p.y - wy); if(d < bd){ bd = d; best = p; } });
+    const [wx, wy] = mapToWorld(e.clientX, e.clientY); let best = null, bd = 30/MAP.z;
+    if(typeof v18Stations === 'function'){ v18Stations().forEach(st => { const d = Math.hypot(st.x - wx, st.y - wy); if(d < bd){ bd = d; best = st; } }); }
+    mapPlaces().forEach(p => { if(p.small && MAP.z < .16) return; const d = Math.hypot(p.x - wx, p.y - wy); if(d < bd){ bd = d; best = p; } });
     if(!best) best = {name:placeName(wx, wy), x:wx, y:wy, ic:'📍', desc:'Điểm bạn chọn'}; mapCard(best); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   window.addEventListener('keydown', e => { if(V32.mapOpen && e.key === 'Escape'){ e.stopImmediatePropagation(); v32MapClose(); } }, true);
@@ -320,5 +331,5 @@ function v32Init(){
   const host = $('#stJoy'); if(host){ const row = document.createElement('label'); row.className = 'strow'; row.innerHTML = '<span>Joystick nổi (máy tính bảng; điện thoại dùng vuốt)</span><input type="checkbox" id="stJoyFloat">'; host.closest('.strow').after(row); const c = $('#stJoyFloat'); c.checked = V32.joyFloat; c.onchange = () => { V32.joyFloat = c.checked; try { localStorage.setItem('truong-v32', JSON.stringify({joyFloat:V32.joyFloat})); } catch(e){} const p = $('#mJoy'); if(p && !c.checked){ p.style.left = p.style.top = p.style.bottom = ''; p.classList.remove('float'); } }; }
   // control hints whenever a mini game window opens
   Object.keys(MGH).forEach(id => { const m = $('#' + id); if(m) new MutationObserver(() => { if(!m.hidden) mghShow(id); }).observe(m, {attributes:true, attributeFilter:['hidden']}); });
-  setInterval(v32Tick, 250); setInterval(v32NavTick, 200);
+  setInterval(v32Tick, 250); setInterval(() => { v32NavTick(); if(V32.mapOpen && MAP.sel && $('#v32MapCard') && !$('#v32MapCard').hidden && $('#v32MapTp') && typeof v18SyncBtn === 'function') v18SyncBtn($('#v32MapTp'), MAP.sel); }, 200);
 }
