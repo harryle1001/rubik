@@ -109,6 +109,8 @@ function kidsApply(){
     } catch(e){}
   }
   try { if(typeof kidsApplyOnline === 'function') kidsApplyOnline(); } catch(e){}
+  try { if(on && typeof V45O === 'object' && V45O){ if(V45O.room && typeof V45NET === 'object' && V45NET && !V45O.room.pl.every((p, i) => i === 0 || p.b)) V45NET.leave(); V45O.T = null; V45O.rooms = {}; } } catch(e){}
+  try { if(on && typeof cMode !== 'undefined' && cMode === 'online' && typeof setChessMode === 'function') setChessMode('ai'); } catch(e){}
   try { if(typeof v76gChip === 'function') v76gChip(); if(on && typeof v76gClose === 'function') v76gClose(); } catch(e){}
   try { if(typeof renderOnlineRoster === 'function') renderOnlineRoster(); } catch(e){}
   try { if(typeof consoleApply === 'function') consoleApply(); } catch(e){}
