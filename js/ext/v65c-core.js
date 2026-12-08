@@ -30,7 +30,7 @@ function v65cHash(a, b){ let h = (a*73856093) ^ (b*19349663); h = Math.imul(h ^ 
 // draw(g) vẽ theo "điểm ảnh NA"; trả về {cv, w, h} với w, h = cỡ thế giới
 function v65cSpr(key, pw, ph, draw){
   let c = V65C.spr[key]; if(c) return c;
-  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(pw)); cv.height = Math.max(1, Math.ceil(ph)); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(pw)); cv.height = Math.max(1, Math.ceil(ph)); const g = cv.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false;
   try { draw(g, cv); } catch(e){ console.warn('v65c spr', key, e); }
   c = V65C.spr[key] = {cv, w:cv.width*2, h:cv.height*2}; return c;
 }

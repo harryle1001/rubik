@@ -3,7 +3,7 @@
 // NGAY TRONG MỘT KHUNG: nền cũ buildGround + buildNorth, ~40 miếng nền khu v47wPatch (getImageData), ảnh toàn cảnh 2048²
 // và 6 ô nền 1024² → một khung 1–2 giây. Giờ: vẫn vẽ cache cũ, dựng cache mới từng phần trong nền (≤ ~8 ms mỗi khung),
 // xong thì đổi một lần. Ảnh toàn cảnh bị xoá vì lý do khác (đổi mẫu nhà, sân bay…) cũng dựng lại từng dải như vậy.
-const V61F = {job:null, ovJob:null, bg:[], slack:10, skip:0, lastOv:null, budget:3, stat:{steps:0, jobs:0, ovJobs:0}};
+const V61F = {job:null, ovJob:null, bg:[], slack:7, skip:0, lastOv:null, budget:2, stat:{steps:0, jobs:0, ovJobs:0}};
 const V61F_STRIP = 700;    // 700 đơn vị thế giới = đúng 128 px ảnh toàn cảnh → ghép dải không lộ mép
 
 // ---------- các bước dựng ảnh toàn cảnh theo dải (dùng chung) ----------
@@ -16,7 +16,7 @@ function* v61fOvSteps(out){
       else v46Paint(g, 0, y0, V46L.W, h, 2); } catch(e){ console.warn('v61f ov', e); } finally { g.restore(); ctx = prev; }
     yield;
     if(J) while(!J.done){
-      if(v80aStrip(J, Math.round(64 / V80A_PHI))){
+      if(v80aStrip(J, 16)){
         g.save();
         try {
           g.setTransform(s, 0, 0, s, 0, 0);

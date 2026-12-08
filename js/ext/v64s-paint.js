@@ -9,7 +9,7 @@ function v64sNine(g, k, c0, r0, x, y, wT, hT, s){
 // sprite nhỏ dùng nhiều lần (cây theo mùa, ghế, đèn…) → canvas cache
 function v64sSpr(key, w, h, draw){
   let c = V64S.spr[key]; if(c) return c;
-  c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false;
   try { draw(g); } catch(e){ console.warn('v64s spr', key, e); } V64S.spr[key] = c; return c;
 }
 function v64sTint(g, w, h, col){ g.globalCompositeOperation = 'source-atop'; g.fillStyle = col; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; }

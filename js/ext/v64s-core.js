@@ -62,7 +62,7 @@ function v64sP(g, k, sx, sy, sw, sh, x, y, s, dw, dh){ const im = V64S.img[k]; i
 // mẫu lát nền (pattern) từ 1 ô, phóng s lần; gốc mẫu = gốc thế giới nên các ô nền nướng sẵn khớp nhau
 function v64sPat(g, k, c, r, s){
   s = s || 2; const key = k + c + '_' + r + '_' + s; let cv = V64S.pat[key];
-  if(!cv){ const im = V64S.img[k]; if(!im) return '#7cad4a'; cv = document.createElement('canvas'); cv.width = cv.height = 16*s; const q = cv.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(im, c*16, r*16, 16, 16, 0, 0, 16*s, 16*s); V64S.pat[key] = cv; }
+  if(!cv){ const im = V64S.img[k]; if(!im) return '#7cad4a'; cv = document.createElement('canvas'); cv.width = cv.height = 16*s; const q = cv.getContext('2d', {willReadFrequently:true}); q.imageSmoothingEnabled = false; q.drawImage(im, c*16, r*16, 16, 16, 0, 0, 16*s, 16*s); V64S.pat[key] = cv; }
   return g.createPattern(cv, 'repeat');
 }
 

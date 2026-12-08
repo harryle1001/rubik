@@ -12,7 +12,7 @@ const v65bDong = () => season === 'dong';
 function v65bH(i, j){ return v64sHash(i*7919 + j*104729); }
 // mẫu lát tự vẽ (ô s×s), cache theo khoá; gốc mẫu = gốc toạ độ đang vẽ
 function v65bPat(g, key, s, fn){
-  let c = V65B.pat[key]; if(!c){ c = document.createElement('canvas'); c.width = c.height = s; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; try { fn(q, s); } catch(e){} V65B.pat[key] = c; }
+  let c = V65B.pat[key]; if(!c){ c = document.createElement('canvas'); c.width = c.height = s; const q = c.getContext('2d', {willReadFrequently:true}); q.imageSmoothingEnabled = false; try { fn(q, s); } catch(e){} V65B.pat[key] = c; }
   return g.createPattern(c, 'repeat');
 }
 // cỏ NA theo mùa (giống khuôn viên v64s)

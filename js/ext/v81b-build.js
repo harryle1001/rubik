@@ -95,21 +95,32 @@ function v81bScanGlass(cv, shop){
   const cache = V81B._gc || (V81B._gc = new WeakMap()), ck = shop ? 1 : 0;
   let hit = cache.get(cv); if(hit && hit[ck]) return hit[ck];
   const w = cv.width, h = cv.height, y0 = shop ? 128 : 110, y1 = Math.min(h, 196), x0 = 16, x1 = Math.min(w, 179);
-  const sc = V81B._sc || (V81B._sc = document.createElement('canvas'));
-  if(sc.width < w) sc.width = w; if(sc.height < h) sc.height = h;
-  const sg = V81B._sg || (V81B._sg = sc.getContext('2d', {willReadFrequently:true}));
-  sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, 0, 0);
-  const D = sg.getImageData(0, 0, w, h).data, vis = new Uint8Array(w*h), raw = [];
+  const rw = x1 - x0, rh = y1 - y0;
+  if(rw <= 0 || rh <= 0){ if(!hit) cache.set(cv, hit = {}); return (hit[ck] = []); }
+  const cg = cv.getContext('2d'), wrf = !!(cg && cg.getContextAttributes && cg.getContextAttributes().willReadFrequently);
+  let D;
+  if(wrf){ D = cg.getImageData(x0, y0, rw, rh).data; }
+  else {
+    const sc = V81B._sc || (V81B._sc = document.createElement('canvas'));
+    if(sc.width < rw) sc.width = rw; if(sc.height < rh) sc.height = rh;
+    const sg = V81B._sg || (V81B._sg = sc.getContext('2d', {willReadFrequently:true}));
+    sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, x0, y0, rw, rh, 0, 0, rw, rh);
+    D = sg.getImageData(0, 0, rw, rh).data;
+  }
+  const N = rw*rh, vis = new Uint8Array(N), q = V81B._gq && V81B._gq.length >= N ? V81B._gq : (V81B._gq = new Int32Array(N)), raw = [];
   const isGlass = o => { if(D[o + 3] < 200) return false; const r = D[o], g = D[o + 1], b = D[o + 2];
     return (r === 0x4a && g === 0xa3 && b === 0xe0) || (r === 0x8f && g === 0xd3 && b === 0xf4) ||
       (r === 0xf4 && g === 0xc0 && b === 0x4e) || (r === 0xfb && g === 0xf1 && b === 0xd3); };
-  for(let y = y0; y < y1; y++) for(let x = x0; x < x1; x++){
-    const idx = y*w + x; if(vis[idx] || !isGlass(idx*4)) continue;
-    const q = [idx]; vis[idx] = 1; let sx = 0, sy = 0, n = 0;
-    for(let qi = 0; qi < q.length; qi++){ const p = q[qi], px = p % w, py = (p/w)|0; sx += px; sy += py; n++;
-      for(const [nx, ny] of [[px - 1, py], [px + 1, py], [px, py - 1], [px, py + 1]]){
-        if(nx < x0 || nx >= x1 || ny < y0 || ny >= y1) continue;
-        const ni = ny*w + nx; if(!vis[ni] && isGlass(ni*4)){ vis[ni] = 1; q.push(ni); } } }
+  for(let y = 0; y < rh; y++) for(let x = 0; x < rw; x++){
+    const idx = y*rw + x; if(vis[idx] || !isGlass(idx*4)) continue;
+    let qh = 0, qt = 0, sx = 0, sy = 0, n = 0; q[qt++] = idx; vis[idx] = 1;
+    while(qh < qt){
+      const p = q[qh++], px = p % rw, py = (p/rw)|0; sx += px + x0; sy += py + y0; n++;
+      if(px > 0){ const ni = p - 1; if(!vis[ni] && isGlass(ni*4)){ vis[ni] = 1; q[qt++] = ni; } }
+      if(px + 1 < rw){ const ni = p + 1; if(!vis[ni] && isGlass(ni*4)){ vis[ni] = 1; q[qt++] = ni; } }
+      if(py > 0){ const ni = p - rw; if(!vis[ni] && isGlass(ni*4)){ vis[ni] = 1; q[qt++] = ni; } }
+      if(py + 1 < rh){ const ni = p + rw; if(!vis[ni] && isGlass(ni*4)){ vis[ni] = 1; q[qt++] = ni; } }
+    }
     if(n >= 10) raw.push([sx/n, sy/n, 1]);
   }
   const out = [];
@@ -120,23 +131,36 @@ function v81bScanGlass(cv, shop){
 }
 function v81bLights(){
   if(typeof V81L !== 'object' || !V81L || typeof V81L.setLights !== 'function' || typeof V65D !== 'object' || !V65D.built) return;
-  const sig = (V65D.gen || 0) + '|' + (typeof STREET !== 'undefined' ? STREET.length : 0); if(V81B.lsig === sig) return; V81B.lsig = sig;
-  const g = (V81B.dg || (V81B.dg = document.createElement('canvas').getContext('2d'))), L = [];
-  const push = (lx, ly, r, kd) => {
-    // tránh đặt chồng hai quầng quá sát nhau gây cháy sáng trắng ở mặt tiền đông cửa sổ
-    if(L.some(q => Math.hypot(q[0] - lx, q[1] - ly) < (kd === 'den' ? 28 : 24))) return;
-    L.push([lx, ly, r, '#f4c04e', {kind:kd, on:'dem'}]);
-  };
-  const rec = (ox, oy, f) => { V81B.rec = []; g.setTransform(1, 0, 0, 1, 0, 0); try { f(); } catch(e){}
-    const got = V81B.rec.length;
-    for(const [x, y, T, kd] of V81B.rec) push(ox + x, oy + y, Math.round(T*(kd === 'den' ? .85 : 1.15)), kd);
-    V81B.rec = null; return got; };
-  try { for(const id in V65D.B) for(const b of V65D.B[id]) if(b.draw) rec(b.x, b.y, () => b.draw(g)); } catch(e){}
-  try { const z = V46.ZI.pstreet; if(z && typeof PLOTS !== 'undefined') PLOTS.forEach((P, i) => { const s = STREET[i]; if(!s) return;
-    const ox = P.x + z.d[0], oy = P.y + P.h - 6 - 196 + z.d[1];
-    const got = rec(ox, oy, () => { V81B.recDraw = g; try { v65dPlotSpr(i, s); } finally { V81B.recDraw = null; } });
-    if(!got){ const cv = v65dPlotSpr(i, s); if(cv && cv.width) for(const [wx, wy] of v81bScanGlass(cv, s.kind === 'shop' || s.kind === 'pshop')) push(ox + wx, oy + wy, 36, 'cuaso'); } }); } catch(e){}
-  V81B.lights = L.length; try { V81L.setLights('v81b', L); } catch(e){ console.warn('v81b lights', e); }
+  const sig = (V65D.gen || 0) + '|' + (typeof STREET !== 'undefined' ? STREET.length : 0);
+  if(V81B.lsig === sig && !V81B.lJob) return;
+  const g = (V81B.dg || (V81B.dg = document.createElement('canvas').getContext('2d')));
+  let J = V81B.lJob;
+  if(!J || J.sig !== sig){
+    const L = [];
+    const push = (lx, ly, r, kd) => {
+      if(L.some(q => Math.hypot(q[0] - lx, q[1] - ly) < (kd === 'den' ? 28 : 24))) return;
+      L.push([lx, ly, r, '#f4c04e', {kind:kd, on:'dem'}]);
+    };
+    const rec = (ox, oy, f) => { V81B.rec = []; g.setTransform(1, 0, 0, 1, 0, 0); try { f(); } catch(e){}
+      const got = V81B.rec.length;
+      for(const [x, y, T, kd] of V81B.rec) push(ox + x, oy + y, Math.round(T*(kd === 'den' ? .85 : 1.15)), kd);
+      V81B.rec = null; return got; };
+    try { for(const id in V65D.B) for(const b of V65D.B[id]) if(b.draw) rec(b.x, b.y, () => b.draw(g)); } catch(e){}
+    J = V81B.lJob = {sig, L, push, rec, idx:0};
+    return;
+  }
+  const t0 = performance.now(), z = V46.ZI.pstreet;
+  if(z && typeof PLOTS !== 'undefined'){
+    for(let steps = 0; J.idx < PLOTS.length && steps < 2 && performance.now() - t0 < 2.5; J.idx++, steps++){
+      const i = J.idx, P = PLOTS[i], s = STREET[i]; if(!s) continue;
+      const ox = P.x + z.d[0], oy = P.y + P.h - 6 - 196 + z.d[1];
+      const got = J.rec(ox, oy, () => { V81B.recDraw = g; try { v65dPlotSpr(i, s); } finally { V81B.recDraw = null; } });
+      if(!got){ const cv = v65dPlotSpr(i, s); if(cv && cv.width) for(const [wx, wy] of v81bScanGlass(cv, s.kind === 'shop' || s.kind === 'pshop')) J.push(ox + wx, oy + wy, 36, 'cuaso'); }
+    }
+    if(J.idx < PLOTS.length) return;
+  }
+  V81B.lsig = J.sig; V81B.lJob = null;
+  V81B.lights = J.L.length; try { V81L.setLights('v81b', J.L); } catch(e){ console.warn('v81b lights', e); }
 }
 function v81bBust(ground){
   V81B.bustN++;
@@ -149,7 +173,7 @@ function v81bBust(ground){
   if(ground){ try { if(typeof v80aRebake === 'function') v80aRebake(); else { V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; } } catch(e){} }
 }
 function v81bTick(){ if(!V81B.ok) return; const n = v81bNightNow(); if(n !== V81B.night){ V81B.night = n; v81bBust(false); }
-  const t = performance.now(); if(t - (V81B.lt || 0) > 2000){ V81B.lt = t; try { v81bLights(); } catch(e){} } }
+  const t = performance.now(); if(V81B.lJob || t - (V81B.lt || 0) > 2000){ V81B.lt = t; try { v81bLights(); } catch(e){} } }
 
 // ---------- 5. gắn vào các hàm cũ ----------
 function v81bHook(){

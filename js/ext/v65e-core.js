@@ -57,7 +57,7 @@ function v65eSteps(g, cx, y, w, n){ for(let i = 0; i < n; i++){ const ww = w + i
 function v65eGrass(g, x, y, w, h){ g.save(); g.fillStyle = v64sPat(g, 'FL', 1, v65eDong() ? 13 : 4, 2); g.fillRect(x, y, w, h); g.restore(); }
 function v65eBlockPat(g, k, c, r, w, h){   // mẫu lát từ khối w×h ô (hoa văn lớn liền mạch), phóng ×2
   const key = 'B' + k + c + '_' + r + '_' + w + 'x' + h; let cv = V64S.pat[key];
-  if(!cv){ const im = V64S.img[k]; if(!im) return '#d9c49a'; cv = document.createElement('canvas'); cv.width = w*32; cv.height = h*32; const q = cv.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(im, c*16, r*16, w*16, h*16, 0, 0, w*32, h*32); V64S.pat[key] = cv; }
+  if(!cv){ const im = V64S.img[k]; if(!im) return '#d9c49a'; cv = document.createElement('canvas'); cv.width = w*32; cv.height = h*32; const q = cv.getContext('2d', {willReadFrequently:true}); q.imageSmoothingEnabled = false; q.drawImage(im, c*16, r*16, w*16, h*16, 0, 0, w*32, h*32); V64S.pat[key] = cv; }
   return g.createPattern(cv, 'repeat');
 }
 function v65ePave(g, x, y, w, h, k){
