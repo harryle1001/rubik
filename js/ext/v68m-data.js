@@ -4,12 +4,12 @@
 const V68M_PHI = 1.618033988749895;
 // ---------- cần câu: k = kiểu hiệu ứng (xem V68M_FX) ----------
 const V68M_RODS = [
-  {id:'v68r1', k:'basic', n:'Cần câu tre Xanh Lá', price:phiPrice(20, 0), t:1.1, col:'#7cb342', d:'Cần câu thường, nhẹ tay, giá rẻ cho bạn mới tập câu.'},
-  {id:'v68r2', k:'quick', n:'Cần câu "Câu Là Dính"', price:phiPrice(20, 1), t:1.3, col:'#ff7043', d:'Mồi thơm đặc biệt: vừa thả xuống là cá cắn câu liền, không phải chờ.'},
-  {id:'v68r3', k:'luck', n:'Cần câu May Mắn Cỏ Bốn Lá', price:phiPrice(20, 2), t:1.3, col:'#43a047', d:'Tăng mạnh tỉ lệ gặp cá hiếm, cá quý và cá vàng.'},
-  {id:'v68r4', k:'strong', n:'Cần câu Titan Siêu Mạnh', price:phiPrice(20, 3), t:2.8, col:'#546e7a', d:'Dây siêu bền không bao giờ đứt, kéo cá to nhẹ như không.'},
-  {id:'v68r5', k:'pretty', n:'Cần câu Cầu Vồng Lấp Lánh', price:phiPrice(20, 4), t:1.6, col:'#ec407a', d:'Thân cần bảy màu lấp lánh. Chủ yếu để đẹp, nhỉnh hơn chút: may mắn hơn, kéo nhanh hơn.'},
-  {id:'v68r6', k:'treasure', n:'Cần câu Kho Báu Đại Dương', price:phiPrice(20, 5), t:1.8, col:'#ffb300', d:'Thỉnh thoảng câu được đồ quý: rương, ngọc trai, đồng xu cổ, vỏ sò hiếm. Đồ quý bán được.'}
+  {id:'v68r1', k:'basic', n:'Cần câu tre Xanh Lá', price:phiPrice(760, 0-5), t:1.1, col:'#7cb342', d:'Cần câu thường, nhẹ tay, giá rẻ cho bạn mới tập câu.'},
+  {id:'v68r2', k:'quick', n:'Cần câu "Câu Là Dính"', price:phiPrice(760, 1-5), t:1.3, col:'#ff7043', d:'Mồi thơm đặc biệt: vừa thả xuống là cá cắn câu liền, không phải chờ.'},
+  {id:'v68r3', k:'luck', n:'Cần câu May Mắn Cỏ Bốn Lá', price:phiPrice(760, 2-5), t:1.3, col:'#43a047', d:'Tăng mạnh tỉ lệ gặp cá hiếm, cá quý và cá vàng.'},
+  {id:'v68r4', k:'strong', n:'Cần câu Titan Siêu Mạnh', price:phiPrice(760, 3-5), t:2.8, col:'#546e7a', d:'Dây siêu bền không bao giờ đứt, kéo cá to nhẹ như không.'},
+  {id:'v68r5', k:'pretty', n:'Cần câu Cầu Vồng Lấp Lánh', price:phiPrice(760, 4-5), t:1.6, col:'#ec407a', d:'Thân cần bảy màu lấp lánh. Chủ yếu để đẹp, nhỉnh hơn chút: may mắn hơn, kéo nhanh hơn.'},
+  {id:'v68r6', k:'treasure', n:'Cần câu Kho Báu Đại Dương', price:phiPrice(760, 5-5), t:1.8, col:'#ffb300', d:'Thỉnh thoảng câu được đồ quý: rương, ngọc trai, đồng xu cổ, vỏ sò hiếm. Đồ quý bán được.'}
 ];
 // hiệu ứng thật trong mini game câu cá: quick = cắn ngay · luck = tỉ lệ đổi sang cá hiếm · strong = dây không đứt · pull = kéo nhanh · treas = tỉ lệ đồ quý
 const V68M_FX = {basic:{}, quick:{quick:1}, luck:{luck:.6}, strong:{strong:1, pull:1.25}, pretty:{luck:.18, pull:1.15, shine:1}, treasure:{treas:.35}};
@@ -17,12 +17,12 @@ const V68M_FX = {basic:{}, quick:{quick:1}, luck:{luck:.6}, strong:{strong:1, pu
 const V68M_RODST = {basic:[1, 1, 1, 0], quick:[5, 1, 2, 0], luck:[2, 5, 2, 0], strong:[2, 1, 5, 0], pretty:[2, 2, 3, 0], treasure:[2, 2, 3, 5]};
 // ---------- xe đạp: s = tốc độ thật khi đạp (bikeSpeed) ----------
 const V68M_BIKES = [
-  {id:'v68b1', design:'v68bal', n:'Xe chòi chân Gấu Con', price:phiPrice(25, 0), s:110, col:'#ff8a65', d:'Xe tập đi không bàn đạp, bé đẩy chân để tập thăng bằng. Chậm nhất, an toàn nhất.'},
-  {id:'v68b2', design:'tricycle', n:'Xe ba bánh Ong Vàng', price:phiPrice(25, 1), s:150, col:'#ffca28', d:'Ba bánh vững vàng, có thùng nhỏ phía sau. Đi chậm rãi quanh sân.'},
-  {id:'v68b3', design:'cruiser', n:'Xe dạo phố Hoa Anh Đào', price:phiPrice(25, 2), s:245, col:'#f48fb1', d:'Khung cong mềm mại, ngồi thẳng lưng, dạo phố thong thả.'},
-  {id:'v68b4', design:'road', n:'Xe touring Đường Dài', price:phiPrice(25, 3), s:315, col:'#5c6bc0', d:'Đi xa không mỏi, chạy đều trên đường nhựa.'},
-  {id:'v68b5', design:'mtb', n:'Xe địa hình Sấm Sét', price:phiPrice(25, 4), s:385, col:'#43a047', d:'Phuộc nhún, lốp gai, leo dốc băng đồi nhanh.'},
-  {id:'v68b6', design:'v68aero', n:'Xe đua Tia Chớp', price:phiPrice(25, 5), s:500, col:'#e53935', d:'Khung khí động học, bánh đặc. Tốc độ tối đa: nhanh nhất cả thành phố!'}
+  {id:'v68b1', design:'v68bal', n:'Xe chòi chân Gấu Con', price:phiPrice(2000, 0-5), s:110, col:'#ff8a65', d:'Xe tập đi không bàn đạp, bé đẩy chân để tập thăng bằng. Chậm nhất, an toàn nhất.'},
+  {id:'v68b2', design:'tricycle', n:'Xe ba bánh Ong Vàng', price:phiPrice(2000, 1-5), s:150, col:'#ffca28', d:'Ba bánh vững vàng, có thùng nhỏ phía sau. Đi chậm rãi quanh sân.'},
+  {id:'v68b3', design:'cruiser', n:'Xe dạo phố Hoa Anh Đào', price:phiPrice(2000, 2-5), s:245, col:'#f48fb1', d:'Khung cong mềm mại, ngồi thẳng lưng, dạo phố thong thả.'},
+  {id:'v68b4', design:'road', n:'Xe touring Đường Dài', price:phiPrice(2000, 3-5), s:315, col:'#5c6bc0', d:'Đi xa không mỏi, chạy đều trên đường nhựa.'},
+  {id:'v68b5', design:'mtb', n:'Xe địa hình Sấm Sét', price:phiPrice(2000, 4-5), s:385, col:'#43a047', d:'Phuộc nhún, lốp gai, leo dốc băng đồi nhanh.'},
+  {id:'v68b6', design:'v68aero', n:'Xe đua Tia Chớp', price:phiPrice(2000, 5-5), s:500, col:'#e53935', d:'Khung khí động học, bánh đặc. Tốc độ tối đa: nhanh nhất cả thành phố!'}
 ];
 const V68M_SMAX = 500;
 // ---------- phụ kiện xe mới (tự gắn khi có; bấm Tháo/Gắn trong quầy) ----------
@@ -39,8 +39,8 @@ const V68M_ACCS = [
 ];
 // ---------- thuyền: zone = vùng biển đi tới, tour = số đảo trong hành trình tự chạy ----------
 const V68M_BOATS = [
-  {id:'v68t1', v68b:'tour', n:'Thuyền du lịch Hoa Sen', price:phiPrice(280, 0), s:240, zone:3, col:'#ff9800', seats:3, tour:2, d:'Mái che mát mẻ, chở 3 bạn ngồi cùng, chạy êm. Có hành trình "Dạo vịnh" tự chạy tới 2 đảo gần rồi về.'},
-  {id:'v68t2', v68b:'far', n:'Tàu du lịch biển xa Hải Âu', price:phiPrice(280, 1), s:470, zone:5, col:'#1e88e5', seats:2, tour:5, d:'Chạy nhanh, ra tới biển khơi xa nhất. Có hành trình "Du lịch biển" tự chạy qua 5 đảo xa rồi về bến.'}
+  {id:'v68t1', v68b:'tour', n:'Thuyền du lịch Hoa Sen', price:phiPrice(2600, 0-1), s:240, zone:3, col:'#ff9800', seats:3, tour:2, d:'Mái che mát mẻ, chở 3 bạn ngồi cùng, chạy êm. Có hành trình "Dạo vịnh" tự chạy tới 2 đảo gần rồi về.'},
+  {id:'v68t2', v68b:'far', n:'Tàu du lịch biển xa Hải Âu', price:phiPrice(2600, 1-1), s:470, zone:5, col:'#1e88e5', seats:2, tour:5, d:'Chạy nhanh, ra tới biển khơi xa nhất. Có hành trình "Du lịch biển" tự chạy qua 5 đảo xa rồi về bến.'}
 ];
 // ---------- đồ quý câu được (phần thưởng cố định theo xác suất, KHÔNG bán hộp may rủi) ----------
 const V68M_TREAS = [
