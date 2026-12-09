@@ -10,10 +10,10 @@ function v53cVehInit(){
 function v53cHome(v){ const G = v53cGeo(v.id); return G.park; }
 // đi theo đường tới điểm b (toạ độ mới)
 function v53cGoTo(v, b, st){
-  let P = null; try { P = v46Route([v.x, v.y], b, {micro:false}); } catch(e){} if(!P || P.length < 2){ v.path = null; v.spd = 0; v.siren = false; v.lights = false; v.st = 'route-unavailable'; return false; }
+  let P = null; try { P = v46Route([v.x, v.y], b, {micro:false}); } catch(e){} if(!P || P.length < 2){ v.path = null; v.spd = 0; v.retryRoute = {b:[b[0], b[1]], st, wait:1.61803, lights:v.lights, siren:v.siren}; v.siren = false; v.lights = false; v.st = 'route-unavailable'; return false; }
   const G = v53cGeo(v.id); if(Math.hypot(v.x - G.park[0], v.y - G.park[1]) < 40) P.splice(1, 0, G.exit);   // ra khỏi sân trước
   if(st === 'back') P.splice(P.length - 1, 0, G.exit);
-  v.path = P; v.pi = 1; v.st = st;
+  v.path = P; v.pi = 1; v.st = st; v.retryRoute = null;
 }
 // ---------- 2. AI mỗi khung hình ----------
 function v53cVehTick(dt){
@@ -28,6 +28,7 @@ function v53cVehTick(dt){
           const a = Math.atan2(dy, dx); let da = Math.atan2(Math.sin(a - v.hdg), Math.cos(a - v.hdg)); v.hdg += Math.max(-4*dt, Math.min(4*dt, da));
           const turnSlow = 1 - Math.min(.6, Math.abs(da)/2), tgt = vm*turnSlow*(v.pi >= v.path.length - 1 ? Math.min(1, d/120 + .25) : 1); v.spd += Math.max(-300*dt, Math.min(200*dt, tgt - v.spd));
           const s = Math.min(d, v.spd*dt); v.x += Math.cos(v.hdg)*s; v.y += Math.sin(v.hdg)*s; if(d < 14 + v.spd*.15 || (d < 90 && Math.abs(da) > 1.7)) v.pi++; } }
+      else if(v.st === 'route-unavailable' && v.retryRoute){ const r = v.retryRoute; if((r.wait -= dt) <= 0){ v.lights = r.lights; v.siren = r.siren; v53cGoTo(v, r.b, r.st); } }
       else if(v.st === 'home'){ if(id === 'police' && (v.wait -= dt) <= 0) v53cPatrol(v); }
       else if(v.st === 'help'){ if((v.wait -= dt) <= 0){ v.help = null; v53cPatrol(v); } }
       else if(v.st === 'scene'){ const f = V53C.fires.find(q => !q.out); if(!f){ v.help = null; v.lights = false; v53cGoTo(v, v53cHome(v), 'back'); } }

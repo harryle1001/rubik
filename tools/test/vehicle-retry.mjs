@@ -1,0 +1,17 @@
+import fs from "node:fs";
+import vm from "node:vm";
+import assert from "node:assert/strict";
+const s = fs.readFileSync(new URL("../../js/ext/v53c-veh.js", import.meta.url), "utf8");
+const src = s.slice(s.indexOf("function v53cGoTo("), s.indexOf("function v53cPatrol("));
+let available = false, calls = 0;
+const v = {id:"police", x:10, y:10, spd:1, siren:false, lights:true, st:"home", crew:[]};
+const ctx = {Math, V53C:{veh:{police:v}, mode:"", drv:"", fires:[]}, V53C_VEH:{police:{go:1,back:1}}, v46Route:()=>{calls++; return available ? [[10,10],[50,50]] : null;}, v53cGeo:()=>({park:[0,0],exit:[1,1]}), cam:{x:0,y:0}, v53cSiren:()=>{}};
+vm.createContext(ctx); vm.runInContext(src,ctx);
+assert.equal(ctx.v53cGoTo(v,[50,50],"patrol"), false);
+assert.equal(v.st,"route-unavailable"); assert.equal(v.path,null); assert.equal(v.spd,0);
+for(let i=0;i<20;i++) ctx.v53cVehTick(0.1);
+assert.equal(v.st,"route-unavailable"); assert.equal(v.path,null); assert.equal(calls,2);
+available=true;
+for(let i=0;i<20;i++) ctx.v53cVehTick(0.1);
+assert.equal(v.st,"patrol"); assert.ok(v.path.length >= 2); assert.equal(v.lights,true); assert.equal(v.retryRoute,null);
+console.log(JSON.stringify({ok:true,calls,state:v.st,lights:v.lights}));
