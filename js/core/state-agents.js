@@ -27,7 +27,7 @@ const inVB = (x, y) => x > VB.x0 && x < VB.x1 && y > VB.y0 && y < VB.y1;
 // Tắt thử (quay về vòng O(N) cũ): ?nosh hoặc SH.off = true. Thống kê: SH.stat.
 const SH_C = 512, SH_LIM = 4096, SH_MAXC = 400;
 const SH = {off:(() => { try { return /[?&]nosh\b/.test(location.search); } catch(e){ return false; } })(),
-  st:{m:new Map(), over:[], n0:-1, n1:-1}, dy:{m:new Map(), over:[], k:[], n0:-1, n1:-1, t:-1}, buf:new Int32Array(1024),
+  st:{m:new Map(), over:[], n0:-1, n1:-1, dirty:true}, dy:{m:new Map(), over:[], k:[], n0:-1, n1:-1, t:-1}, buf:new Int32Array(1024),
   stat:{q:0, cand:0, lin:0, moves:0, rebuild:0}};
 // khoá ô (số nguyên, không tạo chuỗi) · -1 = tràn
 function shKey(x, y){
@@ -41,8 +41,8 @@ function shClear(G){ G.m.clear(); G.over.length = 0; }
 // lưới tĩnh cây: chỉ dựng lại khi số cây đổi
 function shStatic(){
   const G = SH.st, A = typeof TREES !== 'undefined' ? TREES : [], B = typeof FOREST_TREES !== 'undefined' ? FOREST_TREES : [];
-  if(G.n0 === A.length && G.n1 === B.length) return G;
-  shClear(G); G.n0 = A.length; G.n1 = B.length; SH.stat.rebuild++;
+  if(!G.dirty && G.n0 === A.length && G.n1 === B.length) return G;
+  shClear(G); G.dirty = false; G.n0 = A.length; G.n1 = B.length; SH.stat.rebuild++;
   for(let i = 0; i < A.length; i++) shPut(G, shKey(A[i][0], A[i][1]), i);
   for(let j = 0; j < B.length; j++) shPut(G, shKey(B[j][0], B[j][1]), A.length + j);
   return G;

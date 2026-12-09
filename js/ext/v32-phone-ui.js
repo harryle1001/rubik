@@ -82,7 +82,10 @@ function v32NavTick(){
 // HOTSPOTS/XHOT dựng lại khi số phần tử đổi hoặc sau 1,618 s; vùng chạm rộng > 64 ô vào danh sách tràn. ?nosh → duyệt tuyến tính như cũ.
 const V32SH = {doors:null, dg:null, dT:-1e9, hot:null, hg:null, hT:-1e9, hSig:''};
 function v32Doors(){
-  const now = performance.now(); if(V32SH.doors && now - V32SH.dT < 262) return V32SH.doors;
+  const now = performance.now(); if(V32SH.doors && now - V32SH.dT < 262){
+    for(const i of V32SH.dg.over){ const d = V32SH.doors[i]; if(d.host && typeof d.host === 'object'){ d.x = d.host.x; d.y = d.host.y + 6; } }
+    return V32SH.doors;
+  }
   const list = DOORS(), G = {m:new Map(), over:[]}; list.forEach((d, i) => shPut(G, d.host ? -1 : shKey(d.x, d.y), i));
   V32SH.doors = list; V32SH.dg = G; V32SH.dT = now; return list;
 }
