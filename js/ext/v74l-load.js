@@ -204,10 +204,10 @@ function v74lStreamCheck(){
 }
 function v74lStreamSetup(){
   const B = window.V61L_BUILD, L = B && B.lazy; if(!L || window.V61L_FILES) return;
-  const wrap = (fnName, chunk, msg) => function(){
+  const wrap = (fnName, chunk, msg) => function wrapper(){
     const args = arguments;
     if(msg) try { toast(msg); } catch(e){}
-    return v74lStream(chunk).then(ok => { if(!ok) return false; const fn = eval(fnName); return typeof fn === 'function' ? fn.apply(this, args) : undefined; });
+    return v74lStream(chunk).then(ok => { if(!ok) return false; const fn = eval(fnName); return typeof fn === 'function' && fn !== wrapper ? fn.apply(this, args) : false; });
   };
   const W = (chunk, msg, ...fns) => {
     if(!L['chunk-' + chunk] || v74lChunkReady(chunk)) return;
@@ -231,15 +231,15 @@ function v74lStreamSetup(){
   if(L['chunk-books'] && !v74lChunkReady('books')){
     W('books', 'Đang tải Thư viện…', 'openLibrary', 'openZen', 'openComic');
     N('books', 'zenStop'); Z('books', 'readerKey', 'comicKey');
-    renderVnBooks = function(box, filter){
+    renderVnBooks = function renderBooksWrapper(box, filter){
       try { const c = $('#libCount'); if(c) c.textContent = 'Đang tải tủ sách…'; } catch(e){}
-      return v74lStream('books').then(ok => ok && (box && (box.innerHTML = ''), renderVnBooks(box, filter)));
+      return v74lStream('books').then(ok => ok && renderVnBooks !== renderBooksWrapper && (box && (box.innerHTML = ''), renderVnBooks(box, filter)));
     };
-    openReader = function(id, meta){
+    openReader = function openReaderWrapper(id, meta){
       try { showModal('mReader'); $('#rdTitle').textContent = 'Đang tải sách…'; $('#rdText').textContent = ''; $('#rdAuthor').textContent = ''; } catch(e){}
-      return v74lStream('books').then(ok => ok ? openReader(id, meta) : false);
+      return v74lStream('books').then(ok => ok && openReader !== openReaderWrapper ? openReader(id, meta) : false);
     };
-    loadTexts = () => v74lStream('books').then(ok => ok ? loadTexts() : false);
+    loadTexts = function loadTextsWrapper(){ return v74lStream('books').then(ok => ok && loadTexts !== loadTextsWrapper ? loadTexts() : false); };
     if(typeof renderLib === 'function'){ const rl0 = renderLib; renderLib = function(){ v74lStream('books'); return rl0.apply(this, arguments); }; }
   }
   if(L['chunk-board'] && !v74lChunkReady('board')){
@@ -301,7 +301,7 @@ function v74lStreamSetup(){
   if(L['chunk-story'] && !v74lChunkReady('story')){
     N('story', 'v70eClose');
     W('story', 'Đang tải lễ hội & thành tựu…', 'v70eOpen');
-    v78sMap = function(){ return v74lStream('story').then(ok => { if(!ok) return false; v74lStream('levels'); return typeof v78sMap === 'function' ? v78sMap() : undefined; }); };
+    v78sMap = function storyMapWrapper(){ return v74lStream('story').then(ok => { if(!ok || v78sMap === storyMapWrapper) return false; v74lStream('levels'); return typeof v78sMap === 'function' ? v78sMap() : false; }); };
     window.v78sMap = v78sMap;
   }
   if(L['chunk-planet'] && !v74lChunkReady('planet')){
