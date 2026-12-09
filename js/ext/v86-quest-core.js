@@ -246,7 +246,7 @@ body.v32phone.v86qSheetOpen #v86lChip,body.v32phone.v86qSheetOpen #mentor.mentor
     const profName = logged ? String(PROF.name || '') : '__guest__';
     let st = logged ? PROF.quests : Q.guest;
     const profChanged = Q.lastProf !== profName;
-    const need = !!force || profChanged || !st || typeof st !== 'object' || !st.migratedAt;
+    const need = !!force || profChanged || !st || typeof st !== 'object' || !st.migratedAt || !st.daily || !st.daily.migratedMstate;
     if(!need) return st;
 
     if(logged){
@@ -286,7 +286,7 @@ body.v32phone.v86qSheetOpen #v86lChip,body.v32phone.v86qSheetOpen #mentor.mentor
     const logged = hasProf();
     const profName = logged ? String(PROF.name || '') : '__guest__';
     const st = logged ? PROF.quests : Q.guest;
-    if(st && typeof st === 'object' && Q.lastProf === profName && st.migratedAt) return st;
+    if(st && typeof st === 'object' && Q.lastProf === profName && st.migratedAt && st.daily && st.daily.migratedMstate) return st;
     return migrate(false);
   }
 
