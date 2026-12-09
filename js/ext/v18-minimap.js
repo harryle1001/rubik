@@ -63,7 +63,7 @@ function setGuide(x, y, name, meta){
   if(PLAYER && PLAYER.visible && !PLAYER.v16fly && !PLAYER.boat && onLand(PLAYER.x, PLAYER.y) && onLand(x, y)){ try { pts = planPath({x:PLAYER.x, y:PLAYER.y}, regionAt(x, y), [x, y]).map(p => [p[0], p[1]]); if(!pts.length || Math.hypot(pts[pts.length - 1][0] - x, pts[pts.length - 1][1] - y) > 5) pts.push([x, y]); } catch(e){ pts = null; } }
   if(!pts) pts = [[x, y]];
   if(!isV46 && y < NY) how = ' Bấm "🎈 Bay lên trời" rồi bay theo đường vàng.'; else if(!isV46 && y > 1010) how = ' Hãy lên thuyền (hoặc bay khinh khí cầu) để ra biển.';
-  GUIDE = {x, y, wx, wy, pts, name, k:(meta && (meta.k || meta.id)) || '', place:(meta && meta.place) || ''}; toast(`Đường tới ${name} đã hiện màu vàng trên bản đồ.${how}`);
+  GUIDE = {x, y, wx, wy, pts, name, k:(meta && (meta.k || meta.id)) || '', place:(meta && meta.place) || ''}; BM.selected = GUIDE; toast(`Đường tới ${name} đã hiện màu vàng trên bản đồ.${how}`);
   if($('#bmGo')) $('#bmGo').disabled = !( (isV46 || onLand(x, y)) && PLAYER && PLAYER.visible );
   if($('#bmTp')) v18SyncBtn($('#bmTp'), GUIDE);
   if($('#bmInfo')) $('#bmInfo').textContent = 'Đích: ' + name; bmDraw(); try { mprog('map'); } catch(e){}
@@ -92,8 +92,8 @@ function v18Init(){
   cv.addEventListener('pointerdown', e => { BM.drag = [e.clientX, e.clientY, BM.cx, BM.cy]; BM.moved = false; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { if(!BM.drag) return; const b = cv.getBoundingClientRect(), dx = (e.clientX - BM.drag[0])*cv.width/b.width, dy = (e.clientY - BM.drag[1])*cv.height/b.height; if(Math.abs(dx) + Math.abs(dy) > 6) BM.moved = true; if(BM.moved){ BM.cx = BM.drag[2] - dx/BM.z; BM.cy = BM.drag[3] - dy/BM.z; bmDraw(); } });
   cv.addEventListener('pointerup', e => { const was = BM.drag; BM.drag = null; if(was && !BM.moved){ const [x, y] = bmToWorld(e); const isV46 = typeof V46 !== 'undefined' && V46.on && typeof v46ToOld === 'function'; let hit = null, hitP = null, bd = 22/BM.z; v18Stations().forEach(st => { const sp = isV46 ? v46ToOld(st.x, st.y) : [st.x, st.y]; const d = Math.hypot(sp[0] - x, sp[1] - y); if(d < bd){ bd = d; hit = st; hitP = sp; } }); setGuide(hitP ? hitP[0] : x, hitP ? hitP[1] : y, hit ? hit.name : null, hit); } });
-  $('#bmGo').onclick = guideWalk; $('#bmClear').onclick = () => { GUIDE = null; $('#bmInfo').textContent = 'Chưa chọn điểm đến'; if($('#bmTp')) $('#bmTp').disabled = true; bmDraw(); };
-  if($('#bmTp')) $('#bmTp').onclick = () => { if(!GUIDE) return; const isV46 = typeof V46 !== 'undefined' && V46.on && typeof v46ToNew === 'function'; const nw = (GUIDE.wx == null && isV46) ? v46ToNew(GUIDE.x, GUIDE.y) : null; const tgt = {x:GUIDE.wx != null ? GUIDE.wx : (nw ? nw[0] : GUIDE.x), y:GUIDE.wy != null ? GUIDE.wy : (nw ? nw[1] : GUIDE.y), name:GUIDE.name, k:GUIDE.k, place:GUIDE.place}; hideModal(); v18FastTravel(tgt); };
+  $('#bmGo').onclick = guideWalk; $('#bmClear').onclick = () => { GUIDE = null; BM.selected = null; $('#bmInfo').textContent = 'Chưa chọn điểm đến'; if($('#bmTp')) $('#bmTp').disabled = true; bmDraw(); };
+  if($('#bmTp')) $('#bmTp').onclick = () => { const selected = BM.selected; if(!selected) return; const isV46 = typeof V46 !== 'undefined' && V46.on && typeof v46ToNew === 'function'; const nw = (selected.wx == null && isV46) ? v46ToNew(selected.x, selected.y) : null; const tgt = {x:selected.wx != null ? selected.wx : (nw ? nw[0] : selected.x), y:selected.wy != null ? selected.wy : (nw ? nw[1] : selected.y), name:selected.name, k:selected.k, place:selected.place}; hideModal(); v18FastTravel(tgt); };
   if($('#hFast')) $('#hFast').onclick = () => v18OpenFastMenu();
   v18FastCss();
   if(typeof window !== 'undefined'){ window.v18FastTravel = v18FastTravel; window.v18Stations = v18Stations; window.v18CanFastTravel = v18CanFastTravel; window.v18OpenFastMenu = v18OpenFastMenu; }

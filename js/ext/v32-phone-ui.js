@@ -333,6 +333,7 @@ function v32Init(){
         const n = v46ToNew(x, y); GUIDE.wx = n[0]; GUIDE.wy = n[1];
       }
       if($('#mBigMap') && !$('#mBigMap').hidden){
+        BM.selected = GUIDE;
         if($('#bmGo')) $('#bmGo').disabled = !(((typeof V46 !== 'undefined' && V46.on) || (y > NY + 20 && y < 1010)) && PLAYER && PLAYER.visible);
         if($('#bmTp') && typeof v18SyncBtn === 'function') v18SyncBtn($('#bmTp'), GUIDE);
         if($('#bmInfo')) $('#bmInfo').textContent = 'Đích: ' + (GUIDE.name || '');
