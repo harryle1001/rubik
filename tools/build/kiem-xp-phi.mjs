@@ -139,7 +139,7 @@ check('v78rMul(1..6) đồng bộ với V78R_PHI', () => {
   }
 });
 
-check('clampProfExp giữ nguyên tổng XP hồ sơ cũ (không cắt mất EXP)', () => {
+check('clampProfExp giữ EXP trong cấp hiện tại và lên cấp theo đường cong mới', () => {
   // Hồ sơ Lv5 có 1600 EXP theo đường cong 1.75 cũ -> cần Lv6 + 248 EXP (tổng 3541)
   const legacy = api.clampProfExp({ level: 5, exp: 1600 });
   assert.strictEqual(legacy.level, 6);
@@ -178,7 +178,7 @@ check('normalizeBoardRow() chuẩn hoá bảng xếp hạng về đường cong 
   assert.strictEqual(oldRow.lvl, 6);
   assert.strictEqual(oldRow.tot, 3541);
 
-  const phiRow = api.normalizeBoardRow({ u: 'Moi', lvl: 6, exp: 248, tot: 3541, curve: 'phi' });
+  const phiRow = api.normalizeBoardRow({ u: 'Moi', lvl: 6, exp: 248, tot: 999999, curve: 'phi' });
   assert.strictEqual(phiRow.lvl, 6);
   assert.strictEqual(phiRow.tot, 3541);
 
@@ -186,6 +186,19 @@ check('normalizeBoardRow() chuẩn hoá bảng xếp hạng về đường cong 
   assert.strictEqual(fallbackRow.lvl, 1);
   assert.strictEqual(fallbackRow.tot, 1200);
 });
+
+// Hồ sơ mới có tot thấp hơn 20 hồ sơ cũ trước quy đổi, nhưng sau quy đổi phải vào top.
+const boardRows = Array.from({length: 20}, (_, i) => ({u: `Cu${i}`, lvl: 5, exp: 0, tot: 9000}));
+boardRows.push({u: 'Moi', lvl: 6, exp: 248, tot: 3541, curve: 'phi'});
+const rendered = [];
+sb.$ = () => ({textContent: '', innerHTML: '', appendChild: item => rendered.push(item)});
+sb.el = tag => ({children: [], textContent: '', appendChild(item){ this.children.push(item); }});
+sb.testBoardDb = {collection: () => ({get: async () => ({docs: boardRows.map(row => ({data: () => row}))})})};
+vm.runInContext('CLOUD.tried = true; CLOUD.db = testBoardDb', sb);
+await vm.runInContext('loadBoard()', sb);
+assert.equal(rendered[0].children.length, 20);
+assert.match(rendered[0].children[0].textContent, /^Moi /);
+results.push('loadBoard chọn top sau quy đổi trong bộ dữ liệu 21 người');
 
 console.log('=== KIEM TRA CONG THUC XP PHI (tools/build/kiem-xp-phi.mjs) ===');
 console.log(`SHOP_PHI = ${api.SHOP_PHI} | V78R_PHI = ${api.V78R_PHI}`);

@@ -7,7 +7,7 @@ function clampProfExp(p){
   if(!p) return p;
   p.level = Math.max(1, Math.round(Number.isFinite(+p.level) ? +p.level : 1));
   p.exp = Math.max(0, Math.round(Number.isFinite(+p.exp) ? +p.exp : 0));
-  // Quy đổi EXP dư từ đường cong 1.75 cũ thành lên cấp thay vì cắt bỏ EXP đã tích luỹ
+  // Giữ EXP trong cấp hiện tại; tổng EXP thay đổi theo đường cong mới.
   let guard = 0;
   while(p.exp >= needExp(p.level) && guard++ < 500){
     p.exp -= needExp(p.level);
@@ -435,9 +435,6 @@ function openProfile(){
 function normalizeBoardRow(v){
   const row = v || {};
   const hasLvlExp = row.lvl != null && row.exp != null && Number.isFinite(+row.lvl) && Number.isFinite(+row.exp);
-  if(row.curve === 'phi' && Number.isFinite(+row.tot)){
-    return { u: row.u || '?', lvl: Math.max(1, Math.round(+row.lvl || 1)), tot: Math.max(0, Math.round(+row.tot)) };
-  }
   if(hasLvlExp){
     const norm = clampProfExp({ level: row.lvl, exp: row.exp });
     return { u: row.u || '?', lvl: norm.level, tot: calcTotalExp(norm.level, norm.exp) };
@@ -447,7 +444,7 @@ function normalizeBoardRow(v){
 async function loadBoard(){
   const box = $('#pfBoard'); box.textContent = 'Đang tải bảng xếp hạng…';
   const db = await cloudInit(); if(!db){ box.textContent = 'Bảng xếp hạng online cần kết nối mạng để tải dữ liệu.'; return; }
-  try { const q = await db.collection('board').orderBy('tot', 'desc').limit(20).get(); box.innerHTML = ''; const ol = el('ol', {className:'board'}); q.docs.map(d => normalizeBoardRow(d.data())).sort((a, b) => b.tot - a.tot).forEach(r => { const li = el('li'); li.textContent = `${r.u} · Level ${r.lvl} · ${r.tot} EXP`; ol.appendChild(li); }); box.appendChild(ol); if(!q.docs.length) box.textContent = 'Chưa có ai trên bảng xếp hạng.'; }
+  try { const q = await db.collection('board').get(); box.innerHTML = ''; const ol = el('ol', {className:'board'}); q.docs.map(d => normalizeBoardRow(d.data())).sort((a, b) => b.tot - a.tot).slice(0, 20).forEach(r => { const li = el('li'); li.textContent = `${r.u} · Level ${r.lvl} · ${r.tot} EXP`; ol.appendChild(li); }); box.appendChild(ol); if(!q.docs.length) box.textContent = 'Chưa có ai trên bảng xếp hạng.'; }
   catch(e){ box.textContent = 'Chưa tải được bảng xếp hạng.'; }
 }
 function ext7Init(){
