@@ -59,19 +59,20 @@ function v46AgentsInit(){
           if(!a.isPlayer){
             const fr = typeof V26 !== 'undefined' ? V26.fr : 0;
             if(V46AB.fr !== fr){ V46AB.fr = fr; V46AB.n = 0; }
-            if(V46AB.n >= 2) return;
+            if(V46AB.n >= 2){ a._v46DeferredDt = (a._v46DeferredDt || 0) + dt; return; }
             V46AB.n++;
           }
           const r = v46Route(from, to, {micro:false});
-          if(!r || r.length < 2){ a.path.length = 0; return ua0(a, dt); }
+          if(!r || r.length < 2){ a.path.length = 0; dt += a._v46DeferredDt || 0; a._v46DeferredDt = 0; return ua0(a, dt); }
           P = r.slice(1);
         }
         a.path.splice(0, k);
         a.v46t = {P, i:0, to:zk ? [tgt[0], tgt[1]] : [to[0] + V46E, to[1]], z:zk ? zk.id : null, path:a.path};
         if(!v46Raw(a.x)){ a.x = from[0] + V46E; a.y = from[1]; a._z = null; }
-        v46TravelStep(a, dt); return;
+        v46TravelStep(a, dt + (a._v46DeferredDt || 0)); a._v46DeferredDt = 0; return;
       }
     }
+    dt += a._v46DeferredDt || 0; a._v46DeferredDt = 0;
     return ua0(a, dt);
   };
   const eu0 = extUpdate;

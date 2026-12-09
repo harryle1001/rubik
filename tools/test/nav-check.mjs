@@ -132,6 +132,7 @@ async function runCase(browser, label, ctxOpts) {
 
   await enterWorld(page);
 
+  if(label === 'mobile'){ const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', {rate:4}); }
   const staticChecks = await page.evaluate(() => {
     const v46 = window.__v46, v32 = window.__v32, v52 = window.__v52w;
     const dbg = code => window.__dbg(code);
@@ -264,12 +265,12 @@ async function runCase(browser, label, ctxOpts) {
       a.v46t = null;
       a.path = [[dst[0], dst[1]]];
     });
-    let frames = 0, worst = 0, last = performance.now();
+    let frames = 0, worst = 0, last = performance.now(), elapsed = 0, slow = 0;
     const tick = now => {
       const d = now - last; last = now;
-      if (frames > 0 && d > worst) worst = d;
+      if (frames > 0){ if(d > worst) worst = d; elapsed += d; if(d > 50) slow++; }
       if (++frames < 25) requestAnimationFrame(tick);
-      else resolve({ npcsQueued: ags.length, worstFrameMs: Math.round(worst) });
+      else resolve({ npcsQueued: ags.length, worstFrameMs: Math.round(worst), fps: +(1000 * (frames - 1) / elapsed).toFixed(2), slowFramePercent: +(100 * slow / (frames - 1)).toFixed(2), measuredFrames: frames - 1 });
     };
     requestAnimationFrame(tick);
   }));

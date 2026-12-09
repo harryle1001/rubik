@@ -162,8 +162,10 @@ function v32Walk(pts, x, y, name){
 }
 function v32NavTick(){
   const N = V32.nav; if(!N || !GUIDE || !PLAYER || !PLAYER.visible) { $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; return; }
-  const P = PLAYER, pts = GUIDE.pts, useNew = typeof V46 !== 'undefined' && V46.on && !V46.sky;
+  const P = PLAYER, useNew = typeof V46 !== 'undefined' && V46.on && !V46.sky;
+  let pts = GUIDE.pts;
   const toN = pt => useNew && typeof v46ToNewSafe === 'function' ? v46ToNewSafe(pt[0], pt[1]) : pt;
+  if(P.controlled) V32.walk = null;
   const pN = useNew && typeof v46Pos === 'function' ? v46Pos(P) : [P.x, P.y];
   const nN = toN([N.x, N.y]);
   while(pts.length > 1){
@@ -181,7 +183,7 @@ function v32NavTick(){
   const dT = Math.hypot(nN[0] - pN[0], nN[1] - pN[1]);
   if(dT < 46){ const cb = N.onArrive; toast(`Đã tới ${N.name} 🎉`); blipSfx(1320); GUIDE = null; V32.nav = null; V32.walk = null; $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; if(cb) setTimeout(cb, 120); return; }
   // off the route: find the way again
-  if(realT - N.t > 1.2 && pts.length && onLandBand(P.x, P.y)){ const a = toN(pts[0]), dseg = Math.hypot(a[0] - pN[0], a[1] - pN[1]); if(dseg > (useNew ? 900 : 3*NAVG.C*4) && !V32.walk){ N.t = realT; const np = navFind(P.x, P.y, N.x, N.y); if(np && np.length){ GUIDE.pts = np; GUIDE.shifted = 0; } } }
+  if(realT - N.t > 1.2 && pts.length && onLandBand(P.x, P.y)){ const a = toN(pts[0]), dseg = Math.hypot(a[0] - pN[0], a[1] - pN[1]); if(dseg > (useNew ? 900 : 3*NAVG.C*4) && !V32.walk){ N.t = realT; const np = navFind(P.x, P.y, N.x, N.y); if(np && np.length){ GUIDE.pts = pts = np; GUIDE.shifted = 0; if(P.v46t) P.v46t.guide = null; } } }
   // instruction card
   let total = 0, px = pN[0], py = pN[1]; pts.forEach(pt => { const [x, y] = toN(pt); total += Math.hypot(x - px, y - py); px = x; py = y; });
   const p0 = toN(pts[0]), p1 = pts[1] ? toN(pts[1]) : null; let turn = '↑ Đi thẳng', dm = Math.round(Math.hypot(p0[0] - pN[0], p0[1] - pN[1])/8);
