@@ -1,0 +1,21 @@
+// Kiểm tra độc lập quy tắc thứ tự lớp và bao kín của bộ lọc occlusion.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const source = fs.readFileSync(path.join(__dirname, '../../js/ext/v46/render.js'), 'utf8');
+const start = source.indexOf('const V46O =');
+const end = source.indexOf('function v46OccV52wBox', start);
+assert(start >= 0 && end > start);
+const api = vm.runInNewContext(source.slice(start, end) + '\n({V46O, v46OccAdd, v46OccTest})');
+const {V46O, v46OccAdd, v46OccTest} = api;
+const box = {x0:0, y0:0, x1:100, y1:100, y:100, pass:1};
+v46OccAdd(box);
+assert.equal(v46OccTest(20, 20, 40, 40, 40, 2, null), false, 'nền không che sprite vẽ sau');
+box.pass = 3;
+assert.equal(v46OccTest(20, 20, 40, 40, 40, 2, null), true, 'hộp phía sau che kín');
+assert.equal(v46OccTest(20, 20, 110, 40, 40, 2, null), false, 'sprite lộ một phần');
+assert.equal(v46OccTest(20, 20, 40, 40, 110, 2, null), false, 'sprite ở phía trước');
+V46O.on = false;
+assert.equal(v46OccTest(20, 20, 40, 40, 40, 2, null), false, 'tắt bộ lọc');
+console.log('Đạt: thứ tự lớp, bao kín, chiều sâu và công tắc.');

@@ -20,7 +20,8 @@ function v46OccTest(x0, y0, x1, y1, y, pass, zoneId){
   let hitBehind = false;
   for(let i = 0; i < B.length; i++){
     const b = B[i];
-    if(b.pass !== 1 && b.pass < pass) continue;
+    // Lớp 1 đã vẽ vào nền trước sprite, không thể che sprite vẽ sau.
+    if(b.pass < pass) continue;
     if(b.pass === 2 && b.zone !== zoneId) continue;
     if(y < b.y && x1 > b.x0 && x0 < b.x1 && y1 > b.y0 && y0 < b.y1){
       hitBehind = true;
@@ -124,13 +125,7 @@ function v46OccBegin(VBn){
   if(typeof V53C === 'object' && typeof V53C.occBoxes === 'function'){
     try { const L = V53C.occBoxes(VBn); for(let i = 0; i < L.length; i++) v46OccAdd(L[i]); } catch(e){}
   }
-  // 2. TTTM Cầu Vồng (v52w)
-  if(typeof V52W === 'object' && V52W.on && cam.z >= .2 && V52W.A && V52W.A.mall){
-    const M = V52W.A.mall, x0 = Math.round(M.x0), y0 = Math.round(M.y0), w = Math.round(M.x1 - M.x0), h = Math.round(M.y1 - M.y0);
-    if(x0 + w > VBn.x0 && x0 < VBn.x1 && y0 + h + 40 > VBn.y0 && y0 < VBn.y1){
-      v46OccAdd({x0, y0, x1:x0 + w, y1:y0 + h, y:M.y1, pass:3, id:'v52w_mall', src:'v52w'});
-    }
-  }
+  // Chưa có bằng chứng toàn bộ ảnh TTTM đục: không dùng khung ảnh làm vật che.
   // 3. Hội trường lớn & Tháp lâu đài (v48c)
   if(typeof v48cHall === 'function' && cam.z >= .12 && !(typeof V48C === 'object' && V48C.noW)){
     try {
@@ -258,7 +253,7 @@ function v46HarborPass(z, dt){
 // agents walking on the island roads (raw new coordinates): drawn at a safe old "road" spot, then moved
 function v46DrawRaw(a){
   const P = v46Pos(a);
-  if(V46O.on && !a.boat && !a.flying && !a.v16fly && v46OccTest(P[0] - 22, P[1] - 50, P[0] + 22, P[1] + 8, P[1], 3, null)) return;
+  // Người trên đường vẽ sau các khu; không suy đoán khung bao hoặc thứ tự che.
   const ox = a.x, oy = a.y; a.x = 1605; a.y = 400;
   ctx.save(); ctx.translate(Math.round(P[0] - 1605), Math.round(P[1] - 400)); try { drawPerson(a); } catch(e){} ctx.restore(); a.x = ox; a.y = oy;
 }
