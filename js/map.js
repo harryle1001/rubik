@@ -160,6 +160,7 @@ function drawPine(x, y, i){
 }
 let groundCache = null, groundSeason = null;
 function* buildGroundGen(){
+  const startSeason = season;
   const c = document.createElement('canvas'); c.width = W; c.height = 790;
   const g = c.getContext('2d', typeof V46 === 'object' ? {willReadFrequently:true} : undefined);
   const run = fn => { const prev = ctx; ctx = g; try { fn(); } finally { ctx = prev; } };
@@ -214,7 +215,8 @@ function* buildGroundGen(){
     if(season === 'xuan' || season === 'ha'){ for(let i=0;i<110;i++){ const x=(i*373)%(W-40)+20, y=(i*211)%740+30; const rg = regionAt(x,y); if(rg !== 'yard' && rg !== 'road') continue; if(y > 296 && y < 474 && x < 1192) continue; if(x < 44 || (x > 1576 && x < 1636) || (y > 680 && y < 736 && x > 1600) || (x > 2194 && x < 2246)) continue; rect(i%3 ? '#ffd23f' : season==='xuan' ? '#ff8fc4' : '#ff5a5a', x, y, 4, 4); } }
     drawEastStatic();
   });
-  groundCache = c; groundSeason = season;
+  if(season !== startSeason) return;
+  groundCache = c; groundSeason = startSeason;
 }
 function buildGround(){ const it = buildGroundGen(); while(!it.next().done); }
 function drawGround(){
@@ -1074,6 +1076,7 @@ function drawCloudSea(st, x0, x1){
 let northCache = null, northSeason = null;
 const BALLOONS = Array.from({length:5}, (_, i) => ({x:i*1100 + 200, y:-480 + (i%3)*120, v:8 + i*2, c:[['#ef4b4b','#ffd23f'],['#3d7bff','#f4f4f4'],['#2fbf71','#ff8a2b'],['#b06bff','#ffd23f'],['#ff6f91','#26c6da']][i]}));
 function* buildNorthGen(){
+  const startSeason = season;
   const c = document.createElement('canvas'); c.width = W; c.height = -NY;
   const gc = c.getContext('2d', typeof V46 === 'object' ? {willReadFrequently:true} : undefined);
   const run = fn => { const prev = ctx; ctx = gc; gc.save(); gc.translate(0, -NY); try { fn(); } finally { gc.restore(); ctx = prev; } };
@@ -1117,7 +1120,8 @@ function* buildNorthGen(){
   run(() => drawZonesStatic());
   yield;
   run(() => drawNorthEastStatic());
-  northCache = c; northSeason = season;
+  if(season !== startSeason) return;
+  northCache = c; northSeason = startSeason;
 }
 function buildNorth(){ const it = buildNorthGen(); while(!it.next().done); }
 const GLYPH = {k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟'};

@@ -71,12 +71,12 @@ function v61lOvBuild(ov0){
     if(!fontsOk){ requestAnimationFrame(() => setTimeout(step, 0)); return; }
     if(!groundCache || groundSeason !== season){
       if(!gIt) gIt = typeof buildGroundGen === 'function' ? buildGroundGen() : (buildGround(), {next:()=>({done:true})});
-      try { if(!gIt.next().done){ requestAnimationFrame(() => setTimeout(step, 0)); return; } } catch(e){}
+      try { if(!gIt.next().done){ requestAnimationFrame(() => setTimeout(step, 0)); return; } } catch(e){ console.warn('v61l buildGroundGen', e); gIt = null; done(); return; }
       gIt = null; requestAnimationFrame(() => setTimeout(step, 0)); return;
     }
     if(!northCache || northSeason !== season){
       if(!nIt) nIt = typeof buildNorthGen === 'function' ? buildNorthGen() : (buildNorth(), {next:()=>({done:true})});
-      try { if(!nIt.next().done){ requestAnimationFrame(() => setTimeout(step, 0)); return; } } catch(e){}
+      try { if(!nIt.next().done){ requestAnimationFrame(() => setTimeout(step, 0)); return; } } catch(e){ console.warn('v61l buildNorthGen', e); nIt = null; done(); return; }
       nIt = null; requestAnimationFrame(() => setTimeout(step, 0)); return;
     }
     if(V46T.key !== season || V46T.gc !== groundCache || V46T.nc !== northCache){ V46T.key = season; V46T.gc = groundCache; V46T.nc = northCache; }
