@@ -1,6 +1,6 @@
 // v86q-test.js — Tự động kiểm tra lõi QuestManager (Chính / Phụ / Hằng ngày) trên ?bundle=1 (PC + Mobile dọc/ngang)
 // Dùng: node tools/build/v86q-test.js [--port=8764] [--out=ket-qua/.../anh]
-const { spawn } = require('node:child_process');
+const { spawn, execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
@@ -91,8 +91,12 @@ async function enterAs(page, name) {
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   assert(swSrc.includes('js/data/nhiem-vu.json'), 'sw.js must cache js/data/nhiem-vu.json');
 
+  const adapters = JSON.parse(execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'E:/CLAUDE CODE/scripts/gpu-luid.ps1'], { encoding: 'utf8' }));
+  const gpu = adapters.find(x => /1080/i.test(x.name));
+  assert(gpu, 'Không tìm thấy GPU 1080 Ti');
+  console.log('GPU_REQUESTED', JSON.stringify(gpu));
   const srv = await startServer();
-  const browser = await chromium.launch({ headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
+  const browser = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', `--use-adapter-luid=${gpu.luid}`] });
   const results = {};
 
   try {
@@ -195,6 +199,7 @@ async function enterAs(page, name) {
 
       // One-time migration + missing s78.lv guard test
       const migRes = await page.evaluate(() => window.__dbg(`(() => {
+        localStorage.removeItem('truong-missions-v1-claimed');
         localStorage.setItem('truong-missions-v1', JSON.stringify({ school_done: true, book: 1 }));
         PROF = newProfile('QA-mig', Object.assign({}, PRESETS[0].look, {preset: PRESETS[0].n}));
         PROF.v70s = { on: 1, done: ['c1'], qd: ['q1'], titles: ['Ánh Trắng'], title: 'Ánh Trắng' };
