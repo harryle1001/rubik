@@ -30,7 +30,7 @@ async function openReader(id, meta){
 }
 function cleanPG(t){ const a = t.search(/\*\*\* ?START OF (THE|THIS) PROJECT GUTENBERG[^\n]*\n/i), b = t.search(/\*\*\* ?END OF (THE|THIS) PROJECT GUTENBERG/i); return t.slice(a >= 0 ? t.indexOf('\n', a) + 1 : 0, b > 0 ? b : t.length).trim(); }
 function rdShow(){
-  const tx = $('#rdText'); tx.textContent = RD.pages[RD.p] || ''; tx.style.fontSize = RD.fs + 'px'; tx.scrollTop = 0; tx.classList.remove('flip'); void tx.offsetWidth; tx.classList.add('flip');
+  const tx = $('#rdText'); tx.textContent = String(RD.pages[RD.p] || '').normalize('NFC'); tx.style.fontSize = RD.fs + 'px'; tx.scrollTop = 0; tx.classList.remove('flip'); void tx.offsetWidth; tx.classList.add('flip');
   $('#rdPage').textContent = `Trang ${RD.p + 1} / ${RD.pages.length}`; $('#rdBar').style.width = ((RD.p + 1)/RD.pages.length*100) + '%';
   $('#rdPrev').disabled = RD.p === 0; $('#rdNext').disabled = RD.p >= RD.pages.length - 1;
   if(PROF){ PROF.readPos = PROF.readPos || {}; PROF.readPos[RD.id] = RD.p; if(RD.p >= RD.pages.length - 1){ PROF.finished = PROF.finished || {}; if(!PROF.finished[RD.id]){ PROF.finished[RD.id] = Date.now(); reward(Math.min(120, 20 + RD.pages.length*2), 0, `Đọc hết "${RD.b.t}"`); mprog('readall'); toast('Bạn đã đọc hết cuốn sách! Làm bài kiểm tra để nhận thưởng.'); } } saveProfileSoon(); }

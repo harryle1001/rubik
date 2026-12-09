@@ -321,7 +321,7 @@ a.link:focus-visible{outline:3px solid var(--cube-y);outline-offset:2px}
 .mtx span{font-size:14px;color:var(--muted)}
 .rdbar{height:6px;background:#1d2547}.rdbar i{display:block;height:100%;width:0;background:var(--cube-g);transition:width .4s}
 .rdpage{background:#f7efdc;border:2px solid #c9b48a;box-shadow:inset 0 0 40px rgba(120,80,20,.18),0 6px 0 #0a0f22;padding:18px 26px;max-height:58vh;overflow:auto}
-.rdtext{white-space:pre-wrap;color:#2b1d0e;font-family:Georgia,'Times New Roman',serif;line-height:1.55;cursor:pointer;outline:none}
+.rdtext{white-space:pre-wrap;color:#2b1d0e;font-family:'Noto Serif','Times New Roman',Nunito,serif;line-height:1.55;cursor:pointer;outline:none}
 .rdtext.flip{animation:pageIn .35s ease-out}
 @keyframes pageIn{0%{opacity:0;transform:translateX(16px)}100%{opacity:1;transform:none}}
 .rdctl{align-items:center}
