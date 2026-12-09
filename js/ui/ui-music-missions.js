@@ -367,7 +367,6 @@ function mprog(id, n){
   if(!m || mstate[id + '_done']) return;
   mstate[id] = (mstate[id] || 0) + (n == null ? 1 : n);
   if(mstate[id] >= (m.goal || 1)){ mstate[id + '_done'] = true; toast('Hoàn thành nhiệm vụ: ' + m.t + ' · +$10'); try { reward(50, 10, 'Nhiệm vụ: ' + m.t); } catch(e){} log('event', 'Bạn hoàn thành nhiệm vụ: ' + m.t + '.'); }
-  try { localStorage.setItem('truong-missions-v1', JSON.stringify(mstate)); } catch(e){}
   renderMissions();
 }
 function renderMissions(){

@@ -67,7 +67,7 @@ body.v32phone.v86qSheetOpen #v86lChip,body.v32phone.v86qSheetOpen #mentor.mentor
       tab: 'main',
       main: { on: 0, intro: 0, ch: [], lv: {}, seen: [], last: '', done: {}, legacyV70s: null },
       side: { done: {}, prog: {}, talked: {} },
-      daily: { day: -1, picks: [], prog: {}, done: {}, migratedMstate: 0 },
+      daily: { prog: {}, done: {}, migratedMstate: 0 },
       migratedAt: 0
     };
   }
@@ -100,8 +100,6 @@ body.v32phone.v86qSheetOpen #v86lChip,body.v32phone.v86qSheetOpen #mentor.mentor
       if(raw.side.talked && typeof raw.side.talked === 'object') d.side.talked = Object.assign({}, raw.side.talked);
     }
     if(raw.daily && typeof raw.daily === 'object'){
-      if(typeof raw.daily.day === 'number') d.daily.day = raw.daily.day;
-      if(Array.isArray(raw.daily.picks)) d.daily.picks = raw.daily.picks.slice();
       if(raw.daily.prog && typeof raw.daily.prog === 'object') d.daily.prog = Object.assign({}, raw.daily.prog);
       if(raw.daily.done && typeof raw.daily.done === 'object') d.daily.done = Object.assign({}, raw.daily.done);
       if(raw.daily.migratedMstate) d.daily.migratedMstate = +raw.daily.migratedMstate || 0;
@@ -136,9 +134,14 @@ body.v32phone.v86qSheetOpen #v86lChip,body.v32phone.v86qSheetOpen #mentor.mentor
   }
 
   function migrateDailyMstateOnce(st){
-    if(st.daily.migratedMstate) return;
+    if(st.daily.migratedMstate){
+      // Older guest saves may already contain the unclaimed shared progress.
+      if(!hasProf()) { try { if(localStorage.getItem('truong-missions-v1')) localStorage.setItem('truong-missions-v1-claimed', '1'); } catch(e){} }
+      return;
+    }
     try {
       const rawStr = localStorage.getItem('truong-missions-v1');
+      if(localStorage.getItem('truong-missions-v1-claimed')) { st.daily.migratedMstate = Date.now(); return; }
       if(rawStr){
         const ms = JSON.parse(rawStr || '{}') || {};
         if(typeof MISSIONS !== 'undefined' && Array.isArray(MISSIONS)){
@@ -149,10 +152,16 @@ body.v32phone.v86qSheetOpen #v86lChip,body.v32phone.v86qSheetOpen #mentor.mentor
             if(dn && !st.daily.done[m.id]) st.daily.done[m.id] = true;
           }
         }
-        // Only remove legacy global storage once a logged-in profile claims it, so another profile on this browser does not inherit it
-        if(hasProf() && Object.keys(ms).length > 0){
-          try { localStorage.removeItem('truong-missions-v1'); } catch(e){}
-        }
+        // Persist the recipient before marking the shared legacy data claimed.
+        st.daily.migratedMstate = Date.now();
+        st.migratedAt = st.migratedAt || Date.now();
+        if(hasProf()){
+          if(typeof saveProfile !== 'function' || typeof ACC_NAME === 'undefined' || !ACC_NAME) { st.daily.migratedMstate = 0; return; }
+          saveProfile();
+          const saved = typeof accLoad === 'function' && accLoad().users?.[ACC_NAME]?.profile?.quests;
+          if(!saved || saved.daily?.migratedMstate !== st.daily.migratedMstate) { st.daily.migratedMstate = 0; return; }
+        } else localStorage.setItem(V86Q_LS_GUEST, JSON.stringify(st));
+        localStorage.setItem('truong-missions-v1-claimed', '1');
       }
     } catch(e){}
     st.daily.migratedMstate = Date.now();
@@ -268,13 +277,6 @@ body.v32phone.v86qSheetOpen #v86lChip,body.v32phone.v86qSheetOpen #mentor.mentor
     migrateDailyMstateOnce(st);
     mirrorDailyToMstate(st);
     if(profChanged && typeof V38 === 'object' && V38) V38.mDay = -1;
-    if(typeof v38Today === 'function'){
-      try {
-        const td = v38Today();
-        st.daily.day = typeof day === 'number' ? day : st.daily.day;
-        st.daily.picks = [...td];
-      } catch(e){}
-    }
 
     st.migratedAt = st.migratedAt || Date.now();
     return st;
