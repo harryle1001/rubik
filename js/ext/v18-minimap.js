@@ -102,7 +102,7 @@ function v18Init(){
   try { if(localStorage.getItem('truong-mtrack-fold')){ $('#mtrackList').hidden = true; $('#mtrackFold').textContent = '▸'; } } catch(e){}
   
   const ct = $('#camToggle'); if(ct && ct.getAttribute('aria-expanded') === 'true') ct.click();
-  setInterval(() => { trackRender(); guideUpdate(); if(!$('#mBigMap').hidden){ bmDraw(); if(GUIDE && $('#bmTp')) v18SyncBtn($('#bmTp'), GUIDE); } if($('#mFastTravel') && !$('#mFastTravel').hidden) v18RenderFastMenu(true); }, 500); trackRender();
+  setInterval(() => { trackRender(); guideUpdate(); if(!$('#mBigMap').hidden){ bmDraw(); if(BM.selected && $('#bmTp')) v18SyncBtn($('#bmTp'), BM.selected); } if($('#mFastTravel') && !$('#mFastTravel').hidden) v18RenderFastMenu(true); }, 500); trackRender();
 }
 
 // ---------- fast travel: school bus stops & mainland portals ----------
