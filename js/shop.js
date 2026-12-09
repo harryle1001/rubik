@@ -6,7 +6,7 @@ const GUEST_ACT_KEY = 'truong-guest-active';
 const AUTOSAVE_MS = 42400;
 const needExp = L => Math.round(100*Math.pow(L, 1.75));
 function accLoad(){ try { return JSON.parse(localStorage.getItem(ACC_KEY) || '{}') || {}; } catch(e){ return {}; } }
-function accSaveAll(a){ try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch(e){} }
+function accSaveAll(a){ try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); return true; } catch(e){ return false; } }
 const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
 async function passHash(pass, salt){
   try {
@@ -88,6 +88,7 @@ function mergeGuestIntoProfile(target, guest){
 function snapshotProfileState(){
   if(!PROF) return;
   if(typeof PLAYER !== 'undefined' && PLAYER && Number.isFinite(PLAYER.x) && Number.isFinite(PLAYER.y)){
+    // đang ở tàu ngầm / thuyền / khinh khí cầu (toạ độ biển hoặc trời): cố ý giữ chỗ đứng trên bờ gần nhất để mở lại không kẹt dưới nước hay trên trời
     if(!PLAYER.inSub && !PLAYER.boat && !PLAYER.v16fly){
       PROF.pos = {
         x: Math.round(PLAYER.x * 100) / 100,
@@ -529,12 +530,17 @@ function finishCreator(){
     mergeGuestIntoProfile(PROF, guest);
     if(typeof v78sMergeGuest === 'function') v78sMergeGuest(PROF);
     if(typeof v78rMergeGuest === 'function') v78rMergeGuest(PROF);
-    guestClear();
-    toast(`Đã gộp tiến độ chơi thử của Khách vào ${ACC_NAME}!`);
   } else {
     guestSetActive(false);
   }
-  const all = accLoad(); if(all.users && all.users[ACC_NAME]){ all.users[ACC_NAME].profile = PROF; accSaveAll(all); }
+  const all = accLoad(); let saved = false;
+  if(all.users && all.users[ACC_NAME]){ all.users[ACC_NAME].profile = PROF; saved = accSaveAll(all); }
+  if(guest){
+    // chỉ xoá bản Khách khi tài khoản đã ghi được vào máy (đọc lại kiểm tra) — ghi lỗi thì giữ bản Khách, không mất tiến độ
+    let ok = false; try { const u = saved && accLoad().users[ACC_NAME]; ok = !!(u && u.profile && u.profile.money === PROF.money); } catch(e){}
+    if(ok){ guestClear(); toast(`Đã gộp tiến độ chơi thử của Khách vào ${ACC_NAME}!`); }
+    else toast('Chưa lưu được tài khoản trên máy (bộ nhớ đầy?) — vẫn giữ bản Khách để không mất tiến độ.');
+  }
   hideModal(); enterGame(!guest);
 }
 function enterGame(first){
