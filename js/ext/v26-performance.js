@@ -22,8 +22,10 @@ function v26Res(){
 // area title card: shows the name of the area you just walked into
 function v26LandmarkName(x, y){
   try {
-    const raw = typeof v46Raw === 'function' && v46Raw(x);
-    const wx = raw ? x - V46E : x, wy = y;
+    const p = typeof V46 !== 'undefined' && V46.on && typeof v46ToNew === 'function'
+      ? v46ToNew(x, y, typeof PLAYER !== 'undefined' && PLAYER && PLAYER.x === x && PLAYER.y === y ? PLAYER._z : null)
+      : [x, y];
+    const wx = p[0], wy = p[1];
     if(typeof V46 !== 'undefined' && V46.on){
       if(typeof v52wAreaAt === 'function'){ const a = v52wAreaAt(wx, wy); if(a) return a.name; }
       if(typeof V53C_Z !== 'undefined' && V53C_Z.tower81 && typeof v53cGeo === 'function'){
