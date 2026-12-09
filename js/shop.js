@@ -815,8 +815,13 @@ function ext7Init(){
   bind('bkConfirmOverwrite', async () => {
     if(!_pendingImport) return;
     const { parsed, returnModalId } = _pendingImport;
-    const res = await importProfileData(parsed.raw, { confirmOverwrite: true, returnToProfile: returnModalId === 'mProfile' });
-    if(!res.ok){ if($('#bkErr')) $('#bkErr').textContent = res.error || 'Khôi phục thất bại.'; return; }
+    const pwIn = $('#bkPass'), pwWrap = $('#bkPassWrap');
+    const res = await importProfileData(parsed.raw, { confirmOverwrite: true, password: pwIn ? pwIn.value : '', returnToProfile: returnModalId === 'mProfile' });
+    if(!res.ok){
+      if($('#bkErr')) $('#bkErr').textContent = res.error || 'Khôi phục thất bại.';
+      if(res.needsPassword && pwWrap){ pwWrap.hidden = false; if(pwIn) pwIn.focus(); }
+      return;
+    }
     _pendingImport = null;
   });
   bind('bkConfirmNew', async () => {
