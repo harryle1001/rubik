@@ -29,10 +29,12 @@ function v65cHash(a, b){ let h = (a*73856093) ^ (b*19349663); h = Math.imul(h ^ 
 // ---------- 2. sprite cache: vẽ ở nửa độ phân giải (1 điểm ảnh = 2 px thế giới, đúng cỡ tile NA ×2) ----------
 // draw(g) vẽ theo "điểm ảnh NA"; trả về {cv, w, h} với w, h = cỡ thế giới
 function v65cSpr(key, pw, ph, draw){
-  let c = V65C.spr[key]; if(c) return c;
-  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(pw)); cv.height = Math.max(1, Math.ceil(ph)); cv._rf = 1; const g = cv.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false;
+  const rf = !!(typeof ctx === 'object' && ctx && ctx.canvas && (ctx.canvas._v80aCpu || ctx.canvas._rf)), k2 = key + (rf ? '|c' : '');
+  let c = V65C.spr[k2]; if(c) return c;
+  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(pw)); cv.height = Math.max(1, Math.ceil(ph)); if(rf) cv._rf = 1;
+  const g = cv.getContext('2d', rf ? {willReadFrequently:true} : undefined); g.imageSmoothingEnabled = false;
   try { draw(g, cv); } catch(e){ console.warn('v65c spr', key, e); }
-  c = V65C.spr[key] = {cv, w:cv.width*2, h:cv.height*2}; return c;
+  c = V65C.spr[k2] = {cv, w:cv.width*2, h:cv.height*2}; return c;
 }
 // vẽ sprite với gốc (ax, ay) = điểm neo trong sprite (theo px thế giới)
 function v65cPut(g, s, x, y, ax, ay){ if(s) g.drawImage(s.cv, Math.round(x - ax), Math.round(y - ay), s.w, s.h); }

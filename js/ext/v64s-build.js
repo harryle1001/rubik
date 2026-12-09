@@ -44,8 +44,8 @@ function v64sBuildSpr(it){
 // cổng trường: hai cột đá + mái ngói đỏ + bảng tên (tỷ lệ vàng: cao cột = rộng nhịp / φ)
 function v64sGateSpr(){
   const key = 'gate|' + season; let c = V64S.spr.gate; if(c && c.key === key) return c;
-  const G = V64S.gate, w = 340, h = 190, k = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), cv = document.createElement('canvas'); cv.width = w*k; cv.height = h*k; cv._rf = 1;
-  const g = cv.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; g.scale(k, k);
+  const G = V64S.gate, w = 340, h = 190, k = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), cv = document.createElement('canvas'); cv.width = w*k; cv.height = h*k;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(k, k);
   try {
     const cx = w/2, base = h - 4, ph = Math.round(240/V64S_PHI);
     [cx - 120, cx + 120].forEach(px => { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(px - 26, base - 4, 52, 8); g.fillStyle = '#2b2430'; g.fillRect(px - 22, base - ph - 6, 44, ph + 6);

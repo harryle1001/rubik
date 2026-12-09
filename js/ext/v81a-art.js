@@ -15,10 +15,14 @@ function v81aFit(g, name, x, y, w, h, s){
   g.drawImage(src, r[0], r[1], r[2], r[3], Math.round(x + (w - dw)/2), Math.round(y + h - dh), dw, dh); g.imageSmoothingEnabled = ys; return true;
 }
 // canvas đệm theo khoá (khoá có mùa → đổi mùa tự dựng ảnh mới; tối đa 80 ảnh)
+// Dựng trên canvas CPU khi cần đọc pixel (đèn đêm cửa sổ) hoặc đích đang vẽ là canvas CPU; nếu vẽ lên màn hình GPU thì chuyển sang GPU một lần.
 function v81aCv(key, w, h, draw){
-  let c = V81A.cv.get(key); if(c) return c; c = document.createElement('canvas'); c.width = w; c.height = h; c._rf = 1;
+  const rf = !!(typeof ctx === 'object' && ctx && ctx.canvas && (ctx.canvas._v80aCpu || ctx.canvas._rf)), k2 = key + (rf ? '|c' : '');
+  let c = V81A.cv.get(k2); if(c) return c; c = document.createElement('canvas'); c.width = w; c.height = h; c._rf = 1;
   const g = c.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; try { draw(g); } catch(e){ console.warn('v81a', e); }
-  if(V81A.cv.size > 80) V81A.cv.clear(); V81A.cv.set(key, c); return c;
+  let out = c;
+  if(!rf){ out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(c, 0, 0); out._cpu = c; }
+  if(V81A.cv.size > 80) V81A.cv.clear(); V81A.cv.set(k2, out); return out;
 }
 function v81aInit(){
   if(typeof V80A !== 'object' || /[?&]nov80a/.test(location.search)) return;

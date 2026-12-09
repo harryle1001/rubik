@@ -11,7 +11,8 @@ const V78W_KEY = 'truong-v78w-gfx';
 const V78W_PHI = 1.618033988749895;
 const V78W = {mode:'auto', on:false, ok:null, why:'', gl:null, cv:null, P:{}, T:{}, F:{}, B:{}, w:0, h:0, drew:false, shown:false,
   lf:-1, fr:0, fpsEma:16.7, fast:0, slow:0, autoFail:false, snow:0, rbow:0, birds:[], gpuMs:0, cpuMs:0, q:null, qWait:false,
-  treeGrid:null, treeBuf:new Float32Array(320*8), lightBuf:new Float32Array(128*8), maskKey:'', prof:false, zones:{}, zoneOrder:[]};
+  treeGrid:null, treeBuf:new Float32Array(320*8), lightBuf:new Float32Array(128*8), maskKey:'', prof:false, zones:{}, zoneOrder:[],
+  setupDone:false, setupQ:null, curSh:null, khr:null, birdBuf:new Float32Array(24), zBuf:new Float32Array(24), zaBuf:new Float32Array(24)};
 
 // ---------- 6 vùng mất màu / có lại màu (cốt truyện v78s) ----------
 // Mặc định: 6 hình quạt 60° quanh tâm đảo (bắt đầu từ hướng Bắc, theo chiều kim đồng hồ), chừa trường học ở giữa.
@@ -203,6 +204,10 @@ function v78wFbo(gl, w, h, lin){ const t = v78wTex(gl, lin); gl.texImage2D(gl.TE
   const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); return {t, f, w, h}; }
 
+function v78wFail(msg, err){
+  console.warn('v78w', err || msg); V78W.why = msg; V78W.ok = false; V78W.setupDone = false; V78W.setupQ = null; V78W.curSh = null;
+  v78wEnable(false); v78wUi();
+}
 function v78wSetup(){
   if(V78W.ok !== null) return V78W.ok;
   V78W.ok = false;
@@ -214,13 +219,17 @@ function v78wSetup(){
     const dbg = gl.getExtension('WEBGL_debug_renderer_info'); V78W.renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
     V78W.soft = /swiftshader|llvmpipe|software|basic render/i.test(V78W.renderer || '');
     V78W.tq = gl.getExtension('EXT_disjoint_timer_query_webgl2');
-    const P = V78W.P, C = V78W_COMMON;
-    P.copy = v78wProg(gl, V78W_VS, V78W_COPY_FS);
-    P.tree = v78wProg(gl, V78W_TREE_VS, V78W_TREE_FS);
-    P.bright = v78wProg(gl, V78W_VS, V78W_BRIGHT_FS.replace('precision highp float;', 'precision highp float;' + C));
-    P.blur = v78wProg(gl, V78W_VS, V78W_BLUR_FS);
-    P.comp = v78wProg(gl, V78W_VS, V78W_COMP_FS.replace('precision highp float;', 'precision highp float;' + C));
-    P.light = v78wProg(gl, V78W_LIGHT_VS, V78W_LIGHT_FS);
+    V78W.khr = gl.getExtension('KHR_parallel_shader_compile');
+    const C = V78W_COMMON;
+    V78W.setupQ = [
+      ['copy', V78W_VS, V78W_COPY_FS],
+      ['tree', V78W_TREE_VS, V78W_TREE_FS],
+      ['bright', V78W_VS, V78W_BRIGHT_FS.replace('precision highp float;', 'precision highp float;' + C)],
+      ['blur', V78W_VS, V78W_BLUR_FS],
+      ['comp', V78W_VS, V78W_COMP_FS.replace('precision highp float;', 'precision highp float;' + C)],
+      ['light', V78W_LIGHT_VS, V78W_LIGHT_FS]
+    ];
+    V78W.curSh = null; V78W.setupDone = false;
     // hình học: 1 tam giác phủ màn hình + quad đơn vị cho instancing
     const quad = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
     V78W.vaoFull = gl.createVertexArray(); gl.bindVertexArray(V78W.vaoFull); const b0 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b0);
@@ -242,6 +251,38 @@ function v78wSetup(){
     V78W.ok = true; return true;
   } catch(e){ console.warn('v78w', e); V78W.why = 'GPU lỗi khi khởi động'; return false; }
 }
+// biên dịch từng shader mỗi khung hình + kiểm tra COMPLETION_STATUS_KHR để không khựng khi tự bật GPU
+function v78wSetupPump(){
+  if(V78W.setupDone || !V78W.gl) return true;
+  const gl = V78W.gl;
+  try {
+    if(V78W.curSh){
+      const cur = V78W.curSh;
+      if(V78W.khr && !gl.getProgramParameter(cur.p, V78W.khr.COMPLETION_STATUS_KHR)) return false;
+      if(!gl.getProgramParameter(cur.p, gl.LINK_STATUS)){
+        const sv = gl.getShaderInfoLog(cur.vs), sf = gl.getShaderInfoLog(cur.fs), sp = gl.getProgramInfoLog(cur.p);
+        gl.deleteShader(cur.vs); gl.deleteShader(cur.fs); gl.deleteProgram(cur.p);
+        throw new Error('v78w link ' + cur.name + ': ' + (sp || sv || sf));
+      }
+      gl.deleteShader(cur.vs); gl.deleteShader(cur.fs);
+      const u = {}, n = gl.getProgramParameter(cur.p, gl.ACTIVE_UNIFORMS);
+      for(let i = 0; i < n; i++){ const a = gl.getActiveUniform(cur.p, i), nm = a.name.replace(/\[0\]$/, ''); u[nm] = gl.getUniformLocation(cur.p, a.name); }
+      V78W.P[cur.name] = {p:cur.p, u}; V78W.curSh = null;
+      if(!V78W.setupQ || !V78W.setupQ.length){ v78wSize(); v78wMask(); v78wTreeGrid(); V78W.setupDone = true; return true; }
+      return false;
+    }
+    if(V78W.setupQ && V78W.setupQ.length){
+      const [name, vsSrc, fsSrc] = V78W.setupQ.shift();
+      const vs = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(vs, vsSrc); gl.compileShader(vs);
+      const fs = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(fs, fsSrc); gl.compileShader(fs);
+      const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs);
+      gl.bindAttribLocation(p, 0, 'aP'); gl.bindAttribLocation(p, 1, 'aI'); gl.bindAttribLocation(p, 2, 'aJ');
+      gl.linkProgram(p); V78W.curSh = {name, p, vs, fs};
+      return false;
+    }
+    V78W.setupDone = true; return true;
+  } catch(e){ v78wFail('GPU lỗi khi biên dịch shader', e); return false; }
+}
 function v78wSize(){
   const gl = V78W.gl, w = cvs.width, h = cvs.height; if(w === V78W.w && h === V78W.h) return;
   V78W.w = w; V78W.h = h; V78W.cv.width = w; V78W.cv.height = h;
@@ -249,16 +290,15 @@ function v78wSize(){
   V78W.F.base = v78wFbo(gl, w, h, false);
   const bw = Math.max(1, w >> 2), bh = Math.max(1, h >> 2); V78W.F.b1 = v78wFbo(gl, bw, bh, true); V78W.F.b2 = v78wFbo(gl, bw, bh, true);
 }
-// mặt nạ "có thể là nước" của cả thế giới (2048²): biển quanh đảo + vịnh bến tàu + hồ/ao/bể bơi; nước thật = mặt nạ × màu xanh nước
+// mặt nạ "có thể là nước" của cả thế giới (1024², nạp thẳng lên GPU không đọc getImageData)
 function v78wMask(){
   const S5 = typeof V55S === 'object' && V55S.on, X0 = S5 ? V55S.X0 : 0, Y0 = S5 ? V55S.Y0 : 0, SZ = S5 ? Math.max(V55S.X1 - X0, V55S.Y1 - Y0) : V46L.W;
   const key = season + '|' + (V46.Z ? V46.Z.length : 0) + '|' + X0 + '|' + SZ + '|' + V46L.CX; if(key === V78W.maskKey) return; V78W.maskKey = key; V78W.mk = [X0, Y0, 1/SZ];
-  const N = 2048, k = N/SZ, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', {willReadFrequently:true});
+  const N = 1024, k = N/SZ, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
   g.setTransform(k, 0, 0, k, -X0*k, -Y0*k);
   g.fillStyle = '#fff'; g.fillRect(X0, Y0, SZ, SZ); g.fillStyle = '#000'; g.beginPath(); g.arc(V46L.CX, V46L.CY, V46L.ISLAND - 60, 0, Math.PI*2); g.fill();
   g.fillStyle = '#fff'; ['harbor', 'pond', 'lake', 'lotus', 'pool', 'zen', 'botanic', 'garden', 'picnic'].forEach(id => { const z = V46.ZI[id]; if(!z) return; const r = z.n; g.fillRect(r.x0 - 20, r.y0 - 20, r.x1 - r.x0 + 40, r.y1 - r.y0 + 40); });
-  const d = g.getImageData(0, 0, N, N).data, r8 = new Uint8Array(N*N); for(let i = 0; i < N*N; i++) r8[i] = d[i*4];
-  const gl = V78W.gl; gl.bindTexture(gl.TEXTURE_2D, V78W.T.mask); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, N, N, 0, gl.RED, gl.UNSIGNED_BYTE, r8);
+  const gl = V78W.gl; gl.bindTexture(gl.TEXTURE_2D, V78W.T.mask); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
 }
 // lưới tán cây (cây/bụi/hoa đã nướng sẵn trong nền đảo — V46T.deco), ô 512
 function v78wTreeGrid(){
@@ -321,7 +361,7 @@ function v78wEnv(dt){
     wind:W0.wind || 0, fog:wx === 'suongmu' ? 1 : 0, cloud:sunny*day*(1 - gold*.5), bloom:.08 + .5*night + .16*gold, bth:.8 + .08*day, life};
 }
 function v78wDraw(dt){
-  const gl = V78W.gl, P = V78W.P; if(!gl || gl.isContextLost()) return;
+  const gl = V78W.gl, P = V78W.P; if(!gl || gl.isContextLost() || !V78W.setupDone) return;
   const t0 = performance.now(); v78wSize(); v78wMask(); v78wTreeGrid();
   const w = V78W.w, h = V78W.h, z = cam.z*(w/Math.max(1, cw)), T = realT % 3600, E = v78wEnv(dt), V = V46.VBn || v46View();
   let tq = null; if(V78W.tq && !V78W.qWait){ tq = gl.createQuery(); gl.beginQuery(V78W.tq.TIME_ELAPSED_EXT, tq); }
@@ -353,8 +393,8 @@ function v78wDraw(dt){
   const lf = V78W.rm ? E.life.map((v, i) => i === 0 ? v*.6 : 0) : E.life; gl.uniform4f(u.uLife, lf[0], lf[1], lf[2], lf[3]);
   const wa = (realT*.013) % 6.283; gl.uniform2f(u.uWind, 6 + E.wind*14, 3 + Math.sin(wa)*2);
   v78wBirds(dt, V, !V78W.rm && E.day > .6 && !E.rain && !E.fog && cam.z > .35);
-  const bz = new Float32Array(24); V78W.birds.forEach((b, i) => { if(i < 6){ bz[i*4] = b.x; bz[i*4 + 1] = b.y; bz[i*4 + 3] = b.s; } }); gl.uniform4fv(u.uBird, bz);
-  const zz = new Float32Array(24), za = new Float32Array(24); V78W.zoneOrder.forEach((id, i) => { const q = V78W.zones[id]; if(i > 5) return;
+  const bz = V78W.birdBuf.fill(0); V78W.birds.forEach((b, i) => { if(i < 6){ bz[i*4] = b.x; bz[i*4 + 1] = b.y; bz[i*4 + 3] = b.s; } }); gl.uniform4fv(u.uBird, bz);
+  const zz = V78W.zBuf.fill(0), za = V78W.zaBuf.fill(0); V78W.zoneOrder.forEach((id, i) => { const q = V78W.zones[id]; if(i > 5) return;
     zz.set([q.cx, q.cy, q.r0, q.r1], i*4); za.set([q.am, q.ah, 1 - q.k, 0], i*4); }); gl.uniform4fv(u.uZ, zz); gl.uniform4fv(u.uZa, za);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   // 4. đèn đêm toả sáng mềm
@@ -380,7 +420,10 @@ function v78wAfter(dt){
   V78W.fr++;
   const d = Math.max(0, Math.min(.1, dt || 0)), zAny = v78wZoneTick(d || 1/60);
   if(V78W.on && V78W.drew && !V78W.lost){
-    try { v78wDraw(d); v78wShow(true); } catch(e){ console.warn('v78w draw', e); V78W.why = 'GPU lỗi khi vẽ'; V78W.ok = false; v78wEnable(false); v78wUi(); }
+    if(!V78W.setupDone) v78wSetupPump();
+    if(V78W.setupDone){
+      try { v78wDraw(d); v78wShow(true); } catch(e){ console.warn('v78w draw', e); V78W.why = 'GPU lỗi khi vẽ'; V78W.ok = false; v78wEnable(false); v78wUi(); }
+    }
   } else if(V78W.shown) v78wShow(false);
   return zAny;
 }
@@ -394,7 +437,7 @@ function v78wAuto(){
     if(V78W.autoFail || !inGame || v78wTouch() || V78W.ok === false) { V78W.fast = 0; return; }
     if(fps >= 55) V78W.fast++; else V78W.fast = 0;
     if(V78W.fast >= 5){ if(v78wEnable(true) && V78W.soft && !V78W.prof && !/[?&]v78w=/.test(location.search)){ v78wEnable(false); V78W.autoFail = true; V78W.why = 'GPU giả lập bằng phần mềm — giữ đồ hoạ thường'; } v78wUi(); }
-  } else {
+  } else if(V78W.setupDone) {
     if(fps < 45) V78W.slow++; else V78W.slow = Math.max(0, V78W.slow - 1);
     if(V78W.slow >= 4){ v78wEnable(false); V78W.autoFail = true; V78W.why = 'tự tắt vì máy hơi chậm'; v78wUi(); try { toast('⚙️ Hiệu ứng GPU tạm tắt cho mượt hơn. Bật lại trong Cài đặt → Đồ hoạ.'); } catch(e){} }
   }

@@ -125,6 +125,7 @@ function v80aStrip(S, rows){
     if(S.pY >= H){ S.lvx = S.lw; S.dxR = S.dyC = null; S.pPhase = 3; }
     if(asyncStrip && S.pPhase !== 3 && performance.now() - t0 > 2){ V80A.ms += performance.now() - t0; return false; }
   }
+  if(S.pPhase !== 3){ V80A.ms += performance.now() - t0; return false; }
   const y0 = S.y, y1 = Math.min(H, y0 + rows);
   if(y0 >= H) return true;
   const u = S.u, lvx = S.lvx, {mode, ramps, texs, bases, ns, dz0, dz1, texOn, dong, WZ, pr, colW, colC, inv} = S, PU = V80A.palU, near = V80A.near, e = S.M[4], f = S.M[5], px0 = S.px0, py0 = S.py0;
