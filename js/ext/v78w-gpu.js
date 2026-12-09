@@ -95,7 +95,7 @@ void main(){ float m = 1. - smoothstep(.72, 1., length(vQ)); if(m <= 0.) discard
   if(off == 0.) discard;
   vec2 uv = (vS - vec2(off*uCam.z, 0.))/uRes; o = vec4(texture(uS, uv).rgb, m); }`;
 const V78W_COPY_FS = `#version 300 es
-precision highp float; uniform sampler2D uS; in vec2 vUv; out vec4 o; void main(){ vec4 t = texture(uS, vec2(vUv.x, 1. - vUv.y)); o = vec4(t.rgb, t.a); }`;
+precision highp float; uniform sampler2D uS; in vec2 vUv; out vec4 o; void main(){ vec4 t = texture(uS, vec2(vUv.x, 1. - vUv.y)); o = vec4(t.rgb, 1.); }`;
 // (2) bloom: lọc vùng sáng (1/4) + làm mờ 2 chiều
 const V78W_BRIGHT_FS = `#version 300 es
 precision highp float; uniform sampler2D uS; uniform vec2 uPx; uniform float uTh; in vec2 vUv; out vec4 o;
@@ -219,6 +219,7 @@ function v78wTexCaps(gl){
   return {best, bpp, savePct:Math.round((1 - bpp/32)*1000)/10, fmts, filter:'NEAREST'};
 }
 function v78wUploadTex(gl, tex, src, opts){
+  if(!src || src.unsupportedFmt || src.basisSupercomp) throw new Error('v78w: unsupported or undecoded texture');
   const lin = !!(opts && opts.lin), f = lin ? gl.LINEAR : gl.NEAREST;
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
@@ -236,19 +237,20 @@ function v78wUploadTex(gl, tex, src, opts){
   return {w, h, bytes:w*h*4, compressed:false, filter:lin ? 'LINEAR' : 'NEAREST'};
 }
 // Giải mã container KTX2 (Khronos vkFormat → WebGL2 compressed format); chỉ gọi transcoder khi supercompression != 0 VÀ spriteAtlasWebGL2 bật
-const V78W_VK_FMT = {135:'bc1', 141:'bc3', 145:'bc7', 147:'etc2', 151:'etc2', 157:'astc4x4', 37:'rgba8'};
+const V78W_VK_FMT = {137:'bc3', 145:'bc7', 151:'etc2', 157:'astc4x4', 37:'rgba8'};
 function v78wParseKtx2(buf, caps){
   const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-  if(u8.byteLength < 104 || u8[0] !== 0xab || u8[1] !== 0x4b || u8[2] !== 0x54 || u8[3] !== 0x58 || u8[4] !== 0x20 || u8[5] !== 0x32 || u8[6] !== 0x30) return null;
+  if(u8.byteLength < 104 || ![0xab,0x4b,0x54,0x58,0x20,0x32,0x30,0xbb,0x0d,0x0a,0x1a,0x0a].every((v,i) => u8[i] === v)) return null;
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   const vk = dv.getUint32(12, true), w = dv.getUint32(20, true), h = dv.getUint32(24, true), sc = dv.getUint32(44, true);
   const ofs = Number(dv.getBigUint64(80, true)), len = Number(dv.getBigUint64(88, true));
-  if(!w || !h || ofs + len > u8.byteLength) return null;
+  if(!w || !h || !Number.isSafeInteger(ofs) || !Number.isSafeInteger(len) || ofs < 104 || len > u8.byteLength - ofs) return null;
   const data = u8.subarray(ofs, ofs + len), fk = V78W_VK_FMT[vk] || '';
   if(sc !== 0) return {basisSupercomp:sc, vkFormat:vk, width:w, height:h, data};
+  if(fk && len !== (fk === 'rgba8' ? w*h*4 : Math.ceil(w/4)*Math.ceil(h/4)*16)) return null;
   if(fk === 'rgba8') return {compressed:false, width:w, height:h, data};
   const fmts = (caps || V78W.texCaps || {}).fmts || {}, glFmt = fmts[fk];
-  return glFmt ? {compressed:true, fmt:fk, internalFormat:glFmt, width:w, height:h, data} : {compressed:false, unsupportedFmt:fk, vkFormat:vk, width:w, height:h, data};
+  return glFmt ? {compressed:true, fmt:fk, internalFormat:glFmt, width:w, height:h, data} : {unsupportedFmt:fk || 'unknown', vkFormat:vk, width:w, height:h};
 }
 function v78wActivateKtx2(opts){
   const o = opts || {};
@@ -256,10 +258,10 @@ function v78wActivateKtx2(opts){
   V78W.ktx2.spriteAtlasWebGL2 = true;
   if(typeof V78W.ktx2.transcode === 'function'){ V78W.ktx2.active = true; V78W.ktx2.reason = 'transcoder-ready'; return Promise.resolve(V78W.ktx2); }
   const url = o.transcoderUrl || V78W.ktx2.transcoderUrl;
-  if(!url){ V78W.ktx2.active = !!(V78W.texCaps && V78W.texCaps.best !== 'rgba8'); V78W.ktx2.reason = V78W.ktx2.active ? 'native-ktx2-gpu-ready' : 'no-gpu-comp-ext'; return Promise.resolve(V78W.ktx2); }
+  if(!url){ V78W.ktx2.active = false; V78W.ktx2.reason = 'no-transcoder'; return Promise.resolve(V78W.ktx2); }
   V78W.ktx2.transcoderUrl = url;
   return new Promise(res => { const s = document.createElement('script'); s.src = url;
-    s.onload = () => { V78W.ktx2.active = true; V78W.ktx2.reason = 'transcoder-loaded'; res(V78W.ktx2); };
+    s.onload = () => { V78W.ktx2.active = typeof V78W.ktx2.transcode === 'function'; V78W.ktx2.reason = V78W.ktx2.active ? 'transcoder-ready' : 'transcoder-missing'; res(V78W.ktx2); };
     s.onerror = () => { V78W.ktx2.active = false; V78W.ktx2.reason = 'transcoder-load-failed'; res(V78W.ktx2); };
     document.head.appendChild(s); });
 }
@@ -317,10 +319,10 @@ function v78wBenchSpriteAtlas(imgOverride){
   let compRes = null;
   if(caps && caps.fmts && caps.fmts.bc3){
     const bc3 = v78wEncodeBc3(rgba, w, h);
-    // đóng gói KTX2 chuẩn (vkFormat = 141 BC3_UNORM_BLOCK, supercompression = 0) → đi qua v78wParseKtx2 → v78wUploadTex
+    // đóng gói KTX2 chuẩn (vkFormat = 137 BC3_UNORM_BLOCK, supercompression = 0) → đi qua v78wParseKtx2 → v78wUploadTex
     const ktx2 = new Uint8Array(104 + bc3.byteLength), dv = new DataView(ktx2.buffer);
     ktx2.set([0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a], 0);
-    dv.setUint32(12, 141, true); dv.setUint32(16, 1, true); dv.setUint32(20, w, true); dv.setUint32(24, h, true);
+    dv.setUint32(12, 137, true); dv.setUint32(16, 1, true); dv.setUint32(20, w, true); dv.setUint32(24, h, true);
     dv.setUint32(36, 1, true); dv.setUint32(40, 1, true); dv.setUint32(44, 0, true);
     dv.setBigUint64(80, 104n, true); dv.setBigUint64(88, BigInt(bc3.byteLength), true); dv.setBigUint64(96, BigInt(bc3.byteLength), true);
     ktx2.set(bc3, 104);
@@ -336,7 +338,7 @@ function v78wBenchSpriteAtlas(imgOverride){
     }
     const bc64 = v78wEncodeBc3(c64, 64, 64), k64 = new Uint8Array(104 + bc64.byteLength), dv64 = new DataView(k64.buffer);
     k64.set([0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a], 0);
-    dv64.setUint32(12, 141, true); dv64.setUint32(16, 1, true); dv64.setUint32(20, 64, true); dv64.setUint32(24, 64, true);
+    dv64.setUint32(12, 137, true); dv64.setUint32(16, 1, true); dv64.setUint32(20, 64, true); dv64.setUint32(24, 64, true);
     dv64.setUint32(36, 1, true); dv64.setUint32(40, 1, true); dv64.setUint32(44, 0, true);
     dv64.setBigUint64(80, 104n, true); dv64.setBigUint64(88, BigInt(bc64.byteLength), true); dv64.setBigUint64(96, BigInt(bc64.byteLength), true);
     k64.set(bc64, 104);
@@ -356,7 +358,7 @@ function v78wBenchSpriteAtlas(imgOverride){
       const i0 = (y*128 + x)*4, i1 = i0 + 4, i2 = ((y + 1)*128 + x)*4, i3 = i2 + 4;
       if(px[i0] !== px[i1] || px[i0] !== px[i2] || px[i0] !== px[i3] || px[i0 + 1] !== px[i1 + 1] || px[i0 + 1] !== px[i2 + 1] || px[i0 + 1] !== px[i3 + 1]) mismatch2x2++;
     }
-    compRes = {fmt:'bc3 (KTX2 vkFormat=141)', bytes:upC.bytes, vramSavePct:+((1 - upC.bytes/upRaw.bytes)*100).toFixed(1), glErr, nearestMin:cMinF, nearestMag:cMagF, sampledNonZeroPx:nonZero, nearest2xBlockMismatch:mismatch2x2};
+    compRes = {fmt:'bc3 (KTX2 vkFormat=137)', bytes:upC.bytes, vramSavePct:+((1 - upC.bytes/upRaw.bytes)*100).toFixed(1), glErr, nearestMin:cMinF, nearestMag:cMagF, sampledNonZeroPx:nonZero, nearest2xBlockMismatch:mismatch2x2};
   }
   gl.bindTexture(gl.TEXTURE_2D, null); gl.deleteTexture(tRaw); cv.width = cv.height = 1;
   return (V78W.atlasBench = {ok:true, atlasW:w, atlasH:h, rgba8Bytes:upRaw.bytes, nearestFilter:minF && magF, capsBest:caps ? caps.best : 'rgba8', capsTheoreticalSavePct:caps ? caps.savePct : 0, ktx2Test:compRes, ktx2Gate:V78W.ktx2});
