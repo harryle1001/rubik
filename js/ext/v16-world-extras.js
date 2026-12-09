@@ -22,8 +22,8 @@ const V16_BIKES = [
   {id:'bike15', n:'Xe cruiser đi biển',        price:phiPrice(40, 2), lvl:3, s:280, col:'#80deea', design:'cruiser',  d:'Khung cong mềm mại, dạo bờ biển.'}
 ];
 const V16_CHESS = [
-  {id:'chess1', cat:'chess', n:'Bộ cờ vua gỗ', price:phiPrice(90, 1), lvl:1, col:'#8d6e4a', design:'wood', d:'Mang theo để thách đấu bất kỳ ai, ở bất cứ đâu.'},
   {id:'chess2', cat:'chess', n:'Bộ cờ du lịch nam châm', price:phiPrice(90, 0), lvl:1, col:'#3d7bff', design:'travel', d:'Gấp gọn, quân hút nam châm không rơi.'},
+  {id:'chess1', cat:'chess', n:'Bộ cờ vua gỗ', price:phiPrice(90, 1), lvl:1, col:'#8d6e4a', design:'wood', d:'Mang theo để thách đấu bất kỳ ai, ở bất cứ đâu.'},
   {id:'chess3', cat:'chess', n:'Bộ cờ đá cẩm thạch', price:phiPrice(90, 2), lvl:3, col:'#eceff1', design:'marble', d:'Bàn đá mát lạnh, quân nặng tay.'},
   {id:'chess4', cat:'chess', n:'Bộ cờ pha lê', price:phiPrice(90, 3), lvl:5, col:'#b3e5fc', design:'glass', d:'Quân cờ trong suốt lấp lánh ánh sáng.'}
 ];
