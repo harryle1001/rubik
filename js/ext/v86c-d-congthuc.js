@@ -31,7 +31,7 @@ var V86_VAT = Object.assign((typeof V86_VAT === 'object' && V86_VAT) || {}, {
   'da-quy-kim-cuong':   {id:'da-quy-kim-cuong',   ten:'Kim cương đảo',         ic:'💎', ngan:'suutam', gia:89, mota:'Viên đá quý trong vắt hiếm có ở tầng sâu nhất.'},
 
   // Vật phẩm chế tạo (nông trại, nhà cửa, thám hiểm, thành phẩm)
-  'bu-nhin':            {id:'bu-nhin',            ten:'Bù nhìn giữ vườn',      ic:'🧑‍🌾', ngan:'trong',  gia:21, mota:'Đặt ở khu ruộng giúp bảo vệ 3×3 ô cây trồng khỏi chim phá.'},
+  'bu-nhin':            {id:'bu-nhin',            ten:'Bù nhìn giữ vườn',      ic:'🧑‍🌾', ngan:'trong',  gia:21, mota:'Đặt ở ruộng để chăm sóc cây trong vùng 3×3 mỗi sáng.'},
   'binh-tuoi-tu-dong-1':{id:'binh-tuoi-tu-dong-1',ten:'Bình tưới tự động I',   ic:'🚿', ngan:'trong',  gia:34, mota:'Tự tưới nước mỗi sáng cho 4 ô đất xung quanh (hình dấu +).'},
   'binh-tuoi-tu-dong-2':{id:'binh-tuoi-tu-dong-2',ten:'Bình tưới tự động II',  ic:'💦', ngan:'trong',  gia:89, mota:'Tự tưới nước mỗi sáng cho 8 ô đất xung quanh (khung 3×3).'},
   'binh-tuoi-tu-dong-3':{id:'binh-tuoi-tu-dong-3',ten:'Bình tưới tự động III', ic:'🌊', ngan:'trong',  gia:233,mota:'Tự tưới nước mỗi sáng cho 24 ô đất xung quanh (khung 5×5).'},
@@ -90,7 +90,7 @@ const V86C_CT = [
     can: {'go':8, 'lua-sp':5, 'bi-ngo-sp':1},
     ra:  {'bu-nhin':1},
     mo:  'Ngày 3 hoặc Kỹ năng Trồng trọt bậc 1',
-    tac: 'Đặt ở ruộng để bảo vệ vùng 3×3 ô cây trồng khỏi chim phá.'
+    tac: 'Đặt ở ruộng để chăm sóc cây trong vùng 3×3 mỗi sáng.'
   },
   {
     id: 'binh-tuoi-tu-dong-1',

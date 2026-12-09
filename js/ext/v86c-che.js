@@ -445,7 +445,7 @@ function v86cDungMay(idx){
     const info = v86cBuNhinDem(m);
     v86cSfx('pop');
     v86cToast(info.coCay
-      ? `🧑‍🌾 Bù nhìn đang bảo vệ ${info.coCay}/9 ô cây quanh đây khỏi chim phá!`
+      ? `🧑‍🌾 Bù nhìn chăm sóc ${info.coCay}/9 ô cây quanh đây mỗi sáng!`
       : '🧑‍🌾 Bù nhìn canh giữ 3×3 ô ruộng — hãy cuốc đất & trồng cây xung quanh nhé!');
     return;
   }
