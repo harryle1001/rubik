@@ -390,8 +390,8 @@ setInterval(() => {
 
 // ================= MODALS =================
 let openModal = null, lastFocus = null;
-function showModal(id){ if(openModal) hideModal(); const m = $('#' + id); lastFocus = document.activeElement; m.hidden = false; openModal = m; const f = m.querySelector('[data-close]'); if(f) f.focus(); try { mentorFor(id); } catch(e){} }
-function hideModal(){ if(!openModal) return; const id = openModal.id; openModal.hidden = true; openModal = null; if(id === 'mFish') fishClose(); if(id === 'mRubik') rubikPause(); extClose(id); if(lastFocus && lastFocus.focus) lastFocus.focus(); }
+function showModal(id){ if(openModal && openModal.id === 'kidsBreakModal' && Date.now() < KIDS_MODE.breakUntil) return; if(openModal) hideModal(); const m = $('#' + id); lastFocus = document.activeElement; m.hidden = false; openModal = m; const f = m.querySelector('[data-close]'); if(f) f.focus(); try { mentorFor(id); } catch(e){} }
+function hideModal(){ if(!openModal) return; if(openModal.id === 'kidsBreakModal' && Date.now() < KIDS_MODE.breakUntil) return; const id = openModal.id; openModal.hidden = true; openModal = null; if(id === 'mFish') fishClose(); if(id === 'mRubik') rubikPause(); extClose(id); if(lastFocus && lastFocus.focus) lastFocus.focus(); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = hideModal);
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if(e.target === m) hideModal(); }));
 const HOTSPOTS = [

@@ -50,7 +50,7 @@ function kidsCheckPin(value){
   try { localStorage.setItem(KIDS_LOCK_KEY, JSON.stringify({attempts: attempts >= KIDS_MAX_ATTEMPTS ? 0 : attempts, until: attempts >= KIDS_MAX_ATTEMPTS ? now + KIDS_LOCK_MS : 0})); } catch(e){}
   return false;
 }
-const KIDS_MODE = {on:false, pin:'', breakMin:KIDS_BREAK_MIN, updatedAt:0, activeMs:0, gateCb:null, mathA:0, mathB:0, timer:0};
+const KIDS_MODE = {on:false, pin:'', breakMin:KIDS_BREAK_MIN, updatedAt:0, activeMs:0, breakUntil:0, gateCb:null, mathA:0, mathB:0, timer:0};
 const isKidsMode = () => !!KIDS_MODE.on;
 function kidsLoad(){
   try {
@@ -192,17 +192,26 @@ function kidsShowBreak(){
       <div class="row"><button type="button" class="primary" id="kidsBreakResume">Đã nghỉ mắt · Chơi tiếp</button><button type="button" id="kidsBreakUnlock">Mở khoá phụ huynh</button></div>
     </div>`;
     document.body.appendChild(m);
-    const resume = () => { KIDS_MODE.activeMs = 0; kidsRenderUi(); if(typeof hideModal === 'function') hideModal(); else m.hidden = true; };
+    const resume = () => { if(Date.now() < KIDS_MODE.breakUntil) return; KIDS_MODE.activeMs = 0; kidsRenderUi(); if(typeof hideModal === 'function') hideModal(); else m.hidden = true; };
     $('#kidsBreakResume').onclick = resume;
     m.querySelector('[data-close]').onclick = resume;
     m.addEventListener('click', e => { if(e.target === m) resume(); });
     $('#kidsBreakUnlock').onclick = () => {
-      KIDS_MODE.activeMs = 0;
+      if(Date.now() < KIDS_MODE.breakUntil) return;
       kidsOpenGate(() => { KIDS_MODE.on = false; KIDS_MODE.updatedAt = Date.now(); kidsSave(); kidsApply(); toast('🔓 Đã tắt Chế độ Trẻ em.'); });
     };
   }
+  KIDS_MODE.breakUntil = Date.now() + KIDS_BREAK_MIN * 1000;
+  const resumeButton = $('#kidsBreakResume'), unlockButton = $('#kidsBreakUnlock');
+  const updateBreak = () => {
+    const remaining = Math.max(0, Math.ceil((KIDS_MODE.breakUntil - Date.now()) / 1000));
+    resumeButton.disabled = unlockButton.disabled = remaining > 0;
+    resumeButton.textContent = remaining ? `Nghỉ mắt thêm ${remaining} giây` : 'Đã nghỉ mắt · Chơi tiếp';
+    if(remaining && !m.hidden) setTimeout(updateBreak, 1000);
+  };
   try { if(typeof v78fSfx === 'function') v78fSfx('notify'); } catch(e){}
   if(typeof showModal === 'function') showModal('kidsBreakModal'); else m.hidden = false;
+  updateBreak();
 }
 function kidsSetOn(wantOn, pinArg){
   if(wantOn){

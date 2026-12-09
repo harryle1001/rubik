@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const src = fs.readFileSync('js/ui/ui-music-missions.js', 'utf8');
+const modal = src.slice(src.indexOf('let openModal = null, lastFocus = null;'), src.indexOf("document.querySelectorAll('[data-close]')"));
+let now = 1000;
+const rest = { id: 'kidsBreakModal', hidden: false, querySelector: () => null };
+const other = { id: 'other', hidden: true, querySelector: () => null };
+const ctx = { Date: { now: () => now }, KIDS_MODE: { breakUntil: 27000 }, document: { activeElement: null }, $: s => s === '#other' ? other : rest, extClose() {}, mentorFor() {} };
+vm.createContext(ctx);
+vm.runInContext(modal + '\nthis.setOpen = m => openModal = m; this.getOpen = () => openModal; this.show = showModal; this.hide = hideModal;', ctx);
+ctx.setOpen(rest);
+ctx.hide(); assert.equal(rest.hidden, false);
+ctx.show('other'); assert.equal(ctx.getOpen(), rest); assert.equal(other.hidden, true);
+now = 27000;
+ctx.hide(); assert.equal(rest.hidden, true); assert.equal(ctx.getOpen(), null);
+ctx.show('other'); assert.equal(other.hidden, false);
+console.log('Đạt: không đóng hoặc chuyển hộp nghỉ trước hạn; hết hạn có thể đóng.');
