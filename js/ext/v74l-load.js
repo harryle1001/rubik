@@ -204,14 +204,20 @@ function v74lStreamCheck(){
 }
 function v74lStreamSetup(){
   const B = window.V61L_BUILD, L = B && B.lazy; if(!L || window.V61L_FILES) return;
-  const wrap = (fnName, chunk, msg) => function wrapper(){
+  // orig = hàm cũ trước khi bọc. Hàm không thật sự nằm trong chunk (vd openMarket, openPaint ở bản gói chính) → nạp chunk xong vẫn là wrapper:
+  // trả lại hàm gốc rồi gọi nó, thay vì trả false (trước: Chợ / Vẽ tranh không mở được ở ?bundle=1).
+  const wrap = (fnName, chunk, msg, orig) => function wrapper(){
     const args = arguments;
     if(msg) try { toast(msg); } catch(e){}
-    return v74lStream(chunk).then(ok => { if(!ok) return false; const fn = eval(fnName); return typeof fn === 'function' && fn !== wrapper ? fn.apply(this, args) : false; });
+    return v74lStream(chunk).then(ok => {
+      if(!ok) return false; let fn = eval(fnName);
+      if(fn === wrapper && typeof orig === 'function' && orig !== wrapper){ try { eval(fnName + '=orig'); } catch(e){} fn = orig; }
+      return typeof fn === 'function' && fn !== wrapper ? fn.apply(this, args) : false;
+    });
   };
   const W = (chunk, msg, ...fns) => {
     if(!L['chunk-' + chunk] || v74lChunkReady(chunk)) return;
-    fns.forEach(fn => { try { eval(fn + '=wrap(' + JSON.stringify(fn) + ',' + JSON.stringify(chunk) + ',' + JSON.stringify(msg) + ')'); } catch(e){} });
+    fns.forEach(fn => { try { let o0 = null; try { o0 = eval(fn); } catch(e){} eval(fn + '=wrap(' + JSON.stringify(fn) + ',' + JSON.stringify(chunk) + ',' + JSON.stringify(msg) + ',o0)'); } catch(e){} });
   };
   const N = (chunk, ...fns) => {
     if(!L['chunk-' + chunk] || v74lChunkReady(chunk)) return;
