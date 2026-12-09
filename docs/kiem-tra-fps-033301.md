@@ -12,3 +12,7 @@ Ch?a ho?n th?nh; ch?a x?c ??nh nguy?n nh?n g?c, ch?a s?a game v? ch?a qua c?ng. 
 
 L? do ?i?m: ch?a t?i hi?n trong gameplay, ch?a s?a v? thi?u ki?m quan tr?ng; t? ch?m 6/10.
 DIEM: 6/10
+
+## Tiếp tục 10/12/2026
+
+Cổng tự kiểm trượt 10 mục; bầy bot chia sang cả 1080 và 4060 tại `bot-choi-thu/rubik-2d/bay20.mjs:1527-1528`, precheck gọi trình duyệt tại dòng 1475 và 1481 chưa xác minh card. Cần điều chỉnh công cụ chạy phù hợp yêu cầu GTX 1080 Ti trước khi tin kết quả. GPU 1080 Ti tải 100%; phép đo gameplay mới đã xếp hàng nhưng chưa chạy, sau đó hủy hàng. Chưa xác định nguyên nhân gốc, chưa sửa game.
