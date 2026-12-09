@@ -138,16 +138,18 @@ function v46Lighting(VBn){
   if(fade > 0){ ctx.fillStyle = `rgba(5,8,20,${fade})`; ctx.fillRect(x0, y0, w, h); }
 }
 // run fn while agents/sub/ships/lighthouse hold their NEW coordinates (for code that only reads positions)
+let v46WithNewDepth = 0;
 function v46WithNew(fn){
-  if(V46.raw) return fn();
+  if(v46WithNewDepth || V46.raw) return fn();
   const keep = V46._keep || (V46._keep = []), shp = V46._shp || (V46._shp = []), hz = V46.ZI.harbor;
   keep.length = 0; shp.length = 0;
   for(let i = 0; i < agents.length; i++){ const a = agents[i], p = v46Pos(a); keep.push(a.x, a.y); a.x = p[0]; a.y = p[1]; }
   const sx = sub.x, sy = sub.y, lx = LIGHTHOUSE[0], ly = LIGHTHOUSE[1];
   for(let i = 0; i < ships.length; i++){ const s = ships[i]; shp.push(s.x, s.y); const p = v47wBigShip(s) ? v47wShipPos(s) : v46N(hz, v46ShipX(s), s.y); s.x = p[0]; s.y = p[1]; }
   const sp = v46N(hz, sub.x, sub.y); sub.x = sp[0]; sub.y = sp[1]; LIGHTHOUSE[0] = lx + hz.d[0]; LIGHTHOUSE[1] = hz.d[1] - ly;
-  V46.raw = true;
-  try { fn(); } finally {
+  V46.raw = true; v46WithNewDepth++;
+  try { return fn(); } finally {
+    v46WithNewDepth--;
     V46.raw = false;
     let j = 0; for(let i = 0; i < agents.length; i++){ const a = agents[i]; a.x = keep[j++]; a.y = keep[j++]; }
     sub.x = sx; sub.y = sy; LIGHTHOUSE[0] = lx; LIGHTHOUSE[1] = ly;
