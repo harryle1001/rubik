@@ -198,11 +198,11 @@ function v78sTick(){
         v78fQueue('v78s-pro', function runPro(){
           if(v78sSt().intro) return;
           if(!v78sFree() || (typeof v78fUiBusy === 'function' && v78fUiBusy())){
-            v78fQueue('v78s-pro', runPro, 2);
+            v78fQueue('v78s-pro', runPro, 2, () => v78sFree());
             return;
           }
           v78sPrologue();
-        }, 2);
+        }, 2, () => v78sFree());
       }
     } else if(free && performance.now() - V78S.t0 > 6000) v78sPrologue();
     return;

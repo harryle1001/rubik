@@ -203,10 +203,18 @@ function v39Mentor(){
     if(!hasText() || (m.classList.contains('mini') && !document.body.classList.contains('v32phone'))){ hideClean(); return; }
     if(!m.classList.contains('mini')) placeClean();
   }).observe(m, {attributes:true, attributeFilter:['hidden', 'class']});
+  let openingMentor = false;
+  const mentorForOld = mentorFor;
+  mentorFor = function(id){
+    openingMentor = true;
+    try { return mentorForOld.apply(this, arguments); } finally { openingMentor = false; }
+  };
   const sayOld = mentorSay;
   mentorSay = function(){
     if(mentorShouldQueue()){
       const args = Array.from(arguments);
+      // M?o m? tr? h?t ng? c?nh khi ??ng modal; gi? l?i th? vi?n v? k?t qu?.
+      if(openingMentor && args[0] !== 'library') return;
       if(typeof v78fQueue === 'function'){
         const qId = 'mentor-' + (args[0] || 'say');
         v78fQueue(qId, function retryMentor(){

@@ -118,11 +118,11 @@ function v70sTick(){
           const st = v70sSt();
           if(st.intro || !st.on) return;
           if(!v70sFree() || (typeof v78fUiBusy === 'function' && v78fUiBusy())){
-            v78fQueue('v70s-intro', runIntro, 3);
+            v78fQueue('v70s-intro', runIntro, 3, () => v70sFree());
             return;
           }
           st.intro = 1; v70sSave(); v70sChapterStart(true);
-        }, 3);
+        }, 3, () => v70sFree());
       }
     } else if(performance.now() - V70S.t0 > 7000){ s.intro = 1; v70sSave(); v70sChapterStart(true); }
     return;

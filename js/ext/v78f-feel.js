@@ -307,11 +307,11 @@ function v78fUiBusy(ignoreId){
   } catch(e){}
   return false;
 }
-function v78fQueue(id, fn, prio){
+function v78fQueue(id, fn, prio, ready){
   if(typeof fn !== 'function') return;
   const p = prio == null ? 5 : prio;
   const idx = V78F.q.findIndex(x => x.id === id);
-  const item = {id, prio:p, fn, at:performance.now()};
+  const item = {id, prio:p, fn, ready, at:performance.now()};
   if(idx >= 0) V78F.q[idx] = item; else V78F.q.push(item);
   V78F.q.sort((a, b) => a.prio - b.prio || a.at - b.at);
 }
@@ -334,7 +334,9 @@ function v78fQueueTick(){
   const P = typeof PLAYER !== 'undefined' ? PLAYER : null;
   if(!P || !P.visible) return;
   if(!V78F.q.length) return;
-  const item = V78F.q.shift();
+  const idx = V78F.q.findIndex(item => !item.ready || item.ready());
+  if(idx < 0) return;
+  const item = V78F.q.splice(idx, 1)[0];
   V78F.qGap = performance.now() + V78F_T.l * 2;
   try { item.fn(); } catch(e){ console.warn('v78fQueue', item.id, e); }
 }
