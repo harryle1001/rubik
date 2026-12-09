@@ -613,7 +613,7 @@ function backupBeforeOverwrite(){
 }
 function restorePreBackup(){
   const list = readPreRestoreBackups();
-  if(!list.length){ setBackupMsg('Ch?a c? b?n l?u tr??c khi kh?i ph?c.'); return; }
+  if(!list.length){ setBackupMsg('Chưa có bản lưu trước khi khôi phục.'); return; }
   const select = $('#pfBackupHistory');
   const chosen = Number(select ? select.value : 0);
   const parsed = parseBackupRaw(list[chosen]);
@@ -624,7 +624,7 @@ function refreshPreBackups(){
   select.textContent = '';
   readPreRestoreBackups().forEach((snap, i) => {
     const option = document.createElement('option'); option.value = i;
-    option.textContent = `${snap.profile?.name || 'H? s?'} ? ${snap.exportedAt || 'b?n c?'}`;
+    option.textContent = `${snap.profile?.name || 'Hồ sơ'} ? ${snap.exportedAt || 'bản cũ'}`;
     select.appendChild(option);
   });
 }
@@ -661,7 +661,7 @@ async function importProfileData(raw, opts){
       }
     }
     delete curU.restoredFromBackup;
-    if(!backupBeforeOverwrite()) return {ok:false, error:'Kh?ng th? l?u b?n d? ph?ng; kh?i ph?c ?? d?ng ?? b?o v? d? li?u.'};
+    if(!backupBeforeOverwrite()) return {ok:false, error:'Không thể lưu bản dự phòng; khôi phục đã dừng để bảo vệ dữ liệu.'};
     preBackupDone = true;
   } else {
     target = (accHint || migrated.name || 'HocSinh').trim();
