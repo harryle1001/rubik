@@ -37,7 +37,19 @@ function setRealtime(on){ REALT.on = on; SETTINGS.realtime = on; setSave(); if(o
 // ---------- settings window ----------
 const KIDS_KEY = 'truong-kids-v1';
 const KIDS_BREAK_MIN = 26;
-const KIDS_DEF_PIN = '1234';
+const KIDS_PHI = 1.61803;
+const KIDS_LOCK_MS = Math.round(Math.pow(KIDS_PHI, 7) * 1000);
+const KIDS_MAX_ATTEMPTS = Math.round(Math.pow(KIDS_PHI, 2));
+const KIDS_LOCK_KEY = 'truong-kids-lock-v1';
+function kidsLockState(){ try { return JSON.parse(localStorage.getItem(KIDS_LOCK_KEY) || '{}'); } catch(e){ return {}; } }
+function kidsCheckPin(value){
+  const state = kidsLockState(), now = Date.now();
+  if (+state.until > now) return false;
+  if (KIDS_MODE.pin && value === KIDS_MODE.pin){ try { localStorage.removeItem(KIDS_LOCK_KEY); } catch(e){} return true; }
+  const attempts = (+state.attempts || 0) + 1;
+  try { localStorage.setItem(KIDS_LOCK_KEY, JSON.stringify({attempts: attempts >= KIDS_MAX_ATTEMPTS ? 0 : attempts, until: attempts >= KIDS_MAX_ATTEMPTS ? now + KIDS_LOCK_MS : 0})); } catch(e){}
+  return false;
+}
 const KIDS_MODE = {on:false, pin:'', breakMin:KIDS_BREAK_MIN, updatedAt:0, activeMs:0, gateCb:null, mathA:0, mathB:0, timer:0};
 const isKidsMode = () => !!KIDS_MODE.on;
 function kidsLoad(){
@@ -91,7 +103,7 @@ function kidsRenderUi(){
     const mins = Math.floor((KIDS_MODE.activeMs || 0) / 60000);
     note.textContent = on
       ? `🔒 Đang bật Chế độ Trẻ em · Nhắc nghỉ mắt mỗi ${KIDS_MODE.breakMin} phút (${mins}/${KIDS_MODE.breakMin} phút). Cần PIN phụ huynh để tắt.`
-      : `Đang tắt · ${KIDS_MODE.pin ? 'Đã đặt mã PIN phụ huynh (4 số).' : 'Chưa đặt PIN riêng (mặc định 1234).'}`;
+      : `Đang tắt · ${KIDS_MODE.pin ? 'Đã đặt mã PIN phụ huynh (4 số).' : 'Hãy đặt PIN riêng trước khi bật.'}`;
   }
 }
 function kidsApply(){
@@ -127,9 +139,7 @@ function kidsGateEnsure(){
     <div class="kids-keypad" id="kidsGatePad"></div>
     <p class="kids-err" id="kidsGateErr" role="alert"></p>
     <div class="row kids-gate-act"><button type="button" class="primary" id="kidsGateOk">Xác nhận</button><button type="button" id="kidsGateCancel">Huỷ</button></div>
-    <div class="kids-math-wrap"><button type="button" id="kidsGateMathBtn" class="kids-link-btn">Quên PIN? Giải toán phụ huynh</button>
-      <div id="kidsGateMathBox" hidden><p class="now" id="kidsGateMathQ"></p><div class="row"><input type="number" id="kidsGateMathIn" inputmode="numeric" placeholder="Đáp án" aria-label="Đáp án câu toán phụ huynh"><button type="button" class="primary" id="kidsGateMathOk">Mở khoá</button></div></div>
-    </div></div>`;
+    </div>`;
   document.body.appendChild(m);
   const pad = $('#kidsGatePad');
   ['1','2','3','4','5','6','7','8','9','⌫','0','Xoá'].forEach(k => {
@@ -145,13 +155,13 @@ function kidsGateEnsure(){
   });
   const submitPin = () => {
     const inp = $('#kidsGatePin'), v = String((inp && inp.value) || '').trim();
-    const expected = KIDS_MODE.pin || KIDS_DEF_PIN;
-    if(v === expected){
+    if(kidsCheckPin(v)){
       const cb = KIDS_MODE.gateCb; KIDS_MODE.gateCb = null;
       if(typeof hideModal === 'function') hideModal(); else m.hidden = true;
       if(cb) cb();
     } else {
-      $('#kidsGateErr').textContent = '❌ Mã PIN chưa đúng! Vui lòng thử lại.';
+      const wait = Math.ceil(((+kidsLockState().until || 0) - Date.now()) / 1000);
+      $('#kidsGateErr').textContent = wait > 0 ? `Đã thử sai nhiều lần. Vui lòng đợi ${wait} giây.` : 'Mã PIN chưa đúng! Vui lòng thử lại.';
       if(inp){ inp.value = ''; inp.focus(); }
       try { if(typeof v78fSfx === 'function') v78fSfx('error'); } catch(e){}
     }
@@ -162,35 +172,12 @@ function kidsGateEnsure(){
   $('#kidsGateCancel').onclick = closeGate;
   m.querySelector('[data-close]').onclick = closeGate;
   m.addEventListener('click', e => { if(e.target === m) closeGate(); });
-  $('#kidsGateMathBtn').onclick = () => {
-    const box = $('#kidsGateMathBox'); box.hidden = !box.hidden;
-    if(!box.hidden){
-      KIDS_MODE.mathA = 13 + Math.floor(Math.random()*7);
-      KIDS_MODE.mathB = 12 + Math.floor(Math.random()*7);
-      $('#kidsGateMathQ').textContent = `Câu hỏi phụ huynh: ${KIDS_MODE.mathA} × ${KIDS_MODE.mathB} = ?`;
-      $('#kidsGateMathIn').value = ''; $('#kidsGateMathIn').focus();
-    }
-  };
-  const submitMath = () => {
-    const raw = String($('#kidsGateMathIn').value || '').trim();
-    const ans = Number(raw);
-    if(raw !== '' && ans === KIDS_MODE.mathA * KIDS_MODE.mathB){
-      const cb = KIDS_MODE.gateCb; KIDS_MODE.gateCb = null;
-      if(typeof hideModal === 'function') hideModal(); else m.hidden = true;
-      if(cb) cb();
-    } else {
-      $('#kidsGateErr').textContent = '❌ Đáp án toán chưa đúng!';
-      try { if(typeof v78fSfx === 'function') v78fSfx('error'); } catch(e){}
-    }
-  };
-  $('#kidsGateMathOk').onclick = submitMath;
-  $('#kidsGateMathIn').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); submitMath(); } };
   return m;
 }
 function kidsOpenGate(onUnlock){
   kidsGateEnsure();
   KIDS_MODE.gateCb = typeof onUnlock === 'function' ? onUnlock : null;
-  $('#kidsGatePin').value = ''; $('#kidsGateErr').textContent = ''; $('#kidsGateMathBox').hidden = true;
+  $('#kidsGatePin').value = ''; $('#kidsGateErr').textContent = '';
   if(typeof showModal === 'function') showModal('kidsGateModal'); else $('#kidsGateModal').hidden = false;
   setTimeout(() => { const p = $('#kidsGatePin'); if(p) p.focus(); }, 60);
 }
@@ -237,7 +224,8 @@ function kidsSetOn(wantOn, pinArg){
       }
       if(inp) inp.value = '';
     }
-    KIDS_MODE.pin = p || KIDS_DEF_PIN;
+    if(!/^\d{4}$/.test(p)){ toast('Hãy đặt PIN phụ huynh gồm 4 chữ số trước khi bật.'); const c = $('#stKids'); if(c) c.checked = false; return false; }
+    KIDS_MODE.pin = p;
     KIDS_MODE.on = true; KIDS_MODE.activeMs = 0; KIDS_MODE.updatedAt = Date.now();
     kidsSave(); kidsApply();
     toast('🛡 Đã bật Chế độ Trẻ em (PIN ' + (pinArg == null ? 'đã lưu' : 'đã đặt') + ').');
@@ -245,8 +233,7 @@ function kidsSetOn(wantOn, pinArg){
   }
   if(!isKidsMode()) return true;
   if(pinArg != null){
-    const expected = KIDS_MODE.pin || KIDS_DEF_PIN;
-    if(String(pinArg).trim() !== expected) return false;
+    if(!kidsCheckPin(String(pinArg).trim())) return false;
     KIDS_MODE.on = false; KIDS_MODE.updatedAt = Date.now();
     kidsSave(); kidsApply();
     return true;

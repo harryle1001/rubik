@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('js/ext/v21-settings-time.js', 'utf8');
+const section = source.slice(source.indexOf('const KIDS_KEY'), source.indexOf('const isKidsMode'));
+const data = new Map();
+let now = 100000;
+const ctx = {localStorage: {getItem: k => data.get(k) || null, setItem: (k,v) => data.set(k,v), removeItem: k => data.delete(k)}, Date: {now: () => now}, Math, JSON};
+vm.createContext(ctx);
+vm.runInContext(section + '\nthis.check = kidsCheckPin; this.setPin = p => KIDS_MODE.pin = p; this.lockMs = KIDS_LOCK_MS;', ctx);
+assert.equal(ctx.check('1234'), false);
+ctx.setPin('5678');
+assert.equal(ctx.check('5678'), true);
+for (let i = 0; i < 3; i++) assert.equal(ctx.check('0000'), false);
+assert.equal(ctx.check('5678'), false);
+now += ctx.lockMs + 1;
+assert.equal(ctx.check('5678'), true);
+console.log('Đạt: PIN riêng, ba lần sai, khóa tạm, mở lại sau thời gian chờ.');
