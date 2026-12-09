@@ -177,8 +177,8 @@ function clampCam(){
   syncOrigin();
 }
 // v46: toScreen/toWorld speak the game's (old) coordinates; v46TS/v46TW map them onto the round island. Camera maths uses the raw ones.
-const toScreenRaw = (x,y) => { const o = syncOrigin(); return [((x - o.x) - (cam.x - o.x))*cam.z + cw/2, ((y - o.y) - (cam.y - o.y))*cam.z + ch/2]; };
-const toWorldRaw = (sx,sy) => { const o = syncOrigin(); return [(sx - cw/2)/cam.z + (cam.x - o.x) + o.x, (sy - ch/2)/cam.z + (cam.y - o.y) + o.y]; };
+const toScreenRaw = (x,y) => [(x - cam.x)*cam.z + cw/2, (y - cam.y)*cam.z + ch/2];
+const toWorldRaw = (sx,sy) => [(sx - cw/2)/cam.z + cam.x, (sy - ch/2)/cam.z + cam.y];
 const toScreen = (x,y) => { const p = v46TS(x, y); return toScreenRaw(p[0], p[1]); };
 const toWorld = (sx,sy) => { const p = toWorldRaw(sx, sy); return v46TW(p[0], p[1]); };
 function zoomAt(f, sx, sy){
