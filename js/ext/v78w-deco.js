@@ -340,7 +340,7 @@ function v78wdEcoDraw(V){
 }
 function v78wdEcoNight(V){
   if(typeof V81L !== 'object' || !V81L.P || !V81L.cnt || !V81L.cnt[V78WD_K.FF]) return;
-  const st = v78wdEcoState(); if(st.night < .15 || st.se === 'dong' || st.storm) return;
+  const st = v78wdEcoState(); if(st.night < .15 || st.se === 'dong' || st.wet) return;
   const P = V81L.P, rt = typeof realT === 'number' ? realT : 0, g = ctx, ffSpr = V81L.spr && V81L.spr.ff;
   g.save(); g.globalCompositeOperation = 'lighter';
   for(let i = 0; i < P.n; i++){
