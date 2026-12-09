@@ -534,7 +534,7 @@ function backToPlayer(){ if(!PLAYER){ openLogin(); return; } cancelAuto(); selec
 function setBackupMsg(msg){
   ['#pfBackupMsg', '#stBackupMsg'].forEach(sel => { const e = $(sel); if(e) e.textContent = msg || ''; });
 }
-function exportProfileData(){
+function exportProfileData(includeAuth){
   if(!PROF) return null;
   if(typeof V75U !== 'undefined' && V75U && V75U.S && (!PROF.v75u || (V75U.S.t || 0) > (PROF.v75u.t || 0))){
     PROF.v75u = JSON.parse(JSON.stringify(V75U.S));
@@ -544,7 +544,7 @@ function exportProfileData(){
   const all = accLoad();
   const u = (ACC_NAME && all.users) ? all.users[ACC_NAME] : null;
   const accOut = { name: ACC_NAME || profCopy.name || '' };
-  if(u && u.salt && u.hash) accOut.auth = { salt: u.salt, hash: u.hash };
+  if(includeAuth && u && u.salt && u.hash) accOut.auth = { salt: u.salt, hash: u.hash };
   return {
     format: 'rubikschool2d-save',
     schemaVer: PROF_SCHEMA_VER,
@@ -553,8 +553,8 @@ function exportProfileData(){
     profile: profCopy
   };
 }
-function exportProfileJson(quiet){
-  const data = exportProfileData();
+function exportProfileJson(quiet, includeAuth){
+  const data = exportProfileData(includeAuth);
   if(!data){ const m = 'Hãy đăng nhập hoặc khôi phục hồ sơ trước khi xuất bản lưu.'; if(!quiet){ setBackupMsg(m); toast(m); } return null; }
   const json = JSON.stringify(data, null, 2);
   const safe = String(data.profile.name || 'rubik-save').replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'rubik-save';
@@ -593,11 +593,40 @@ function parseBackupRaw(raw){
   const migrated = migrateProfile(rawProf, accHint || rawProf.name || ACC_NAME || 'HocSinh');
   return {ok:true, raw, migrated, accHint, fileAuth};
 }
+function readPreRestoreBackups(){
+  try {
+    const list = JSON.parse(localStorage.getItem('truong-backup-pre-restore-list-v1') || '[]');
+    if(Array.isArray(list) && list.length) return list;
+    const old = JSON.parse(localStorage.getItem('truong-backup-pre-restore-v1') || 'null');
+    return old ? [old] : [];
+  } catch(e){ return []; }
+}
 function backupBeforeOverwrite(){
-  const snap = exportProfileData();
+  const snap = exportProfileData(true);
   if(!snap) return null;
-  try { localStorage.setItem('truong-backup-pre-restore-v1', JSON.stringify(snap)); } catch(e){}
-  return exportProfileJson(true);
+  try {
+    const list = readPreRestoreBackups(); list.unshift(snap);
+    localStorage.setItem('truong-backup-pre-restore-list-v1', JSON.stringify(list.slice(0, 3)));
+  } catch(e){ return null; }
+  exportProfileJson(true, false);
+  return snap;
+}
+function restorePreBackup(){
+  const list = readPreRestoreBackups();
+  if(!list.length){ setBackupMsg('Ch?a c? b?n l?u tr??c khi kh?i ph?c.'); return; }
+  const select = $('#pfBackupHistory');
+  const chosen = Number(select ? select.value : 0);
+  const parsed = parseBackupRaw(list[chosen]);
+  if(parsed.ok) openBackupConfirmModal(parsed, 'mProfile');
+}
+function refreshPreBackups(){
+  const select = $('#pfBackupHistory'); if(!select) return;
+  select.textContent = '';
+  readPreRestoreBackups().forEach((snap, i) => {
+    const option = document.createElement('option'); option.value = i;
+    option.textContent = `${snap.profile?.name || 'H? s?'} ? ${snap.exportedAt || 'b?n c?'}`;
+    select.appendChild(option);
+  });
 }
 async function importProfileData(raw, opts){
   opts = _isPlainObj(opts) ? opts : {};
@@ -632,7 +661,7 @@ async function importProfileData(raw, opts){
       }
     }
     delete curU.restoredFromBackup;
-    backupBeforeOverwrite();
+    if(!backupBeforeOverwrite()) return {ok:false, error:'Kh?ng th? l?u b?n d? ph?ng; kh?i ph?c ?? d?ng ?? b?o v? d? li?u.'};
     preBackupDone = true;
   } else {
     target = (accHint || migrated.name || 'HocSinh').trim();
@@ -761,6 +790,7 @@ function openProfile(){
   rows.forEach(([k, v]) => { const d = el('div', {className:'pfrow'}); d.innerHTML = '<span></span><b></b>'; d.firstChild.textContent = k; d.lastChild.textContent = v; $('#pfInfo').appendChild(d); });
   const inv = $('#pfInv'); inv.innerHTML = ''; const own = SHOP.filter(i => has(i.id)); if(!own.length) inv.textContent = 'Túi đồ trống. Kiếm tiền từ mini game rồi vào Cửa hàng nhé!';
   own.forEach(i => { const s = el('span', {className:'chipi'}); s.textContent = i.n + (equipSlot(i) && PROF.equip[equipSlot(i)] === i.id ? ' ✓' : ''); inv.appendChild(s); });
+  refreshPreBackups();
   loadBoard();
 }
 async function loadBoard(){
@@ -779,8 +809,8 @@ function ext7Init(){
   $('#prof').onclick = () => PROF ? openProfile() : openLogin();
   $('#pfShop').onclick = () => openShop(); $('#pfLogout').onclick = () => { hideModal(); logout(); };
   const bind = (id, fn) => { const el2 = $('#' + id); if(el2) el2.onclick = fn; };
-  bind('pfExport', () => exportProfileJson(false)); bind('pfImport', triggerProfileImport);
-  bind('stExport', () => exportProfileJson(false)); bind('stImport', triggerProfileImport);
+  bind('pfExport', () => exportProfileJson(false, !!$('#pfExportAuth')?.checked)); bind('pfRestorePrevious', restorePreBackup); bind('pfImport', triggerProfileImport);
+  bind('stExport', () => exportProfileJson(false, !!$('#stExportAuth')?.checked)); bind('stImport', triggerProfileImport);
   bind('lgImport', triggerProfileImport);
   bind('bkConfirmOverwrite', async () => {
     if(!_pendingImport) return;
