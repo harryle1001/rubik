@@ -111,14 +111,17 @@ function v78rGeo(){
 }
 function v78rAniStorm(){ return typeof isStorm === 'function' && isStorm(); }
 function v78rAniStep(it, t, storm, rm){
-  const a = it.a;
-  if(storm){ it.sheltered = true; it.cur[0] = it.sh[0]; it.cur[1] = it.sh[1]; it.dir = it.sh[0] >= it.p[0] ? -1 : 1; return it.cur; }
-  it.sheltered = false;
-  if(rm || !a.patrol){ it.cur[0] = it.p[0]; it.cur[1] = it.p[1]; it.dir = 1; return it.cur; }
-  const pt = a.patrol, u = t*pt.sp + pt.ph;
-  it.cur[0] = it.p[0] + Math.cos(u)*pt.rx;
-  it.cur[1] = it.p[1] + Math.sin(2*u)*pt.ry*.618;
-  it.dir = Math.sin(u) >= 0 ? -1 : 1;
+  const a = it.a, pt = a.patrol, u = pt ? t*pt.sp + pt.ph : 0;
+  const tx = storm ? it.sh[0] : rm || !pt ? it.p[0] : it.p[0] + Math.cos(u)*pt.rx;
+  const ty = storm ? it.sh[1] : rm || !pt ? it.p[1] : it.p[1] + Math.sin(2*u)*pt.ry*.618;
+  if(it.aniStorm !== storm){
+    it.aniStorm = storm; it.aniStart = t; it.aniFrom = [it.cur[0], it.cur[1]];
+  }
+  const blend = rm ? 1 : Math.max(0, Math.min(1, (t - it.aniStart)/Math.pow(V78R_PHI, -1)));
+  it.cur[0] = it.aniFrom[0] + (tx - it.aniFrom[0])*blend;
+  it.cur[1] = it.aniFrom[1] + (ty - it.aniFrom[1])*blend;
+  it.sheltered = storm && blend >= 1;
+  it.dir = blend < 1 ? (tx >= it.aniFrom[0] ? -1 : 1) : storm ? (it.sh[0] >= it.p[0] ? -1 : 1) : pt && !rm ? (Math.sin(u) >= 0 ? -1 : 1) : 1;
   return it.cur;
 }
 const v78rD = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);

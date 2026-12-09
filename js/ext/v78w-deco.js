@@ -150,17 +150,11 @@ function v78wdEcoZones(){
 }
 function v78wdPoolAdd(k, x, y, vx, vy, gy, life, s){
   if(typeof V81L !== 'object' || !V81L.P) return false;
-  const P = V81L.P; if(P.n >= 600) return false;
-  const i = P.n++;
-  P.k[i] = k; P.x[i] = x; P.y[i] = y; P.vx[i] = vx; P.vy[i] = vy; P.gy[i] = gy; P.t[i] = life; P.s[i] = s;
-  if(V81L.cnt) V81L.cnt[k]++;
-  return true;
+  const before = V81L.P.n;
+  v81lAdd(k, x, y, vx, vy, gy, life, s);
+  return V81L.P.n > before;
 }
-function v78wdPoolKill(i){
-  const P = V81L.P, j = --P.n;
-  if(V81L.cnt) V81L.cnt[P.k[i]]--;
-  if(i !== j){ P.k[i] = P.k[j]; P.x[i] = P.x[j]; P.y[i] = P.y[j]; P.vx[i] = P.vx[j]; P.vy[i] = P.vy[j]; P.gy[i] = P.gy[j]; P.t[i] = P.t[j]; P.s[i] = P.s[j]; }
-}
+function v78wdPoolKill(i){ v81lKill(i); }
 function v78wdEcoClear(){
   const B = V78WD_ECO.birds; for(let i = 0; i < B.length; i++) B[i].on = false;
   if(typeof V81L === 'object' && V81L.P && V81L.cnt && (V81L.cnt[9] + V81L.cnt[10] + V81L.cnt[11]) > 0){
@@ -223,7 +217,7 @@ function v78wdEcoStep(V, dt){
       P.x[i] += (Math.sin(rt*1.3 + P.s[i])*24 + P.vx[i])*dt;
       P.y[i] += (Math.cos(rt*1.9 + P.s[i]*1.3)*14 + Math.sin(rt*8.5 + P.s[i])*6 + P.vy[i])*dt;
     } else if(k === V78WD_K.FF){
-      if(st.storm || st.night < .15 || st.se === 'dong'){ P.t[i] = Math.min(P.t[i], .15); continue; }
+      if(st.wet || st.night < .15 || st.se === 'dong' || (v81On && V81L.FF && V81L.FF.n > 0)){ v78wdPoolKill(i); continue; }
       P.s[i] += dt;
       P.x[i] += Math.sin(P.s[i]*.7 + i)*14*dt;
       P.y[i] += Math.cos(P.s[i]*.9 + i*1.7)*10*dt;
@@ -275,9 +269,9 @@ function v78wdEcoStep(V, dt){
   }
   // 4. đom đóm đêm (Xuân/Hạ/Thu, đêm/hoàng hôn, không bão/tuyết; bổ sung cho Mobile q=0 và ven hồ/đồng hoa)
   const ffSe = {ha:1, xuan:.65, thu:.35, dong:0}[st.se] || 0;
-  if(st.night > .25 && ffSe > 0 && !st.storm && st.wx !== 'tuyet' && st.wx !== 'baotuyet' && (typeof cam !== 'object' || cam.z >= .25)){
+  if(st.night > .25 && ffSe > 0 && !st.wet && st.wx !== 'baotuyet' && (typeof cam !== 'object' || cam.z >= .25)){
     const v81Ff = typeof V81L === 'object' && V81L.on && V81L.FF ? V81L.FF.n : 0;
-    const cap = Math.round((v81Ff > 0 ? 8 : 20)*ffSe);
+    const cap = Math.round((v81Ff > 0 ? 0 : 20)*ffSe);
     const L = typeof V46L === 'object' ? V46L : {CX:5600, CY:5600, ISLAND:5200};
     let tries = 0;
     while(cnt[V78WD_K.FF] < cap && tries++ < 4){
