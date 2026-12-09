@@ -1,14 +1,13 @@
-﻿## TÓM TẮT
-Chưa hoàn thành: chưa tái hiện độc lập, chưa xác định nguyên nhân gốc, chưa sửa game và chưa đo trước/sau. Trạng thái: cho.
+## T?M T?T
+Ch?a ho?n th?nh: ch?a t?i hi?n ??c l?p, ch?a x?c ??nh nguy?n nh?n g?c ho?c s?a game. Tr?ng th?i: cho.
 
-- Nhánh antigravity/20261209-033301-kiem-tra-rubik-school-2d-bot-24h-fps-trung-binh-tha tách từ c224599, bản bot 24h đang dùng. Không gộp, không push.
-- Build `node tools/build/build.js`: thành công, 225 tệp. Sản phẩm build phát sinh đã hoàn nguyên để tránh thay đổi không liên quan.
-- Đã đưa Playwright vào gpu-chay 1080, khai báo 0,5 GB; hàng đợi nhiều việc, ban đầu GPU 9.986/11.264 MB và 84 việc chờ. Chưa được cấp GPU trong phiên; đã dừng yêu cầu chờ. Không có kết quả trình duyệt hay FPS mới; tệp kiem-thu.mjs chỉ là thử nghiệm chưa được xác nhận hoạt động.
-- Ảnh `bot-choi-thu/24h/rubik-2d/anh/2026-12-08-mobile-perf-43118.png` có thật, nhưng `tom-tat.mjs:51` chọn ảnh mới nhất, không chứng minh ảnh thuộc phiên gây FPS 19,7.
-- `tom-tat.mjs:70-86` tính trung bình không trọng số FPS các phiên PC và mobile, hoặc mẫu khi chưa có phiên kết thúc; số 19,7 không đủ để quy lỗi cho riêng điện thoại. Cần lưu từng phiên, thời lượng và cấu hình, tính tổng thời gian khung và đối chiếu đúng thiết bị.
-- `js/core/loop.js:8,30-33` thực hiện mô phỏng, vẽ, HUD và bản đồ trong mỗi khung. Đây là điểm cần đo phân đoạn, chưa có bằng chứng khẳng định phần nào gây chậm. `js/ext/v78p-perf.js:64-66` tự hạ đồ họa dưới 45 FPS; trần bot 30 FPS có thể kích hoạt hạ chất lượng, cần thử đối chứng trước khi kết luận.
-- Bằng chứng cũ: phiên mobile 2026-12-08 04:10 UTC đạt 27,6 FPS, giật 2,49%; không phải phép tái hiện lỗi 19,7. Công việc liên quan trước đó ghi 4,282% khung giật khi chơi; cần đo lại độc lập ở cùng phiên bản.
-- Tiếp theo: chạy thử nghiệm đã chuẩn bị qua hàng GPU, kiểm tra thực sự vào game và renderer 1080 Ti; bổ sung đo theo khu và Playwright di chuyển, đo đối chứng và sửa nút thắt được chứng minh; chạy lại mobile/PC và cổng bot theo đề. Không có yêu cầu Flow trong việc kỹ thuật này.
+- Nh?nh ri?ng antigravity/20261209-033301-kiem-tra-rubik-school-2d-bot-24h-fps-trung-binh-tha, g?c c224599. Kh?ng g?p, kh?ng push.
+- Build l?i `node tools/build/build.js`: th?nh c?ng, 225 t?p; ?? ho?n nguy?n s?n ph?m ph?t sinh kh?ng li?n quan.
+- ?? x?p Playwright qua `gpu-chay.mjs --card 1080 --vram 0.5`; GTX 1080 Ti t?i 100%, v??t tr?n h?ng ??i 95%, ph?p ?o kh?ng ???c c?p GPU v? ?? hu? y?u c?u ch?. Ch?a m? tr?nh duy?t, ch?a c? FPS m?i, ?nh m?i hay ki?m tra v?o game; `kiem-thu.mjs` ch?a ???c x?c nh?n ho?t ??ng.
+- Log `bot-choi-thu/24h/rubik-2d/2026-12-09.jsonl` tr??c th?i ?i?m b?o l?i c? hai m?u: PC 19,4 FPS/26,51% gi?t v? mobile 20 FPS/22,68% gi?t. Trung b?nh hai m?u l?m tr?n l? 19,7 FPS/24,6% gi?t, kh?p ??. ??y l? m?u t?ch lu?, kh?ng ch?ng minh c? phi?n ho?c ri?ng ?i?n tho?i lu?n ch?m.
+- `bot-choi-thu/24h/tom-tat.mjs:70-86` l?y trung b?nh s? h?c c?c phi?n, ho?c c?c m?u t?ch lu? khi ch?a c? phi?n k?t th?c, kh?ng tr?ng s? v? tr?n thi?t b?. S?a ?? xu?t: b?o ri?ng t?ng phi?n/thi?t b?, t?nh theo t?ng th?i gian khung v? s? khung; kh?ng l?y trung b?nh c?c m?u t?ch lu? ch?ng l?p. `tom-tat.mjs:51` ch?n ?nh m?i nh?t, ch?a ch?ng minh ?nh thu?c m?u g?y l?i; c?n g?n ?nh theo sessionId.
+- Sau ?? phi?n mobile c?ng ID k?t th?c ? 24,6 FPS, gi?t 14,57%, 43.679 khung, renderer GTX 1080 Ti; kh?ng ph?i ph?p ki?m ??c l?p. `js/core/loop.js:8,30-33` g?m m? ph?ng, v?, HUD v? b?n ?? m?i khung: c?n ?o ph?n ?o?n tr??c khi s?a. `js/ext/v78p-perf.js:64-66` h? ch?t l??ng d??i 45 FPS, trong khi bot gi?i h?n 30 FPS; c?n ??i ch?ng, ch?a ?? b?ng ch?ng k?t lu?n nguy?n nh?n.
+- B??c ti?p: ch? GPU 1080 tr?ng; ch?y `kiem-thu.mjs` qua h?ng GPU, x?c nh?n renderer v? v?o game, b? sung di chuy?n/?o ph?n ?o?n, th? mobile v? PC tr??c/sau, s?a n?t th?t ?? ch?ng minh v? ch?y l?i c?ng ki?m. Kh?ng c?n Flow.
 
-Lý do điểm: chưa kiểm tra phần quan trọng và chưa sửa được lỗi; điểm tối đa 8, tự chấm thấp hơn vì thiếu kết quả tái hiện.
+L? do ?i?m: thi?u ki?m th? tr?nh duy?t v? s?a l?i; ph?n quan tr?ng ch?a ki?m, t?i ?a 8; t? ch?m 6 v? ch?a t?i hi?n.
 DIEM: 6/10
