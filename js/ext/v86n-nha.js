@@ -454,7 +454,7 @@ async function v86nVao(mapFile){
     c.near = v86nNearDiem(c);
     const lbl = v86nDiemLabel(c.near);
     if(actBtn){ actBtn.disabled = !c.near; actBtn.textContent = c.near ? 'E · ' + lbl : 'E · Tương tác'; }
-    if(hintEl) hintEl.textContent = c.near ? lbl : 'Đi tới giường, bếp, thùng, cầu thang hoặc cửa ra';
+    if(hintEl) hintEl.textContent = c.near ? 'Bấm E hoặc nút bên cạnh' : 'Đi tới giường, bếp, thùng, cầu thang hoặc cửa ra';
 
     g.setTransform(2, 0, 0, 2, 0, 0);
     g.imageSmoothingEnabled = false;
