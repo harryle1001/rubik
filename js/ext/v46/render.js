@@ -173,6 +173,9 @@ function v46DynSprites(z, sp, isHarbor){
   if(typeof v45aZenSprites === 'function') v45aZenSprites(sp, realT);
   if(typeof v45aArtSprites === 'function') v45aArtSprites(sp, realT);
   if(typeof v45aMHSprites === 'function') v45aMHSprites(sp, realT);
+  if(typeof v84gSigns === 'function' && typeof v84gDrawSign === 'function'){
+    for(const s of v84gSigns()) if(!s.island && inVB(s.x, s.y)) sp.push({y:s.y, f:() => v84gDrawSign(s, s.x, s.y)});
+  }
   if(!isHarbor && z && z.id === 'pstreet' && !(typeof V65D === 'object' && V65D.on && V65D.zs && V65D.zs.pstreet) && typeof streetSprites === 'function'){
     streetSprites(sp);
   }
@@ -210,8 +213,8 @@ function v46DynSprites(z, sp, isHarbor){
       }
     }
   }
-  if(!isHarbor && (typeof drawWevGuide === 'function' || typeof drawPing === 'function')){
-    sp.push({y:1e9, f:() => { if(typeof drawWevGuide === 'function') drawWevGuide(); if(typeof drawPing === 'function') drawPing(); }});
+  if(!isHarbor){
+    sp.push({y:1e9, f:() => { if(typeof drawLocks === 'function') drawLocks(); if(typeof drawWevGuide === 'function') drawWevGuide(); if(typeof drawPing === 'function') drawPing(); if(typeof drawGuideWorld === 'function') drawGuideWorld(); }});
   }
 }
 // draw the content of one zone in OLD coordinates (caller has set the transform and VB)
