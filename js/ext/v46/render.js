@@ -199,7 +199,6 @@ function v46ImpHook(){
       const imp = typeof cam === 'object' && cam.z >= .2 && cam.z < .45;
       V46T._useImp = imp;
       let r; try { r = dg0.apply(this, arguments); } finally { V46T._useImp = false; }
-      if(imp && typeof v46DrawImpSigns === 'function') try { v46DrawImpSigns(VBn); } catch(e){}
       return r;
     };
   }
