@@ -65,7 +65,11 @@ function v61lInit(){
     v46Tile = function(lod, i, j){ if(!V61L.warm) return t0(lod, i, j); const M = lod ? V46T.L1 : V46T.L0;
       if(!M.has(i + ',' + j)){ if(V61L.fr < 3 || V61L.tb === V61L.fr) return null; V61L.tb = V61L.fr; } return t0(lod, i, j); };
     // cache nền cũ (buildGround/buildNorth) dựng ở task riêng ngay sau khi font sẵn sàng (hoặc khi tắt màn tiêu đề #v78fTitle)
-    const warmBg = () => { if(typeof V78F === 'object' && V78F.title && V78F.title.on && !(V78F.title.el && V78F.title.el.classList.contains('out'))){ setTimeout(warmBg, 250); return; } try { v46CheckCaches(); } catch(e){} };
+    // tách 2 task (ground → north) để không gộp thành một khựng 1–2 s ngay lúc người chơi vừa vào game
+    const warmBg = () => { if(typeof V78F === 'object' && V78F.title && V78F.title.on && !(V78F.title.el && V78F.title.el.classList.contains('out'))){ setTimeout(warmBg, 250); return; }
+      try { const baked = typeof V47W === 'object' && V47W.bakedSeason === season;
+        if(!baked && (!groundCache || groundSeason !== season)){ buildGround(); setTimeout(warmBg, 120); return; }
+        v46CheckCaches(); } catch(e){} };
     try { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(warmBg, 0)); } catch(e){} }
   // sách lớn (thư viện): chỉ tải ~3 MB khi mở sách lần đầu
   if(TEXT_GZ === null && typeof loadTexts === 'function' && !loadTexts._v61l){ const o = loadTexts;
