@@ -1811,3 +1811,7 @@ html.rs-a11y-hc #stage .chip,html.rs-a11y-hc #stage .prof,html.rs-a11y-hc .mtrac
 html.rs-a11y-hc .now,html.rs-a11y-hc .legend,html.rs-a11y-hc .mtrack small,html.rs-a11y-hc .strow.fixed{color:#ffea00!important;opacity:1!important}
 html.rs-a11y-hc *:focus-visible{outline:4px solid #ffea00!important;outline-offset:2px!important}
 
+
+/* Tr? n?ng: th?ng b?o n?m tr?n c?c n?t HUD v? kh?ng nh?n ch?m. */
+html.rs-a11y-lg body #stage #toast.toast{z-index:1618!important;pointer-events:none}
+@media (min-width:901px){html.rs-a11y-lg #stage .hud{max-width:calc(100% - 426px)}}

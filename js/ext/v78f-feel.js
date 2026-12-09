@@ -544,7 +544,7 @@ function v78fHooks(){
       const m = document.getElementById(id);
       if(m && !m.hidden){
         v78fMarkSeq(m);
-        if(topZ >= 50 && topZ < 9500) m.style.zIndex = String(topZ + 2);
+        if(topZ >= 50 && topZ < 9500){ if(!m.hasAttribute('data-rs-old-z')) m.setAttribute('data-rs-old-z', m.style.zIndex); m.style.zIndex = String(topZ + 2); }
       }
       if(id === 'mSet') setTimeout(v78fSettingsUi, 40);
       return r;
@@ -553,9 +553,8 @@ function v78fHooks(){
   if(typeof hideModal === 'function'){
     const hm0 = hideModal;
     hideModal = function(){
-      const curM = typeof openModal !== 'undefined' ? openModal : null;
       const r = hm0.apply(this, arguments);
-      if(curM && curM.style) curM.style.zIndex = '';
+      document.querySelectorAll('.modal[hidden][data-rs-old-z]').forEach(m => { m.style.zIndex = m.getAttribute('data-rs-old-z'); m.removeAttribute('data-rs-old-z'); });
       return r;
     };
   }
