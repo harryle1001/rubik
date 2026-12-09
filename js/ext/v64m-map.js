@@ -300,7 +300,7 @@ function v64mPoiNext(){
   b.querySelector('.ic').textContent = poi.ic || '🧭';
   b.querySelector('small').textContent = `🧭 Điểm khám phá mới · ${st.done}/${st.total}`;
   b.querySelector('b').textContent = poi.name;
-  b.querySelector('em').textContent = (typeof PROF !== 'undefined' && PROF) ? '+16 EXP · +$10' : 'Đã lưu tạm · đăng nhập để nhận thưởng';
+  b.querySelector('em').textContent = (typeof v70eLogged === 'function' && v70eLogged()) ? '+16 EXP · +$10' : 'Đã lưu tạm · đăng nhập để lưu tiến độ';
   b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
   clearTimeout(V64M.poiBanT);
   V64M.poiBanT = setTimeout(() => {

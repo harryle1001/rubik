@@ -157,9 +157,12 @@ function poiBuildList(force){
     };
   };
   const places = typeof mapPlaces === 'function' ? (mapPlaces() || []) : [];
+  const keyCounts = Object.create(null);
+  places.forEach(p => { if(p && !p.small && p.k) keyCounts[p.k] = (keyCounts[p.k] || 0) + 1; });
   places.forEach(p => {
     if(!p || p.small || p.x == null || !isFinite(p.x) || !isFinite(p.y)) return;
-    const id = String(p.k || p.name);
+    const key = String(p.k || p.name);
+    const id = keyCounts[key] > 1 && seen.has(key) ? key + ':' + String(p.name || p.x + ',' + p.y) : key;
     const z = typeof V46 !== 'undefined' && V46.ZI && V46.ZI[id];
     const nr = z ? z.nr : null;
     const rad = nr ? Math.max(130, Math.min(340, Math.round(Math.min(nr.x1 - nr.x0, nr.y1 - nr.y0)*0.45))) : (id.indexOf('v52') === 0 ? 300 : 180);
@@ -197,11 +200,6 @@ function poiBuildList(force){
         x:pos[0], y:pos[1], rad:S.r ? Math.max(120, Math.min(240, S.r)) : 140, rect:null, door:[pos[0] + E, pos[1]], sec:k, v70e:''});
     });
   }
-  V70E_PLACE.forEach(k => {
-    if(v70eSeen.has(k)) return;
-    const m = POI_V70E_META[k] || {ic:'🧭', n:k, cat:'special', d:'Điểm khám phá đặc biệt'};
-    add({id:'v70e:' + k, name:m.n, ic:m.ic, desc:m.d, cat:m.cat || 'special', src:'v70e', virtual:true, v70e:k});
-  });
   return POI_LIST;
 }
 function poiState(){
@@ -209,6 +207,15 @@ function poiState(){
   if(typeof PROF !== 'undefined' && PROF){
     if(!PROF.poi || typeof PROF.poi !== 'object') PROF.poi = {};
     st = PROF.poi;
+    if(V70E._poiGuestMerged !== PROF){
+      V70E._poiGuestMerged = PROF;
+      let guest = V70E.poiGs;
+      try { if(!guest) guest = JSON.parse(localStorage.getItem('truong-poi-guest') || 'null'); } catch(e){}
+      if(guest && typeof guest === 'object'){
+        Object.keys(guest).forEach(k => { if(!st[k]) st[k] = guest[k]; });
+        try { saveProfile(); localStorage.removeItem('truong-poi-guest'); V70E.poiGs = null; } catch(e){}
+      }
+    }
   } else {
     if(!V70E.poiGs){
       let g = null; try { g = JSON.parse(localStorage.getItem('truong-poi-guest') || 'null'); } catch(e){}
@@ -219,7 +226,7 @@ function poiState(){
   const s70 = (typeof PROF !== 'undefined' && PROF) ? PROF.v70e : V70E.Gs;
   const s78 = (typeof PROF !== 'undefined' && PROF) ? PROF.v78r : (typeof V78R !== 'undefined' ? V78R.Gs : null);
   const pl = (s70 && s70.pl) || null, sec = (s78 && s78.sec) || null;
-  if(pl || sec){
+  if((pl || sec) && (V70E._poiMigratedState !== st || V70E._poiMigratedSig !== V70E._poiSig)){
     const list = poiBuildList();
     for(let i = 0; i < list.length; i++){
       const p = list[i];
@@ -227,6 +234,7 @@ function poiState(){
       if(p.v70e && pl && pl[p.v70e]) st[p.id] = pl[p.v70e];
       else if(p.sec && sec && sec[p.sec]) st[p.id] = sec[p.sec];
     }
+    V70E._poiMigratedState = st; V70E._poiMigratedSig = V70E._poiSig;
   }
   return st;
 }
@@ -276,12 +284,9 @@ function v70eAdd(k, n, key){
 function v70ePlace(id){
   if(!v70eLogged()) return;
   const s = v70eState(), first = !s.pl[id];
-  const pois = poiBuildList().filter(p => p.v70e === id || p.id === id);
-  let unlocked = false;
-  pois.forEach(p => { if(poiDiscover(p, false)) unlocked = true; });
   if(first){
     if(!s.pl[id]) s.pl[id] = v70eDay();
-    if(!unlocked){ v70eCheck(); v70eSave(); }
+    v70eCheck(); v70eSave();
   }
 }
 // kiểm tra mốc → thông báo
