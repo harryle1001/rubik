@@ -30,20 +30,21 @@ const args = [
 ];
 
 for (const ov of overlays) {
-  args.push('-framerate', '60', '-i', path.join(OVERLAYS_DIR, ov.file));
+  const dur = (ov.onEnd - ov.inSt + 0.5).toFixed(3);
+  args.push('-loop', '1', '-t', dur, '-i', path.join(OVERLAYS_DIR, ov.file));
 }
 
 const filters = ['[0:v]scale=1920:1080:flags=neighbor,format=rgba[v0]'];
 overlays.forEach((ov, i) => {
   const inIdx = i + 2;
   filters.push(
-    `[${inIdx}:v]format=rgba,loop=loop=1799:size=1:start=0,setpts=N/(60*TB),fade=t=in:st=${ov.inSt}:d=${ov.inD}:alpha=1,fade=t=out:st=${ov.outSt}:d=${ov.outD}:alpha=1[ov${i}]`
+    `[${inIdx}:v]format=rgba,setpts=PTS-STARTPTS+${ov.inSt}/TB,fade=t=in:st=${ov.inSt}:d=${ov.inD}:alpha=1,fade=t=out:st=${ov.outSt}:d=${ov.outD}:alpha=1[ov${i}]`
   );
 });
 let cur = 'v0';
 overlays.forEach((ov, i) => {
   const next = i === overlays.length - 1 ? 'vcomp' : `v${i + 1}`;
-  filters.push(`[${cur}][ov${i}]overlay=0:0:enable='between(t,${ov.inSt},${ov.onEnd})':shortest=1[${next}]`);
+  filters.push(`[${cur}][ov${i}]overlay=0:0:enable='between(t,${ov.inSt},${ov.onEnd})':eof_action=pass[${next}]`);
   cur = next;
 });
 filters.push('[vcomp]fade=t=in:st=0:d=0.262,fade=t=out:st=29.576:d=0.424,format=yuv420p[vout]');
