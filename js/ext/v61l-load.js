@@ -58,7 +58,7 @@ function v61lInit(){
   // ảnh toàn cảnh: dựng dần (xem trên)
   if(typeof V46T !== 'undefined' && !V46T.ov && typeof v46Paint === 'function'){ const ov0 = v46Overview; V61L.warm = true;
     v46Overview = function(){ if(!V61L.warm || V46T.ov) return ov0(); try { v46CheckCaches(); } catch(e){} return V61L.warm && !V46T.ov ? v61lOvTemp() : ov0(); };
-    v61lOvBuild(ov0); setTimeout(() => { if(V61L.warm){ V61L.warm = false; if(!V46T.ov && typeof V61F === 'object' && !V61F.lastOv && V61L.tmp){ V61F.lastOv = V61L.tmp; V61L.tmp = null; } else { if(V61L.tmp){ V61L.tmp.width = V61L.tmp.height = 1; V61L.tmp = null; } } } }, 45000);
+    v61lOvBuild(ov0); setTimeout(() => { if(V61L.warm){ V61L.warm = false; if(V61L.tmp){ V61L.tmp.width = V61L.tmp.height = 1; V61L.tmp = null; } } }, 45000);
     // lúc khởi động: 3 khung đầu chưa dựng ô nền (nền khu gần camera được dựng sẵn giữa các khung), sau đó tối đa 1 ô mới/khung
     // (gốc: 6 ô ngay khung đầu → khung đầu ~2 s trên máy yếu)
     const t0 = v46Tile; V61L.fr = 0; V61L.tb = -1;

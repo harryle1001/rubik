@@ -1,4 +1,4 @@
-// Automated verification for v86 cores: v86b (NPC), v86n (House), v86c (Crafting), v86k (Cave)
+﻿// Automated verification for v86 cores: v86b (NPC), v86n (House), v86c (Crafting), v86k (Cave)
 // Run via GPU queue:
 //   node "E:/CLAUDE CODE/scripts/gpu-chay.mjs" --card 1080 --vram 0.5 --ten v86-bnck -- node "E:/CLAUDE CODE/rubikschool2d/tools/build/kiem-v86-bnck.mjs" --out="..."
 
@@ -282,17 +282,14 @@ async function run() {
     })()`));
     // Kiểm tra chống mở rương vô hạn & chống đào mỏ lại trong cùng ngày, nhưng mỏ hồi sang ngày mới
     await page.evaluate(() => window.__dbg(`(v86kDong(), v86kVao(1))`));
-    await sleep(300);
     const kAntiFarm = await page.evaluate(() => window.__dbg(`(() => {
       const ruongLai = v86kMoRuong(1);
       const daoLaiCungNgay = v86kDao(0).ok;
       const homTruoc = v86kNgayIdx();
       v86lDat(homTruoc + 1);
-      v86kDong();
-      v86kVao(1);
       return { ruongLai, daoLaiCungNgay };
     })()`));
-    await sleep(300);
+    await page.evaluate(() => window.__dbg(`(v86kDong(), v86kVao(1))`));
     const kNextDay = await page.evaluate(() => window.__dbg(`(() => {
       const daoNgayMoi = v86kDao(0).ok;
       const ruongNgayMoi = v86kMoRuong(1);

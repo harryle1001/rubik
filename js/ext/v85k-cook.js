@@ -579,7 +579,7 @@ function v85kMoBep(where){
 }
 
 function v85kDong(){
-  if(V85K.el) V85K.el.classList.remove('on');
+  if(V85K.el){ V85K.el.classList.remove('on'); V85K.el.style.removeProperty('z-index'); }
 }
 
 function v85kRender(){
