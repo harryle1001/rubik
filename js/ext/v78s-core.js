@@ -24,8 +24,6 @@ function v78sMergeGuest(target){
   let g = V78S.guest;
   if(!g){ try { g = JSON.parse(localStorage.getItem('truong-v78s-guest') || 'null'); } catch(e){} }
   const ch = v78sMergeData(s, g);
-  V78S.guest = null;
-  try { localStorage.removeItem('truong-v78s-guest'); } catch(e){}
   return ch;
 }
 function v78sSt(){

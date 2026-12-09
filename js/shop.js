@@ -39,7 +39,12 @@ function guestLoad(){
   } catch(e){ return null; }
 }
 function guestSave(p){
-  try { localStorage.setItem(GUEST_PROF_KEY, JSON.stringify(p)); } catch(e){}
+  try { localStorage.setItem(GUEST_PROF_KEY, JSON.stringify(p)); return true; } catch(e){ return false; }
+}
+function clearLegacyGuestProgress(){
+  try { localStorage.removeItem('truong-v78s-guest'); localStorage.removeItem('truong-v78r-guest'); } catch(e){}
+  if(typeof V78S !== 'undefined') V78S.guest = null;
+  if(typeof V78R !== 'undefined') V78R.Gs = null;
 }
 function guestClear(){
   try { localStorage.removeItem(GUEST_PROF_KEY); localStorage.removeItem(GUEST_ACT_KEY); } catch(e){}
@@ -151,12 +156,14 @@ function flushAllSaves(){
 var cloudT = null;
 function saveProfile(opts){
   if(!PROF) return;
+  if(typeof v78sMergeGuest === 'function') v78sMergeGuest(PROF);
+  if(typeof v78rMergeGuest === 'function') v78rMergeGuest(PROF);
   snapshotProfileState();
   if(PROF.isGuest || !ACC_NAME){
-    guestSave(PROF);
+    if(guestSave(PROF)) clearLegacyGuestProgress();
     return;
   }
-  const all = accLoad(); if(all.users && all.users[ACC_NAME]){ all.users[ACC_NAME].profile = PROF; all.last = ACC_NAME; accSaveAll(all); }
+  const all = accLoad(); if(all.users && all.users[ACC_NAME]){ all.users[ACC_NAME].profile = PROF; all.last = ACC_NAME; if(accSaveAll(all)) clearLegacyGuestProgress(); }
   if(opts && opts.localOnly) return;
   clearTimeout(cloudT); cloudT = setTimeout(async () => {
     const db = await cloudInit(); if(!db || !CLOUD.uid) return; const u = accLoad().users[ACC_NAME]; if(!u) return;
@@ -170,7 +177,8 @@ async function doRegister(name, pass){
   if(pass.length < 4) return 'Mật khẩu cần ít nhất 4 ký tự.';
   const all = accLoad(); all.users = all.users || {};
   if(all.users[name] || await cloudGetAccount(name)) return 'Tên này đã có người dùng trên máy này. Hãy chọn tên khác hoặc đăng nhập.';
-  const salt = newSalt(); all.users[name] = {salt, hash:await passHash(pass, salt), profile:null}; all.last = name; accSaveAll(all);
+  const salt = newSalt(); all.users[name] = {salt, hash:await passHash(pass, salt), profile:null}; all.last = name;
+  if(!accSaveAll(all)) return 'Không lưu được tài khoản trên máy. Hãy kiểm tra bộ nhớ rồi thử lại.';
   ACC_NAME = name; return null;
 }
 async function doLogin(name, pass){
@@ -522,7 +530,10 @@ function crAnim(){ if(!openModal || openModal.id !== 'mCreator') return; const c
 function finishCreator(){
   if(!ACC_NAME) return;
   // Chụp trạng thái Khách ngay trước khi chuyển tài khoản, kể cả khi chưa tới kỳ autosave.
-  if(PROF && PROF.isGuest) snapshotProfileState();
+  if(PROF && PROF.isGuest){
+    snapshotProfileState();
+    if(!guestSave(PROF)){ toast('Không lưu được bản Khách. Hãy kiểm tra bộ nhớ rồi thử lại.'); return; }
+  }
   let guest = null;
   try { guest = (PROF && PROF.isGuest) ? PROF : (localStorage.getItem(GUEST_ACT_KEY) === '1' ? guestLoad() : null); } catch(e){}
   PROF = newProfile(ACC_NAME, CR.look); PROF.look.preset = PRESETS[CR.preset].n;
@@ -538,8 +549,8 @@ function finishCreator(){
   if(guest){
     // chỉ xoá bản Khách khi tài khoản đã ghi được vào máy (đọc lại kiểm tra) — ghi lỗi thì giữ bản Khách, không mất tiến độ
     let ok = false; try { const u = saved && accLoad().users[ACC_NAME]; ok = !!(u && u.profile && u.profile.money === PROF.money); } catch(e){}
-    if(ok){ guestClear(); toast(`Đã gộp tiến độ chơi thử của Khách vào ${ACC_NAME}!`); }
-    else toast('Chưa lưu được tài khoản trên máy (bộ nhớ đầy?) — vẫn giữ bản Khách để không mất tiến độ.');
+    if(ok){ guestClear(); clearLegacyGuestProgress(); toast(`Đã gộp tiến độ chơi thử của Khách vào ${ACC_NAME}!`); }
+    else { PROF = guest; toast('Chưa lưu được tài khoản trên máy — vẫn giữ bản Khách. Hãy thử lại.'); return; }
   }
   hideModal(); enterGame(!guest);
 }
