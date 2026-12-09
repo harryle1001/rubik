@@ -111,7 +111,7 @@ const V18C = {
   best: null,
   seen: null,
   seenId: '',
-  seenSaveT: 0,
+  seenDirty: false,
   el: null,
   cv: null,
   ring: null,
@@ -156,11 +156,7 @@ function v18PoiMarkVisited(p){
   const m = v18PoiSeenMap();
   if(m[p.k]) return false;
   m[p.k] = 1;
-  const now = performance.now();
-  if(now - V18C.seenSaveT > 400){
-    V18C.seenSaveT = now;
-    try { localStorage.setItem('truong-v18-poi-' + V18C.seenId, JSON.stringify(m)); } catch(e){}
-  }
+  V18C.seenDirty = true;
   return true;
 }
 function v18PoiList(){
@@ -236,7 +232,10 @@ function v18CompassScan(){
   undisc.sort((a, b) => a.d - b.d);
   V18C.near = near;
   V18C.undisc = undisc;
-  V18C.best = undisc[0] || near[0] || null;
+  if(V18C.seenDirty){
+    try { localStorage.setItem('truong-v18-poi-' + V18C.seenId, JSON.stringify(V18C.seen)); V18C.seenDirty = false; } catch(e){}
+  }
+  V18C.best = undisc[0] || null;
   return pos;
 }
 function v18CompassDrawStrip(){
