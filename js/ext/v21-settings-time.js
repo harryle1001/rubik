@@ -41,13 +41,21 @@ const KIDS_PHI = 1.61803;
 const KIDS_LOCK_MS = Math.round(Math.pow(KIDS_PHI, 7) * 1000);
 const KIDS_MAX_ATTEMPTS = Math.round(Math.pow(KIDS_PHI, 2));
 const KIDS_LOCK_KEY = 'truong-kids-lock-v1';
-function kidsLockState(){ try { return JSON.parse(localStorage.getItem(KIDS_LOCK_KEY) || '{}'); } catch(e){ return {}; } }
+let kidsLockMemory = {attempts:0, until:0};
+function kidsLockState(){
+  try {
+    const stored = JSON.parse(localStorage.getItem(KIDS_LOCK_KEY) || '{}');
+    if((+stored.until || 0) > kidsLockMemory.until || ((+stored.until || 0) === kidsLockMemory.until && (+stored.attempts || 0) > kidsLockMemory.attempts)) kidsLockMemory = stored;
+  } catch(e){}
+  return kidsLockMemory;
+}
 function kidsCheckPin(value){
   const state = kidsLockState(), now = Date.now();
   if (+state.until > now) return false;
-  if (KIDS_MODE.pin && value === KIDS_MODE.pin){ try { localStorage.removeItem(KIDS_LOCK_KEY); } catch(e){} return true; }
+  if (KIDS_MODE.pin && value === KIDS_MODE.pin){ kidsLockMemory = {attempts:0, until:0}; try { localStorage.removeItem(KIDS_LOCK_KEY); } catch(e){} return true; }
   const attempts = (+state.attempts || 0) + 1;
-  try { localStorage.setItem(KIDS_LOCK_KEY, JSON.stringify({attempts: attempts >= KIDS_MAX_ATTEMPTS ? 0 : attempts, until: attempts >= KIDS_MAX_ATTEMPTS ? now + KIDS_LOCK_MS : 0})); } catch(e){}
+  kidsLockMemory = {attempts: attempts >= KIDS_MAX_ATTEMPTS ? 0 : attempts, until: attempts >= KIDS_MAX_ATTEMPTS ? now + KIDS_LOCK_MS : 0};
+  try { localStorage.setItem(KIDS_LOCK_KEY, JSON.stringify(kidsLockMemory)); } catch(e){}
   return false;
 }
 const KIDS_MODE = {on:false, pin:'', breakMin:KIDS_BREAK_MIN, updatedAt:0, activeMs:0, breakUntil:0, gateCb:null, mathA:0, mathB:0, timer:0};
