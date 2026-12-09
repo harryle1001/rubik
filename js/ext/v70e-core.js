@@ -136,6 +136,7 @@ function poiBuildList(force){
     + '|' + (typeof V78R_SEC !== 'undefined' ? Object.keys(V78R_SEC).length : 0);
   if(POI_LIST.length && !force && V70E._poiSig === sig) return POI_LIST;
   V70E._poiSig = sig;
+  V70E._poiRevision = (V70E._poiRevision || 0) + 1;
   POI_LIST.length = 0;
   const seen = new Set(), zonesSeen = new Set(), v70eSeen = new Set();
   const add = o => {

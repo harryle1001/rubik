@@ -210,7 +210,7 @@ function v64mLabels(g, P, ox, oy, z, Wc, Hc){
 }
 function v64mMapItems(z){
   const showSmall = z >= .16, pois = typeof poiBuildList === 'function' ? poiBuildList() : (mapPlaces() || []);
-  const key = pois.length + '|' + (showSmall ? 1 : 0);
+  const key = (typeof V70E !== 'undefined' ? V70E._poiRevision : pois.length) + '|' + (showSmall ? 1 : 0);
   if(V64M.poiCacheKey === key && V64M.poiCache) return V64M.poiCache;
   const out = pois.filter(p => !p.virtual && isFinite(p.x) && isFinite(p.y));
   if(showSmall && typeof mapPlaces === 'function'){

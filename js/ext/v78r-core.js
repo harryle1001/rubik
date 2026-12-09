@@ -314,7 +314,7 @@ function v78rPoiHtml(){
   if(typeof poiBuildList !== 'function' || typeof poiStats !== 'function') return '<p>Đang tải danh mục điểm khám phá…</p>';
   const all = poiBuildList(), st = poiStats(all), pct = all.length ? Math.round(st.done/all.length*100) : 0;
   const f = V78R.poiFilter || 'all';
-  const match = p => f === 'all' ? true : f === 'open' ? poiHas(p.id) : f === 'lock' ? !poiHas(p.id) : f === 'mainland' ? p.src === 'mainland' : f === 'secret' ? p.src === 'secret' : f === 'v70e' ? p.src === 'v70e' : (p.src === 'zone' || p.src === 'place');
+  const match = p => f === 'all' ? true : f === 'open' ? poiHas(p.id) : f === 'lock' ? !poiHas(p.id) : f === 'mainland' ? p.src === 'mainland' : f === 'secret' ? p.src === 'secret' : f === 'v70e' ? !!p.v70e : (p.src === 'zone' || p.src === 'place');
   const chips = [
     ['all', '🗺️', 'Tất cả', all.length],
     ['lock', '❓', 'Chưa tới', all.length - st.done],
@@ -322,7 +322,7 @@ function v78rPoiHtml(){
     ['zone', '🏝️', 'Đảo', all.filter(p => p.src === 'zone' || p.src === 'place').length],
     ['mainland', '🌉', 'Đất liền', all.filter(p => p.src === 'mainland').length],
     ['secret', '🗝️', 'Bí mật', all.filter(p => p.src === 'secret').length],
-    ['v70e', '✨', 'Đặc biệt', all.filter(p => p.src === 'v70e').length]
+    ['v70e', '✨', 'Đặc biệt', all.filter(p => p.v70e).length]
   ].map(([k, ic, nm, cnt]) => `<button type="button" data-poif="${k}" class="${f === k ? 'on' : ''}">${ic} ${nm} (${cnt})</button>`).join('');
   const list = all.filter(match).sort((a, b) => (poiHas(a.id) === poiHas(b.id) ? 0 : poiHas(a.id) ? 1 : -1));
   const rows = list.map(p => {
