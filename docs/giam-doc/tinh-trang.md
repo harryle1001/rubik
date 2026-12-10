@@ -1,5 +1,13 @@
 # Sổ giám đốc dự án — Rubik School 2D
 
+## 2026-12-10 (NGÀY) — v81 (20 commit, c224599)
+- **Trạng thái:** ĐẠT
+- **Mới:** v81p nhân vật chính lấy nét Flow (áo trắng + vest, biểu cảm, 4 hướng); v81b toà nhà + quầng đèn cửa sổ ban đêm; v81l giảm chói; v78l hết thưởng 2 lần; nút nhảy hết bị #v41Col đè (844×390).
+- **Soát:** commit `js/` cuối 186d118 (15:14:04), `dist/`+`sw.js` c224599 (15:14:49) sau đó → khớp. v81b/v81c/v81l có trong FILES. firestore.rules không đổi.
+- **Phonecheck:** 0 lỗi, 0 nút nhỏ, không tràn. Dọc 60/60, ngang 60/60, máy tính 60/60 (12-05: 41/39). Web 0,5 s.
+- **Rủi ro:** tạm dừng vẫn tắt (v76t + v79k gán `paused=false`). Ảnh nguồn Flow ~2 MB nằm trong `tools/art/flow-nv/` làm repo nặng dần. Chưa thử Android thật.
+- **Việc tiếp:** 1. Thêm Esc/P mở bảng "tạm nghỉ" (không dừng thế giới chung, chỉ khoá điều khiển). 2. Cho 3–5 học sinh chơi thử nhân vật mới, hỏi có nhận ra mình không.
+
 ## 2026-12-05 (NGÀY) — v80 (9 commit, bfedf1b)
 - **Trạng thái:** ĐẠT
 - **Mới:** v79k phím (Space = nhảy, E = vào nhà / leo thang Cây Thần Kỳ / ngồi xích đu, nút ⤒ trên điện thoại); v80a atlas 32 màu, một nét vẽ cho cả thế giới.
