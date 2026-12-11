@@ -3,6 +3,7 @@
 Giám đốc đọc file này đầu mỗi lần làm việc và ghi thêm bài học. Mục mới lên trên cùng trong từng phần.
 
 ## Bài học từ dự án
+- 2026-12-12: Phonecheck (1 người, máy có GPU) cho điện thoại 60 fps, nhưng bầy 6 bot giả lập CPU×4 chỉ được 14 fps, giật 12,8%. Hai phép đo trả lời hai câu hỏi khác nhau. Áp dụng: bản có thêm đồ hoạ nặng (Flow) thì phải xem kết quả bay20 trước khi ghi ĐẠT. Phonecheck đẹp không thay được bay20. Soát FILES thì dùng `git grep <commit>`, vì máy có thể đang đứng ở nhánh khác (build.js đọc FILES từ index.html).
 - 2026-12-10: Lỗi "mất tạm dừng" quy cho v79k (12-05) là chưa đúng: v76t-realtime đã ghi `setPaused` = không làm gì từ trước, vì thế giới chơi chung chạy theo giờ máy chủ, không dừng được. Áp dụng: trước khi đổ lỗi cho bản mới, Grep tên hàm trên cả `js/ext/` để tìm bản ghi đè đầu tiên. Game online thì "tạm dừng" = khoá điều khiển + bảng nghỉ, không dừng đồng hồ.
 - 2026-12-05: Khi đổi phím (v79k: Space từ tạm dừng → nhảy), code đã ghi đè hẳn hàm `setPaused` thành không làm gì, nên mất luôn chức năng cũ. Áp dụng: bản nào đổi phím thì Grep hàm bị ghi đè (`= function`) và hỏi "chức năng cũ giờ ở phím nào?". Đổi phím phải chuyển chức năng sang phím khác, không được xoá.
 - 2026-12-04: Hôm nay không đổi code (commit chỉ là sổ giám đốc) mà FPS máy tính tụt 39/48 → 18/19, điện thoại 60/60 → 47–58. Lúc 03:00 máy đang chạy 5 phiên làm game 3D song song. Vậy số tụt khi máy bận là do máy, không phải do game. Áp dụng: commit không có `js/` thì không đánh CẦN SỬA vì FPS. Ghi lại để so, và hẹn chạy phonecheck lúc máy rảnh.

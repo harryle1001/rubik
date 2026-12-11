@@ -1,5 +1,13 @@
 # Sổ giám đốc dự án — Rubik School 2D
 
+## 2026-12-12 (NGÀY) — v86 (20 commit, 6edecfb, PR #10)
+- **Trạng thái:** CẦN SỬA
+- **Mới:** v83–v86 đồ hoạ Flow (hình tải dần sau khi vào game: gói tải trước 9,5 → 2,3 MB); v86b NPC, v86n nhà, v86c chế tạo, v86k hang 21 tầng; HUD điện thoại hết đè; nút .v39x ≥ 44px.
+- **Soát:** `js/` + `dist/` + `sw.js` build chung commit e602e7e → khớp. v78h/v82a/v82b có trong FILES (index.html; build.js đọc từ đó). firestore.rules không đổi, không thấy khoá bí mật.
+- **Phonecheck:** 0 lỗi, 0 nút nhỏ. Dọc 60/59, ngang 60/60, máy tính 45/42 (12-10: 60/60, tụt 30%).
+- **Rủi ro:** anh Ry cho đưa lên trước khi qua cổng: bầy nhẹ bay20 TRƯỢT 4/10, điện thoại 14 fps, giật 12,8%. Máy đang đứng ở nhánh Anti, không ở main.
+- **Việc tiếp:** 1. Lõi tối ưu FPS điện thoại (v82b nền, v83f vẽ mỗi khung), chạy lại bay20 tới khi đạt. 2. Đo `--budget` máy tính xem vì sao 60 → 45.
+
 ## 2026-12-10 (NGÀY) — v81 (20 commit, c224599)
 - **Trạng thái:** ĐẠT
 - **Mới:** v81p nhân vật chính lấy nét Flow (áo trắng + vest, biểu cảm, 4 hướng); v81b toà nhà + quầng đèn cửa sổ ban đêm; v81l giảm chói; v78l hết thưởng 2 lần; nút nhảy hết bị #v41Col đè (844×390).
