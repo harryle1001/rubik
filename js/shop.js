@@ -93,15 +93,17 @@ function mergeGuestIntoProfile(target, guest){
 function snapshotProfileState(){
   if(!PROF) return;
   if(typeof PLAYER !== 'undefined' && PLAYER && Number.isFinite(PLAYER.x) && Number.isFinite(PLAYER.y)){
-    // đang ở tàu ngầm / thuyền / khinh khí cầu (toạ độ biển hoặc trời): cố ý giữ chỗ đứng trên bờ gần nhất để mở lại không kẹt dưới nước hay trên trời
-    if(!PLAYER.inSub && !PLAYER.boat && !PLAYER.v16fly){
       PROF.pos = {
         x: Math.round(PLAYER.x * 100) / 100,
         y: Math.round(PLAYER.y * 100) / 100,
         z: PLAYER._z || null,
         v46: (typeof V46 !== 'undefined' && V46.on) ? true : !!(PROF.pos && PROF.pos.v46)
       };
-    }
+    if(PLAYER.inSub && typeof sub !== 'undefined' && ['dive','tour','rise'].includes(sub.state)){
+      PROF.pos.vehicle = {type:'sub', state:sub.state, t:sub.t, ang:sub.ang, depth:sub.depth, dir:sub.dir};
+    } else if(PLAYER.boat){
+      PROF.pos.vehicle = {type:'boat', h:PLAYER.boat.h, item:PLAYER.boat.item};
+    } else if(PLAYER.v16fly){ PROF.pos.vehicle = {type:'fly'}; }
   }
   const w = {};
   if(typeof clock === 'number' && Number.isFinite(clock)) w.clock = Math.round(clock * 100) / 100;
@@ -113,6 +115,21 @@ function snapshotProfileState(){
 }
 function applySavedPos(pos){
   if(!pos || !PLAYER || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return;
+  const vehicle = pos.vehicle || {};
+  if(vehicle.type !== 'fly' && typeof V46 !== 'undefined' && V46.sky && typeof v46Sky === 'function') v46Sky(false);
+  if(typeof sub !== 'undefined' && Array.isArray(sub.pass)) sub.pass = sub.pass.filter(a => a !== PLAYER);
+  PLAYER.boat = null; PLAYER.v16fly = false; PLAYER.inSub = false;
+  if(vehicle.type === 'fly'){
+    PLAYER.v16fly = true; PLAYER.glide = false;
+    if(typeof V46 !== 'undefined' && V46.on && typeof v46Sky === 'function') v46Sky(true);
+    if(typeof flyBtn === 'function') flyBtn();
+  } else if(vehicle.type === 'boat'){
+    const item = vehicle.item && Number.isFinite(vehicle.item.s) ? vehicle.item : {zone:1, col:'#ff8a2b', s:220, n:'Thuyền của trường'};
+    PLAYER.boat = {h:Number.isFinite(vehicle.h) ? vehicle.h : 0, v:0, kind:item.col, item:item};
+  } else if(vehicle.type === 'sub' && typeof sub !== 'undefined' && ['dive','tour','rise'].includes(vehicle.state)){
+    Object.assign(sub, {state:vehicle.state, t:Number.isFinite(vehicle.t) ? vehicle.t : 0, ang:Number.isFinite(vehicle.ang) ? vehicle.ang : Math.PI, depth:Number.isFinite(vehicle.depth) ? vehicle.depth : 0, dir:vehicle.dir === -1 ? -1 : 1, x:pos.x, y:pos.y, pass:[PLAYER]});
+    PLAYER.inSub = true;
+  }
   PLAYER.x = pos.x; PLAYER.y = pos.y; PLAYER._z = pos.z || null;
   PLAYER.v46t = null; PLAYER.v46p = null; PLAYER.path = null; PLAYER._lx = null; PLAYER._ly = null;
   if(typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof v46Pos === 'function'){
