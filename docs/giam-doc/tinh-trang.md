@@ -1,5 +1,13 @@
 # Sổ giám đốc dự án — Rubik School 2D
 
+## 2026-12-13 (NGÀY) — v88 (6 commit, 3e1d8fd, PR #11–13)
+- **Trạng thái:** CẦN SỬA
+- **Mới:** v87p lõi mượt, v87q bớt việc khi đi trên máy yếu (giãn nướng ô nền, tra bảng cỏ 256², tắt mờ nền trên máy cảm ứng), v88a/b cần điều khiển + HUD gọn φ + camera khoá cứng (sửa loop.js).
+- **Soát (trên origin/main):** 3 file ext có trong FILES index.html; dist + sw.js cùng `game.5a68197ca8.js` → khớp. firestore.rules không đổi.
+- **Phonecheck:** 0 lỗi, 0 nút nhỏ; dọc 59/60, ngang 58/55, máy tính 48/47. NHƯNG máy đứng ở nhánh Anti (sau main 15 commit) → số này KHÔNG phải v88.
+- **Rủi ro:** bay20 điện thoại (14 fps hôm 12/12) chưa chạy lại sau v87p/q. Camera khoá cứng (k=1) có thể giật khi nhân vật nhảy/bay.
+- **Việc tiếp:** 1. Chuyển máy về main, chạy lại phonecheck + bay20. 2. Thử camera khoá trên điện thoại thật.
+
 ## 2026-12-12 (NGÀY) — v86 (20 commit, 6edecfb, PR #10)
 - **Trạng thái:** CẦN SỬA
 - **Mới:** v83–v86 đồ hoạ Flow (hình tải dần sau khi vào game: gói tải trước 9,5 → 2,3 MB); v86b NPC, v86n nhà, v86c chế tạo, v86k hang 21 tầng; HUD điện thoại hết đè; nút .v39x ≥ 44px.
