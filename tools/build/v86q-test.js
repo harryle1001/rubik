@@ -118,6 +118,12 @@ async function enterAs(page, name) {
       await enterAs(page, 'QA-quest-pc');
       await sleep(800);
 
+      // Một số cấu hình HUD dùng nút nhiệm vụ ngay cả ở viewport PC.
+      if (!await page.locator('#mtrackHead').isVisible()) {
+        await page.locator('#v32MisBtn').click();
+        await page.locator('#mtrackHead').waitFor({ state: 'visible' });
+      }
+
       // HUD & duplicate button check
       const hud = await page.evaluate(() => ({
         hasV70sQuick: !!document.getElementById('v70sQuick'),
