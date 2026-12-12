@@ -83,7 +83,9 @@ async function moveFor(page, v, ms) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
+  const gpu = JSON.parse(require('child_process').execFileSync('powershell', ['-NoProfile', '-File', 'E:/CLAUDE CODE/scripts/gpu-luid.ps1'], {encoding:'utf8'})).find(x => x.name.includes(process.env.GPU || '1080'));
+  if (!gpu || !gpu.luid) throw new Error('Không tìm thấy GPU được chỉ định');
+  const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', `--use-adapter-luid=${gpu.luid}`] });
   const report = { url: URL, at: new Date().toISOString(), views: [] };
   for (const v of VIEWS) {
     const ctx = await browser.newContext({ timezoneId: 'Asia/Ho_Chi_Minh', viewport: { width: v.w, height: v.h }, deviceScaleFactor: v.touch ? 2 : 1, isMobile: v.touch, hasTouch: v.touch,

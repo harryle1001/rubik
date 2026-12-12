@@ -166,7 +166,9 @@ function topFns(p) {
   const views = (A.view || 'portrait').split(',');
   const scenes = A.scene === 'all' ? Object.keys(SCENES) : A.scene ? A.scene.split(',') : null;
   const list = scenes ? scenes.map(k => [k, SCENES[k]]) : [['tuy-chon', { at: A.at || SCENES['dem-baotuyet'].at, weather: A.weather || (A.at ? null : 'baotuyet') }]];
-  const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
+  const gpu = JSON.parse(require('child_process').execFileSync('powershell', ['-NoProfile', '-File', 'E:/CLAUDE CODE/scripts/gpu-luid.ps1'], {encoding:'utf8'})).find(x => x.name.includes(process.env.GPU || '1080'));
+  if (!gpu || !gpu.luid) throw new Error('Không tìm thấy GPU được chỉ định');
+  const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', `--use-adapter-luid=${gpu.luid}`] });
   const out = []; let fail = false;
   for (const vn of views) for (const [sn, sc] of list) {
     const v = VIEWS[vn], rs = [];
