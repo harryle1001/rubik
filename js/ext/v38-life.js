@@ -73,13 +73,14 @@ function v38Today(){ if(V38.mDay === day) return V38.mToday; const r = v38Rng(da
 const V38 = {mDay:-1, mToday:new Set(), mOrder:[], ev:[], evDay:-1};
 trackRender = function(){
   const box = $('#mtrackList'); if(!box) return;
-  const phone = document.body.classList.contains('v32phone');
   let done = 0, psum = 0;
   for(let i = 0; i < MISSIONS.length; i++){ const m = MISSIONS[i]; if(mstate[m.id + '_done']) done++; else if(m.goal) psum += Math.floor(mstate[m.id] || 0); }
+  const mn = $('#mtrackN'), nt = `${done}/${MISSIONS.length}`; if(mn && mn.textContent !== nt) mn.textContent = nt;
+  if(box.hidden || !box.offsetParent) return;
+  const phone = document.body.classList.contains('v32phone');
   const tk = day + '|' + phone + '|' + done + '|' + psum;
   if(V38.tk === tk) return; V38.tk = tk;
   const today = v38Today(), byId = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
-  const mn = $('#mtrackN'), nt = `${done}/${MISSIONS.length}`; if(mn && mn.textContent !== nt) mn.textContent = nt;
   const row = (m, star) => { const ok = mstate[m.id + '_done'], p = m.goal ? Math.min(1, (mstate[m.id] || 0)/m.goal) : 0; return `<li class="${ok ? 'v38ok' : star ? 'v38today' : ''}"><span>${star && !ok ? v38Ic('star', '#ffd23f', 13) + ' ' : ok ? '✓ ' : ''}${m.t.replace(/[<>&]/g, '')}</span>${m.goal && !ok ? `<i><b style="width:${Math.round(p*100)}%"></b></i><small>${Math.floor(mstate[m.id] || 0)}/${m.goal}</small>` : ''}</li>`; };
   const order = V38.mOrder.map(id => byId[id]).filter(Boolean);
   const first = order.filter(m => today.has(m.id)).slice(0, phone ? 10 : 6), rest = order.filter(m => !today.has(m.id) && !mstate[m.id + '_done']), fin = order.filter(m => !today.has(m.id) && mstate[m.id + '_done']);

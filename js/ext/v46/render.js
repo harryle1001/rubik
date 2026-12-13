@@ -60,7 +60,7 @@ function v46ZoneCaches(){
   if(best) v46ZoneCache(best, true);
 }
 function v46ZonePass(z, VBn, dt){
-  const vb = VB; ctx.save(); v46ClipZone(ctx, z, 0);
+  const vb = VB; ctx.save(); ctx.beginPath(); ctx.rect(z.n.x0, z.n.y0, z.n.x1 - z.n.x0, z.n.y1 - z.n.y0); ctx.clip();
   VB = v46OldVB(z, VBn); VB.x0 -= 60; VB.x1 += 60; VB.y0 -= 90; VB.y1 += 120;
   try { if(z.flip) v46HarborPass(z, dt); else { ctx.translate(z.d[0], z.d[1]); v46ZoneContent(z, dt, true); } }
   catch(e){ console.warn('v46 zone', z.id, e); }

@@ -85,17 +85,21 @@ function v75uFitOff(el){
   el.querySelectorAll('.v75uCut').forEach(c => c.classList.remove('v75uCut'));
 }
 function v75uFit(k, el, d){
-  if(!d){ v75uFitOff(el); return; }
+  if(!d){ v75uFitOff(el); delete el.__v75uFK; return; }
   const t = V75U.B[k].o.fit, W = innerWidth, H = innerHeight, g = V75U_G, st = el.style;
-  if(!el.__v75uO){ el.__v75uO = {}; V75U_FP.forEach(q => el.__v75uO[q] = [st.getPropertyValue(q), st.getPropertyPriority(q)]); }
-  const set = (q, v) => st.setProperty(q, v, 'important');
   let fw = Math.max(44, Math.min(d.fw, W - 2*g)), fh = Math.max(40, Math.min(d.fh || 44, H - 2*g));
+  const op = t === 'mentor' ? el.classList.contains('v75uOpen') : false;
+  const hudK = t === 'hud' ? el.textContent : '';
+  const fk = t + '|' + fw + '|' + fh + '|' + W + '|' + H + '|' + (op ? 1 : 0) + '|' + hudK + '|' + (t === 'col' ? el.childElementCount : '');
+  if(el.__v75uFK === fk) return; el.__v75uFK = fk;
+  if(!el.__v75uO){ el.__v75uO = {}; V75U_FP.forEach(q => el.__v75uO[q] = [st.getPropertyValue(q), st.getPropertyPriority(q)]); }
+  const set = (q, v) => { if(st.getPropertyValue(q) !== v || st.getPropertyPriority(q) !== 'important') st.setProperty(q, v, 'important'); };
   if(!el.classList.contains('v75uFit')) el.classList.add('v75uFit'); if(el.dataset.v75uf !== t) el.dataset.v75uf = t; set('box-sizing', 'border-box'); set('min-width', '0'); set('min-height', '0'); set('max-width', 'none'); set('max-height', 'none');
   if(t === 'panel'){ set('width', fw + 'px'); set('height', fh + 'px'); set('overflow', 'auto'); }
   else if(t === 'line'){ set('width', fw + 'px'); set('height', 'auto'); set('max-height', fh + 'px'); set('overflow', 'hidden'); set('white-space', 'nowrap'); set('text-overflow', 'ellipsis'); }
   else if(t === 'toast'){ set('max-width', fw + 'px'); }
-  else if(t === 'prof'){ el.classList.toggle('v75uLow', fh < 70); set('width', fw + 'px'); set('height', 'auto'); set('max-height', Math.max(fh, 44) + 'px'); set('min-height', '44px'); set('overflow', 'hidden'); } // v77b: vùng bấm ≥ 44px
-  else if(t === 'mentor'){ set('width', fw + 'px'); const op = el.classList.contains('v75uOpen'); set('max-height', op ? 'none' : fh + 'px'); set('overflow', 'hidden');
+  else if(t === 'prof'){ if(el.classList.contains('v75uLow') !== (fh < 70)) el.classList.toggle('v75uLow', fh < 70); set('width', fw + 'px'); set('height', 'auto'); set('max-height', Math.max(fh, 44) + 'px'); set('min-height', '44px'); set('overflow', 'hidden'); } // v77b: vùng bấm ≥ 44px
+  else if(t === 'mentor'){ set('width', fw + 'px'); set('max-height', op ? 'none' : fh + 'px'); set('overflow', 'hidden');
     if(!el.__v75uM){ el.__v75uM = 1; el.addEventListener('click', e => { if(!el.classList.contains('v75uFit') || el.classList.contains('mini') || (e.target.closest && e.target.closest('.v39x'))) return; el.classList.toggle('v75uOpen'); const D = v75uD('mentor'); if(D) v75uPlace('mentor', true); }); } }
   else if(t === 'hud'){ set('width', fw + 'px'); set('overflow', 'hidden'); set('flex-wrap', 'nowrap'); el.querySelectorAll('.v75uCut').forEach(c => c.classList.remove('v75uCut'));
     for(const q of ['#v27Brand', '#hudPeriod', '#hudWeather']){ if(el.scrollWidth <= el.clientWidth + 1) break; const c = el.querySelector(q); if(c) c.classList.add('v75uCut'); } }
@@ -104,22 +108,26 @@ function v75uFit(k, el, d){
   else if(t === 'col'){ const row = fw > fh, B = [...el.children].filter(c => c.getClientRects().length), n = Math.max(1, B.length), gap = 4;
     let cross = row ? fh : fw, main = row ? fw : fh; const lbl = row ? (cross >= 64 && main >= n*64) : (cross >= 76 && main >= n*62);
     const bs = Math.round(Math.max(40, Math.min(56, cross, (main - (n - 1)*gap)/n))); cross = Math.max(cross, lbl ? cross : bs + 4); main = Math.max(main, n*(lbl ? (row ? 64 : 62) : bs) + (n - 1)*gap);
-    main = Math.min(main, row ? W - 2*g : H - 2*g); el.classList.toggle('v75uRow', row); el.classList.toggle('v75uNL', !lbl); set('--v75uBs', bs + 'px');
+    main = Math.min(main, row ? W - 2*g : H - 2*g); if(el.classList.contains('v75uRow') !== row) el.classList.toggle('v75uRow', row); if(el.classList.contains('v75uNL') !== !lbl) el.classList.toggle('v75uNL', !lbl); set('--v75uBs', bs + 'px');
     set('flex-direction', row ? 'row' : 'column'); set('flex-wrap', 'nowrap'); set('gap', gap + 'px'); set('align-items', 'center'); set('justify-content', 'flex-start');
     set('width', (row ? main : cross) + 'px'); set('height', (row ? cross : main) + 'px'); set('overflow', 'auto'); }
 }
 function v75uPlace(k, force){
   const el = v75uEl(k); if(!el) return false; const st = el.style, d = v75uD(k), fit = !!(d && d.fw && V75U.B[k].o.fit), sc = fit ? 1 : v75uScale(k);
+  if(!force){
+    const c0 = V75U.comp.get(k);
+    if(d && d.fx != null && c0 && v75uVis(el) && !v75uBusy(el) && st.getPropertyValue('translate') === c0.tv){
+      v75uFit(k, el, fit ? d : null);
+      const r0 = el.getBoundingClientRect(), nx0 = r0.left - c0.dx, ny0 = r0.top - c0.dy;
+      if(Math.abs(nx0 - c0.nx) <= 2 && Math.abs(ny0 - c0.ny) <= 2 && Math.abs(r0.width - c0.w) <= 2 && Math.abs(r0.height - c0.h) <= 2) return true;
+    }
+  }
   v75uFit(k, el, fit ? d : null);
-  if(sc !== 1){ st.setProperty('scale', String(sc), 'important'); st.setProperty('transform-origin', '0 0', 'important'); }
+  const scStr = sc !== 1 ? String(sc) : '';
+  if(scStr){ if(st.getPropertyValue('scale') !== scStr) st.setProperty('scale', scStr, 'important'); if(st.getPropertyValue('transform-origin') !== '0 0') st.setProperty('transform-origin', '0 0', 'important'); }
   else if(st.getPropertyValue('scale')){ st.removeProperty('scale'); st.removeProperty('transform-origin'); }
   if(!d || d.fx == null){ if(st.getPropertyValue('translate')) st.removeProperty('translate'); V75U.comp.delete(k); return true; }
   if(!v75uVis(el) || (!force && v75uBusy(el))) return false;
-  const c0 = V75U.comp.get(k);
-  if(!force && c0 && st.getPropertyValue('translate') === c0.tv){
-    const r0 = el.getBoundingClientRect(), nx0 = r0.left - c0.dx, ny0 = r0.top - c0.dy;
-    if(Math.abs(nx0 - c0.nx) <= 2 && Math.abs(ny0 - c0.ny) <= 2 && Math.abs(r0.width - c0.w) <= 2 && Math.abs(r0.height - c0.h) <= 2) return true;
-  }
   const t0 = st.getPropertyValue('translate'), tr = st.getPropertyValue('transition'), tp = st.getPropertyPriority('transition');
   st.setProperty('transition', 'none', 'important'); st.setProperty('translate', 'none', 'important');
   const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight;
@@ -148,7 +156,7 @@ function v75uCheck(){
   for(const k in L){ if(!V75U.B[k]) continue; const el = v75uEl(k); if(!el) continue; v75uWatch(k, el);
     const d = L[k]; if(d.fx == null && !d.s && (V75U.S.play.ui || 1) === 1){ if(el.style.getPropertyValue('scale') || el.style.getPropertyValue('translate')) v75uPlace(k); continue; }
     if(!v75uVis(el)) continue; const c = V75U.comp.get(k); if(d.fx == null || !c){ v75uPlace(k); continue; }
-    if(d.fw && (V75U.B[k].o.fit === 'hud') && el.scrollWidth > el.clientWidth + 1){ v75uPlace(k, true); continue; }
+    if(d.fw && (V75U.B[k].o.fit === 'hud') && el.__hudLen !== el.textContent.length){ el.__hudLen = el.textContent.length; if(el.scrollWidth > el.clientWidth + 1){ v75uPlace(k, true); continue; } }
     const r = el.getBoundingClientRect(), nx = r.left - c.dx, ny = r.top - c.dy;
     if(el.style.getPropertyValue('translate') !== c.tv || Math.abs(nx - c.nx) > 2 || Math.abs(ny - c.ny) > 2 || Math.abs(r.width - c.w) > 2 || Math.abs(r.height - c.h) > 2) v75uPlace(k);
   }

@@ -52,7 +52,7 @@ function v53vSimple(a){ // tư thế đứng/đi thường: được cache; còn
   return true;
 }
 function v53vKey(a, R){
-  const ph = a.moving ? Math.floor(a.walk*1.5) % 6 : 0, t = a.task || '';
+  const ph = a.moving ? Math.floor(a.walk*1.2) % 4 : 0, t = a.task || '';
   const ic = a.icon || (a.drum ? 'drum' : a.gift ? 'gift' : t.includes('Rubik') ? 'cube' : /mạch|điện/.test(t) ? 'bolt' : t.includes('cờ vua') ? 'chess' : /(piano|đàn|Hát|nhạc)/i.test(t) ? 'note' : a.saoDo ? 'star' : '');
   if(!a._v53s || realT - a._v53st > 2){ a._v53st = realT; a._v53s = a.style ? (typeof a.style === 'string' ? a.style : JSON.stringify(a.style)) : ''; }
   const fb = a.planKey && a.planKey.startsWith('fb-') ? a.team : '', ride = a.bike && regionAt(a.x, a.y) === 'road' || t.startsWith('Đạp xe quanh') ? 1 : 0;
@@ -83,6 +83,7 @@ function v53vRender(a, R, dp0){ // vẽ nhân vật vào canvas phụ ở tỉ l
   let F; if(a === PLAYER){ F = V53V.pc; if(!F || F.width !== BW + 4 || F.height !== BH + 4) F = V53V.pc = v53vCanvas(BW + 4, BH + 4); else F.getContext('2d').clearRect(0, 0, F.width, F.height); }
   else F = v53vCanvas(BW + 4, BH + 4);
   const f = F.getContext('2d'), o = Math.max(1, Math.round(R*.42));
+  f.fillStyle = 'rgba(10,8,20,.28)'; f.beginPath(); f.ellipse(V53V.BX*R + 2, V53V.BY*R + 2, 8.5*R, 2.8*R, 0, 0, Math.PI*2); f.fill();
   for(const [dx, dy] of [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, -o], [-o, o], [o, o]]) f.drawImage(S, 2 + dx, 2 + dy);
   f.globalCompositeOperation = 'source-in'; f.fillStyle = 'rgba(18,14,34,.92)'; f.fillRect(0, 0, F.width, F.height);
   f.globalCompositeOperation = 'source-over'; f.drawImage(S, 2, 2);
@@ -102,16 +103,16 @@ function v53vDrawPerson(a, dp0){
   let F;
   if(live){ const pk = v53vKey(a, R); if(V53V.pc && V53V.pk === pk) F = V53V.pc; else { F = v53vRender(a, R, dp0); V53V.pk = pk; } }
   else { const k = v53vKey(a, R); F = V53V.cache.get(k);
-    if(F){ V53V.hit++; V53V.cache.delete(k); V53V.cache.set(k, F); }
-    else { V53V.miss++; F = v53vRender(a, R, dp0); V53V.cache.set(k, F); V53V.px += F.width*F.height;
+    if(F){ V53V.hit++; V53V.cache.delete(k); V53V.cache.set(k, F); a._v53F = F; }
+    else if(V53V.mT === realT && a._v53F){ F = a._v53F; }
+    else { V53V.mT = realT; V53V.miss++; F = v53vRender(a, R, dp0); a._v53F = F; V53V.cache.set(k, F); V53V.px += F.width*F.height;
       while(V53V.px > V53V.budget && V53V.cache.size > 1){ const [k0, c0] = V53V.cache.entries().next().value; V53V.cache.delete(k0); V53V.px -= c0.width*c0.height; } } }
   const sx = m.a*X + m.e, sy = m.d*Y + m.f;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  // bóng mềm dưới chân + vòng sáng người chơi
+  // vòng sáng người chơi (bóng đã vẽ sẵn vào F)
   const s = sc*V53V.K;
   if(live){ const pu = .5 + .5*Math.sin(realT*2.2); ctx.fillStyle = `rgba(255,226,120,${.16 + .1*pu})`; ctx.beginPath(); ctx.ellipse(sx, sy, 14*s, 5.5*s, 0, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = `rgba(255,236,150,${.55 + .3*pu})`; ctx.lineWidth = Math.max(1.5, s*.9); ctx.beginPath(); ctx.ellipse(sx, sy, 12*s, 4.6*s, 0, 0, Math.PI*2); ctx.stroke(); }
-  ctx.fillStyle = 'rgba(10,8,20,.28)'; ctx.beginPath(); ctx.ellipse(sx, sy, 8.5*s, 2.8*s, 0, 0, Math.PI*2); ctx.fill();
   ctx.imageSmoothingEnabled = false;
   const dx = Math.round(sx - V53V.BX*R) - 2, dy = Math.round(sy - V53V.BY*R) - 2;
   if(rs && rs.sit){ const h = F.height*.78; ctx.drawImage(F, dx, Math.round(dy + F.height - h + 3*R*.3), F.width, Math.round(h)); }
@@ -119,7 +120,11 @@ function v53vDrawPerson(a, dp0){
   ctx.restore();
 }
 function v53vPill(text, sx, sy, bg){
-  ctx.font = '700 16px Nunito, "Be Vietnam Pro", sans-serif'; const w = Math.ceil(ctx.measureText(text).width) + 16, h = 24, x = Math.round(sx - w/2), y = Math.round(sy - h/2);
+  ctx.font = '700 16px Nunito, "Be Vietnam Pro", sans-serif';
+  const twc = V53V.tw || (V53V.tw = new Map());
+  let cw0 = twc.get(text);
+  if(cw0 === undefined){ cw0 = Math.ceil(ctx.measureText(text).width); if(twc.size > 200) twc.clear(); twc.set(text, cw0); }
+  const w = cw0 + 16, h = 24, x = Math.round(sx - w/2), y = Math.round(sy - h/2);
   ctx.fillStyle = bg; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, y, w, h, 12); else ctx.rect(x, y, w, h); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.fillText(text, Math.round(sx), y + h/2 + 1);
