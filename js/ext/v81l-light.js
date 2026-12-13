@@ -292,12 +292,15 @@ function v81lDrawP(V){
       g.stroke(); } }
   // giọt bắn
   if(V81L.cnt[V81L_K.SPLAT]){ g.fillStyle = V81L_HEX[19]; for(let i = 0; i < P.n; i++) if(P.k[i] === V81L_K.SPLAT) g.fillRect(Math.round(P.x[i]), Math.round(P.y[i]), 2, 2); }
-  // tuyết rơi + tuyết nằm (mờ dần 424 ms cuối)
-  if(V81L.cnt[V81L_K.SNOW] || V81L.cnt[V81L_K.SNOWLIE]){
-    for(let i = 0; i < P.n; i++){ const k = P.k[i]; if(k !== V81L_K.SNOW && k !== V81L_K.SNOWLIE) continue; const s = q === 2 && (i & 3) === 0 ? 3 : 2;
-      if(k === V81L_K.SNOWLIE){ g.globalAlpha = Math.min(1, P.t[i]/(V81L_MS[2]/1000)); g.fillStyle = V81L_HEX[19]; }
-      else { g.globalAlpha = 1; g.fillStyle = V81L_HEX[20]; }
-      g.fillRect(Math.round(P.x[i]), Math.round(P.y[i]), s, s); }
+  // tuyết rơi + tuyết nằm (gộp theo loại để bớt đổi fillStyle/globalAlpha mỗi hạt)
+  if(V81L.cnt[V81L_K.SNOW]){
+    g.globalAlpha = 1; g.fillStyle = V81L_HEX[20];
+    for(let i = 0; i < P.n; i++){ if(P.k[i] !== V81L_K.SNOW) continue; const s = q === 2 && (i & 3) === 0 ? 3 : 2;
+      g.fillRect(Math.round(P.x[i]), Math.round(P.y[i]), s, s); } }
+  if(V81L.cnt[V81L_K.SNOWLIE]){
+    g.fillStyle = V81L_HEX[19]; const inv = 1/(V81L_MS[2]/1000);
+    for(let i = 0; i < P.n; i++){ if(P.k[i] !== V81L_K.SNOWLIE) continue; const s = q === 2 && (i & 3) === 0 ? 3 : 2;
+      g.globalAlpha = Math.min(1, P.t[i]*inv); g.fillRect(Math.round(P.x[i]), Math.round(P.y[i]), s, s); }
     g.globalAlpha = 1; }
   // lá / cánh hoa (rơi: lật 4 khung; nằm: khung 0, mờ dần 424 ms cuối)
   if(V81L.cnt[V81L_K.LEAF] || V81L.cnt[V81L_K.PETAL] || V81L.cnt[V81L_K.LEAFLIE]){
@@ -364,14 +367,17 @@ function v81lInit(){
       try { v81lFrame(); const V = V46.VBn || VB; v81lTargets(); v81lStep(V, V81L.dt); v81lDrawP(V); } catch(e){ if(!V81L.e1){ V81L.e1 = 1; console.warn('v81l hạt', e); } }
       V81L.ms0 = performance.now() - t0; }
     return r; };
-  // (c) màu giờ bậc Mượt: gộp vào lớp phủ mùa của v46Lighting (cùng 1 lượt tô)
+  // (c) màu giờ bậc Mượt (hoặc Cân bằng ban đêm khi v25Dark đã nhân lớp tối): gộp vào lớp phủ mùa của v46Lighting
   if(typeof v78pTint === 'function'){ const t0 = v78pTint; v78pTint = function(a, b){ const r = t0.apply(this, arguments);
-    if(!V81L.on || V81L.q !== 0 || V81L.gpu) return r; const c = v81lTint0(v81lTimeW(clock)); return c ? t0(r, c) : r; }; }
+    if(!V81L.on || V81L.gpu) return r;
+    const nightDark = V81L.q === 1 && typeof lightLevel === 'function' && lightLevel() > .2;
+    if(V81L.q !== 0 && !nightDark) return r;
+    const c = v81lTint0(v81lTimeW(clock)); return c ? t0(r, c) : r; }; }
   // (d) sau toàn bộ ánh sáng: màu giờ (multiply) + quầng đèn + đom đóm
   const L0 = v46Lighting; v46Lighting = function(VBn){ const r = L0.apply(this, arguments);
     if(!V81L.on || (typeof FEED !== 'undefined' && FEED)) return r; const t0 = performance.now();
-    try { const W = v81lTimeW(clock), rk = v81lRainK();
-      if(V81L.q > 0 && !V81L.gpu){ const m = v81lMul2D(W, rk); if(Math.abs(m[0] - 1) + Math.abs(m[1] - 1) + Math.abs(m[2] - 1) > .015){
+    try { const W = v81lTimeW(clock), rk = v81lRainK(), nightDark = V81L.q === 1 && typeof lightLevel === 'function' && lightLevel() > .2;
+      if(V81L.q > 0 && !V81L.gpu && !nightDark){ const m = v81lMul2D(W, rk); if(Math.abs(m[0] - 1) + Math.abs(m[1] - 1) + Math.abs(m[2] - 1) > .015){
         const col = v81lRgb(m); V81L.stat.mul = col;
         ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = col; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0); ctx.restore(); } else V81L.stat.mul = ''; }
       v81lSun(W, rk);

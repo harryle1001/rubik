@@ -80,8 +80,9 @@ function v44Balloon(x, y, c, i){ const by = y - 58 + Math.sin(realT*1.2 + i)*3; 
   ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 12, by + 18); ctx.lineTo(x - 5, y - 10); ctx.moveTo(x + 12, by + 18); ctx.lineTo(x + 5, y - 10); ctx.stroke(); rect('#8d6e4a', x - 6, y - 10, 12, 9); rect('#6d4c2e', x - 6, y - 10, 12, 2); }
 // ---------- 4. HUD: menu under the profile card, no Coach / Boat / Fly buttons, oil-lamp button ----------
 function v44Hud(){
-  const place = () => { const p = $('#prof'); if(!p) return; const r = p.getBoundingClientRect(), s = $('#stage').getBoundingClientRect(); if(r.height) document.documentElement.style.setProperty('--v44mt', Math.round(r.bottom - s.top + 10) + 'px'); };
+  const place = () => { const p = $('#prof'), st = $('#stage'); if(!p || !st) return; const r = p.getBoundingClientRect(), s = st.getBoundingClientRect(); if(r.height) document.documentElement.style.setProperty('--v44mt', Math.round(r.bottom - s.top + 10) + 'px'); };
   place(); setInterval(place, 700); addEventListener('resize', place);
+  try { const p = $('#prof'); if(p && typeof ResizeObserver === 'function') new ResizeObserver(place).observe(p); } catch(e){}
   const lamp = document.createElement('button'); lamp.type = 'button'; lamp.id = 'v44Lamp'; lamp.className = 'v41b'; lamp.setAttribute('aria-label', 'Cầm hoặc cất đèn dầu'); lamp.innerHTML = '<span class="ic">🏮</span><small>Lamp</small>';
   const sync = () => { const on = SETTINGS.lantern !== false; lamp.classList.toggle('on', on); lamp.setAttribute('aria-pressed', on); lamp.querySelector('small').textContent = on ? 'Lamp on' : 'Lamp'; };
   lamp.onclick = e => { e.stopPropagation(); SETTINGS.lantern = SETTINGS.lantern === false; try { setSave(); } catch(err){} sync(); toast(SETTINGS.lantern ? '🏮 Đã cầm đèn dầu (sáng khi trời tối)' : 'Đã cất đèn dầu'); };

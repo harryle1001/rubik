@@ -137,7 +137,7 @@ a.link:focus-visible{outline:3px solid var(--cube-y);outline-offset:2px}
 .sq .cap{position:absolute;inset:3%;border-radius:50%;border:6px solid rgba(0,0,0,.14);pointer-events:none}
 .pw{color:#fbfbf7;text-shadow:1px 1px 0 #111,-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111,0 3px 3px rgba(0,0,0,.45)}
 .pb{color:#161616;text-shadow:0 1px 0 rgba(255,255,255,.35),0 3px 3px rgba(0,0,0,.35)}
-.coord{position:absolute;font-family:var(--f-body);font-size:13px;pointer-events:none}
+.coord{position:absolute;font-family:var(--f-body);font-size:14px;pointer-events:none}
 .coord.f{right:3px;bottom:0}.coord.r{left:3px;top:0}
 .sq.l .coord{color:#739552;font-weight:700}.sq.d .coord{color:#ebecd0;font-weight:700}
 .cside,.rside,.fside{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:8px}
@@ -238,7 +238,7 @@ a.link:focus-visible{outline:3px solid var(--cube-y);outline-offset:2px}
 @keyframes popIn{0%{opacity:0;transform:translateY(18px) scale(.96)}100%{opacity:1;transform:none}}
 .login{display:flex;flex-direction:column;gap:10px}
 .fld{display:flex;flex-direction:column;gap:4px;font-size:18px;color:var(--muted)}
-.fld input,.fld select,#libQ,#libCat,#libLang,#labAlg,#lbText{font-family:var(--f-body);font-size:19px;background:var(--ink);color:var(--text);border:2px solid var(--line);padding:6px 10px;min-height:40px;max-width:100%}
+.fld input,.fld select,#libQ,#libCat,#libLang,#labAlg,#lbText{font-family:var(--f-body);font-size:19px;background:var(--ink);color:var(--text);border:2px solid var(--line);padding:6px 10px;min-height:44px;max-width:100%}
 #libQ{flex:1 1 220px}
 .creator{display:flex;gap:16px;flex-wrap:wrap}
 #crPrev{flex:0 0 220px;align-self:flex-start;width:220px;max-width:100%;height:auto;aspect-ratio:220/240;border:2px solid var(--line);image-rendering:pixelated}
@@ -354,7 +354,7 @@ button.big{font-size:22px;padding:10px 20px}
 #stage .prof canvas{width:26px;height:30px}
 #stage .prof .pinfo{display:flex;align-items:center;gap:8px}
 #stage .prof .prow{gap:6px;align-items:center}
-#stage .prof b{font-size:12px}
+#stage .prof b{font-size:14px}
 #stage .prof .lv,#stage .prof .money{font-size:15px}
 #stage .prof .pbar{width:70px;margin:0}
 #stage .prof .pexp{display:none}
@@ -364,11 +364,11 @@ button.big{font-size:22px;padding:10px 20px}
 #stage .cams{top:auto;bottom:44px;right:10px;width:150px;max-height:40%}
 .mtrack{position:absolute;right:10px;top:172px;width:230px;z-index:3;background:rgba(10,15,34,.84);border:2px solid var(--line);font-size:15px}
 .mthead{display:flex;align-items:center;gap:6px;padding:4px 6px;cursor:pointer;border-bottom:2px solid var(--line)}
-.mthead b{font-family:var(--f-display);font-weight:400;font-size:12px;color:var(--cube-y)}.mthead span{color:var(--muted);flex:1}
+.mthead b{font-family:var(--f-display);font-weight:400;font-size:14px;color:var(--cube-y)}.mthead span{color:var(--muted);flex:1}
 .mthead button{padding:0 6px;min-height:0;font-size:14px}
 .mtrack ol{margin:0;padding:4px 8px 6px 24px;max-height:42vh;overflow:auto}
 .mtrack li{margin:3px 0;line-height:1.1}.mtrack li i{display:block;height:5px;background:#1d2547;margin-top:2px}.mtrack li i b{display:block;height:100%;background:var(--cube-g)}
-.mtrack small{color:var(--muted)}
+.mtrack small,#stage .mlog li small{color:var(--muted);font-size:14px}
 .mentor{right:auto;left:calc(50% - 210px);top:auto;bottom:56px;max-width:420px}
 .bmcv{cursor:crosshair;touch-action:none}
 .bmdests{display:flex;flex-wrap:wrap;gap:4px;max-height:110px;overflow:auto}.bmdests button{font-size:14px;padding:2px 8px;min-height:0}
@@ -642,7 +642,7 @@ body.v32phone .v37info{display:flex;gap:2px 9px;flex-wrap:wrap;white-space:norma
 .v37info svg{flex:none}
 body.v32phone #stage .prof{border:1.5px solid rgba(255,210,63,.45);background:linear-gradient(180deg,rgba(24,31,70,.92),rgba(10,15,40,.9));box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .v32chip svg{vertical-align:-3px}
-#mtrackList li.v38h{list-style:none;margin:8px 0 2px -16px;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#ffd23f;border-bottom:1px solid rgba(255,210,63,.3)}
+#mtrackList li.v38h{list-style:none;margin:8px 0 2px -16px;font-size:14px;letter-spacing:.5px;text-transform:uppercase;color:#ffd23f;border-bottom:1px solid rgba(255,210,63,.3)}
 #mtrackList li.v38today span{color:#fff}
 #mtrackList li.v38ok{opacity:.55}
 #mtrackList li svg{vertical-align:-2px}
