@@ -175,6 +175,12 @@ function v86nNghiSuc(){
     if(req !== V86N.req || !V86N.cur){ V86N.resting = false; return; }
     if(typeof v86dDoiSuc === 'function') v86dDoiSuc(gain, 'nghi');
     if(typeof clock === 'number' && clock >= 360 && clock < 1080){
+      try {
+        const s = typeof v86dS === 'function' ? v86dS() : null;
+        if(typeof V25 === 'object' && V25.mode === 'x1' && typeof v86dSetMode === 'function'){
+          v86dSetMode(s && s.nhip ? 'x86' : 'x10');
+        }
+      } catch(e){}
       clock += 60;
       try { if(typeof updatePanel === 'function') updatePanel(); } catch(e){}
     }

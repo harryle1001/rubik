@@ -159,10 +159,14 @@ async function run() {
       h: V86N.cur && V86N.cur.m && V86N.cur.m.H
     }))()`));
     const nUp = await page.evaluate(() => window.__dbg(`(() => {
+      const m0 = PROF.money;
       const u2 = v86nNangCap();
+      const m2 = PROF.money;
       const u3 = v86nNangCap();
+      const m3 = PROF.money;
       const u4 = v86nNangCap();
-      return { u2, u3, u4, bac: v86nBac(), kinh: v86nCoKinh() };
+      const m4 = PROF.money;
+      return { m0, m2, m3, m4, u2, u3, u4, bac: v86nBac(), kinh: v86nCoKinh() };
     })()`));
     await page.evaluate(() => window.__dbg(`v86nVao('nha-2-tang-t2.tmj')`));
     await sleep(600);
@@ -182,17 +186,20 @@ async function run() {
     const potOk = await page.evaluate(() => window.__dbg(`!!(PROF.v86.nha.pots[0] && PROF.v86.nha.pots[0].c === 'hoa-tulip')`));
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
-    report.checks.v86n = { n1, nUp, t2Point, potOk, ok: n1.bac === 1 && n1.file === 'choi.tmj' && nUp.u2.ok && nUp.u3.ok && nUp.u4.ok && nUp.bac === 3 && nUp.kinh && t2Point.lbl === '🌿 Nhà kính 4 mùa' && t2Point.modalOpen && potOk };
+    const moneyOk = nUp.m0 - nUp.m2 === 1000 && nUp.m2 - nUp.m3 === 2618 && nUp.m3 - nUp.m4 === 6854;
+    report.checks.v86n = { n1, nUp, moneyOk, t2Point, potOk, ok: n1.bac === 1 && n1.file === 'choi.tmj' && nUp.u2.ok && nUp.u3.ok && nUp.u4.ok && moneyOk && nUp.bac === 3 && nUp.kinh && t2Point.lbl === '🌿 Nhà kính 4 mùa' && t2Point.modalOpen && potOk };
 
     // Test the last hour before night: repeated rest must not restore energy.
     await page.evaluate(() => window.__dbg(`v86nVao()`));
     await sleep(600);
     const boundary = await page.evaluate(() => window.__dbg(`(() => {
+      if (typeof v86dSetMode === 'function') v86dSetMode('x10');
       clock = 1020; v86dS().suc = 1;
       const first = v86nNghiSuc(), second = v86nNghiSuc();
       return {first, second, clock, suc:v86dSuc()};
     })()`));
     const earlier = await page.evaluate(() => window.__dbg(`(() => {
+      if (typeof v86dSetMode === 'function') v86dSetMode('x10');
       clock = 960; v86dS().suc = 1;
       return v86nNghiSuc();
     })()`));
