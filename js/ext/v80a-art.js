@@ -295,10 +295,12 @@ function v80aGpu(c){
 function v80aDropJob(J){ if(J){ J.im = J.u = J.lv = J.lw = J.lvx = J.dxR = J.dyC = null; if(J.c && J.c._v80aCpu && V80A.cpuPool.length < 12){ V80A.cpuPool.push(J.c); J.c = null; } } }
 function v80aRun(J){
   try {
-    if(V80A.spent >= V80A.budget) return;
+    const mob = (typeof MOB === 'object' && MOB && MOB.touch) || (typeof V70F === 'object' && V70F.fps < 52);
+    const budget = mob ? 1.4 : V80A.budget, rows = mob ? 16 : 32;
+    if(V80A.spent >= budget) return;
     if(J.fin){ const t = performance.now(); v80aFinish(J); V80A.spent += performance.now() - t; return; }
-    while(!J.done && V80A.spent < V80A.budget){ const t = performance.now();
-      if(v80aStrip(J, 32)){ if(performance.now() - t < 2) v80aFinish(J); else J.fin = true; }
+    while(!J.done && V80A.spent < budget){ const t = performance.now();
+      if(v80aStrip(J, rows)){ if(performance.now() - t < 1.5) v80aFinish(J); else J.fin = true; }
       V80A.spent += performance.now() - t; }
   } catch(e){ J.done = true; if(!V80A.warned3){ V80A.warned3 = 1; console.warn('v80a run', e); } }
 }

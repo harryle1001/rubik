@@ -42,28 +42,32 @@ function* v61fOvSteps(out){
 
 // ---------- đổi mùa: dựng nền cũ, miếng nền khu, ảnh toàn cảnh, ô nền đang nhìn — rồi đổi một lần ----------
 function* v61fSeasonJob(J){
-  const s = J.s, old = () => ({gc:groundCache, gs:groundSeason, nc:northCache, ns:northSeason, wk:V47W.key, wp:V47W.pc, L0:V46T.L0, L1:V46T.L1, tk:V46T.key, tg:V46T.gc, tn:V46T.nc});
+  const s = J.s, ver = J.v, stale = () => season !== s || (typeof _seasonVer === 'number' && _seasonVer !== ver);
+  const old = () => ({gc:groundCache, gs:groundSeason, nc:northCache, ns:northSeason, wk:V47W.key, wp:V47W.pc, L0:V46T.L0, L1:V46T.L1, tk:V46T.key, tg:V46T.gc, tn:V46T.nc});
   const put = o => { groundCache = o.gc; groundSeason = o.gs; northCache = o.nc; northSeason = o.ns; V47W.key = o.wk; V47W.pc = o.wp; V46T.L0 = o.L0; V46T.L1 = o.L1; V46T.key = o.tk; V46T.gc = o.tg; V46T.nc = o.tn; };
   const N = {gs:s, ns:s, wp:{}, L0:new Map(), L1:new Map(), tk:s};
   const inNew = f => { const o = old(); put(Object.assign({}, o, N)); try { f(); } catch(e){ console.warn('v61f season', e); } finally { Object.assign(N, {gc:groundCache, nc:northCache, wk:V47W.key, wp:V47W.pc}); put(o); } };
   { const o = old(); const it = typeof buildGroundGen === 'function' ? buildGroundGen() : null;
-    if(it){ for(;;){ let d; try { d = it.next().done; } finally { N.gc = groundCache; put(o); } if(d) break; yield 'ground'; } }
-    else { try { buildGround(); N.gc = groundCache; } finally { put(o); } yield 'ground'; } }
+    if(it){ for(;;){ let d; try { d = it.next().done; } finally { N.gc = groundCache; put(o); } if(stale()) return; if(d) break; yield 'ground'; } }
+    else { try { buildGround(); N.gc = groundCache; } finally { put(o); } if(stale()) return; yield 'ground'; } }
   { const o = old(); const it = typeof buildNorthGen === 'function' ? buildNorthGen() : null;
-    if(it){ for(;;){ let d; try { d = it.next().done; } finally { N.nc = northCache; put(o); } if(d) break; yield 'north'; } }
-    else { try { buildNorth(); N.nc = northCache; } finally { put(o); } yield 'north'; } }
+    if(it){ for(;;){ let d; try { d = it.next().done; } finally { N.nc = northCache; put(o); } if(stale()) return; if(d) break; yield 'north'; } }
+    else { try { buildNorth(); N.nc = northCache; } finally { put(o); } if(stale()) return; yield 'north'; } }
+  if(stale()) return;
   N.tg = N.gc; N.tn = N.nc; N.wk = s + '|' + (N.gc ? 1 : 0) + (N.nc ? 1 : 0);
   for(const z of V46.Z){ if(z.flip) continue;
+    if(stale()) return;
     if(typeof V65E === 'object' && V65E.ok && (z.id === 'library' || z.id === 'academy')){ inNew(() => v47wPatch(z)); yield 'patch'; continue; }
-    const pt = v47wPatchGen(z, 64); for(;;){ let d; inNew(() => { d = pt.next().done; }); if(d) break; yield 'patch'; } }
+    const pt = v47wPatchGen(z, 64); for(;;){ let d; inNew(() => { d = pt.next().done; }); if(stale()) return; if(d) break; yield 'patch'; } }
   // ảnh toàn cảnh mới: mỗi dải chạy trong bối cảnh cache mùa mới
-  const R2 = {}, it = v61fOvSteps(R2); for(;;){ let d; inNew(() => { d = it.next().done; }); if(d) break; yield 'ov'; }
+  const R2 = {}, it = v61fOvSteps(R2); for(;;){ let d; inNew(() => { d = it.next().done; }); if(stale()) return; if(d) break; yield 'ov'; }
   N.ov = R2.ov;
   // ô nền quanh camera (lod đang dùng) để vừa đổi xong là nét ngay
   const VBn = V46.VBn || v46View(), lod = cam.z >= .55 ? 0 : 1, span = V46T.TS*(lod ? 2 : 1), ax = Math.max(0, VBn.x0), ay = Math.max(0, VBn.y0), bx = Math.min(V46L.W, VBn.x1), by = Math.min(V46L.H, VBn.y1);
-  if(cam.z >= .2) for(let j = Math.floor(ay/span); j*span < by; j++) for(let i = Math.floor(ax/span); i*span < bx; i++){ inNew(() => { V46T.budget = 1; v61fTile0(lod, i, j); }); yield; }
+  if(cam.z >= .2) for(let j = Math.floor(ay/span); j*span < by; j++) for(let i = Math.floor(ax/span); i*span < bx; i++){ if(stale()) return; inNew(() => { V46T.budget = 1; v61fTile0(lod, i, j); }); yield; }
   // làm nóng: vẽ thử 1 px mỗi canvas mới lên màn hình chính (bị phủ ngay khung sau) để lần vẽ thật không phải chờ tải ảnh
   yield* v61fWarm([N.ov, ...N.L0.values(), ...N.L1.values()]);
+  if(stale()) return;
   // đổi một lần
   put(Object.assign(old(), N)); V46T.ov = N.ov; V61F.lastOv = null; J.done = true;
 }
@@ -75,8 +79,9 @@ let v61fCC0 = null, v61fTile0 = null, v61fOv0 = null;
 function v61fCheckCaches(){
   if(typeof V61L === 'object' && V61L.warm) return;
   const ready = groundCache && northCache && (V46T.ov || V61F.lastOv);
-  if(!ready || season === groundSeason && season === northSeason){ if(V61F.job && V61F.job.s !== season) V61F.job = null; return v61fCC0(); }
-  if(!V61F.job || V61F.job.s !== season){ V61F.job = {s:season, it:null, done:false}; V61F.job.it = v61fSeasonJob(V61F.job); V61F.stat.jobs++; }
+  const curVer = typeof _seasonVer === 'number' ? _seasonVer : 0;
+  if(!ready || (season === groundSeason && season === northSeason && (!V61F.job || V61F.job.v === curVer))){ if(V61F.job && (V61F.job.s !== season || V61F.job.v !== curVer)) V61F.job = null; return v61fCC0(); }
+  if(!V61F.job || V61F.job.s !== season || V61F.job.v !== curVer){ V61F.job = {s:season, v:curVer, it:null, done:false}; V61F.job.it = v61fSeasonJob(V61F.job); V61F.stat.jobs++; }
   // còn đang dựng: giữ nguyên cache mùa cũ (không gọi bản gốc để khỏi dựng hết trong một khung)
 }
 function v61fTile(lod, i, j){

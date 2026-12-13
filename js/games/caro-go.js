@@ -1,6 +1,6 @@
 // ================= EXT: CARO (GOMOKU) =================
 var CARO = {n:15, b:null, turn:1, mode:'ai', over:false, last:-1, win:null, block2:false, busy:false};
-function caroNew(){ CARO.b = new Int8Array(CARO.n*CARO.n); CARO.turn = 1; CARO.over = false; CARO.last = -1; CARO.win = null; CARO.hist = []; caroDraw(); caroStatus(); }
+function caroNew(noDraw){ CARO.b = new Int8Array(CARO.n*CARO.n); CARO.turn = 1; CARO.over = false; CARO.last = -1; CARO.win = null; CARO.hist = []; if(!noDraw) caroDraw(); caroStatus(); }
 function caroLine(b, i, p, dx, dy){
   const n = CARO.n, x0 = i % n, y0 = Math.floor(i/n); let c = 1, open = 0, cells = [i];
   for(const s of [1, -1]){ let x = x0 + dx*s, y = y0 + dy*s; while(x >= 0 && y >= 0 && x < n && y < n && b[y*n + x] === p){ c++; cells.push(y*n + x); x += dx*s; y += dy*s; } if(x >= 0 && y >= 0 && x < n && y < n && b[y*n + x] === 0) open++; }
@@ -54,7 +54,7 @@ function caroUndo(){ if(CARO.busy || !CARO.hist.length) return; const k = CARO.m
 
 // ================= EXT: GO (CỜ VÂY) =================
 var GO = {n:9, b:null, turn:1, prev:'', cap:[0,0,0], pass:0, mode:'ai', over:false, last:-1, busy:false, hist:[]};
-function goNew(n){ if(n) GO.n = n; GO.b = new Int8Array(GO.n*GO.n); GO.turn = 1; GO.prev = ''; GO.cap = [0,0,0]; GO.pass = 0; GO.over = false; GO.last = -1; GO.hist = []; goDraw(); goStatus(); }
+function goNew(n, noDraw){ if(n) GO.n = n; GO.b = new Int8Array(GO.n*GO.n); GO.turn = 1; GO.prev = ''; GO.cap = [0,0,0]; GO.pass = 0; GO.over = false; GO.last = -1; GO.hist = []; if(!noDraw) goDraw(); goStatus(); }
 function goNb(i){ const n = GO.n, x = i % n, y = Math.floor(i/n), r = []; if(x > 0) r.push(i - 1); if(x < n - 1) r.push(i + 1); if(y > 0) r.push(i - n); if(y < n - 1) r.push(i + n); return r; }
 function goGroup(b, i){ const p = b[i], st = [i], seen = new Set([i]), libs = new Set(); while(st.length){ const k = st.pop(); for(const j of goNb(k)){ if(b[j] === 0) libs.add(j); else if(b[j] === p && !seen.has(j)){ seen.add(j); st.push(j); } } } return {stones:[...seen], libs}; }
 function goTry(b, i, p){

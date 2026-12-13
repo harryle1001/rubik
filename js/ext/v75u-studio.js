@@ -133,7 +133,9 @@ function v75uPlace(k, force){
 }
 // kiểm nhẹ mỗi giây: chỉ đọc vị trí; gốc đổi (chữ dài ra, game dời khối, translate bị ghi đè) thì đặt lại
 function v75uCheck(){
-  v75uMt(); const L = V75U.S.lay[V75U.kind];
+  const L = V75U.S.lay[V75U.kind];
+  if(!L || !Object.keys(L).length) return;
+  v75uMt();
   for(const k in L){ if(!V75U.B[k]) continue; const el = v75uEl(k); if(!el) continue; v75uWatch(k, el);
     const d = L[k]; if(d.fx == null && !d.s && (V75U.S.play.ui || 1) === 1){ if(el.style.getPropertyValue('scale') || el.style.getPropertyValue('translate')) v75uPlace(k); continue; }
     if(!v75uVis(el)) continue; const c = V75U.comp.get(k); if(d.fx == null || !c){ v75uPlace(k); continue; }
@@ -557,7 +559,7 @@ function v75uFabPos(){
 }
 function v75uOnResize(){
   const k = v75uKindNow(); if(k !== V75U.kind){ V75U.kind = k; for(const key in V75U.B){ const el = v75uEl(key); if(el){ v75uFitOff(el); el.style.removeProperty('translate'); el.style.removeProperty('scale'); el.style.removeProperty('transform-origin'); } } }
-  v75uAll(); if(V75U.arr){ v75uSelect(null); v75uFrames(); } v75uPanelFill();
+  v75uFabPos(); v75uAll(); if(V75U.arr){ v75uSelect(null); v75uFrames(); } v75uPanelFill();
 }
 function v75uInit(){
   V75U_B.forEach(([k, sel, n, o]) => V75U.B[k] = {sel, n, o});
@@ -570,7 +572,8 @@ function v75uInit(){
     if(e.code !== 'KeyU' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target;
     if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     if(typeof openModal !== 'undefined' && openModal) return; e.preventDefault(); if(V75U.arr) v75uArr(false, true); else if(V75U.panel.hidden) v75uOpen(); else v75uClose(); }, true);
-  setInterval(() => { try { v75uFabPos(); v75uProf(); v75uZoom(); if(!V75U.arr) v75uCheck(); } catch(e){ console.warn('v75u', e); } }, 1000);
+  let _fabT = 0;
+  setInterval(() => { try { if(++_fabT >= 5){ _fabT = 0; v75uFabPos(); } v75uProf(); v75uZoom(); if(!V75U.arr) v75uCheck(); } catch(e){ console.warn('v75u', e); } }, 1000);
   v75uFabPos(); v75uAll();
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v75u = {V75U, v75uOpen, v75uArr, v75uAll, v75uKindNow, v75uApplyLayout, v75uExportLayout, v75uPairs, v75uResolve};
 }

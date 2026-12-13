@@ -28,7 +28,7 @@ function v61lOvTemp(){
 function v61lOvBuild(ov0){
   const N = 2048, s = V46T.OVS, L = V46L;
   const gen = () => V46T.key + '|' + (V46T.gc ? 1 : 0) + (V46T.nc ? 1 : 0) + '|' + V46T.deco.length + '|' + V80A.ok + '|' + (typeof V64S === 'object' && V64S.ok ? 1 : 0) + (typeof V65E === 'object' && V65E.ok ? 1 : 0) + (typeof V81B === 'object' && V81B.ok ? 1 : 0);
-  let c = null, gpu = null, g = null, g0 = '', steps = [], fontsOk = !(document.fonts && document.fonts.ready), gIt = null, nIt = null;
+  let c = null, gpu = null, g = null, g0 = '', steps = [], fontsOk = !(document.fonts && document.fonts.ready), gIt = null, nIt = null, gTry = 0, nTry = 0;
   if(!fontsOk) document.fonts.ready.then(() => { fontsOk = true; });
   // bước 0: buildGroundGen + buildNorthGen từng bước sau khi font sẵn sàng; tiếp theo: từng dải v47wPatch; tiếp: từng dải v46Paint + v80a; cuối: chuyển sang GPU canvas và vẽ từng khu
   const plan = () => { c = document.createElement('canvas'); c.width = c.height = N; c._rf = 1; gpu = null; V61L.patchesOk = false; g = c.getContext('2d', {willReadFrequently:true}); g0 = gen();
@@ -66,29 +66,46 @@ function v61lOvBuild(ov0){
     steps.push(() => v46OverviewHarbor(g));
   };
   const done = () => { V61L.warm = false; V61L.tmp = null; c = null; };
-  const step = () => {
+  const sched = () => {
+    if(typeof requestIdleCallback === 'function') requestIdleCallback(step, {timeout: 220});
+    else setTimeout(() => step(null), 16);
+  };
+  const step = dl => {
     if(!V61L.warm) return; if(V46T.ov){ done(); return; }
-    if(!fontsOk){ requestAnimationFrame(() => setTimeout(step, 0)); return; }
+    if(!fontsOk){ sched(); return; }
     if(!groundCache || groundSeason !== season){
       if(!gIt) gIt = typeof buildGroundGen === 'function' ? buildGroundGen() : (buildGround(), {next:()=>({done:true})});
-      try { if(!gIt.next().done){ requestAnimationFrame(() => setTimeout(step, 0)); return; } } catch(e){ console.warn('v61l buildGroundGen', e); gIt = null; done(); return; }
-      gIt = null; requestAnimationFrame(() => setTimeout(step, 0)); return;
+      try { if(!gIt.next().done){ sched(); return; } } catch(e){
+        console.warn('v61l buildGroundGen', e); gIt = null;
+        if(++gTry >= 3){
+          try { if(typeof buildGround === 'function') buildGround(); } catch(e2){ console.warn('v61l buildGround fallback', e2); done(); return; }
+          if(!groundCache || groundSeason !== season){ done(); return; }
+        } else { sched(); return; }
+      }
+      gIt = null; gTry = 0; sched(); return;
     }
     if(!northCache || northSeason !== season){
       if(!nIt) nIt = typeof buildNorthGen === 'function' ? buildNorthGen() : (buildNorth(), {next:()=>({done:true})});
-      try { if(!nIt.next().done){ requestAnimationFrame(() => setTimeout(step, 0)); return; } } catch(e){ console.warn('v61l buildNorthGen', e); nIt = null; done(); return; }
-      nIt = null; requestAnimationFrame(() => setTimeout(step, 0)); return;
+      try { if(!nIt.next().done){ sched(); return; } } catch(e){
+        console.warn('v61l buildNorthGen', e); nIt = null;
+        if(++nTry >= 3){
+          try { if(typeof buildNorth === 'function') buildNorth(); } catch(e2){ console.warn('v61l buildNorth fallback', e2); done(); return; }
+          if(!northCache || northSeason !== season){ done(); return; }
+        } else { sched(); return; }
+      }
+      nIt = null; nTry = 0; sched(); return;
     }
     if(V46T.key !== season || V46T.gc !== groundCache || V46T.nc !== northCache){ V46T.key = season; V46T.gc = groundCache; V46T.nc = northCache; }
     if((!c && !gpu) || gen() !== g0) plan();
-    const t0 = performance.now(); const prev = ctx; ctx = g;
-    try { while(steps.length && performance.now() - t0 < 4) steps.shift()(); } catch(e){ ctx = prev; console.warn('v61l ov', e); done(); return; }
+    const t0 = performance.now(), budget = (dl && typeof dl.timeRemaining === 'function' && !dl.didTimeout) ? Math.min(3, Math.max(1, dl.timeRemaining() - 4)) : 1.8;
+    const prev = ctx; ctx = g;
+    try { while(steps.length && performance.now() - t0 < budget) steps.shift()(); } catch(e){ ctx = prev; console.warn('v61l ov', e); done(); return; }
     ctx = prev;
-    if(steps.length){ requestAnimationFrame(() => setTimeout(step, 0)); return; }
-    if(gen() !== g0){ c = null; gpu = null; requestAnimationFrame(() => setTimeout(step, 0)); return; }
+    if(steps.length){ sched(); return; }
+    if(gen() !== g0){ c = null; gpu = null; sched(); return; }
     V46T.ov = gpu; gpu = null; done(); try { ov0(); } catch(e){ console.warn('v61l ov0', e); }
   };
-  requestAnimationFrame(() => setTimeout(step, 0));
+  sched();
 }
 function v61lInit(){
   // màn chờ (index.html) hỏi: game đã vẽ được khung hình thật chưa

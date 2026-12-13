@@ -160,9 +160,10 @@ function drawPine(x, y, i){
 }
 let groundCache = null, groundSeason = null;
 function* buildGroundGen(){
-  const startSeason = season;
+  const startSeason = season, startVer = typeof _seasonVer === 'number' ? _seasonVer : 0;
+  const stale = () => season !== startSeason || (typeof _seasonVer === 'number' && _seasonVer !== startVer);
   const c = document.createElement('canvas'); c.width = W; c.height = 790;
-  const g = c.getContext('2d', typeof V46 === 'object' ? {willReadFrequently:true} : undefined);
+  const g = c.getContext('2d');
   const run = fn => { const prev = ctx; ctx = g; try { fn(); } finally { ctx = prev; } };
   const se = S();
   run(() => {
@@ -185,7 +186,7 @@ function* buildGroundGen(){
     ctx.fillText('ĐƯỜNG VỀ NHÀ →', 2260, 714);
     rect('#7a4b2a', 34, 360, 10, 16); rect('#7a4b2a', 34, 426, 10, 16);
     rect('#2d4a8a', 46, 436, 50, 34); rect('#1d2c52', 42, 430, 58, 8); rect('#bfe3ff', 56, 446, 14, 10);
-    if(season === 'dong') rect('#ffffff', 42, 428, 58, 4);
+    if(startSeason === 'dong') rect('#ffffff', 42, 428, 58, 4);
     rect('#b9b2a3', 1130, 0, 40, 60);   // v44: school fences removed (open paths everywhere)
     rect('#9aa1b3', 1430, 742, 120, 3); for(let i=0;i<7;i++) rect('#9aa1b3', 1432 + i*19, 734, 2, 12);
     ctx.fillStyle = '#3a3f4f'; ctx.font = '14px VT323, monospace'; ctx.fillText('Bãi xe đạp', 1440, 728);
@@ -202,20 +203,24 @@ function* buildGroundGen(){
     rect('#7a4b2a', 1700, 662, 120, 8); rect('#7a4b2a', 1980, 662, 120, 8);
   });
   yield;
+  if(stale()) return;
   for(let i = 0; i < HOUSES.length; i += 6){
     run(() => { for(let j = i; j < Math.min(i + 6, HOUSES.length); j++) drawHouse(HOUSES[j], students[j].name); });
     yield;
+    if(stale()) return;
   }
   run(() => { drawPlayground(2560, 546); drawForestStatic(); });
   yield;
+  if(stale()) return;
   run(() => { DALAT.forEach(drawDalat); });
   yield;
+  if(stale()) return;
   run(() => {
-    if(season === 'dong'){ ctx.fillStyle = 'rgba(255,255,255,.7)'; for(let i=0;i<90;i++){ const x=(i*373)%(W-40)+20, y=(i*211)%740+30; if(x > 2636 || (regionAt(x,y) === 'road' && (x < 1640 || (y > 680 && y < 735) || (x > 2195 && x < 2245)))) continue; ctx.fillRect(x, y, 18+(i%3)*8, 6); } }
-    if(season === 'xuan' || season === 'ha'){ for(let i=0;i<110;i++){ const x=(i*373)%(W-40)+20, y=(i*211)%740+30; const rg = regionAt(x,y); if(rg !== 'yard' && rg !== 'road') continue; if(y > 296 && y < 474 && x < 1192) continue; if(x < 44 || (x > 1576 && x < 1636) || (y > 680 && y < 736 && x > 1600) || (x > 2194 && x < 2246)) continue; rect(i%3 ? '#ffd23f' : season==='xuan' ? '#ff8fc4' : '#ff5a5a', x, y, 4, 4); } }
+    if(startSeason === 'dong'){ ctx.fillStyle = 'rgba(255,255,255,.7)'; for(let i=0;i<90;i++){ const x=(i*373)%(W-40)+20, y=(i*211)%740+30; if(x > 2636 || (regionAt(x,y) === 'road' && (x < 1640 || (y > 680 && y < 735) || (x > 2195 && x < 2245)))) continue; ctx.fillRect(x, y, 18+(i%3)*8, 6); } }
+    if(startSeason === 'xuan' || startSeason === 'ha'){ for(let i=0;i<110;i++){ const x=(i*373)%(W-40)+20, y=(i*211)%740+30; const rg = regionAt(x,y); if(rg !== 'yard' && rg !== 'road') continue; if(y > 296 && y < 474 && x < 1192) continue; if(x < 44 || (x > 1576 && x < 1636) || (y > 680 && y < 736 && x > 1600) || (x > 2194 && x < 2246)) continue; rect(i%3 ? '#ffd23f' : startSeason==='xuan' ? '#ff8fc4' : '#ff5a5a', x, y, 4, 4); } }
     drawEastStatic();
   });
-  if(season !== startSeason) return;
+  if(stale()) return;
   groundCache = c; groundSeason = startSeason;
 }
 function buildGround(){ const it = buildGroundGen(); while(!it.next().done); }
@@ -1076,11 +1081,12 @@ function drawCloudSea(st, x0, x1){
 let northCache = null, northSeason = null;
 const BALLOONS = Array.from({length:5}, (_, i) => ({x:i*1100 + 200, y:-480 + (i%3)*120, v:8 + i*2, c:[['#ef4b4b','#ffd23f'],['#3d7bff','#f4f4f4'],['#2fbf71','#ff8a2b'],['#b06bff','#ffd23f'],['#ff6f91','#26c6da']][i]}));
 function* buildNorthGen(){
-  const startSeason = season;
+  const startSeason = season, startVer = typeof _seasonVer === 'number' ? _seasonVer : 0;
+  const stale = () => season !== startSeason || (typeof _seasonVer === 'number' && _seasonVer !== startVer);
   const c = document.createElement('canvas'); c.width = W; c.height = -NY;
-  const gc = c.getContext('2d', typeof V46 === 'object' ? {willReadFrequently:true} : undefined);
+  const gc = c.getContext('2d');
   const run = fn => { const prev = ctx; ctx = gc; gc.save(); gc.translate(0, -NY); try { fn(); } finally { gc.restore(); ctx = prev; } };
-  const se = S(), dong = season === 'dong';
+  const se = S(), dong = startSeason === 'dong';
   run(() => {
     rect(se.grass, 0, NY, W, -NY);
     { const pc = document.createElement('canvas'); pc.width = pc.height = 40; const pg = pc.getContext('2d'); pg.fillStyle = se.grass2; pg.fillRect(0, 0, 20, 20); pg.fillRect(20, 20, 20, 20); ctx.fillStyle = ctx.createPattern(pc, 'repeat'); ctx.fillRect(0, NY, 2636, -NY); }
@@ -1103,11 +1109,12 @@ function* buildNorthGen(){
     plate('HỒ CÂU THƯ GIÃN · BẤM ĐỂ CÂU CÁ', POND.cx, POND.cy - POND.ry - 34);
   });
   yield;
+  if(stale()) return;
   run(() => {
     const fields = [['#a77bd8','Oải hương'],['#ffd23f','Hướng dương'],['#ff6f91','Tulip'],['#f4f4f4','Cúc trắng'],['#ff8a2b','Cúc vạn thọ'],['#e53950','Hoa hồng'],['#7c9cff','Cẩm tú cầu']];
     fields.forEach(([col, nm], k) => { const y = -540 + k*74; rect(dong ? '#e3ebee' : '#6b8f3a', 1600, y, 1020, 58); if(!dong || k === 3) for(let x=1606; x<2614; x+=10) for(let yy=y+6; yy<y+54; yy+=12) rect(col, x + ((yy/12)%2)*4, yy, 4, 4); ctx.font = '15px VT323, monospace'; ctx.fillStyle = '#1a1206'; ctx.fillText(nm, 1606, y + 70); });
     plate('CÁNH ĐỒNG HOA', 2110, -556 + 2);
-    const hc = dong ? ['#cfdadf','#bccad1','#aebcc3'] : season === 'thu' ? ['#7e8a3e','#6d7a36','#5c682e'] : ['#4f8a3c','#427a32','#366a2a'];
+    const hc = dong ? ['#cfdadf','#bccad1','#aebcc3'] : startSeason === 'thu' ? ['#7e8a3e','#6d7a36','#5c682e'] : ['#4f8a3c','#427a32','#366a2a'];
     [[2700,-30,520],[3300,-30,620],[4200,-30,560],[4900,-30,480]].forEach(([cx, cy, r], k) => { ctx.fillStyle = hc[k%3]; ctx.beginPath(); ctx.ellipse(cx, cy, r, 380, 0, Math.PI, 0); ctx.fill(); });
     ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 2; for(let k=0;k<6;k++){ ctx.beginPath(); ctx.ellipse(3300, -30, 560 - k*80, 340 - k*52, 0, Math.PI, 0); ctx.stroke(); }
     for(let i=0;i<160;i++){ const x = 2650 + (i*317) % 2540, y = -540 + (i*211) % 500; if(Math.abs(x - 3920) < 90 || zoneBlock(x, y)) continue; tri(x - 9, y + 10, x + 9, y + 10, x, y - 16, dong ? '#5c7a6a' : '#235c34'); rect('#5a3a1e', x - 1, y + 10, 3, 5); if(dong) rect('rgba(255,255,255,.7)', x - 4, y - 10, 8, 3); }
@@ -1117,10 +1124,12 @@ function* buildNorthGen(){
     plate('THÁC NƯỚC', 3920, -556 + 2); plate('ĐỒI THÔNG', 3000, -556 + 2);
   });
   yield;
+  if(stale()) return;
   run(() => drawZonesStatic());
   yield;
+  if(stale()) return;
   run(() => drawNorthEastStatic());
-  if(season !== startSeason) return;
+  if(stale()) return;
   northCache = c; northSeason = startSeason;
 }
 function buildNorth(){ const it = buildNorthGen(); while(!it.next().done); }
@@ -1165,7 +1174,7 @@ function drawScene(dt){
 }
 function render(dt){
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  ctx.fillStyle = '#0a0f22'; ctx.fillRect(0,0,cw,ch);
+  if(typeof V46 !== 'object' || !V46.on || V46.sky){ ctx.fillStyle = '#0a0f22'; ctx.fillRect(0,0,cw,ch); }
   const sh = (shake > 0 && !RM.matches) ? shake*7 : 0, ox = rnd(-sh, sh), oy = rnd(-sh, sh);
   ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), Math.round(DPR*(ch/2 - cam.y*cam.z + oy)));
   ctx.imageSmoothingEnabled = false;
@@ -1261,13 +1270,14 @@ function renderFeed(f){
 }
 function renderFeeds(){ if(camsOpen) renderFeed(FEEDS[feedI++ % FEEDS.length]); }
 const miniCv = document.getElementById('miniCv'), miniCtx = miniCv.getContext('2d');
-let miniTick = 0;
+let miniTick = 0, miniW = 0, miniH = 0;
 function renderMini(){
-  if(++miniTick % 3) return; if(rmRender()) return;
-  const r = miniCv.getBoundingClientRect(); if(!r.width) return;
+  const stepN = (typeof MOB === 'object' && MOB && MOB.touch) || (typeof V70F === 'object' && V70F.q <= 1) ? 6 : 3;
+  if(++miniTick % stepN) return; if(rmRender()) return;
+  if(!miniW || (miniTick & 31) === 0){ const r = miniCv.getBoundingClientRect(); if(!r.width) return; miniW = r.width; miniH = r.height; }
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  if(miniCv.width !== Math.round(r.width*dpr)){ miniCv.width = Math.round(r.width*dpr); miniCv.height = Math.round(r.height*dpr); }
-  const k = r.width / W, g = miniCtx;
+  if(miniCv.width !== Math.round(miniW*dpr)){ miniCv.width = Math.round(miniW*dpr); miniCv.height = Math.round(miniH*dpr); }
+  const k = miniW / W, g = miniCtx;
   g.setTransform(dpr*k, 0, 0, dpr*k, 0, -Y0*dpr*k);
   g.fillStyle = S().sea; g.fillRect(0, 0, W, H);
   if(groundCache) g.drawImage(groundCache, 0, 0);

@@ -55,7 +55,7 @@ function extInit(){
   document.querySelectorAll('#goModes button').forEach(b => b.onclick = () => { GO.mode = b.dataset.m; document.querySelectorAll('#goModes button').forEach(x => x.setAttribute('aria-pressed', x === b)); goNew(); });
   document.querySelectorAll('#goSize button').forEach(b => b.onclick = () => { document.querySelectorAll('#goSize button').forEach(x => x.setAttribute('aria-pressed', x === b)); goNew(+b.dataset.n); });
   $('#goNewB').onclick = () => goNew(); $('#goPass').onclick = () => { if(GO.busy || GO.over) return; goPassMove(); if(GO.mode === 'ai' && !GO.over){ GO.busy = true; setTimeout(() => { GO.busy = false; goAI(); }, 300); } }; $('#goUndo').onclick = goUndo;
-  caroNew(); goNew(9);
+  caroNew(true); goNew(9, true);
   const fs = $('#fruitSel'); Object.keys(FRUITS).forEach(k => fs.appendChild(el('option', {value:k}, FRUITS[k][0])));
   $('#ffeed').onclick = farmFeed; $('#fplant').onclick = () => farmPlant(fs.value); $('#fwater').onclick = farmWater; $('#fharvest').onclick = farmHarvest;
   document.querySelectorAll('#frides button').forEach(b => b.onclick = () => mount(b.dataset.a));

@@ -32,9 +32,11 @@ function setWeather(w, manual){
   agents.forEach(a => { if(!a.controlled) a.planKey = null; });
   renderButtons();
 }
+var _seasonVer = 0;
 function setSeason(s, auto){
   if(season === s) return;
   season = s;
+  _seasonVer++;
   log('weather', `Chuyển sang mùa ${SEASONS[s].name}${auto ? '' : ' (bạn chọn)'}.`);
   parts = parts.filter(p => p.k === 'rain' || p.k === 'note');
   renderButtons();

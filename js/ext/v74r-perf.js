@@ -92,7 +92,7 @@ function v74rZoneWarm(VBn){
   const W = V74R.zw, now = performance.now(), dt = W.lt ? now - W.lt : 16; W.lt = now; W.avg = W.avg ? W.avg*.95 + dt*.05 : dt;
   if(W.warm){ const c = W.warm; W.warm = null; try { mainCtx.save(); mainCtx.setTransform(1, 0, 0, 1, 0, 0); mainCtx.drawImage(c, 0, 0, 1, 1, 0, 0, 1, 1); mainCtx.restore(); } catch(e){} return; }
   if(typeof V61F !== 'undefined' && V61F.job) return; if(cam.z < .2 || !V46.on || V46.sky) return;
-  if(++W.gap < 4 || dt > W.avg*1.3 + 2) return;
+  if(++W.gap < 4 || dt > 20 || dt > W.avg*1.3 + 2) return;
   if(V72P.warm.length || V72P.stat.tiles !== W.tiles){ W.tiles = V72P.stat.tiles; return; }   // khung này đã nướng ô nền
   const vx = V72P.vx*1.5, vy = V72P.vy*1.5, m = 300, x0 = VBn.x0 + Math.min(0, vx) - m, x1 = VBn.x1 + Math.max(0, vx) + m, y0 = VBn.y0 + Math.min(0, vy) - m, y1 = VBn.y1 + Math.max(0, vy) + m;
   const cx = (VBn.x0 + VBn.x1)/2 + vx*.6, cy = (VBn.y0 + VBn.y1)/2 + vy*.6; let best = null, bd = 1e18;
