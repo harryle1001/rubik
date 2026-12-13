@@ -23,17 +23,20 @@ drawBody = function(a, swim){
 if(typeof v72Lift === 'function'){ const lf0 = v72Lift; v72Lift = function(a){ return lf0(a) + ((typeof PLAYER !== 'undefined' && a === PLAYER) ? v79kZ() : 0); }; }
 
 // ---------- trạng thái: có đang ở ngoài thế giới, điều khiển được không ----------
-function v79kWorld(){
+function v79kWorld(fresh){
   if(typeof openModal !== 'undefined' && openModal) return false;
   if(typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible || !PLAYER.controlled) return false;
   if(typeof V78L !== 'undefined' && V78L.st && V78L.st !== 'off') return false;
   if(typeof V70S !== 'undefined' && V70S.ui && V70S.ui.dlg && !V70S.ui.dlg.hidden && V70S.ui.dlg.offsetParent !== null) return false;
   if(document.getElementById('v78fTitle')) return false;
   if((typeof V50 !== 'undefined' && V50.open) || (typeof V51A !== 'undefined' && V51A.open) || (typeof V51T !== 'undefined' && V51T.open) || (typeof V52LC !== 'undefined' && V52LC.open)) return false;
-  // có lớp phủ lớn (che ≥ 60% màn hình) ở giữa màn hình → không phải đang ở thế giới; thẻ nhỏ, thông báo thì bỏ qua
-  let c = document.elementFromPoint(innerWidth/2, innerHeight/2);
-  while(c && c !== cvs && c !== document.body && c.id !== 'stage'){ const r = c.getBoundingClientRect(); if(r.width >= innerWidth*.6 && r.height >= innerHeight*.6) return false; c = c.parentElement; }
-  return true;
+  // có lớp phủ lớn (che ≥ 60% màn hình) ở giữa màn hình → không phải đang ở thế giới; cache 120ms tránh ép layout mỗi khung
+  const now = performance.now();
+  if(!fresh && V79K._wT && now - V79K._wT < 120) return V79K._wOk;
+  let ok = true, c = document.elementFromPoint(innerWidth/2, innerHeight/2);
+  while(c && c !== cvs && c !== document.body && c.id !== 'stage'){ const r = c.getBoundingClientRect(); if(r.width >= innerWidth*.6 && r.height >= innerHeight*.6){ ok = false; break; } c = c.parentElement; }
+  V79K._wT = now; V79K._wOk = ok;
+  return ok;
 }
 function v79kFree(){ return !PLAYER.boat && !PLAYER.flying && !PLAYER.v16fly && !PLAYER.mount && !PLAYER.cycling && !PLAYER.inSub && !(typeof down === 'function' && down(PLAYER)); }
 
@@ -123,7 +126,7 @@ function v79kKey(e){
   const tg = e.target && e.target.tagName; if(tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (e.target && e.target.isContentEditable)) return;
   if(e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.code === 'Space'){
-    if(!v79kWorld()) return;                                              // hội thoại / màn chơi / bảng: để Space làm việc cũ
+    if(!v79kWorld(true)) return;                                          // hội thoại / màn chơi / bảng: để Space làm việc cũ
     e.preventDefault(); e.stopImmediatePropagation();                     // không tạm dừng, không bấm lại nút đang được chọn
     try { if(document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); } catch(x){}
     if(!e.repeat) v79kJump(); return;
