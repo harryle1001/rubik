@@ -104,7 +104,7 @@ function v70fLandmarks(VBn, d){
   const put = (spr, x, y, r, a) => { if(x + r < VBn.x0 || x - r > VBn.x1 || y + r < VBn.y0 || y - r > VBn.y1) return; g.globalAlpha = a; g.drawImage(spr, x - r, y - r, r*2, r*2); };
   g.save(); g.globalCompositeOperation = 'lighter';
   try { if(typeof v66tGeo === 'function' && V46L.zones.v66t){ const G = v66tGeo(); put(S.glow, G.bx, G.by - G.H*.55, G.CW*.62, .34*k*pu); put(S.gold, G.bx, G.by - 30, G.RP*1.1, .22*k); } } catch(e){}
-  try { if(typeof v53cGeo === 'function' && V46L.zones.tower81){ const G = v53cGeo('tower81'), tx = G.cx, ty = G.gy;
+  if(V70F.q >= 2) try { if(typeof v53cGeo === 'function' && V46L.zones.tower81){ const G = v53cGeo('tower81'), tx = G.cx, ty = G.gy;
     put(S.cool, tx, ty - G.th*.55, G.th*.45, .26*k); put(S.glow, tx, ty - G.th - 40, 150, .5*k*(.85 + .15*Math.sin(realT*3))); put(S.glow, tx, ty, G.W*.42, .2*k); } } catch(e){}
   // quầng ấm dưới đèn đường của đảo (v46 đặt sẵn vị trí đèn) — chỉ mức Cao, tối đa 40 đèn trong khung
   if(V70F.q === 2 && typeof V46T === 'object' && V46T.lamps){ let n = 0; for(const [x, y] of V46T.lamps){ if(x < VBn.x0 - 120 || x > VBn.x1 + 120 || y < VBn.y0 - 120 || y > VBn.y1 + 120) continue; put(S.glow, x, y - 44, 90, .16*k*(.95 + .05*Math.sin(realT*5 + x))); if(++n > 40) break; } }
@@ -121,7 +121,7 @@ function v70fSky(d){
     g.globalCompositeOperation = 'source-over'; }
   if(q >= 1 && clear && t >= 1010 && t <= 1110){ const a = Math.min(1, (t - 1010)/30, (1110 - t)/30); const gr = g.createLinearGradient(cw, 0, 0, ch);
     gr.addColorStop(0, `rgba(255,170,80,${.2*a})`); gr.addColorStop(.62, `rgba(255,140,90,${.06*a})`); gr.addColorStop(1, 'rgba(255,120,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, cw, ch); }
-  if(q >= 1 && d > .15) v78pVig(g, S.vig, Math.min(.55, (d - .15)*1.1));   // v78p: viền tối vẽ sẵn đúng cỡ, bỏ phần giữa trong suốt
+  if(q >= 2 && d > .15) v78pVig(g, S.vig, Math.min(.55, (d - .15)*1.1));   // v78p: viền tối vẽ ở bậc Đẹp (bậc Cân bằng đã có v25Dark)
   g.restore();
 }
 

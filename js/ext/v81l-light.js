@@ -274,7 +274,8 @@ function v81lStep(V, dt){
 function v81lDrawP(V){
   const g = ctx, P = V81L.P, S = v81lSpr(), q = V81L.q; if(!P.n && V81L.wx.acc < .02) return;
   // tuyết đọng trên đảo (Cân bằng/Đẹp, cả khi bật GPU — lớp tuyết đọng riêng của v78w bị tắt ở v78wEnv để không chồng 2 lớp)
-  if(q > 0 && V81L.wx.acc > .02 && typeof V46L === 'object'){ const lv = Math.min(3, Math.floor(V81L.wx.acc*4)), tile = S.snowT[lv];
+  // tuyết đọng trên đảo (bậc Đẹp để tránh tô thêm 1 màn hình ở bậc Mượt/Cân bằng)
+  if(q >= 2 && V81L.wx.acc > .02 && typeof V46L === 'object'){ const lv = Math.min(3, Math.floor(V81L.wx.acc*4)), tile = S.snowT[lv];
     const R = V46L.ISLAND - 40, cx = V46L.CX, cy = V46L.CY;
     const needClip = Math.max(Math.abs(V.x0 - cx), Math.abs(V.x1 - cx))**2 + Math.max(Math.abs(V.y0 - cy), Math.abs(V.y1 - cy))**2 > R*R;
     const prevA = g.globalAlpha, prevSm = g.imageSmoothingEnabled;

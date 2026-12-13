@@ -95,9 +95,10 @@ function v46Shore(VBn){
 }
 function v46Lighting(VBn){
   const d = lightLevel(), x0 = VBn.x0, y0 = VBn.y0, w = VBn.x1 - VBn.x0, h = VBn.y1 - VBn.y0;
-  // v78p: màu mùa + màu thời tiết gộp thành 1 lớp phủ (cùng kết quả) → bớt 1 lượt tô cả màn hình khi nắng gắt / tuyết / sương mù
-  ctx.fillStyle = v78pTint(S().tint, weather === 'nangnong' ? 'rgba(255,140,40,.12)' : weather === 'tuyet' || weather === 'baotuyet' ? 'rgba(255,255,255,.18)' : weather === 'suongmu' ? 'rgba(225,230,238,.5)' : null);
-  ctx.fillRect(x0, y0, w, h);
+  // v78p: màu mùa + màu thời tiết gộp thành 1 lớp phủ; khi ban đêm bậc Cân bằng/Mượt đã có v25Dark phủ cả màn hình thì bỏ bớt 1 lượt tô đặc
+  const tint = v78pTint(S().tint, weather === 'nangnong' ? 'rgba(255,140,40,.12)' : weather === 'tuyet' || weather === 'baotuyet' ? 'rgba(255,255,255,.18)' : weather === 'suongmu' ? 'rgba(225,230,238,.5)' : null);
+  const lowNight = d > .15 && typeof V70F === 'object' && V70F.q <= 1 && typeof v25Dark === 'function' && !(typeof FEED !== 'undefined' && FEED);
+  if(!lowNight && tint !== 'rgba(0,0,0,0)'){ ctx.fillStyle = tint; ctx.fillRect(x0, y0, w, h); }
   if(d > 0 && !v25Dark(d)){ ctx.fillStyle = `rgba(12,18,48,${d})`; ctx.fillRect(x0, y0, w, h); }
   const z = V46.ZI.harbor, beamA = Math.max(.07, d*.9, weather === 'suongmu' ? .5 : 0, isStorm() ? .35 : 0);
   if(v26Beam(beamA)){ const lx = LIGHTHOUSE[0] + z.d[0], ly = z.d[1] - LIGHTHOUSE[1] - 206; ctx.save(); ctx.globalCompositeOperation = 'lighter';
