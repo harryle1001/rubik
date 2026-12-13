@@ -36,7 +36,10 @@ function v60tBtn(){
     const ref = document.getElementById('v51pBtn') || null; col.insertBefore(b, ref); }
   const ic = V60T.on ? '🗺️' : '🎥', lb = V60T.on ? 'Trên' : 'Sau lưng';
   if(b.firstChild.textContent !== ic){ b.firstChild.textContent = ic; b.lastChild.textContent = lb; }
-  b.setAttribute('aria-label', V60T.on ? 'Đổi sang góc nhìn từ trên xuống (phím V)' : 'Đổi sang góc nhìn sau lưng nhân vật (phím V)'); b.setAttribute('aria-pressed', V60T.on ? 'true' : 'false'); b.classList.toggle('on', V60T.on);
+  const lb2 = V60T.on ? 'Đổi sang góc nhìn từ trên xuống (phím V)' : 'Đổi sang góc nhìn sau lưng nhân vật (phím V)', ap = V60T.on ? 'true' : 'false';
+  if(b.getAttribute('aria-label') !== lb2) b.setAttribute('aria-label', lb2);
+  if(b.getAttribute('aria-pressed') !== ap) b.setAttribute('aria-pressed', ap);
+  if(b.classList.contains('on') !== !!V60T.on) b.classList.toggle('on', V60T.on);
 }
 
 // ---------- di chuyển ở góc sau lưng: phím / vuốt → đi tới, quay, lùi ----------

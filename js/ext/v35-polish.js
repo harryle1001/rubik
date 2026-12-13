@@ -14,9 +14,9 @@ function v35Btns(){
   add('v35Bike', 'v35bike', '🚲', 'Đạp xe hoặc xuống xe', () => { try { toggleBike(); } catch(e){} });
   v35BtnSync();
 }
-function v35BtnSync(){ const P = PLAYER, f = $('#v35Fly'), b = $('#v35Bike'); if(f){ const on = !!(P && P.v16fly); f.textContent = on ? '🪂' : '🎈'; f.setAttribute('aria-pressed', on); } if(b){ const on = !!(P && P.cycling); b.setAttribute('aria-pressed', on); } }
+function v35BtnSync(){ const P = PLAYER, f = $('#v35Fly'), b = $('#v35Bike'); if(f){ const on = !!(P && P.v16fly), t = on ? '🪂' : '🎈', ap = String(on); if(f.textContent !== t) f.textContent = t; if(f.getAttribute('aria-pressed') !== ap) f.setAttribute('aria-pressed', ap); } if(b){ const on = !!(P && P.cycling), ap = String(on); if(b.getAttribute('aria-pressed') !== ap) b.setAttribute('aria-pressed', ap); } }
 // mini season/weather chips get their own icon too
-function v35Chips(){ const c = $('#v32Chips'); if(!c) return; const b = c.querySelectorAll('.v32chip'); if(b[0]) b[0].textContent = `${v35Ic(season)} ${SEASONS[season].name}`; if(b[1]) b[1].textContent = `${v35Ic(weather)} ${WEATHERS[weather].name}`; }
+function v35Chips(){ if(!V32 || !V32.menuOpen) return; const c = $('#v32Chips'); if(!c) return; const b = c.querySelectorAll('.v32chip'); const t0 = `${v35Ic(season)} ${SEASONS[season].name}`, t1 = `${v35Ic(weather)} ${WEATHERS[weather].name}`; if(b[0] && b[0].textContent !== t0) b[0].textContent = t0; if(b[1] && b[1].textContent !== t1) b[1].textContent = t1; }
 const V35_WISDOM = [
   ['Tâm dẫn đầu các pháp, tâm làm chủ, tâm tạo tác. Nói hay làm với tâm trong sạch, an lạc sẽ theo ta như bóng không rời hình.', 'Kinh Pháp Cú, câu 2'],
   ['Thắng ngàn quân địch không bằng tự thắng chính mình; tự thắng mình mới là chiến thắng lớn nhất.', 'Kinh Pháp Cú, câu 103'],

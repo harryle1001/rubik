@@ -32,16 +32,20 @@ function v46ZoneContent(z, dt, withLife){
   if(z.o.y < 0){ try { drawNorthDyn(); } catch(e){} }
   if(z.o.x >= 2636 && z.o.y >= 0){ try { drawForestDyn(); } catch(e){} }
   if(!withLife) return;
-  const sp = [], far = cam.z < .3;
-  TREES.forEach((t, i) => { if(inVB(t[0], t[1]) && t[0] >= VB.x0 - 80 && t[0] <= VB.x1 + 80 && t[1] >= VB.y0 - 90 && t[1] <= VB.y1 + 140) sp.push({y:t[1], f:() => drawTree(t, i)}); });
-  FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1]) && t[0] >= VB.x0 - 80 && t[0] <= VB.x1 + 80 && t[1] >= VB.y0 - 90 && t[1] <= VB.y1 + 140) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
-  agents.forEach(a => { if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
-  npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); });
+  const sp = [], far = cam.z < .3, skipT = typeof V65D === 'object' && V65D.cz;
+  if(!skipT){
+    const x0 = VB.x0 - 80, x1 = VB.x1 + 80, y0 = VB.y0 - 90, y1 = VB.y1 + 140;
+    for(let i = 0; i < TREES.length; i++){ const t = TREES[i]; if(t[0] >= x0 && t[0] <= x1 && t[1] >= y0 && t[1] <= y1 && inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); }
+    for(let i = 0; i < FOREST_TREES.length; i++){ const t = FOREST_TREES[i]; if(t[0] >= x0 && t[0] <= x1 && t[1] >= y0 && t[1] <= y1 && inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); }
+  }
+  for(let i = 0; i < agents.length; i++){ const a = agents[i]; if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); }
+  for(let i = 0; i < npcs.length; i++){ const n = npcs[i]; if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); }
   if(id === 'attend' && season === 'dong') sp.push({y:452, f:drawXmasTree});
   if(inVB(truck.x, truck.y)) sp.push({y:truck.y + 6, f:drawTruck});
   if(inVB(ball.x, ball.y)) sp.push({y:ball.y, f:drawBall});
   if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
-  sp.sort((p, q) => p.y - q.y); sp.forEach(s => { try { s.f(); } catch(e){} });
+  sp.sort((p, q) => p.y - q.y);
+  for(let i = 0; i < sp.length; i++) sp[i].f();
 }
 // refresh the cached zones in turns: close up ~8×/s, far away ~1×/s
 function v46ZoneCaches(){
@@ -142,11 +146,18 @@ function v46Render(dt){
   const VBn = v46View(); VB = VBn; V46.VBn = VBn;
   v46DrawGround(VBn); v46Shore(VBn);
   const far = cam.z < .2; V46.seen = [];
-  if(!far) V46.Z.filter(z => z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1).sort((a, b) => a.n.y0 - b.n.y0).forEach(z => v46ZonePass(z, VBn, dt));
+  if(!far){
+    const vz = [];
+    for(let i = 0; i < V46.Z.length; i++){ const z = V46.Z[i]; if(z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1) vz.push(z); }
+    vz.sort((a, b) => a.n.y0 - b.n.y0);
+    for(let i = 0; i < vz.length; i++){ const z = vz[i]; v46ZonePass(z, VBn, dt); if(!V46ZC[z.id] && !z.flip && !V46.zcBuilt){ V46.zcBuilt = 1; v46ZoneCache(z); } }
+  }
   VB = VBn; try { v46ZoneCaches(); } catch(e){}
-  V46.Z.forEach(z => { if(!V46ZC[z.id] && !far && z.n.x1 > VBn.x0 && z.n.x0 < VBn.x1 && z.n.y1 > VBn.y0 && z.n.y0 < VBn.y1 && !z.flip && !V46.zcBuilt){ V46.zcBuilt = 1; v46ZoneCache(z); } }); V46.zcBuilt = 0;
-  const raw = agents.filter(a => a.visible && !a.inSub && v46Raw(a.x)).map(a => [v46Pos(a), a]).filter(([p]) => p[0] > VBn.x0 && p[0] < VBn.x1 && p[1] > VBn.y0 && p[1] < VBn.y1);
-  raw.sort((p, q) => p[0][1] - q[0][1]).forEach(([, a]) => v46DrawRaw(a));
+  V46.zcBuilt = 0;
+  const raw = [];
+  for(let i = 0; i < agents.length; i++){ const a = agents[i]; if(!a.visible || a.inSub || !v46Raw(a.x)) continue; const p = v46Pos(a); if(p[0] > VBn.x0 && p[0] < VBn.x1 && p[1] > VBn.y0 && p[1] < VBn.y1) raw.push([p[1], a]); }
+  raw.sort((p, q) => p[0] - q[0]);
+  for(let i = 0; i < raw.length; i++) v46DrawRaw(raw[i][1]);
   v47wWorld(VBn);   // v47: tàu vòng quanh đảo + chợ phố người chơi
   try { v46DrawGuide(); } catch(e){}
   try { drawParticles(dt); } catch(e){} try { drawMapClouds(); } catch(e){}

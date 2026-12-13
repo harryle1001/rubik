@@ -308,7 +308,11 @@ function v48cToggle(on){
   if(V48C.on){ v48cChime(2); toast('🪄 Cầm đũa: chạm vào vật phát sáng ở gần để làm phép tốt.'); } else toast('🪄 Đã cất đũa vào túi đồ.');
 }
 function v48cSync(){
-  const b = V48C.btn; if(!b) return; const own = v48cHas(); b.hidden = !own; b.classList.toggle('on', V48C.on); b.setAttribute('aria-pressed', V48C.on); b.querySelector('small').textContent = V48C.on ? 'Cất đũa' : 'Đũa thần';
+  const b = V48C.btn; if(!b) return; const own = v48cHas(), on = !!V48C.on, ap = String(on), t = on ? 'Cất đũa' : 'Đũa thần';
+  if(b.hidden !== !own) b.hidden = !own;
+  if(b.classList.contains('on') !== on) b.classList.toggle('on', on);
+  if(b.getAttribute('aria-pressed') !== ap) b.setAttribute('aria-pressed', ap);
+  const s = b.querySelector('small'); if(s && s.textContent !== t) s.textContent = t;
 }
 function v48cBtn(){
   const add = () => { const col = $('#v41Col'); if(!col){ setTimeout(add, 500); return; } if($('#v48cWand')) return;

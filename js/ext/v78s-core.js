@@ -195,13 +195,15 @@ function v78sDrawGray(VBn){
       const z = V46.ZI[id]; if(!z || !z.n) continue; const n = z.n, pad = 70, x0 = n.x0 - pad, y0 = n.y0 - pad, x1 = n.x1 + pad, y1 = n.y1 + pad;
       if(x1 < VBn.x0 || x0 > VBn.x1 || y1 < VBn.y0 || y0 > VBn.y1) continue;
       if(a > 0){
-        ctx.save();                                                         // 2 lớp lồng nhau (điện thoại: giảm tô đè) → mép vùng mềm
-        const NL = phone ? 2 : 3;
-        for(let L = 0; L < NL; L++){ const q = pad*(phone ? (1 - L*.7) : (1 - L*.5)), qx0 = n.x0 - q, qy0 = n.y0 - q, qw = n.x1 - n.x0 + 2*q, qh = n.y1 - n.y0 + 2*q; ctx.globalAlpha = a*(phone ? .48 : (L ? .38 : .3));
-          if(!phone){ ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(qx0, qy0, qw, qh); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha *= .12; ctx.fillStyle = '#464c5c'; }
+        ctx.save();                                                         // 2 lớp lồng nhau (điện thoại: 1 lớp) → mép vùng mềm
+        const NL = phone ? 1 : 2;
+        for(let L = 0; L < NL; L++){ const q = pad*(phone ? .35 : (1 - L*.6)), qx0 = Math.max(n.x0 - q, VBn.x0), qy0 = Math.max(n.y0 - q, VBn.y0), qx1 = Math.min(n.x1 + q, VBn.x1), qy1 = Math.min(n.y1 + q, VBn.y1);
+          if(qx1 <= qx0 || qy1 <= qy0) continue;
+          ctx.globalAlpha = a*(phone ? .52 : (L ? .38 : .3));
+          if(!phone){ ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(qx0, qy0, qx1 - qx0, qy1 - qy0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha *= .12; ctx.fillStyle = '#464c5c'; }
           else ctx.fillStyle = 'rgba(120,126,140,.36)';
-          ctx.fillRect(qx0, qy0, qw, qh); }
-        const fog = v78sFogSpr(), w = Math.min(520, (x1 - x0)*.7), nf = phone ? 1 : 2; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a*.8;
+          ctx.fillRect(qx0, qy0, qx1 - qx0, qy1 - qy0); }
+        const fog = v78sFogSpr(), w = Math.min(520, (x1 - x0)*.7), nf = 1; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a*.8;
         for(let k = 0; k < nf; k++){ const fx = x0 + (x1 - x0)*(.25 + .5*k) + Math.sin(t*.21 + k*2.4 + n.x0)*60, fy = y0 + (y1 - y0)*(.35 + .3*k) + Math.cos(t*.17 + k)*30; ctx.drawImage(fog, fx - w/2, fy - w*.31, w, w*.62); }
         ctx.restore();
       }

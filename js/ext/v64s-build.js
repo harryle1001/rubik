@@ -60,7 +60,7 @@ function v64sGateSpr(){
   } catch(e){ console.warn('v64s gate', e); }
   c = V64S.spr.gate = {cv, key, x:G[0] - w/2, y:G[1] - h + 4, w, h}; return c;
 }
-function v64sSprs(){ const L = V64S.fac.filter(it => it.f.b).map(v64sBuildSpr); if(V64S.gate) L.push(v64sGateSpr()); return L; }
+function v64sSprs(){ const sk = season + '|' + (V64S.spr.gate ? 1 : 0) + '|' + V64S.fac.length; if(V64S._sprL && V64S._sprK === sk) return V64S._sprL; const L = V64S.fac.filter(it => it.f.b).map(v64sBuildSpr); if(V64S.gate) L.push(v64sGateSpr()); V64S._sprK = sk; return (V64S._sprL = L); }
 // lớp vẽ trên đảo (sau người đi đường, trước lâu đài/thầy cô/ánh sáng): toà nhà + vẽ lại người đứng trước nhà
 function v64sWorld(VBn){
   if(!V64S.ok || cam.z < .2) return; const L = v64sSprs(), seen = [];

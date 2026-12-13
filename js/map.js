@@ -1238,8 +1238,12 @@ function renderFeeds(){ if(camsOpen) renderFeed(FEEDS[feedI++ % FEEDS.length]); 
 const miniCv = document.getElementById('miniCv'), miniCtx = miniCv.getContext('2d');
 let miniTick = 0;
 function renderMini(){
-  if(++miniTick % 3) return; if(rmRender()) return;
-  const r = miniCv.getBoundingClientRect(); if(!r.width) return;
+  if(++miniTick % 6) return; if(rmRender()) return;
+  let r = renderMini._r;
+  if(!r || renderMini._w !== innerWidth || renderMini._h !== innerHeight){
+    const rc = miniCv.getBoundingClientRect(); if(!rc.width) return;
+    r = renderMini._r = {width:rc.width, height:rc.height}; renderMini._w = innerWidth; renderMini._h = innerHeight;
+  }
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   if(miniCv.width !== Math.round(r.width*dpr)){ miniCv.width = Math.round(r.width*dpr); miniCv.height = Math.round(r.height*dpr); }
   const k = r.width / W, g = miniCtx;

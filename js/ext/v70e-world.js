@@ -177,7 +177,7 @@ function v70eTick(){
 function v70eBtn(id, html){
   let b = document.getElementById('v70eGo'); if(!b){ if(!id) return; b = document.createElement('button'); b.type = 'button'; b.id = 'v70eGo'; b.className = 'v53cEnter v70eGo';
     b.onclick = () => { if(b._id === 'board') v70eOpen('board'); else if(b._id === 'act'){ V70E.act = null; toast('Đã dừng hoạt động. Mở lại trong 🎉 Lễ hội khi muốn nhé.'); } else v70eOpen('fest'); }; (document.getElementById('stage') || document.body).appendChild(b); }
-  if(!id){ b.hidden = true; b._id = ''; return; } if(b._id !== id || b._h !== html){ b._id = id; b._h = html; b.innerHTML = html; } b.hidden = false;
+  if(!id){ if(!b.hidden) b.hidden = true; b._id = ''; return; } if(b._id !== id || b._h !== html){ b._id = id; b._h = html; b.innerHTML = html; } if(b.hidden) b.hidden = false;
 }
 function v70eTap(e){
   if(typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible || (V70E.panel && !V70E.panel.hidden)) return;

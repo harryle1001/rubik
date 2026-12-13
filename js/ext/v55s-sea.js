@@ -222,6 +222,8 @@ function v55sWhale(m, P){ const t = realT, d = P[2] < 0 ? -1 : 1, x = P[0], y = 
   if(cyc < .3){ const k = cyc/.3; ctx.fillStyle = 'rgba(235,248,255,' + (.85*(1 - k)) + ')'; for(let i = 0; i < 9; i++){ const a = -Math.PI/2 + (i - 4)*.16; ctx.beginPath(); ctx.arc(x + 36*d + Math.cos(a)*k*30, y - 14 + Math.sin(a)*k*58, 3 + k*3, 0, Math.PI*2); ctx.fill(); } } }
 function v55sLayer(VBn){
   if(!V55S.on || !V46.on || V46.sky) return; const z = cam.z; let n = 0;
+  const L = V46L, R0 = L.ISLAND - 240, dxF = Math.max(Math.abs(VBn.x0 - L.CX), Math.abs(VBn.x1 - L.CX)), dyF = Math.max(Math.abs(VBn.y0 - L.CY), Math.abs(VBn.y1 - L.CY));
+  if(dxF*dxF + dyF*dyF < R0*R0) return;
   if(z >= .2) v55sWaves(VBn);
   if(z >= .2){ v55sSurf(VBn); v55sIsleFoam(VBn); const night = lightLevel() > .3; for(const b of V55S.buoys) if(v55sIn(VBn, b.x, b.y, 40)) v55sBuoyDraw(b, night); }
   const vis = [];
@@ -263,7 +265,7 @@ const v55sPaint0 = v46Paint;
 v46Paint = function(g, x0, y0, w, h, lod){ v55sPaint0(g, x0, y0, w, h, lod); try { v55sSeaPaint(g, x0, y0, w, h, lod); } catch(e){ if(!V55S.msg.paint){ V55S.msg.paint = 1; console.warn('v55s paint', e); } } };
 // nền: ảnh biển xa (cả vùng âm) → ảnh toàn cảnh cũ → các ô gần (lặp cả vùng biển mới)
 v46DrawGround = function(VBn){
-  v46CheckCaches(); V46T.budget = V46T.L0.size < 4 ? 6 : 1;
+  v46CheckCaches(); V46T.budget = V46T.L0.size < 2 ? 2 : 1;
   const ov = v46Overview(), s = V46T.OVS, z = cam.z, X = V55S;
   ctx.fillStyle = V55S.on ? v55sDeep() : S().sea2; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0);
   if(V55S.on){ const fv = v55sFar(), fs = fv.width/(X.X1 - X.X0), ax = Math.max(X.X0, VBn.x0), ay = Math.max(X.Y0, VBn.y0), bx = Math.min(X.X1, VBn.x1), by = Math.min(X.Y1, VBn.y1);

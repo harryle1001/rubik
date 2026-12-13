@@ -100,7 +100,7 @@ function v53vDrawPerson(a, dp0){
   }
   const R = v53vPick(sc), X = Math.round(a.x), Y = Math.round(a.y), live = a === PLAYER, rs = a._v53r;
   let F;
-  if(live) F = v53vRender(a, R, dp0);
+  if(live){ const pk = v53vKey(a, R); if(V53V.pc && V53V.pk === pk) F = V53V.pc; else { F = v53vRender(a, R, dp0); V53V.pk = pk; } }
   else { const k = v53vKey(a, R); F = V53V.cache.get(k);
     if(F){ V53V.hit++; V53V.cache.delete(k); V53V.cache.set(k, F); }
     else { V53V.miss++; F = v53vRender(a, R, dp0); V53V.cache.set(k, F); V53V.px += F.width*F.height;

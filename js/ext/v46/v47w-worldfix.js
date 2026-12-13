@@ -82,6 +82,8 @@ function v47wShipPos(s){
   return [L.CX + Math.cos(a)*r, L.CY + Math.sin(a)*r, -Math.sin(a)*sg < 0 ? -1 : 1];
 }
 function v47wShips(VBn){
+  const L = V46L, R0 = L.ISLAND - 160, dxF = Math.max(Math.abs(VBn.x0 - L.CX), Math.abs(VBn.x1 - L.CX)), dyF = Math.max(Math.abs(VBn.y0 - L.CY), Math.abs(VBn.y1 - L.CY));
+  if(dxF*dxF + dyF*dyF < R0*R0) return;
   ships.forEach(s => { if(!v47wBigShip(s)) return; const p = v47wShipPos(s); if(p[0] < VBn.x0 - 120 || p[0] > VBn.x1 + 120 || p[1] < VBn.y0 - 120 || p[1] > VBn.y1 + 120) return;
     const ox = s.x, oy = s.y, od = s.dir; s.x = p[0]; s.y = p[1]; s.dir = p[2]; try { drawShip(s); } catch(e){} s.x = ox; s.y = oy; s.dir = od; });
 }
