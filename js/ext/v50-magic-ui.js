@@ -97,29 +97,30 @@ function v50PortalAt(){ const H = typeof v48cHall === 'function' ? v48cHall() : 
 function v50PortalDraw(VBn){
   const P = v50PortalAt(); if(!P || P[0] < VBn.x0 - 80 || P[0] > VBn.x1 + 80 || P[1] < VBn.y0 - 120 || P[1] > VBn.y1 + 80) return; const t = realT, x = P[0], y = P[1];
   ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 26, 7, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#8a8698'; ctx.fillRect(x - 24, y - 64, 7, 64); ctx.fillRect(x + 17, y - 64, 7, 64); ctx.beginPath(); ctx.arc(x, y - 64, 24, Math.PI, 0); ctx.lineTo(x + 17, y - 64); ctx.arc(x, y - 64, 17, 0, Math.PI, true); ctx.closePath(); ctx.fill();
-  for(let i = 0; i < 6; i++){ ctx.fillStyle = V50_RUBIK[i]; const a = Math.PI + i/5*Math.PI; ctx.fillRect(x + Math.cos(a)*20.5 - 2, y - 64 + Math.sin(a)*20.5 - 2, 4, 4); }
+  const rubikCols = typeof V50_RUBIK !== 'undefined' ? V50_RUBIK : ['#ef4b4b', '#ffd23f', '#3d7bff', '#2fbf71', '#f4f4f4', '#ff8a2b'];
+  for(let i = 0; i < 6; i++){ ctx.fillStyle = rubikCols[i]; const a = Math.PI + i/5*Math.PI; ctx.fillRect(x + Math.cos(a)*20.5 - 2, y - 64 + Math.sin(a)*20.5 - 2, 4, 4); }
   ctx.save(); ctx.beginPath(); ctx.rect(x - 17, y - 64, 34, 64); ctx.arc(x, y - 64, 17, Math.PI, 0); ctx.clip(); ctx.fillStyle = '#2a1a5a'; ctx.fillRect(x - 17, y - 82, 34, 82);
   ctx.globalCompositeOperation = 'lighter'; for(let k = 0; k < 4; k++){ ctx.strokeStyle = ['#7a6bff', '#e45bd8', '#3da5ff', '#ffd23f'][k]; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y - 40, 6 + k*4 + Math.sin(t*2 + k)*1.5, 12 + k*7, t*(k % 2 ? 1 : -1)*.8, 0, 5); ctx.stroke(); } ctx.globalCompositeOperation = 'source-over'; ctx.restore();
   if(Math.random() < .3) for(let i = 0; i < 1; i++){ /* lấp lánh nhẹ */ ctx.fillStyle = '#fff'; ctx.fillRect(x - 15 + Math.random()*30, y - 75 + Math.random()*70, 2, 2); }
   if(cam.z >= .45){ const fs = 17/Math.max(.8, cam.z), ly = y - 96 - fs; ctx.font = "800 " + fs.toFixed(1) + "px Nunito, 'Be Vietnam Pro', sans-serif"; const s = '🌀 Học viện Phép thuật', w = ctx.measureText(s).width + fs; const a0 = ctx.globalAlpha; ctx.globalAlpha = a0*v62fLblA(x - w/2, ly - fs*.8, w, fs*1.6); ctx.fillStyle = 'rgba(11,16,32,.75)'; ctx.fillRect(x - w/2, ly - fs*.8, w, fs*1.6); ctx.fillStyle = '#ffe9a8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, ly); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = a0; }
 }
 function v50PortalTick(){
-  if(V50.open || typeof V46 === 'undefined' || !V46.on || V46.sky || typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible) { v50PBtn(false); return; } const P = v50PortalAt(); if(!P){ v50PBtn(false); return; }
+  if((typeof V50 === 'object' && V50 && V50.open) || typeof V46 === 'undefined' || !V46.on || V46.sky || typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible) { v50PBtn(false); return; } const P = v50PortalAt(); if(!P){ v50PBtn(false); return; }
   const pp = v46Pos(PLAYER), d = Math.hypot(pp[0] - P[0], pp[1] - (P[1] - 10)); v50PBtn(d < 90);
 }
 function v50PBtn(on){ let b = document.getElementById('v50Enter'); if(!b){ if(!on) return; b = document.createElement('button'); b.innerHTML = '🌀 Vào Học viện Phép thuật <small>Spellcraft Academy</small>'; b.type = 'button'; b.id = 'v50Enter'; b.onclick = () => v50Open(); (document.getElementById('stage') || document.body).appendChild(b); } b.hidden = !on; }
 
 // ---------- khởi động ----------
 function v50Init(){
-  if(typeof v50WandImg === 'function') v50WandImg();
+  if(typeof v50WandImg === 'function' && !v50WandImg.__v74lStub) v50WandImg();
   // vẽ cổng phép sau lâu đài v48
   if(typeof v47wWorld === 'function'){ const w0 = v47wWorld; v47wWorld = function(VBn){ w0(VBn); try { v50PortalDraw(VBn); } catch(e){ console.warn('v50 portal', e); } }; }
   // áo choàng trên người chơi ở trường chính
-  const db0 = drawBody; drawBody = function(a, swim){ db0(a, swim); try { if(a === PLAYER && !swim && !a.lion){ const s = v50State(); if(s.wear && (s.house >= 0 || s.own.length > 1 || s.robe.c !== 1)){ const h = s.house >= 0 ? V50_HOUSES[s.house] : null; v50Robe(ctx, (V50_ROBE_COLS[s.robe.c] || V50_ROBE_COLS[1])[0], s.robe.s, h ? h.c : null, a.dir, a.moving, a.walk || 0); } } } catch(e){} };
+  const db0 = drawBody; drawBody = function(a, swim){ db0(a, swim); try { if(a === PLAYER && !swim && !a.lion && typeof v50State === 'function' && !v50State.__v74lStub && typeof V50_ROBE_COLS !== 'undefined' && typeof V50_HOUSES !== 'undefined' && typeof v50Robe === 'function' && !v50Robe.__v74lStub){ const s = v50State(); if(s.wear && (s.house >= 0 || s.own.length > 1 || s.robe.c !== 1)){ const h = s.house >= 0 ? V50_HOUSES[s.house] : null; v50Robe(ctx, (V50_ROBE_COLS[s.robe.c] || V50_ROBE_COLS[1])[0], s.robe.s, h ? h.c : null, a.dir, a.moving, a.walk || 0); } } } catch(e){} };
   // khi ở trong Học viện: không vẽ trường chính (tiết kiệm pin), nhân vật chính đứng yên
-  const t0 = toast; toast = function(m){ if(V50.open && !V50.say) return; return t0.apply(this, arguments); };
-  const r0 = render; render = function(dt){ if(V50.open) return; return r0(dt); };
-  const cm0 = canMove; canMove = function(ox, oy, nx, ny){ if(V50.open && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.controlled && ox === PLAYER.x && oy === PLAYER.y) return false; return cm0(ox, oy, nx, ny); };
+  const t0 = toast; toast = function(m){ if(typeof V50 === 'object' && V50 && V50.open && !V50.say) return; return t0.apply(this, arguments); };
+  const r0 = render; render = function(dt){ if(typeof V50 === 'object' && V50 && V50.open) return; return r0(dt); };
+  const cm0 = canMove; canMove = function(ox, oy, nx, ny){ if(typeof V50 === 'object' && V50 && V50.open && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.controlled && ox === PLAYER.x && oy === PLAYER.y) return false; return cm0(ox, oy, nx, ny); };
   setInterval(() => { try { v50PortalTick(); } catch(e){} }, 250);
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v50 = {V50, V50W, v50Open, v50Close, v50GOpen, v50State, v50PortalAt};
 }

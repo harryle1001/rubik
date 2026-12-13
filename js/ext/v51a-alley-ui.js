@@ -248,27 +248,28 @@ function v51aGateAt(){ const P = typeof v50PortalAt === 'function' ? v50PortalAt
 function v51aGateDraw(VBn){
   const P = v51aGateAt(); if(!P || P[0] < VBn.x0 - 80 || P[0] > VBn.x1 + 80 || P[1] < VBn.y0 - 120 || P[1] > VBn.y1 + 80) return; const t = performance.now()/1000, x = P[0], y = P[1];
   ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 30, 7, 0, 0, 7); ctx.fill();
-  for(let k = 0; k < 6; k++){ ctx.strokeStyle = V51A_RUBIK[k]; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 44, 30 - k*3, Math.PI, 0); ctx.stroke(); } ctx.fillStyle = '#7d7a90'; ctx.fillRect(x - 32, y - 44, 7, 44); ctx.fillRect(x + 25, y - 44, 7, 44);
+  const rubikCols = typeof V51A_RUBIK !== 'undefined' ? V51A_RUBIK : ['#ef4b4b', '#ffd23f', '#3d7bff', '#2fbf71', '#f4f4f4', '#ff8a2b'];
+  for(let k = 0; k < 6; k++){ ctx.strokeStyle = rubikCols[k]; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 44, 30 - k*3, Math.PI, 0); ctx.stroke(); } ctx.fillStyle = '#7d7a90'; ctx.fillRect(x - 32, y - 44, 7, 44); ctx.fillRect(x + 25, y - 44, 7, 44);
   ctx.fillStyle = '#5a3a22'; ctx.fillRect(x - 22, y - 22, 3, 22); ctx.fillStyle = '#f27db3'; ctx.fillRect(x - 28, y - 28, 15, 9); ctx.fillStyle = '#3a2a1e'; ctx.fillRect(x - 13, y - 16, 2, 2);
-  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 + .2*Math.sin(t*2); ctx.drawImage(v50Glow('#ffd23f'), x - 24, y - 50, 48, 48); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  if(typeof v50Glow === 'function' && !v50Glow.__v74lStub){ ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 + .2*Math.sin(t*2); ctx.drawImage(v50Glow('#ffd23f'), x - 24, y - 50, 48, 48); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   if(typeof cam !== 'undefined' && cam.z >= .45){ const fs = 17/Math.max(.8, cam.z), ly = y - 84 - fs; ctx.font = "800 " + fs.toFixed(1) + "px Nunito, 'Be Vietnam Pro', sans-serif"; const s = '🌈 Phố Cầu Vồng', w = ctx.measureText(s).width + fs; ctx.fillStyle = 'rgba(11,16,32,.75)'; ctx.fillRect(x - w/2, ly - fs*.8, w, fs*1.6); ctx.fillStyle = '#ffe9a8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, ly); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }
 }
 function v51aGateTick(){
-  let on = false; if(!V51A.open && !V50.open && typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible){ const P = v51aGateAt(); if(P){ const pp = v46Pos(PLAYER), d = Math.hypot(pp[0] - P[0], pp[1] - (P[1] - 10)), P2 = v50PortalAt(), d2 = P2 ? Math.hypot(pp[0] - P2[0], pp[1] - (P2[1] - 10)) : 1e9; on = d < 80 && d <= d2; } }
+  let on = false; if(!(typeof V51A === 'object' && V51A && V51A.open) && !(typeof V50 === 'object' && V50 && V50.open) && typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible){ const P = v51aGateAt(); if(P){ const pp = v46Pos(PLAYER), d = Math.hypot(pp[0] - P[0], pp[1] - (P[1] - 10)), P2 = v50PortalAt(), d2 = P2 ? Math.hypot(pp[0] - P2[0], pp[1] - (P2[1] - 10)) : 1e9; on = d < 80 && d <= d2; } }
   let b = document.getElementById('v51aEnter'); if(!b){ if(!on) return; b = document.createElement('button'); b.innerHTML = '🌈 Vào Phố Cầu Vồng <small>Rainbow Spell Lane</small>'; b.type = 'button'; b.id = 'v51aEnter'; b.onclick = () => v51aOpen('home'); (document.getElementById('stage') || document.body).appendChild(b); } b.hidden = !on;
   const e = document.getElementById('v50Enter'); if(on && e) e.hidden = true;
 }
 // ---------- khởi động ----------
 function v51aInit(){
   // màu áo đặc biệt nối vào tủ áo v50 (chỉ số 12+)
-  V51A_ROBES.forEach(r => V50_ROBE_COLS.push([r[0], r[1]]));
-  if(typeof v50Spot === 'function' && typeof v51aMagicHooks === 'function') v51aMagicHooks();
+  if(typeof V51A_ROBES !== 'undefined' && typeof V50_ROBE_COLS !== 'undefined' && !V50_ROBE_COLS._v51a){ V50_ROBE_COLS._v51a = 1; V51A_ROBES.forEach(r => V50_ROBE_COLS.push([r[0], r[1]])); }
+  if(typeof v50Spot === 'function' && !v50Spot.__v74lStub && typeof v51aMagicHooks === 'function' && !v51aMagicHooks.__v74lStub) v51aMagicHooks();
   // thú cưng + đồ chơi đi theo ở trường chính
-  const db0 = drawBody; drawBody = function(a, swim){ db0(a, swim); try { if(a === PLAYER && !swim && !a.lion){ const st = v51aState(), t = performance.now()/1000, d = a.dir < 0 ? -1 : 1; if(st.pet >= 0){ const p = V51A_PETS[st.pet]; v51aDrawPet(ctx, st.pet, -16*d, p.fly ? -40 : 2, t, d, a.moving); } if(st.toy >= 0) v51aDrawToy(ctx, st.toy, 15*d, -46, t, 1); } } catch(e){} };
+  const db0 = drawBody; drawBody = function(a, swim){ db0(a, swim); try { if(a === PLAYER && !swim && !a.lion && typeof v51aState === 'function' && !v51aState.__v74lStub && typeof V51A_PETS !== 'undefined' && typeof v51aDrawPet === 'function' && !v51aDrawPet.__v74lStub && typeof v51aDrawToy === 'function' && !v51aDrawToy.__v74lStub){ const st = v51aState(), t = performance.now()/1000, d = a.dir < 0 ? -1 : 1; if(st.pet >= 0){ const p = V51A_PETS[st.pet]; v51aDrawPet(ctx, st.pet, -16*d, p.fly ? -40 : 2, t, d, a.moving); } if(st.toy >= 0) v51aDrawToy(ctx, st.toy, 15*d, -46, t, 1); } } catch(e){} };
   // khi ở trong phố: không vẽ trường chính, nhân vật chính đứng yên, chặn toast lạ
-  const t0 = toast; toast = function(m){ if(V51A.open && !V51A.say) return; return t0.apply(this, arguments); };
-  const r0 = render; render = function(dt){ if(V51A.open) return; return r0(dt); };
-  const cm0 = canMove; canMove = function(ox, oy, nx, ny){ if(V51A.open && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.controlled && ox === PLAYER.x && oy === PLAYER.y) return false; return cm0(ox, oy, nx, ny); };
+  const t0 = toast; toast = function(m){ if(typeof V51A === 'object' && V51A && V51A.open && !V51A.say) return; return t0.apply(this, arguments); };
+  const r0 = render; render = function(dt){ if(typeof V51A === 'object' && V51A && V51A.open) return; return r0(dt); };
+  const cm0 = canMove; canMove = function(ox, oy, nx, ny){ if(typeof V51A === 'object' && V51A && V51A.open && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.controlled && ox === PLAYER.x && oy === PLAYER.y) return false; return cm0(ox, oy, nx, ny); };
   if(typeof v47wWorld === 'function'){ const w0 = v47wWorld; v47wWorld = function(VBn){ w0(VBn); try { v51aGateDraw(VBn); } catch(e){ console.warn('v51a gate', e); } }; }
   setInterval(() => { try { v51aGateTick(); } catch(e){} }, 250);
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v51a = {V51A, V51AW, v51aOpen, v51aClose, v51aState, v51aGateAt, v51aQStart, v51aSpot};

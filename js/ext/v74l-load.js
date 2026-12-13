@@ -108,10 +108,13 @@ function v74lAfterChunk(n){
   } else if(n === 'sports'){
     try { if(typeof v45SportsInit === 'function') v45SportsInit(); } catch(e){}
   } else if(n === 'magic'){
+    try { if(typeof V51A_ROBES !== 'undefined' && typeof V50_ROBE_COLS !== 'undefined' && !V50_ROBE_COLS._v51a){ V50_ROBE_COLS._v51a = 1; V51A_ROBES.forEach(r => V50_ROBE_COLS.push([r[0], r[1]])); } } catch(e){}
     try { if(typeof v50WandImg === 'function') v50WandImg(); } catch(e){}
     try { if(typeof v51aMagicHooks === 'function') v51aMagicHooks(); } catch(e){}
     try { if(typeof v62fMagicHooks === 'function') v62fMagicHooks(); } catch(e){}
     try { if(typeof v75wInit === 'function' && !v75wInit.__v74lStub) v75wInit(); } catch(e){}
+    try { if(window.__v50 && typeof V50 === 'object') Object.assign(window.__v50, {V50, V50W}); } catch(e){}
+    try { if(window.__v51a && typeof V51A === 'object') Object.assign(window.__v51a, {V51A, V51AW}); } catch(e){}
   } else if(n === 'online'){
     try { if(typeof V45O === 'object' && window.__v45OldLobby) V45O.oldLobby = window.__v45OldLobby; openLobby = v45Open; } catch(e){}
   } else if(n === 'folkgames'){
@@ -200,6 +203,10 @@ function v74lStreamCheck(){
   }
   if(!v74lChunkReady('mall') && !V74L.chunkP.mall && typeof PROF === 'object' && PROF && PROF.equip){
     const eq = PROF.equip; if((eq.bike && /^v68/.test(eq.bike)) || (eq.boat && /^v68/.test(eq.boat)) || (eq.rod && /^v68/.test(eq.rod))) v74lStream('mall');
+  }
+  if(!v74lChunkReady('magic') && !V74L.chunkP.magic && typeof PROF === 'object' && PROF){
+    const p50 = PROF.v50, p51 = PROF.v51a;
+    if((p50 && p50.wear && (p50.house >= 0 || (p50.own && p50.own.length > 1) || (p50.robe && p50.robe.c !== 1))) || (p51 && (p51.pet >= 0 || p51.toy >= 0))) v74lStream('magic');
   }
 }
 function v74lStreamSetup(){
@@ -314,6 +321,7 @@ function v74lStreamSetup(){
     N('coach', 'v40Msg', 'v40Close');
   }
   if(L['chunk-magic'] && !v74lChunkReady('magic')){
+    V50 = {open:false}; V51A = {open:false};
     W('magic', 'Đang tải Học viện & Phố Cầu Vồng…', 'v50Open', 'v50GOpen', 'v51aOpen');
     N('magic', 'v50Close', 'v51aClose', 'v50Panel', 'v51aPanel');
   }
