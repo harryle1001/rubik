@@ -7,6 +7,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
+import net from 'node:net';
 
 const require = createRequire('E:/CLAUDE CODE/package.json');
 const { chromium } = require('playwright');
@@ -17,11 +18,22 @@ const argv = Object.fromEntries(process.argv.slice(2).map(s => {
 }));
 
 const DIR = path.resolve(argv.dir || 'E:/CLAUDE CODE/rubikschool2d');
-const PORT = Number(argv.port || 8879);
 const OUT = path.resolve(argv.out || path.join(DIR, 'tools/build/v86-bnck-out'));
 const BUNDLE = argv.bundle === '1' || argv.bundle === true;
-const URL_BASE = `http://localhost:${PORT}/` + (BUNDLE ? '?bundle=1' : '');
+let URL_BASE = '';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function pickPort(pref) {
+  if (pref) return Promise.resolve(Number(pref));
+  return new Promise((resolve, reject) => {
+    const s = net.createServer();
+    s.listen(0, '127.0.0.1', () => {
+      const p = s.address().port;
+      s.close(() => resolve(p));
+    });
+    s.on('error', reject);
+  });
+}
 
 function getGpuLuid() {
   try {
@@ -50,9 +62,14 @@ async function loginFresh(page, uname) {
   await page.waitForFunction(() => !!window.__RS_RAN && (!document.getElementById('cv-cover') || document.getElementById('cv-cover').style.opacity === '0' || !!document.getElementById('v78fTitle')), null, { timeout: 90000 }).catch(() => {});
   await page.locator('#cv-cover').click({ timeout: 2500 }).catch(() => {});
   await page.locator('#v78fTitle').waitFor({ state: 'visible', timeout: 8000 }).catch(() => {});
-  if (await page.locator('#v78fTitle').isVisible().catch(() => false)) {
-    await page.locator('#v78fTitle .v78ft-skip, #v78fTitle [data-v="go"]').first().click({ timeout: 4000 }).catch(() => {});
-    await page.locator('#v78fTitle').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+  for (let i = 0; i < 3; i++) {
+    if (!(await page.locator('#v78fTitle').isVisible().catch(() => false))) break;
+    await page.locator('#v78fTitle .v78ft-skip, #v78fTitle [data-v="go"]').first().click({ timeout: 2000 }).catch(() => {});
+    const gone = await page.locator('#v78fTitle').waitFor({ state: 'detached', timeout: 2500 }).then(() => true).catch(() => false);
+    if (!gone && (await page.locator('#v78fTitle').isVisible().catch(() => false))) {
+      await page.keyboard.press('Escape').catch(() => {});
+      await page.locator('#v78fTitle').waitFor({ state: 'detached', timeout: 2000 }).catch(() => {});
+    }
   }
   await page.locator('#mLogin').waitFor({ state: 'visible', timeout: 8000 });
   await page.fill('#lgName', uname);
@@ -70,6 +87,8 @@ async function loginFresh(page, uname) {
 
 async function run() {
   fs.mkdirSync(OUT, { recursive: true });
+  const PORT = await pickPort(argv.port);
+  URL_BASE = `http://localhost:${PORT}/` + (BUNDLE ? '?bundle=1' : '');
   const gpuInfo = getGpuLuid();
   const args = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...(gpuInfo ? [`--use-adapter-luid=${gpuInfo.luid}`] : [])];
   const srv = await startServer(DIR, PORT);
@@ -312,7 +331,15 @@ async function run() {
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 120000 });
     await page.waitForFunction(() => !!window.__RS_RAN, null, { timeout: 90000 }).catch(() => {});
     await page.locator('#cv-cover').click({ timeout: 2500 }).catch(() => {});
-    await page.locator('#v78fTitle [data-v="go"], #v78fTitle .v78ft-skip').first().click({ timeout: 5000 }).catch(() => {});
+    for (let i = 0; i < 3; i++) {
+      if (!(await page.locator('#v78fTitle').isVisible().catch(() => false))) break;
+      await page.locator('#v78fTitle .v78ft-skip, #v78fTitle [data-v="go"]').first().click({ timeout: 2000 }).catch(() => {});
+      const gone = await page.locator('#v78fTitle').waitFor({ state: 'detached', timeout: 2500 }).then(() => true).catch(() => false);
+      if (!gone && (await page.locator('#v78fTitle').isVisible().catch(() => false))) {
+        await page.keyboard.press('Escape').catch(() => {});
+        await page.locator('#v78fTitle').waitFor({ state: 'detached', timeout: 2000 }).catch(() => {});
+      }
+    }
     await page.locator('#mLogin').waitFor({ state: 'visible', timeout: 8000 });
     await page.fill('#lgName', uname);
     await page.fill('#lgPass', 'qa12345');
