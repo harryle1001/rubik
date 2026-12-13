@@ -364,7 +364,7 @@ button.big{font-size:22px;padding:10px 20px}
 #stage .cams{top:auto;bottom:44px;right:10px;width:150px;max-height:40%}
 .mtrack{position:absolute;right:10px;top:172px;width:230px;z-index:3;background:rgba(10,15,34,.84);border:2px solid var(--line);font-size:15px}
 .mthead{display:flex;align-items:center;gap:6px;padding:4px 6px;cursor:pointer;border-bottom:2px solid var(--line)}
-.mthead b{font-family:var(--f-display);font-weight:400;font-size:14px;color:var(--cube-y)}.mthead span{color:var(--muted);flex:1}
+.mthead b{font-family:var(--f-display);font-weight:400;font-size:14px;color:var(--cube-y)}.mthead span{color:var(--muted);flex:1;font-size:14px}
 .mthead button{padding:0 6px;min-height:0;font-size:14px}
 .mtrack ol{margin:0;padding:4px 8px 6px 24px;max-height:42vh;overflow:auto}
 .mtrack li{margin:3px 0;line-height:1.1}.mtrack li i{display:block;height:5px;background:#1d2547;margin-top:2px}.mtrack li i b{display:block;height:100%;background:var(--cube-g)}
@@ -372,7 +372,7 @@ button.big{font-size:22px;padding:10px 20px}
 .mentor{right:auto;left:calc(50% - 210px);top:auto;bottom:56px;max-width:420px}
 .bmcv{cursor:crosshair;touch-action:none}
 .bmdests{display:flex;flex-wrap:wrap;gap:4px;max-height:110px;overflow:auto}.bmdests button{font-size:14px;padding:2px 8px;min-height:0}
-@media (max-width:700px){#stage .mini{width:110px;height:110px}.mtrack{top:128px;width:180px;font-size:13px}#stage .hud,#stage .prof,#stage .quick{max-width:calc(100% - 140px)}}
+@media (max-width:700px){#stage .mini{width:110px;height:110px}.mtrack{top:128px;width:180px;font-size:14px}#stage .hud,#stage .prof,#stage .quick{max-width:calc(100% - 140px)}}
 
 #stage .cams,#cams{display:none!important}
 body:has(.modal:not([hidden])) .mentor{left:auto;right:16px;bottom:auto;top:16px}
@@ -418,7 +418,7 @@ body.touchdev #stage .hint{display:none}
   #stage .quick{top:calc(max(6px, env(safe-area-inset-top)) + 62px);left:max(8px, env(safe-area-inset-left));max-width:calc(100% - 16px)}
   #stage .quick button,#stage .quick select{font-size:13px;padding:2px 6px}
   #stage .mini{width:104px;height:104px;top:max(6px, env(safe-area-inset-top));right:max(8px, env(safe-area-inset-right))}
-  #stage .mtrack{top:calc(max(6px, env(safe-area-inset-top)) + 96px);right:max(8px, env(safe-area-inset-right));width:172px;font-size:13px}
+  #stage .mtrack{top:calc(max(6px, env(safe-area-inset-top)) + 96px);right:max(8px, env(safe-area-inset-right));width:168px;font-size:14px}
   #stage .mtrack ol{max-height:30vh}
   #stage .toast{top:auto;bottom:calc(max(14px, env(safe-area-inset-bottom)) + 140px);font-size:15px;max-width:calc(100% - 24px)}
   .mentor{left:8px!important;right:8px!important;max-width:none!important;bottom:calc(max(14px, env(safe-area-inset-bottom)) + 140px)!important;top:auto!important;font-size:15px}
@@ -428,12 +428,12 @@ body.touchdev #stage .hint{display:none}
 }
 @media (max-height:500px) and (orientation:landscape){
   .app.noconsole,.app.noconsole #stage{height:100dvh}
-  #stage .chip{font-size:13px}
+  #stage .chip{font-size:14px}
   #stage #hudWeather{display:none}
   #stage .prof{top:calc(max(4px, env(safe-area-inset-top)) + 24px)}
   #stage .quick{top:calc(max(4px, env(safe-area-inset-top)) + 56px);max-width:calc(100% - 210px)}
   #stage .mini{width:84px;height:84px}
-  #stage .mtrack{top:96px;width:190px;font-size:12px}
+  #stage .mtrack{top:106px;width:168px;font-size:14px}
   #stage .mtrack ol{max-height:28vh}
   #stage .mjoy{width:104px;height:104px}
   #stage .mbtn,#stage .mbtn.primary{width:48px;height:48px;font-size:20px}
@@ -503,7 +503,7 @@ body.touchdev.nojoy #stage .mobctl{display:none}
 }
 /* ---------- */
 /* ===== EXT32 (v27): title by the clock, diary panel, menu sections ===== */
-#v27Brand{font-family:var(--f-display);font-weight:400;font-size:13px;color:var(--cube-y);letter-spacing:.5px}
+#v27Brand{font-family:var(--f-display);font-weight:400;font-size:14px;color:var(--cube-y);letter-spacing:.5px}
 .console header .sub{display:none}
 #menuBody .legend{display:none}
 #stage .mtrack.mlog{z-index:3}
@@ -513,7 +513,7 @@ body.touchdev.nojoy #stage .mobctl{display:none}
 #stage .mlog li.tip{color:var(--cube-y)}
 #stage .mlog li small{color:var(--muted)}
 .v27times{margin-top:8px;gap:6px;flex-wrap:wrap}
-@media (max-width:900px){ #v27Brand{font-size:11px} #stage .mlog ol{max-height:20vh} }
+@media (max-width:900px){ #v27Brand{font-size:14px} #stage .mlog ol{max-height:20vh} }
 /* ---------- */
 /* ===== EXT37 (v32): clean phone screen, tap to go, navigation card, full-screen grid Menu, tourist map, control hints ===== */
 :root{--v32t:calc(56px + env(safe-area-inset-top, 0px))}
@@ -707,8 +707,8 @@ body #mentor.mentor.v39m{left:max(10px, env(safe-area-inset-left))!important;rig
 #mentor.v39m .mtx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
 #mentor.v39m .mtx b{font-size:13px;color:#E8C27A;margin-right:4px}#mentor.v39m .mtx p,#mentor.v39m .mtx q{display:inline;margin:0;font-size:13px}#mentor.v39m .mtx span{display:none}
 #mentor.v39m .v39x{position:absolute;right:4px;top:4px;width:26px;height:26px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:12px;line-height:1;background:rgba(255,255,255,.08);border:0;color:#F7F5EF;box-shadow:none}
-body.v32phone #mentor.mentor.v39m{padding-right:48px!important}
-body.v32phone #mentor.v39m .v39x{width:44px;height:44px;right:2px;top:2px;font-size:15px}
+body.touchdev #mentor.mentor.v39m, body.v32phone #mentor.mentor.v39m{padding-right:48px!important}
+body.touchdev #mentor.v39m .v39x, body.v32phone #mentor.v39m .v39x{width:44px;height:44px;right:2px;top:2px;font-size:15px}
 #mentor.v39m.mini{padding:4px!important;border-radius:50%!important;max-width:none!important;width:52px;height:52px;justify-content:center;align-items:center}
 #mentor.v39m.mini .mtx,#mentor.v39m.mini .v39x{display:none}
 #v32Grid.v39grid{grid-auto-rows:max-content!important}

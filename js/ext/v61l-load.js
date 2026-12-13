@@ -66,10 +66,7 @@ function v61lOvBuild(ov0){
     steps.push(() => v46OverviewHarbor(g));
   };
   const done = () => { V61L.warm = false; V61L.tmp = null; c = null; };
-  const sched = () => {
-    if(typeof requestIdleCallback === 'function') requestIdleCallback(step, {timeout: 220});
-    else setTimeout(() => step(null), 16);
-  };
+  const sched = () => { requestAnimationFrame(() => setTimeout(() => step(null), 0)); };
   const step = dl => {
     if(!V61L.warm) return; if(V46T.ov){ done(); return; }
     if(!fontsOk){ sched(); return; }
@@ -97,7 +94,7 @@ function v61lOvBuild(ov0){
     }
     if(V46T.key !== season || V46T.gc !== groundCache || V46T.nc !== northCache){ V46T.key = season; V46T.gc = groundCache; V46T.nc = northCache; }
     if((!c && !gpu) || gen() !== g0) plan();
-    const t0 = performance.now(), budget = (dl && typeof dl.timeRemaining === 'function' && !dl.didTimeout) ? Math.min(3, Math.max(1, dl.timeRemaining() - 4)) : 1.8;
+    const t0 = performance.now(), budget = 4;
     const prev = ctx; ctx = g;
     try { while(steps.length && performance.now() - t0 < budget) steps.shift()(); } catch(e){ ctx = prev; console.warn('v61l ov', e); done(); return; }
     ctx = prev;

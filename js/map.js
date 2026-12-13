@@ -163,7 +163,7 @@ function* buildGroundGen(){
   const startSeason = season, startVer = typeof _seasonVer === 'number' ? _seasonVer : 0;
   const stale = () => season !== startSeason || (typeof _seasonVer === 'number' && _seasonVer !== startVer);
   const c = document.createElement('canvas'); c.width = W; c.height = 790;
-  const g = c.getContext('2d');
+  const g = c.getContext('2d', typeof V46 === 'object' ? {willReadFrequently:true} : undefined);
   const run = fn => { const prev = ctx; ctx = g; try { fn(); } finally { ctx = prev; } };
   const se = S();
   run(() => {
@@ -1084,7 +1084,7 @@ function* buildNorthGen(){
   const startSeason = season, startVer = typeof _seasonVer === 'number' ? _seasonVer : 0;
   const stale = () => season !== startSeason || (typeof _seasonVer === 'number' && _seasonVer !== startVer);
   const c = document.createElement('canvas'); c.width = W; c.height = -NY;
-  const gc = c.getContext('2d');
+  const gc = c.getContext('2d', typeof V46 === 'object' ? {willReadFrequently:true} : undefined);
   const run = fn => { const prev = ctx; ctx = gc; gc.save(); gc.translate(0, -NY); try { fn(); } finally { gc.restore(); ctx = prev; } };
   const se = S(), dong = startSeason === 'dong';
   run(() => {
@@ -1174,7 +1174,7 @@ function drawScene(dt){
 }
 function render(dt){
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  if(typeof V46 !== 'object' || !V46.on || V46.sky){ ctx.fillStyle = '#0a0f22'; ctx.fillRect(0,0,cw,ch); }
+  ctx.fillStyle = '#0a0f22'; ctx.fillRect(0,0,cw,ch);
   const sh = (shake > 0 && !RM.matches) ? shake*7 : 0, ox = rnd(-sh, sh), oy = rnd(-sh, sh);
   ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), Math.round(DPR*(ch/2 - cam.y*cam.z + oy)));
   ctx.imageSmoothingEnabled = false;

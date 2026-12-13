@@ -211,10 +211,9 @@ function v45StatueDraw(r, mode){ const st = mode !== 'f', fx = mode !== 's';
   face(Fc, mul(sub(Rt, Fc), 1/3), [0, a/3], V45_STK.right, 'rgba(0,0,0,.24)');
   ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L[0], L[1]); ctx.lineTo(T[0], T[1]); ctx.lineTo(Rt[0], Rt[1]); ctx.stroke(); }
   // slow light glint sweeping across the cube + twinkles (chill, every ~7 s)
-  if(fx){ const ph = (realT*.14) % 1; if(ph < .35){ const k = ph/.35, gx = X - cw/2 + k*(cw + 40) - 20; ctx.save(); ctx.beginPath(); [T, Rt, add(Rt, [0, a]), B, add(L, [0, a]), L].forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); ctx.clip();
-    const gr = ctx.createLinearGradient(gx - 24, 0, gx + 24, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gr; ctx.fillRect(gx - 24, T[1], 48, cubeH + 4); ctx.restore(); }
+  if(fx && (typeof V70F !== 'object' || V70F.q >= 2)){ const ph = (realT*.14) % 1; if(ph < .35){ const k = ph/.35, gx = X - cw/2 + k*(cw + 40) - 20; ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(Math.max(X - cw/2, gx - 10), T[1] + cubeH*.2, Math.min(20, cw), cubeH*.55); }
   for(let i=0;i<3;i++){ const tw = Math.max(0, Math.sin(realT*1.3 + i*2.1)); if(tw < .6) continue; const sx = X + [-.55, .5, .1][i]*cw, sy = T[1] + [.25, .1, -.12][i]*cubeH, k = (tw - .6)*14;
-    ctx.fillStyle = '#fff8d0'; ctx.beginPath(); ctx.moveTo(sx, sy - k); ctx.lineTo(sx + k*.25, sy); ctx.lineTo(sx, sy + k); ctx.lineTo(sx - k*.25, sy); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(sx - k, sy); ctx.lineTo(sx, sy + k*.25); ctx.lineTo(sx + k, sy); ctx.lineTo(sx, sy - k*.25); ctx.closePath(); ctx.fill(); } }
+    ctx.fillStyle = '#fff8d0'; ctx.fillRect(sx - 1.5, sy - k, 3, k*2); ctx.fillRect(sx - k, sy - 1.5, k*2, 3); } }
   // lamp posts flanking the statue (glow at night)
   if(st) [-1, 1].forEach(sd => { const lx = X + sd*(g.stepsW/2 + 22), ly = Y + 4; if(night){ const gl = ctx.createRadialGradient(lx, ly - 64, 2, lx, ly - 64, 46); gl.addColorStop(0, 'rgba(255,214,120,.55)'); gl.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = gl; ctx.fillRect(lx - 46, ly - 110, 92, 92); }
     rect('rgba(0,0,0,.18)', lx - 6, ly - 2, 14, 4); rect('#2f3442', lx - 2, ly - 60, 4, 60); rect('#3d4354', lx - 5, ly - 4, 10, 4); rect('#2f3442', lx - 7, ly - 72, 14, 4); rect(night ? '#ffe39a' : '#f6efd9', lx - 5, ly - 68, 10, 10); rect('#2f3442', lx - 6, ly - 59, 12, 2); });
