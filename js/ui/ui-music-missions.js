@@ -49,23 +49,28 @@ function updatePanel(){
   v78pText($('#hudPeriod'), festival ? FEST_NAME[festival.kind] : concert ? `Biểu diễn "${SONG}"` : pname(period(clock)));
   v78pText($('#hudWeather'), `Mùa ${SEASONS[season].name} · ${WEATHERS[weather].name}`);
   applyVolume();
-  const ir = lightLevel() > .3;
-  FEEDS.forEach(f => { if(!f.btn) return;
-    const n = f.dynamic ? (A.haquan.visible ? agents.filter(a => a.visible && a !== A.haquan && dist(a.x, a.y, f.cx, f.cy) < 170).length : 0) : agents.filter(a => a.visible && regionAt(a.x, a.y) === f.rid).length;
-    v78pText(f.btn.querySelector('.ft'), (ir ? 'IR ' : '') + fmt(clock));
-    v78pText(f.btn.querySelector('.fc'), n + ' người');
-    if(f.dynamic) v78pText(f.btn.querySelector('.fn'), A.haquan.visible ? 'Hà Quân · ' + R[regionAt(A.haquan.x, A.haquan.y)].name : 'Máy quay Hà Quân');
-    f.btn.classList.toggle('alert', (f.alertUntil || 0) > realT);
-  });
-  agents.forEach(a => {
-    v78pAttr(a.btn, 'aria-pressed', a === selected);   // v78p: chỉ ghi khi đổi
-    v78pText(a.btn.querySelector('.t'), a.visible ? (a.flying ? 'Bị lốc cuốn bay!' : down(a) ? 'Đang bị ngã' : (a.task || '…')) : (a.student ? (a.mark.sang === 'cn' ? 'Ở nhà (Chủ nhật)' : a.mark.sang === 'phep' || a.mark.sang === 'vang' ? 'Nghỉ học hôm nay' : a.wentHome ? 'Đã về nhà' : 'Ở nhà, chưa đi học') : 'Không ở trường'));
-  });
+  const app = document.querySelector('.app'), owner = document.getElementById('v32Owner');
+  const showCon = !(app && app.classList.contains('noconsole')) || (owner && !owner.hidden);
+  if(showCon){
+    const ir = lightLevel() > .3;
+    FEEDS.forEach(f => { if(!f.btn) return;
+      const n = f.dynamic ? (A.haquan.visible ? agents.filter(a => a.visible && a !== A.haquan && dist(a.x, a.y, f.cx, f.cy) < 170).length : 0) : agents.filter(a => a.visible && regionAt(a.x, a.y) === f.rid).length;
+      v78pText(f.btn.querySelector('.ft'), (ir ? 'IR ' : '') + fmt(clock));
+      v78pText(f.btn.querySelector('.fc'), n + ' người');
+      if(f.dynamic) v78pText(f.btn.querySelector('.fn'), A.haquan.visible ? 'Hà Quân · ' + R[regionAt(A.haquan.x, A.haquan.y)].name : 'Máy quay Hà Quân');
+      const al = (f.alertUntil || 0) > realT; if(f.btn.classList.contains('alert') !== al) f.btn.classList.toggle('alert', al);
+    });
+    agents.forEach(a => {
+      v78pAttr(a.btn, 'aria-pressed', a === selected);   // v78p: chỉ ghi khi đổi
+      v78pText(a.btn.querySelector('.t'), a.visible ? (a.flying ? 'Bị lốc cuốn bay!' : down(a) ? 'Đang bị ngã' : (a.task || '…')) : (a.student ? (a.mark.sang === 'cn' ? 'Ở nhà (Chủ nhật)' : a.mark.sang === 'phep' || a.mark.sang === 'vang' ? 'Nghỉ học hôm nay' : a.wentHome ? 'Đã về nhà' : 'Ở nhà, chưa đi học') : 'Không ở trường'));
+    });
+  }
   v78pText($('#festBtn'), festival && festival.kind !== 'picnic' ? 'Kết thúc lễ hội' : FEST_NAME[FEST_KIND[season]]);
   v78pText($('#picnicBtn'), festival && festival.kind === 'picnic' ? 'Kết thúc dã ngoại' : 'Dã ngoại vào rừng');
+  if(!showCon) return;
   const a = selected;
-  if(!a){ $('#insp').innerHTML = '<dd class="empty">Bấm vào một nhân vật trên bản đồ hoặc trong danh sách.</dd>'; return; }
-  $('#inspTitle').textContent = 'Quan sát: ' + a.name;
+  if(!a){ v78pHtml($('#insp'), '<dd class="empty">Bấm vào một nhân vật trên bản đồ hoặc trong danh sách.</dd>'); return; }
+  v78pText($('#inspTitle'), 'Quan sát: ' + a.name);
   const rows = [
     ['Vai trò', a.role],
     ['Đang ở', whereText(a)],
@@ -80,10 +85,10 @@ function updatePanel(){
     rows.push(['Vi phạm', a.violations ? a.violations + ' lần' : 'không có']);
     rows.push(['Rubik / điện', `kỷ lục ${a.best.toFixed(1)}s · ${a.builds} sản phẩm điện`]);
   }
-  $('#insp').innerHTML = rows.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
-  $('#steps').innerHTML = a.hist.length ? a.hist.map(h => `<li>${h}</li>`).join('') : '<li>Chưa có bước nào.</li>';
-  $('#follow').setAttribute('aria-pressed', followCam);
-  $('#control').setAttribute('aria-pressed', !!a.controlled);
+  v78pHtml($('#insp'), rows.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join(''));
+  v78pHtml($('#steps'), a.hist.length ? a.hist.map(h => `<li>${h}</li>`).join('') : '<li>Chưa có bước nào.</li>');
+  v78pAttr($('#follow'), 'aria-pressed', followCam);
+  v78pAttr($('#control'), 'aria-pressed', !!a.controlled);
 }
 function renderLog(){
   const only = $('#onlySel').checked && selected;

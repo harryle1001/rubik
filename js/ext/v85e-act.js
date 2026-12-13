@@ -412,7 +412,7 @@ function v85eInit(){
   v85eEnsureCss();
   window.addEventListener('keydown', v85eKey, true);
   const be = document.getElementById('mBtnE'); if(be) be.addEventListener('click', e => { if(v85eE()){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-  setInterval(() => { v85eScan(); if(V85E.cur && v85eWantLeave()) v85eLeave(); }, 162);
+  setInterval(() => { v85eScan(); if(V85E.cur && v85eWantLeave()) v85eLeave(); }, 262);
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v85e = {V85E, v85Act, v85ActNguon, v85eBuild, v85eDs, v85eNear, v85eStart, v85eLeave, v85eEnd, v85eE, v85eScan};
 }
 if(typeof v83fInit === 'function'){ const v85ePrev = v83fInit; v83fInit = function(){ const r = v85ePrev.apply(this, arguments); try { v85eInit(); } catch(e){ console.warn('v85e', e); } return r; }; }

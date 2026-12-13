@@ -6,7 +6,7 @@
 // - E: gần chân thang dây Cây Thần Kỳ → leo lên nhà trên cây (E lần nữa hoặc đi → leo xuống);
 //   gần xích đu dưới cành trái → ngồi đu (E lần nữa hoặc đi → xuống). Còn lại: vào nhà/cửa như cũ.
 // - Điện thoại: thêm nút ⤒ (nhảy) cạnh nút E; nút E cũng leo thang / ngồi xích đu.
-const V79K = {z:0, jt:-1, JT:.42, JH:30, mode:'', climbK:0, climbDir:0, raf:0, last:0, swAmp:.3, hintT:0, upH:0};
+const V79K = {z:0, jt:-1, JT:.42, JH:30, mode:'', climbK:0, climbDir:0, raf:0, last:0, swAmp:.3, hintT:0, upH:0, hitT:0, hitOk:true};
 
 // ---------- độ cao vẽ nhân vật (nhảy / leo thang) ----------
 function v79kZ(){ return V79K.z || 0; }
@@ -30,10 +30,15 @@ function v79kWorld(){
   if(typeof V70S !== 'undefined' && V70S.ui && V70S.ui.dlg && !V70S.ui.dlg.hidden && V70S.ui.dlg.offsetParent !== null) return false;
   if(document.getElementById('v78fTitle')) return false;
   if((typeof V50 !== 'undefined' && V50.open) || (typeof V51A !== 'undefined' && V51A.open) || (typeof V51T !== 'undefined' && V51T.open) || (typeof V52LC !== 'undefined' && V52LC.open)) return false;
-  // có lớp phủ lớn (che ≥ 60% màn hình) ở giữa màn hình → không phải đang ở thế giới; thẻ nhỏ, thông báo thì bỏ qua
-  let c = document.elementFromPoint(innerWidth/2, innerHeight/2);
-  while(c && c !== cvs && c !== document.body && c.id !== 'stage'){ const r = c.getBoundingClientRect(); if(r.width >= innerWidth*.6 && r.height >= innerHeight*.6) return false; c = c.parentElement; }
-  return true;
+  if(typeof V32 !== 'undefined' && (V32.menuOpen || V32.mapOpen)) return false;
+  // có lớp phủ lớn (che ≥ 60% màn hình) ở giữa màn hình → không phải đang ở thế giới; cache 350ms để tránh ép layout liên tục
+  const now = performance.now();
+  if(now - V79K.hitT > 350){
+    V79K.hitT = now; V79K.hitOk = true;
+    let c = document.elementFromPoint(innerWidth/2, innerHeight/2);
+    while(c && c !== cvs && c !== document.body && c.id !== 'stage'){ const r = c.getBoundingClientRect(); if(r.width >= innerWidth*.6 && r.height >= innerHeight*.6){ V79K.hitOk = false; break; } c = c.parentElement; }
+  }
+  return V79K.hitOk;
 }
 function v79kFree(){ return !PLAYER.boat && !PLAYER.flying && !PLAYER.v16fly && !PLAYER.mount && !PLAYER.cycling && !PLAYER.inSub && !(typeof down === 'function' && down(PLAYER)); }
 
@@ -123,6 +128,7 @@ function v79kKey(e){
   const tg = e.target && e.target.tagName; if(tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (e.target && e.target.isContentEditable)) return;
   if(e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.code === 'Space'){
+    V79K.hitT = 0;
     if(!v79kWorld()) return;                                              // hội thoại / màn chơi / bảng: để Space làm việc cũ
     e.preventDefault(); e.stopImmediatePropagation();                     // không tạm dừng, không bấm lại nút đang được chọn
     try { if(document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); } catch(x){}

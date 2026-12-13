@@ -796,7 +796,8 @@ function v85bInit(){
     const ok = typeof PROF !== 'undefined' && PROF && typeof PLAYER !== 'undefined' && PLAYER;
     if(ok && !V85B.el) v85bVe();
     const vis = !!(ok && (typeof v79kWorld !== 'function' || v79kWorld()));
-    if(V85B.el) V85B.el.style.display = vis ? '' : 'none';
+    const disp = vis ? '' : 'none';
+    if(V85B.el && V85B.el.style.display !== disp) V85B.el.style.display = disp;
     v85bNeToast();
   }, 424);
 }

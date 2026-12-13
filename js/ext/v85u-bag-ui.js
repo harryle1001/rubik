@@ -342,12 +342,20 @@
   }
   function v85uNeTranh(){
     const el = V85B.el;
-    if(!el || el.style.display === 'none') return;
-    el.style.bottom = '';
-    el.style.left = '';
-    el.style.transform = '';
+    if(!el || el.style.display === 'none' || el.hidden) return;
     const vw = window.innerWidth, vh = window.innerHeight;
-    if(vw > 960 && vh > 520) return;
+    if(vw > 960 && vh > 520){
+      if(el.style.bottom) el.style.bottom = '';
+      if(el.style.left) el.style.left = '';
+      if(el.style.transform) el.style.transform = '';
+      return;
+    }
+    const setPos = (bot, lft, trf) => {
+      if(el.style.bottom !== bot) el.style.bottom = bot;
+      if(el.style.left !== lft) el.style.left = lft;
+      if(el.style.transform !== trf) el.style.transform = trf;
+    };
+    setPos('', '', '');
 
     const vis = id => {
       const n = document.getElementById(id);
@@ -580,7 +588,9 @@
         if(t === V85B.el){
           const d = V85B.el.style.display;
           if(d !== lastBarDisp){ lastBarDisp = d; need = true; }
-        } else if(t && (WATCH_IDS[t.id] || t === document.body)){
+        } else if(t && WATCH_IDS[t.id] && !(t.id === 'mJoy' && m.attributeName === 'class')){
+          need = true;
+        } else if(t === document.body && m.attributeName === 'class'){
           need = true;
         }
       }

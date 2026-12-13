@@ -17,7 +17,9 @@ function v27Diary(){
   for(let i=0;i<n;i++){ const l = logs[i], li = document.createElement('li'), t = document.createElement('small'); t.textContent = l.t + ' '; li.appendChild(t); li.appendChild(document.createTextNode(String(l.text).replace(/<[^>]*>/g, ''))); box.appendChild(li); }
 }
 function v27Place(){ const m = $('#mtrack'), d = $('#mlog'); if(!m || !d) return; const cs = getComputedStyle(m), hide = cs.display === 'none';
-  d.style.top = (hide ? m.offsetTop : m.offsetTop + m.offsetHeight + 8) + 'px'; d.style.right = cs.right; d.style.width = m.offsetWidth ? m.offsetWidth + 'px' : ''; }
+  const top = (hide ? m.offsetTop : m.offsetTop + m.offsetHeight + 8) + 'px', right = cs.right, width = m.offsetWidth ? m.offsetWidth + 'px' : '';
+  const k = top + '|' + right + '|' + width; if(V27._pk === k) return; V27._pk = k;
+  d.style.top = top; d.style.right = right; d.style.width = width; }
 function v27Init(){
   // title next to the date & time, description removed
   const hud = document.querySelector('#stage .hud'); if(hud && !$('#v27Brand')){ const b = document.createElement('span'); b.id = 'v27Brand'; b.className = 'chip'; b.textContent = 'The Rubik School'; hud.insertBefore(b, hud.firstChild); }

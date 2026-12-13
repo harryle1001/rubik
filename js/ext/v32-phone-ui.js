@@ -59,7 +59,7 @@ function v32Walk(pts, x, y, name){
   P.autoDest = ['v32', name, x, y]; select(P, false); followCam = true; V32.walk = {x, y, name};
 }
 function v32NavTick(){
-  const N = V32.nav; if(!N || !GUIDE || !PLAYER || !PLAYER.visible) { $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; return; }
+  const N = V32.nav; if(!N || !GUIDE || !PLAYER || !PLAYER.visible) { const nv = $('#v32Nav'), ar = $('#v32Arrow'); if(nv && !nv.hidden) nv.hidden = true; if(ar && !ar.hidden) ar.hidden = true; return; }
   const P = PLAYER, pts = GUIDE.pts; while(pts.length > 1 && Math.hypot(pts[0][0] - P.x, pts[0][1] - P.y) < 30) pts.shift();
   const dT = Math.hypot(N.x - P.x, N.y - P.y);
   if(dT < 46){ const cb = N.onArrive; toast(`Đã tới ${N.name} 🎉`); blipSfx(1320); GUIDE = null; V32.nav = null; V32.walk = null; $('#v32Nav').hidden = true; $('#v32Arrow').hidden = true; if(cb) setTimeout(cb, 120); return; }
@@ -296,9 +296,10 @@ function mghTour(id, force){
 }
 // ---------- glue ----------
 function v32Tick(){
-  V32.phone = v32Phone(); document.body.classList.toggle('v32phone', V32.phone);
-  V32.idleT += .25; if(V32.phone && V32.idleT > 6 && !V32.nav) stage.classList.add('v32idle');
-  const n = $('#v32MisN'); if(n){ const left = MISSIONS.filter(m => !mstate[m.id + '_done']).length; n.textContent = left > 99 ? '99+' : left; }
+  V32.phone = v32Phone();
+  if(document.body.classList.contains('v32phone') !== V32.phone) document.body.classList.toggle('v32phone', V32.phone);
+  V32.idleT += .25; if(V32.phone && V32.idleT > 6 && !V32.nav && !stage.classList.contains('v32idle')) stage.classList.add('v32idle');
+  const n = $('#v32MisN'); if(n){ const left = MISSIONS.filter(m => !mstate[m.id + '_done']).length; const txt = String(left > 99 ? '99+' : left); if(n.textContent !== txt) n.textContent = txt; }
 }
 function v32Init(){
   V32.phone = v32Phone(); try { V32.joyFloat = !!JSON.parse(localStorage.getItem('truong-v32') || '{}').joyFloat; } catch(e){}

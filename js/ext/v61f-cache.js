@@ -3,8 +3,8 @@
 // NGAY TRONG MỘT KHUNG: nền cũ buildGround + buildNorth, ~40 miếng nền khu v47wPatch (getImageData), ảnh toàn cảnh 2048²
 // và 6 ô nền 1024² → một khung 1–2 giây. Giờ: vẫn vẽ cache cũ, dựng cache mới từng phần trong nền (≤ ~8 ms mỗi khung),
 // xong thì đổi một lần. Ảnh toàn cảnh bị xoá vì lý do khác (đổi mẫu nhà, sân bay…) cũng dựng lại từng dải như vậy.
-const V61F = {job:null, ovJob:null, bg:[], slack:22, skip:0, lastOv:null, budget:8, stat:{steps:0, jobs:0, ovJobs:0}};
-const V61F_STRIP = 700;    // 700 đơn vị thế giới = đúng 128 px ảnh toàn cảnh → ghép dải không lộ mép
+const V61F = {job:null, ovJob:null, bg:[], slack:22, skip:0, lastOv:null, budget:4, stat:{steps:0, jobs:0, ovJobs:0}};
+const V61F_STRIP = 280;    // 280 đơn vị thế giới (~51 px ảnh toàn cảnh) → mỗi bước nhẹ, không khựng khung
 
 // ---------- các bước dựng ảnh toàn cảnh theo dải (dùng chung) ----------
 function* v61fOvSteps(out){
@@ -63,9 +63,10 @@ function v61fOverview(){
   return V61F.lastOv;
 }
 
-// ---------- chạy việc nền: mỗi khung tối đa ~8 ms ----------
+// ---------- chạy việc nền: chạy sau khi khung hình đã vẽ, mỗi lượt tối đa ~4 ms ----------
+function v61fPumpSched(){ requestAnimationFrame(() => setTimeout(v61fPump, 0)); }
 function v61fPump(ts){
-  requestAnimationFrame(v61fPump);
+  v61fPumpSched();
   if(document.hidden) return;
   const t0 = performance.now();
   // khung này đã nặng (game vẽ lâu) → để việc nền sang khung sau, nhưng không quá 3 khung liền
@@ -86,7 +87,7 @@ function v61fCacheInit(){
   v61fCC0 = v46CheckCaches; v46CheckCaches = v61fCheckCaches;
   v61fTile0 = v46Tile; v46Tile = v61fTile;
   v61fOv0 = v46Overview; v46Overview = v61fOverview;
-  requestAnimationFrame(v61fPump);
+  v61fPumpSched();
 }
 
 // ---------- init chung v61f (gọi ở cuối extFinalInit) ----------

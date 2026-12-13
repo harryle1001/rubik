@@ -252,7 +252,7 @@ function v80aPaintWrap(p0){
 function v80aRun(J){
   try {
     while(!J.done && V80A.spent < V80A.budget){ const t = performance.now();
-      if(v80aStrip(J, 64)) v80aFinish(J);
+      if(v80aStrip(J, 16)) v80aFinish(J);
       V80A.spent += performance.now() - t; }
   } catch(e){ J.done = true; if(!V80A.warned3){ V80A.warned3 = 1; console.warn('v80a run', e); } }
 }
@@ -268,7 +268,8 @@ function v80aTileWrap(t0){
     V80A.defer = true; V80A.newJob = null; let c;
     try { c = t0.apply(this, arguments); } finally { V80A.defer = false; }
     const N = V80A.newJob; V80A.newJob = null; if(!c || !N || N.g.canvas !== c) return c;   // ô có sẵn trong cache
-    N.c = c; N.map = M; N.ij = i + ',' + j; N.se = season; M.delete(i + ',' + j); v80aRun(N);
+    N.c = c; N.map = M; N.ij = i + ',' + j; N.se = season; M.delete(i + ',' + j);
+    if(V80A.spent < V80A.budget * 0.5) v80aRun(N);
     if(N.done){ M.set(i + ',' + j, c); return c; }
     V80A.jobs.set(key, N); while(V80A.jobs.size > 10){ const fk = V80A.jobs.keys().next().value; v80aDropRw(V80A.jobs.get(fk), false); V80A.jobs.delete(fk); }
     return null;
@@ -279,7 +280,7 @@ function v80aIdle(dl){
   try {
     if(V80A.ok && V80A.jobs.size){ for(const [key, J] of V80A.jobs){ const M = J.lod ? V46T.L1 : V46T.L0;
         if(J.map !== M || J.se !== season){ v80aDropRw(J, false); V80A.jobs.delete(key); continue; }
-        while(!J.done && dl.timeRemaining() > 3){ if(v80aStrip(J, 64)) v80aFinish(J); }
+        while(!J.done && dl.timeRemaining() > 4){ if(v80aStrip(J, 16)) v80aFinish(J); }
         if(J.done){ V80A.jobs.delete(key); M.set(J.ij, J.c); }
         if(dl.timeRemaining() <= 3) break; } }
   } catch(e){ console.warn('v80a idle', e); }
