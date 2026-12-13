@@ -13,7 +13,7 @@ function extKey(e, id, isDown){
 }
 function extClose(id){
   v16Close(id);
-  if(id === 'mMusic'){ pgStop(); if(GT.auto) gAutoToggle(); setSustain(false); Object.keys(pActive).forEach(m => releaseNote(+m)); pKeyMap = {}; }
+  if(id === 'mMusic'){ pgStop(); if(typeof GT === 'object' && GT && GT.auto) gAutoToggle(); setSustain(false); Object.keys(pActive).forEach(m => releaseNote(+m)); pKeyMap = {}; }
   if(id === 'mArcade'){ ARC.code = {}; kartEngine(false); }
   if(id === 'mZen') zenStop(true);
   if(id === 'mFishDeep') deepClose();

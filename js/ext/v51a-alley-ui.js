@@ -254,21 +254,21 @@ function v51aGateDraw(VBn){
   if(typeof cam !== 'undefined' && cam.z >= .45){ const fs = 17/Math.max(.8, cam.z), ly = y - 84 - fs; ctx.font = "800 " + fs.toFixed(1) + "px Nunito, 'Be Vietnam Pro', sans-serif"; const s = '🌈 Phố Cầu Vồng', w = ctx.measureText(s).width + fs; ctx.fillStyle = 'rgba(11,16,32,.75)'; ctx.fillRect(x - w/2, ly - fs*.8, w, fs*1.6); ctx.fillStyle = '#ffe9a8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, ly); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }
 }
 function v51aGateTick(){
-  let on = false; if(!V51A.open && !V50.open && typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible){ const P = v51aGateAt(); if(P){ const pp = v46Pos(PLAYER), d = Math.hypot(pp[0] - P[0], pp[1] - (P[1] - 10)), P2 = v50PortalAt(), d2 = P2 ? Math.hypot(pp[0] - P2[0], pp[1] - (P2[1] - 10)) : 1e9; on = d < 80 && d <= d2; } }
+  let on = false; if(!(typeof V51A === 'object' && V51A && V51A.open) && !(typeof V50 === 'object' && V50 && V50.open) && typeof V46 !== 'undefined' && V46.on && !V46.sky && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible){ const P = v51aGateAt(); if(P){ const pp = v46Pos(PLAYER), d = Math.hypot(pp[0] - P[0], pp[1] - (P[1] - 10)), P2 = v50PortalAt(), d2 = P2 ? Math.hypot(pp[0] - P2[0], pp[1] - (P2[1] - 10)) : 1e9; on = d < 80 && d <= d2; } }
   let b = document.getElementById('v51aEnter'); if(!b){ if(!on) return; b = document.createElement('button'); b.innerHTML = '🌈 Vào Phố Cầu Vồng <small>Rainbow Spell Lane</small>'; b.type = 'button'; b.id = 'v51aEnter'; b.onclick = () => v51aOpen('home'); (document.getElementById('stage') || document.body).appendChild(b); } b.hidden = !on;
   const e = document.getElementById('v50Enter'); if(on && e) e.hidden = true;
 }
 // ---------- khởi động ----------
 function v51aInit(){
   // màu áo đặc biệt nối vào tủ áo v50 (chỉ số 12+)
-  V51A_ROBES.forEach(r => V50_ROBE_COLS.push([r[0], r[1]]));
+  if(typeof V51A_ROBES !== 'undefined' && typeof V50_ROBE_COLS !== 'undefined') V51A_ROBES.forEach(r => V50_ROBE_COLS.push([r[0], r[1]]));
   if(typeof v50Spot === 'function' && typeof v51aMagicHooks === 'function') v51aMagicHooks();
   // thú cưng + đồ chơi đi theo ở trường chính
   const db0 = drawBody; drawBody = function(a, swim){ db0(a, swim); try { if(a === PLAYER && !swim && !a.lion){ const st = v51aState(), t = performance.now()/1000, d = a.dir < 0 ? -1 : 1; if(st.pet >= 0){ const p = V51A_PETS[st.pet]; v51aDrawPet(ctx, st.pet, -16*d, p.fly ? -40 : 2, t, d, a.moving); } if(st.toy >= 0) v51aDrawToy(ctx, st.toy, 15*d, -46, t, 1); } } catch(e){} };
   // khi ở trong phố: không vẽ trường chính, nhân vật chính đứng yên, chặn toast lạ
-  const t0 = toast; toast = function(m){ if(V51A.open && !V51A.say) return; return t0.apply(this, arguments); };
-  const r0 = render; render = function(dt){ if(V51A.open) return; return r0(dt); };
-  const cm0 = canMove; canMove = function(ox, oy, nx, ny){ if(V51A.open && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.controlled && ox === PLAYER.x && oy === PLAYER.y) return false; return cm0(ox, oy, nx, ny); };
+  const t0 = toast; toast = function(m){ if(typeof V51A === 'object' && V51A && V51A.open && !V51A.say) return; return t0.apply(this, arguments); };
+  const r0 = render; render = function(dt){ if(typeof V51A === 'object' && V51A && V51A.open) return; return r0(dt); };
+  const cm0 = canMove; canMove = function(ox, oy, nx, ny){ if(typeof V51A === 'object' && V51A && V51A.open && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.controlled && ox === PLAYER.x && oy === PLAYER.y) return false; return cm0(ox, oy, nx, ny); };
   if(typeof v47wWorld === 'function'){ const w0 = v47wWorld; v47wWorld = function(VBn){ w0(VBn); try { v51aGateDraw(VBn); } catch(e){ console.warn('v51a gate', e); } }; }
   setInterval(() => { try { v51aGateTick(); } catch(e){} }, 250);
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v51a = {V51A, V51AW, v51aOpen, v51aClose, v51aState, v51aGateAt, v51aQStart, v51aSpot};

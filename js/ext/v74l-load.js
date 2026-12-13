@@ -108,6 +108,7 @@ function v74lAfterChunk(n){
   } else if(n === 'sports'){
     try { if(typeof v45SportsInit === 'function') v45SportsInit(); } catch(e){}
   } else if(n === 'magic'){
+    try { if(typeof V51A_ROBES !== 'undefined' && typeof V50_ROBE_COLS !== 'undefined') V51A_ROBES.forEach(r => V50_ROBE_COLS.push([r[0], r[1]])); } catch(e){}
     try { if(typeof v50WandImg === 'function') v50WandImg(); } catch(e){}
     try { if(typeof v51aMagicHooks === 'function') v51aMagicHooks(); } catch(e){}
     try { if(typeof v62fMagicHooks === 'function') v62fMagicHooks(); } catch(e){}
@@ -204,10 +205,21 @@ function v74lStreamCheck(){
 }
 function v74lStreamSetup(){
   const B = window.V61L_BUILD, L = B && B.lazy; if(!L || window.V61L_FILES) return;
-  const wrap = (fnName, chunk, msg) => function(){
-    const args = arguments;
-    if(msg) try { toast(msg); } catch(e){}
-    return v74lStream(chunk).then(ok => { if(!ok) return false; const fn = eval(fnName); return typeof fn === 'function' ? fn.apply(this, args) : undefined; });
+  const wrap = (fnName, chunk, msg) => {
+    let orig = null;
+    try { const f = eval(fnName); if(typeof f === 'function' && !f.__v74lStub && !f.__v74lWrap) orig = f; } catch(e){}
+    const w = function(){
+      const args = arguments;
+      if(msg) try { toast(msg); } catch(e){}
+      return v74lStream(chunk).then(ok => {
+        if(!ok) return false;
+        const fn = eval(fnName);
+        if(typeof fn === 'function' && fn !== w) return fn.apply(this, args);
+        return orig ? orig.apply(this, args) : undefined;
+      });
+    };
+    w.__v74lWrap = 1;
+    return w;
   };
   const W = (chunk, msg, ...fns) => {
     if(!L['chunk-' + chunk] || v74lChunkReady(chunk)) return;
@@ -314,6 +326,9 @@ function v74lStreamSetup(){
     N('coach', 'v40Msg', 'v40Close');
   }
   if(L['chunk-magic'] && !v74lChunkReady('magic')){
+    V50 = {open:false}; V51A = {open:false};
+    V50_RUBIK = ['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#ffffff']; V51A_RUBIK = V50_RUBIK;
+    V50_ROBE_COLS = [[0,'#2e2f44'],[1,'#3c405c']]; V51A_ROBES = []; V50_HOUSES = []; V51A_PETS = [];
     W('magic', 'Đang tải Học viện & Phố Cầu Vồng…', 'v50Open', 'v50GOpen', 'v51aOpen');
     N('magic', 'v50Close', 'v51aClose', 'v50Panel', 'v51aPanel');
   }
