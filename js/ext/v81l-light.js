@@ -339,7 +339,7 @@ function v81lNight(V){
   if(typeof V46T === 'object' && V46T.lamps){ const on = typeof v25Ramp === 'function' ? v25Ramp(t, 1080, 330) : W.night, A = V46T.lamps; let n = 0;
     if(on > 0) for(let j = 0; j < A.length; j++){ const x = A[j][0], y = A[j][1]; if(x < V.x0 - 60 || x > V.x1 + 60 || y < V.y0 - 40 || y > V.y1 + 40) continue;
       const h = v81lHash(x, y), fl = h < .06 && !rm ? (Math.sin(rt*17 + h*90) > .2 ? 1 : .45) : 1;
-      g.globalAlpha = .46*on*nk*fl; g.drawImage(S.pool, x - 72, y - 16, 144, 48); if(++n >= (q === 2 ? 64 : q === 1 ? 32 : 16)) break; } }
+      g.globalAlpha = .46*on*nk*fl; g.drawImage(S.pool, x - 72, y - 16, 144, 48); if(++n >= (q >= 2 ? 64 : 16)) break; } }
   // đom đóm (canvas; GPU có đom đóm riêng trong shader)
   const F = V81L.FF; if(F && F.n && !V81L.gpu){
     for(let i = 0; i < F.n; i++){ const b = .5 + .5*Math.sin(F.p[i]*2.6 + i*1.7); if(b < .15) continue; g.globalAlpha = b*nk; g.drawImage(S.ff, Math.round(F.x[i]) - 6, Math.round(F.y[i]) - 6); } }

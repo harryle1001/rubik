@@ -167,7 +167,7 @@ function v53cGlowNight(VBn){
   const dk = typeof v25Ramp === 'function' ? v25Ramp(clock, 1080, 330) : 0; if(typeof cam === 'undefined') return; const t = realT;
   { const G = v53cGeo('tower81'), b = v53cTowerSpr('ha'); if(v53cVis(G, VBn, b.oy)){ const X = G.x0 - b.ox, Y = G.y0 - b.oy, cx = G.x0 + G.W/2, base = G.y0 + b.base;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    if(dk > 0){ ctx.globalAlpha = dk*.75; ctx.drawImage(v53cTowerGlow(), X, Y);
+    if(dk > 0){ if(typeof V70F !== 'object' || V70F.q >= 2){ ctx.globalAlpha = dk*.75; ctx.drawImage(v53cTowerGlow(), X, Y); }
       // LED dọc mép cột, đổi màu chậm theo cầu vồng; vòng sáng chạy lên đỉnh
       const cols = v53cTowerCols(), run = (t*.35) % 1; ctx.globalAlpha = dk;
       cols.forEach(cl => { const hue = (t*24 + cl.i*40) % 360, x = cx + cl.x; ctx.fillStyle = `hsla(${hue},90%,55%,.2)`; ctx.fillRect(x, base - cl.h + 10, cl.w, cl.h - 10); ctx.fillStyle = `hsla(${hue},95%,62%,.95)`; ctx.fillRect(x, base - cl.h + 12, 3, cl.h - 12); ctx.fillRect(x + cl.w - 3, base - cl.h + 6, 3, cl.h - 6);
