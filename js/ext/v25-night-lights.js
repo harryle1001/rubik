@@ -85,17 +85,18 @@ function v25Dark(d){
   // Phủ 2 lần độ tối a = 1 lần độ tối a + kb·a·(1 − a) (cùng kết quả, sai số < 1/255) → dựng sẵn lớp tối đậm hơn, vẽ 1 lần.
   const kb = V25.boost || 0, dk = dk1 + kb*dk1*(1 - dk1);
   v25Collect(dk1);
-  const k = (V25.low || (typeof V70F === 'object' && V70F.q <= 1)) ? .5 : 1, DW = Math.max(1, Math.round(cvs.width*k)), DH = Math.max(1, Math.round(cvs.height*k));
+  const fastBlend = V25.low || (typeof V70F === 'object' && V70F.q <= 1), k = fastBlend ? .5 : 1, DW = Math.max(1, Math.round(cvs.width*k)), DH = Math.max(1, Math.round(cvs.height*k));
   const dc = SPR.dc, x = SPR.dcx; if(dc.width !== DW || dc.height !== DH){ dc.width = DW; dc.height = DH; }
   const s = DPR*k*cam.z, ox = DPR*k*(cw/2 - cam.x*cam.z), oy = DPR*k*(ch/2 - cam.y*cam.z), nyS = Math.max(0, NY*s + oy);
   // v78p: 'copy' ghi đè thẳng (không cần xoá cả lớp trước rồi tô lại = bớt 1 lượt tô cả lớp); chỉ xoá dải trên mốc NY
-  if(nyS > 0) x.clearRect(0, 0, DW, Math.min(DH, Math.ceil(nyS))); x.globalCompositeOperation = 'copy'; x.fillStyle = `rgba(112,100,184,${Math.min(1, dk/.6)})`; x.fillRect(0, nyS, DW, DH - nyS);   // v81: lớp đêm NHÂN màu (multiply) tông lam → tối nhưng giữ màu, không bẩn
+  // q <= 1 / low: dùng source-over tông lam đậm thay cho 'multiply' để tránh Skia đọc lại framebuffer mỗi khung
+  if(nyS > 0) x.clearRect(0, 0, DW, Math.min(DH, Math.ceil(nyS))); x.globalCompositeOperation = 'copy'; x.fillStyle = fastBlend ? `rgba(14,18,52,${Math.min(.78, dk*1.12)})` : `rgba(112,100,184,${Math.min(1, dk/.6)})`; x.fillRect(0, nyS, DW, DH - nyS);
   x.globalCompositeOperation = 'destination-out';
   for(let i=0;i<V25.n;i++){ const sx = V25.LX[i]*s + ox, sy = V25.LY[i]*s + oy, r = V25.LR[i]*s; x.globalAlpha = Math.min(1, V25.LA[i]*(V25.LK[i] === 3 ? 1 : .95));
     if(V25.LK[i] === 9){ x.save(); x.translate(sx, sy); x.rotate(V25.LT[i]); x.drawImage(SPR.cone, 0, -r*.5, r, r); x.restore(); x.drawImage(SPR.cut, sx - 18*s, sy - 18*s, 36*s, 36*s); }
     else x.drawImage(SPR.cut, sx - r, sy - r, r*2, r*2); }
-  // lớp tối: nhân màu (multiply) tông lam → tối nhưng giữ màu
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = !V25.low; ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(dc, 0, 0, cvs.width, cvs.height);
+  // lớp tối: source-over (q<=1) hoặc nhân màu multiply (q=2)
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = !V25.low; if(!fastBlend) ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(dc, 0, 0, cvs.width, cvs.height);
   // v81: quầng đèn ấm/lạnh vẽ SAU lớp tối, kiểu cộng sáng ('lighter') → đèn toả ấm thật (trước: nằm trong lớp tối nên bị nhân màu, mất sáng)
   ctx.setTransform(1/k, 0, 0, 1/k, 0, 0); ctx.globalCompositeOperation = 'lighter';
   for(let i=0;i<V25.n;i++){ const kd = V25.LK[i], sx = V25.LX[i]*s + ox, sy = V25.LY[i]*s + oy, r = V25.LR[i]*s; ctx.globalAlpha = Math.min(1, V25.LA[i]*dk*.9);
