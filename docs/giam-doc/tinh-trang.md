@@ -1,5 +1,13 @@
 # Sổ giám đốc dự án — Rubik School 2D
 
+## 2026-12-14 (TUẦN) — v89 (4 commit, 300a4ba, PR #15–16)
+- **Trạng thái:** CẦN SỬA
+- **Mới:** v89a túi nhân vật + giao diện gọn, v89b `v89b-song.js` (đồng bộ từ Rubik-World PR 21–22).
+- **Soát (origin/main):** js + dist + sw.js cùng commit c20cf48 → khớp; v89a/b có trong FILES index.html; firestore.rules không đổi.
+- **Phonecheck:** 0 lỗi, 0 nút nhỏ; dọc 60/60 nhưng **đi được 0px**; ngang 59/57; máy tính 53/51. Máy VẪN ở nhánh Anti (sau main 19 commit) → số này không phải v89.
+- **Rủi ro:** 2 ngày liền đo sai bản; bay20 điện thoại chưa chạy lại; doanh thu 0, chưa có lớp thí điểm.
+- **Việc tiếp:** 1. Về main, đo lại (xem vuốt dọc 0px có thật không). 2. Anh gửi tin mời thí điểm cho 3 giáo viên/trung tâm.
+
 ## 2026-12-13 (NGÀY) — v88 (6 commit, 3e1d8fd, PR #11–13)
 - **Trạng thái:** CẦN SỬA
 - **Mới:** v87p lõi mượt, v87q bớt việc khi đi trên máy yếu (giãn nướng ô nền, tra bảng cỏ 256², tắt mờ nền trên máy cảm ứng), v88a/b cần điều khiển + HUD gọn φ + camera khoá cứng (sửa loop.js).

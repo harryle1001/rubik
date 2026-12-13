@@ -47,6 +47,16 @@ Giá các app Việt Nam (VioEdu, Monkey) chưa có nguồn chính thức nên c
 | 3 | Đồ trang trí (không ảnh hưởng thắng thua) | Phụ huynh | 10k–26k đ/món | gần 0 | < 0,5 tr đ khi chưa có > 1.000 người chơi/ngày | luật trẻ em; trẻ dễ bị dụ tiêu tiền | Chưa làm | ĐỀ XUẤT |
 | – | Cổng game web có quảng cáo | Nhà quảng cáo | chia doanh thu | 0 | — | quảng cáo hiện cho trẻ em | — | LOẠI |
 
+### Cập nhật 2026-12-14 (tuần) — xếp hạng giữ nguyên 1 → 2 → 3
+Dữ kiện mới (nv-nghien-cuu, 14/12/2026; phần lớn nguồn không ghi ngày):
+- Minecraft Education ≈ 5,04 USD/học sinh/năm cho trường (education.minecraft.net/licensing).
+- Kahoot EDU 155,88–215,88 USD/giáo viên/năm, tối thiểu 3 giấy phép (kahoot.com/schools/kahoot-edu); Gimkit Pro 59,88 USD/năm.
+- Prodigy phụ huynh 58,95–118,95 USD/con/năm (prodigygame.com).
+- VN: ~22 triệu học sinh, 1,6 triệu giáo viên, 53.000 trường (Bộ GD&ĐT qua VnEconomy, 27/07/2026).
+Nhận định: 300k đ/lớp/tháng × 9 tháng ÷ 35 học sinh ≈ 77k đ/học sinh/năm — rẻ hơn Minecraft (~130k đ, giả định 26.000 đ/USD). Giá 300k hợp lý, không cần hạ. Giá trị bán hàng là "chế độ lớp học", không phải đồ hoạ.
+**Hành động kiếm tiền tuần này:** anh gửi mẫu tin dưới đây cho 3 giáo viên/trung tâm Rubik quen, đếm số người trả lời "có" trước Chủ Nhật 20/12.
+> "Em đang làm game học Rubik trên web cho học sinh, chạy trên điện thoại, không cần cài, không quảng cáo, chỉ lưu tên hiển thị. Em xin mời lớp anh/chị chơi thử miễn phí 4 tuần, em cần góp ý để hoàn thiện. Anh/chị có muốn thử không?"
+
 ## Chiến lược phát triển công ty (2026-12-01, gần 0 đồng)
 - **Sản phẩm:**
   - Sửa FPS trước mọi tính năng mới.
@@ -62,4 +72,5 @@ Giá các app Việt Nam (VioEdu, Monkey) chưa có nguồn chính thức nên c
 ## Quyết định đang chờ chủ dự án
 - (2026-11-30, chưa trả lời) Anh có quen giáo viên hoặc trung tâm nào cho 1 lớp chơi thử miễn phí 4 tuần không? Cần phụ huynh đồng ý; game chỉ lưu tên hiển thị.
 - (2026-11-30, chưa trả lời) Anh có đồng ý giá thử 300k đ/lớp/tháng không?
+- (2026-12-14) Cho phép đổi script báo cáo sáng để tự về nhánh main trước khi đo (2 ngày liền đo nhầm nhánh Anti)?
 - (2026-12-01) Anh có duyệt 3 mục tiêu quý 1 ở trên không? Thứ tự đề xuất: FPS → chế độ lớp học và bộ đếm D7 ẩn danh → thí điểm.
