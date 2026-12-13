@@ -76,7 +76,7 @@ trackRender = function(){
   let done = 0, psum = 0;
   for(let i = 0; i < MISSIONS.length; i++){ const m = MISSIONS[i]; if(mstate[m.id + '_done']) done++; else if(m.goal) psum += Math.floor(mstate[m.id] || 0); }
   const mn = $('#mtrackN'), nt = `${done}/${MISSIONS.length}`; if(mn && mn.textContent !== nt) mn.textContent = nt;
-  if(box.hidden || !box.offsetParent) return;
+  if(box.hidden || !box.offsetParent || (document.body.classList.contains('v32phone') && !$('#mtrack').classList.contains('v32sheet'))) return;
   const phone = document.body.classList.contains('v32phone');
   const tk = day + '|' + phone + '|' + done + '|' + psum;
   if(V38.tk === tk) return; V38.tk = tk;
