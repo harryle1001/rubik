@@ -151,6 +151,7 @@ async function enterAs(page, name) {
       }
 
       // Open #mMissions modal via #mtrackHead, check subtitle has no technical string, check tab times
+      await dismissWelcome(page);
       await page.click('#mtrackHead');
       await sleep(250);
       const modalCheck = await page.evaluate(() => {
@@ -207,7 +208,9 @@ async function enterAs(page, name) {
       const migRes = await page.evaluate(() => window.__dbg(`(() => {
         localStorage.removeItem('truong-missions-v1-claimed');
         localStorage.setItem('truong-missions-v1', JSON.stringify({ school_done: true, book: 1 }));
-        PROF = newProfile('QA-mig', Object.assign({}, PRESETS[0].look, {preset: PRESETS[0].n}));
+        ACC_NAME = 'QA-mig';
+        PROF = newProfile(ACC_NAME, Object.assign({}, PRESETS[0].look, {preset: PRESETS[0].n}));
+        accSaveAll({users: {[ACC_NAME]: {profile: PROF}}, last: ACC_NAME});
         PROF.v70s = { on: 1, done: ['c1'], qd: ['q1'], titles: ['Ánh Trắng'], title: 'Ánh Trắng' };
         PROF.v78s = { v: 1, on: 1, intro: 1, lv: undefined, ch: [], seen: [] }; // missing lv guard test
         QuestManager.migrate(true);
@@ -231,8 +234,8 @@ async function enterAs(page, name) {
       // v78rSaveSoon debounce test: 5 calls -> 0 immediate saves, 1 debounced save after ~800ms
       await page.evaluate(() => window.__dbg(`(() => {
         window.__svCnt = 0;
-        const origSave = saveProfile;
-        saveProfile = function(){ window.__svCnt++; return origSave.apply(this, arguments); };
+        const origSave = v78rSave;
+        v78rSave = function(){ window.__svCnt++; return origSave.apply(this, arguments); };
         for(let i=0;i<5;i++) v78rSaveSoon();
         window.__svSync = window.__svCnt;
       })()`));

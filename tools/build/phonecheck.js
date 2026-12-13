@@ -83,7 +83,7 @@ async function moveFor(page, v, ms) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
+  const browser = await chromium.launch({ args: require('./gpu-args.js')() });
   const report = { url: URL, at: new Date().toISOString(), views: [] };
   for (const v of VIEWS) {
     const ctx = await browser.newContext({ timezoneId: 'Asia/Ho_Chi_Minh', viewport: { width: v.w, height: v.h }, deviceScaleFactor: v.touch ? 2 : 1, isMobile: v.touch, hasTouch: v.touch,
