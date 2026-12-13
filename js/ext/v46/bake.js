@@ -119,7 +119,11 @@ function v46Overview(){
 }
 // draw the static island under the camera: tiles when close, the small overview when far
 function v46DrawGround(VBn){
-  v46CheckCaches(); V46T.budget = V46T.L0.size < 4 ? 6 : 1;
+  v46CheckCaches();
+  const now = performance.now(), slow = (typeof MOB === 'object' && MOB && MOB.touch) || (typeof V70F === 'object' && V70F.q === 0) || (typeof V80A === 'object' && V80A.jobs && V80A.jobs.size > 0);
+  if(!V46T.ov) V46T.budget = V46T.L0.size < 4 ? 2 : 1;
+  else V46T.budget = (now - (V46T._lastBake || 0) >= (slow ? 160 : 50)) ? 1 : 0;
+  const budget0 = V46T.budget;
   const ov = v46Overview(), s = V46T.OVS, z = cam.z;
   const ax = Math.max(0, VBn.x0), ay = Math.max(0, VBn.y0), bx = Math.min(V46L.W, VBn.x1), by = Math.min(V46L.H, VBn.y1);
   ctx.fillStyle = S().sea2; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0);
@@ -127,4 +131,5 @@ function v46DrawGround(VBn){
   if(z < .2) return;
   const lod = z >= .55 ? 0 : 1, span = V46T.TS*(lod ? 2 : 1);
   for(let j = Math.floor(ay/span); j*span < by; j++) for(let i = Math.floor(ax/span); i*span < bx; i++){ const t = v46Tile(lod, i, j); if(t) ctx.drawImage(t, i*span, j*span, span, span); }
+  if(V46T.budget < budget0) V46T._lastBake = now;
 }

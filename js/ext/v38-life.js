@@ -70,10 +70,14 @@ function v38Rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s*1664525 + 1
 function v38Today(){ if(V38.mDay === day) return V38.mToday; const r = v38Rng(day*7919 + 17), ids = MISSIONS.map(m => m.id); for(let i=ids.length-1;i>0;i--){ const j = Math.floor(r()*(i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } V38.mDay = day; V38.mOrder = ids; V38.mToday = new Set(ids.filter(id => !mstate[id + '_done']).slice(0, 10)); return V38.mToday; }
 const V38 = {mDay:-1, mToday:new Set(), mOrder:[], ev:[], evDay:-1};
 trackRender = function(){
-  const box = $('#mtrackList'); if(!box) return; const today = v38Today(), byId = Object.fromEntries(MISSIONS.map(m => [m.id, m])), done = MISSIONS.filter(m => mstate[m.id + '_done']).length;
-  $('#mtrackN').textContent = `${done}/${MISSIONS.length}`;
+  const box = $('#mtrackList'); if(!box) return;
+  let sum = 0, done = 0; for(const m of MISSIONS){ if(mstate[m.id + '_done']) done++; sum += Math.floor(mstate[m.id] || 0); }
+  const phone = document.body.classList.contains('v32phone'), k = `${day}|${done}|${sum}|${phone ? 1 : 0}`;
+  if(box._k === k) return; box._k = k;
+  const nEl = $('#mtrackN'), nStr = `${done}/${MISSIONS.length}`; if(nEl && nEl._t !== nStr){ nEl._t = nStr; nEl.textContent = nStr; }
+  const today = v38Today(), byId = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
   const row = (m, star) => { const ok = mstate[m.id + '_done'], p = m.goal ? Math.min(1, (mstate[m.id] || 0)/m.goal) : 0; return `<li class="${ok ? 'v38ok' : star ? 'v38today' : ''}"><span>${star && !ok ? v38Ic('star', '#ffd23f', 13) + ' ' : ok ? '✓ ' : ''}${m.t.replace(/[<>&]/g, '')}</span>${m.goal && !ok ? `<i><b style="width:${Math.round(p*100)}%"></b></i><small>${Math.floor(mstate[m.id] || 0)}/${m.goal}</small>` : ''}</li>`; };
-  const phone = document.body.classList.contains('v32phone'), order = V38.mOrder.map(id => byId[id]).filter(Boolean);
+  const order = V38.mOrder.map(id => byId[id]).filter(Boolean);
   const first = order.filter(m => today.has(m.id)).slice(0, phone ? 10 : 6), rest = order.filter(m => !today.has(m.id) && !mstate[m.id + '_done']), fin = order.filter(m => !today.has(m.id) && mstate[m.id + '_done']);
   let html = `<li class="v38h">Hôm nay · thưởng thêm $15</li>` + first.map(m => row(m, true)).join('');
   if(phone) html += `<li class="v38h">Các nhiệm vụ khác</li>` + rest.map(m => row(m)).join('') + (fin.length ? `<li class="v38h">Đã hoàn thành</li>` + fin.map(m => row(m)).join('') : '');

@@ -28,8 +28,8 @@ posPresence = function(){
 };
 function v77nInit(){
   // một bộ đếm duy nhất (thay cho 1 giây của autowalk + 0,5 giây của v76o – hai bộ cùng gọi vẫn qua nhịp ở trên)
-  setInterval(() => { try { v77nWrap(); if(PLAYER && (PLAYER.moving || V77N.key === '')) posPresence(); } catch(e){} }, 110);
+  setInterval(() => { try { if(!ONLINE.room) return; v77nWrap(); if(PLAYER && (PLAYER.moving || V77N.key === '')) posPresence(); } catch(e){} }, 250);
   // đứng yên sau khi đi: gửi điểm dừng cuối (nếu nhịp chặn mất)
-  setInterval(() => { try { if(PLAYER && !PLAYER.moving) posPresence(); } catch(e){} }, 1000);
+  setInterval(() => { try { if(!ONLINE.room) return; if(PLAYER && !PLAYER.moving) posPresence(); } catch(e){} }, 1000);
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v77n = V77N;
 }

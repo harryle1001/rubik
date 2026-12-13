@@ -296,7 +296,7 @@ function v80aDropJob(J){ if(J){ J.im = J.u = J.lv = J.lw = J.lvx = J.dxR = J.dyC
 function v80aRun(J){
   try {
     const mob = (typeof MOB === 'object' && MOB && MOB.touch) || (typeof V70F === 'object' && V70F.fps < 52);
-    const budget = mob ? 1.4 : V80A.budget, rows = mob ? 16 : 32;
+    const budget = mob ? 0.7 : Math.min(V80A.budget, 1.2), rows = mob ? 8 : 16;
     if(V80A.spent >= budget) return;
     if(J.fin){ const t = performance.now(); v80aFinish(J); V80A.spent += performance.now() - t; return; }
     while(!J.done && V80A.spent < budget){ const t = performance.now();

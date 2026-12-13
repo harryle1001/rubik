@@ -42,5 +42,5 @@ function v27Init(){
   // no longer shown: character list, inspector, attendance & report (diary moved to the panel)
   ['Nhân vật', 'Quan sát nhân vật', 'Sổ theo dõi'].forEach(l => { const s = document.querySelector(`.console section[aria-label="${l}"]`); if(s) s.hidden = true; });
   ['#tabAtt', '#tabRep', '#paneAtt', '#paneRep'].forEach(q => { const e = $(q); if(e) e.hidden = true; });
-  setInterval(() => { v27Place(); v27Diary(); }, 700); setInterval(() => { V27.tip++; }, 40000); v27Place(); v27Diary();
+  let _p = 0; setInterval(() => { if(++_p % 5 === 0) v27Place(); v27Diary(); }, 700); addEventListener('resize', v27Place); setInterval(() => { V27.tip++; }, 40000); v27Place(); v27Diary();
 }

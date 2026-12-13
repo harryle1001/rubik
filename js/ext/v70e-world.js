@@ -115,7 +115,8 @@ function v70ePodium(G){
     rect(m[0], x - 6, sy - 44, 12, 12); rect(m[2], x - 4, sy - 42, 4, 4); rect(m[1], x - 6, sy - 46, 12, 3);
     if(Math.floor(realT*2 + i) % 4 === 0) rect('#fff', x + 9 + i, sy - 58, 2, 2);
     // bảng tên
-    ctx.font = '800 16px Nunito, sans-serif'; const nm = String(r.u).slice(0, 10), w = Math.ceil(ctx.measureText(nm).width) + 10;
+    const twMap = V70E._tw || (V70E._tw = new Map());
+    ctx.font = '800 16px Nunito, sans-serif'; const nm = String(r.u).slice(0, 10); let tw = twMap.get(nm); if(tw == null){ tw = Math.ceil(ctx.measureText(nm).width) + 10; if(twMap.size > 200) twMap.clear(); twMap.set(nm, tw); } const w = tw;
     ctx.fillStyle = r.me ? 'rgba(18,110,72,.9)' : 'rgba(43,26,16,.85)'; const ty = py + 6 + (i ? 23 : 0); ctx.fillRect(Math.round(x - w/2), ty, w, 21); ctx.fillStyle = '#fff'; ctx.fillText(nm, x, ty + 11);
   });
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
@@ -177,7 +178,7 @@ function v70eTick(){
 function v70eBtn(id, html){
   let b = document.getElementById('v70eGo'); if(!b){ if(!id) return; b = document.createElement('button'); b.type = 'button'; b.id = 'v70eGo'; b.className = 'v53cEnter v70eGo';
     b.onclick = () => { if(b._id === 'board') v70eOpen('board'); else if(b._id === 'act'){ V70E.act = null; toast('Đã dừng hoạt động. Mở lại trong 🎉 Lễ hội khi muốn nhé.'); } else v70eOpen('fest'); }; (document.getElementById('stage') || document.body).appendChild(b); }
-  if(!id){ b.hidden = true; b._id = ''; return; } if(b._id !== id || b._h !== html){ b._id = id; b._h = html; b.innerHTML = html; } b.hidden = false;
+  if(!id){ if(!b.hidden) b.hidden = true; b._id = ''; return; } if(b._id !== id || b._h !== html){ b._id = id; b._h = html; b.innerHTML = html; } if(b.hidden) b.hidden = false;
 }
 function v70eTap(e){
   if(typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible || (V70E.panel && !V70E.panel.hidden)) return;
@@ -204,7 +205,7 @@ function v70eWorldInit(){
   if(typeof v53vPill === 'function'){ const pl0 = v53vPill; v53vPill = function(text, sx, sy, bg){
     const t = (typeof PLAYER !== 'undefined' && PLAYER && bg === 'rgba(18,110,72,.86)' && String(text).indexOf(PLAYER.name) === 0) ? v70eTitleText() : '';
     if(!t) return pl0.apply(this, arguments);
-    const y = pl0.call(this, text, sx, sy - 14, bg); try { ctx.font = '800 16px Nunito, "Be Vietnam Pro", sans-serif'; const w = Math.min(240, Math.ceil(ctx.measureText(t).width) + 14), h = 20, x = Math.round(sx - w/2), yy = Math.round(sy - 14 + 12 + 1);
+    const twMap = V70E._tw || (V70E._tw = new Map()), y = pl0.call(this, text, sx, sy - 14, bg); try { ctx.font = '800 16px Nunito, "Be Vietnam Pro", sans-serif'; let tw = twMap.get(t); if(tw == null){ tw = Math.min(240, Math.ceil(ctx.measureText(t).width) + 14); if(twMap.size > 200) twMap.clear(); twMap.set(t, tw); } const w = tw, h = 20, x = Math.round(sx - w/2), yy = Math.round(sy - 14 + 12 + 1);
       ctx.fillStyle = 'rgba(122,74,10,.9)'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, yy, w, h, 10); else ctx.rect(x, yy, w, h); ctx.fill(); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = '#ffe9a8'; ctx.fillText(t, Math.round(sx), yy + h/2 + 1, w - 10); ctx.font = '700 16px Nunito, "Be Vietnam Pro", sans-serif'; } catch(e){} return y; }; }
   cvs.addEventListener('pointerdown', e => { V70E.dn = [e.clientX, e.clientY, performance.now()]; }, true);

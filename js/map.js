@@ -741,7 +741,9 @@ function drawLabels(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
   const small = cam.z < .5;
-  const pill = (sx, sy, text, bg, fg) => { ctx.font = (small ? '14px' : '16px') + ' VT323, monospace'; const w = ctx.measureText(text).width + 10; ctx.fillStyle = bg; ctx.fillRect(sx - w/2, sy - 8, w, 16); ctx.fillStyle = fg; ctx.fillText(text, sx, sy); };
+  const twMap = drawLabels._tw || (drawLabels._tw = new Map());
+  const tw = (font, text) => { const k = font + '|' + text; let v = twMap.get(k); if(v == null){ v = ctx.measureText(text).width; if(twMap.size > 400) twMap.clear(); twMap.set(k, v); } return v; };
+  const pill = (sx, sy, text, bg, fg) => { const f = (small ? '14px' : '16px') + ' VT323, monospace'; ctx.font = f; const w = tw(f, text) + 10; ctx.fillStyle = bg; ctx.fillRect(sx - w/2, sy - 8, w, 16); ctx.fillStyle = fg; ctx.fillText(text, sx, sy); };
   for(const a of agents){
     if(!a.visible || a.inSub) continue;
     const [sx, sy] = toScreen(a.x, a.y - (a.y > 880 ? 44 : 50) - (typeof v72Lift === 'function' ? v72Lift(a) : 0) - (a.flying ? a.lift : 0));

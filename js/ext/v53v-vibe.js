@@ -80,8 +80,7 @@ function v53vRender(a, R, dp0){ // vẽ nhân vật vào canvas phụ ở tỉ l
   const c0 = ctx, r0 = rect; ctx = g;
   rect = function(c, x, y, w, h){ if(w === 16 && h === 4 && c === 'rgba(0,0,0,.25)') return; r0(c, x, y, w, h); }; // bỏ bóng cũ (vẽ bóng mới mềm hơn)
   try { dp0(a); g.setTransform(R, 0, 0, R, V53V.BX*R, V53V.BY*R); v53vDetail(g, a); } finally { ctx = c0; rect = r0; }
-  let F; if(a === PLAYER){ F = V53V.pc; if(!F || F.width !== BW + 4 || F.height !== BH + 4) F = V53V.pc = v53vCanvas(BW + 4, BH + 4); else F.getContext('2d').clearRect(0, 0, F.width, F.height); }
-  else F = v53vCanvas(BW + 4, BH + 4);
+  const F = v53vCanvas(BW + 4, BH + 4);
   const f = F.getContext('2d'), o = Math.max(1, Math.round(R*.42));
   for(const [dx, dy] of [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, -o], [-o, o], [o, o]]) f.drawImage(S, 2 + dx, 2 + dy);
   f.globalCompositeOperation = 'source-in'; f.fillStyle = 'rgba(18,14,34,.92)'; f.fillRect(0, 0, F.width, F.height);
@@ -99,12 +98,10 @@ function v53vDrawPerson(a, dp0){
     const x = Math.round(a.x), y = Math.round(a.y); ctx.save(); ctx.translate(x, y); ctx.scale(V53V.K, V53V.K); ctx.translate(-x, -y); try { dp0(a); } finally { ctx.restore(); } return;
   }
   const R = v53vPick(sc), X = Math.round(a.x), Y = Math.round(a.y), live = a === PLAYER, rs = a._v53r;
-  let F;
-  if(live) F = v53vRender(a, R, dp0);
-  else { const k = v53vKey(a, R); F = V53V.cache.get(k);
-    if(F){ V53V.hit++; V53V.cache.delete(k); V53V.cache.set(k, F); }
-    else { V53V.miss++; F = v53vRender(a, R, dp0); V53V.cache.set(k, F); V53V.px += F.width*F.height;
-      while(V53V.px > V53V.budget && V53V.cache.size > 1){ const [k0, c0] = V53V.cache.entries().next().value; V53V.cache.delete(k0); V53V.px -= c0.width*c0.height; } } }
+  const k = v53vKey(a, R); let F = V53V.cache.get(k);
+  if(F){ V53V.hit++; V53V.cache.delete(k); V53V.cache.set(k, F); }
+  else { V53V.miss++; F = v53vRender(a, R, dp0); V53V.cache.set(k, F); V53V.px += F.width*F.height;
+    while(V53V.px > V53V.budget && V53V.cache.size > 1){ const [k0, c0] = V53V.cache.entries().next().value; V53V.cache.delete(k0); V53V.px -= c0.width*c0.height; } }
   const sx = m.a*X + m.e, sy = m.d*Y + m.f;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   // bóng mềm dưới chân + vòng sáng người chơi
@@ -118,8 +115,13 @@ function v53vDrawPerson(a, dp0){
   else ctx.drawImage(F, dx, dy);
   ctx.restore();
 }
+function v53vWidth(font, text, cap){
+  const M = V53V._tw || (V53V._tw = new Map()), k = font + '|' + text; let w = M.get(k);
+  if(w == null){ w = Math.ceil(ctx.measureText(text).width); if(M.size > 400) M.clear(); M.set(k, w); }
+  return cap ? Math.min(cap, w) : w;
+}
 function v53vPill(text, sx, sy, bg){
-  ctx.font = '700 16px Nunito, "Be Vietnam Pro", sans-serif'; const w = Math.ceil(ctx.measureText(text).width) + 16, h = 24, x = Math.round(sx - w/2), y = Math.round(sy - h/2);
+  const f = '700 16px Nunito, "Be Vietnam Pro", sans-serif'; ctx.font = f; const w = v53vWidth(f, text) + 16, h = 24, x = Math.round(sx - w/2), y = Math.round(sy - h/2);
   ctx.fillStyle = bg; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, y, w, h, 12); else ctx.rect(x, y, w, h); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.fillText(text, Math.round(sx), y + h/2 + 1);
@@ -139,7 +141,7 @@ function v53vLabels(dl0, args){
     let ty = sy;
     if(keepN(a) && (!small || a === selected || !a.student)) ty = v53vPill(a.name + (a.saoDo && !small ? ' ★' : ''), sx, sy, a === PLAYER ? 'rgba(18,110,72,.86)' : a.student ? 'rgba(15,21,48,.72)' : 'rgba(64,24,78,.76)') - 4;
     if(a.bubble && realT < a.bubbleT){
-      ctx.font = '700 16px Nunito, "Be Vietnam Pro", sans-serif'; const w = Math.min(260, Math.ceil(ctx.measureText(a.bubble).width) + 20), h = 26, bx = Math.round(sx - w/2), byy = Math.round(ty - h - 6);
+      const bf = '700 16px Nunito, "Be Vietnam Pro", sans-serif'; ctx.font = bf; const w = v53vWidth(bf, a.bubble, 240) + 20, h = 26, bx = Math.round(sx - w/2), byy = Math.round(ty - h - 6);
       ctx.fillStyle = '#fff'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(bx, byy, w, h, 10); else ctx.rect(bx, byy, w, h); ctx.fill();
       ctx.beginPath(); ctx.moveTo(sx - 5, byy + h); ctx.lineTo(sx + 5, byy + h); ctx.lineTo(sx, byy + h + 6); ctx.fill();
       ctx.strokeStyle = '#0f1530'; ctx.lineWidth = 2; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(bx, byy, w, h, 10); else ctx.rect(bx, byy, w, h); ctx.stroke();
