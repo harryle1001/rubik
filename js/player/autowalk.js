@@ -70,9 +70,13 @@ function onlineSprites(sp){
       ctx.font = '13px VT323, monospace'; const t = `${f.name} · Lv ${+pr.l || 1}`, w = ctx.measureText(t).width + 8; ctx.fillStyle = 'rgba(10,15,34,.75)'; ctx.fillRect(o.x - w/2, o.y - 56, w, 13); ctx.fillStyle = '#26c6da'; ctx.textAlign = 'center'; ctx.fillText(t, o.x, o.y - 46); ctx.textAlign = 'left'; }}); });
 }
 function renderOnlineRoster(){
-  const r = $('#roster'); if(!r) return; let box = $('#onlineRoster');
+  const r = $('#roster'); if(!r) return;
+  const ps = (ONLINE.peers || []).filter(p => p.presence && p.presence.n);
+  const sig = ps.map(p => `${p.peer}:${p.presence.n}:${p.presence.l||0}:${p.presence.rg||''}`).join('|');
+  let box = $('#onlineRoster');
+  if(box && box._sig === sig) return;
   if(!box){ box = el('div', {id:'onlineRoster'}); const anchor = PLAYER && PLAYER.btn ? PLAYER.btn.nextSibling : r.firstChild; r.insertBefore(box, anchor); }
-  box.innerHTML = ''; const ps = (ONLINE.peers || []).filter(p => p.presence && p.presence.n);
+  box._sig = sig; box.innerHTML = '';
   if(!ps.length) return; box.appendChild(el('h3', {}, 'Người chơi online'));
   ps.forEach(p => { const pr = p.presence, b = el('button', {type:'button', className:'who'}); b.innerHTML = '<span class="n"><span class="dot" style="background:#26c6da"></span><b></b></span><span class="t"></span>'; b.querySelector('b').textContent = `${String(pr.n).slice(0, 20)} · Lv ${+pr.l || 0}`; b.querySelector('.t').textContent = R[pr.rg] ? R[pr.rg].name : 'Chưa vào bản đồ'; b.onclick = () => locatePeer(p); box.appendChild(b); });
 }

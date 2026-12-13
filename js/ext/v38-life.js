@@ -54,7 +54,9 @@ function v38Btn(id, html){ const b = $('#' + id); if(!b) return; const keep = b.
 function v38Hud(){
   v38Btn('v32MenuBtn', v38Ic('menu', '#1a1400', 24)); v38Btn('v32MisBtn', v38Ic('scroll', '#ffd23f', 24)); v38Btn('v32LogBtn', v38Ic('book', '#ffd23f', 24));
   const P = PLAYER; v38Btn('v35Fly', v38Ic(P && P.v16fly ? 'chute' : 'balloon', '#ffd23f', 24)); v38Btn('v35Bike', v38Ic('bike', '#ffd23f', 24));
-  const f = $('#v35Fly'), b = $('#v35Bike'); if(f) f.setAttribute('aria-pressed', !!(P && P.v16fly)); if(b) b.setAttribute('aria-pressed', !!(P && P.cycling));
+  const f = $('#v35Fly'), b = $('#v35Bike');
+  if(f){ const v = String(!!(P && P.v16fly)); if(f.getAttribute('aria-pressed') !== v) f.setAttribute('aria-pressed', v); }
+  if(b){ const v = String(!!(P && P.cycling)); if(b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v); }
 }
 v35BtnSync = v38Hud;
 v37Info = function(){
@@ -71,7 +73,7 @@ function v38Today(){ if(V38.mDay === day) return V38.mToday; const r = v38Rng(da
 const V38 = {mDay:-1, mToday:new Set(), mOrder:[], ev:[], evDay:-1};
 trackRender = function(){
   const box = $('#mtrackList'); if(!box) return; const today = v38Today(), byId = Object.fromEntries(MISSIONS.map(m => [m.id, m])), done = MISSIONS.filter(m => mstate[m.id + '_done']).length;
-  $('#mtrackN').textContent = `${done}/${MISSIONS.length}`;
+  const tn = `${done}/${MISSIONS.length}`, mn = $('#mtrackN'); if(mn && mn.textContent !== tn) mn.textContent = tn;
   const row = (m, star) => { const ok = mstate[m.id + '_done'], p = m.goal ? Math.min(1, (mstate[m.id] || 0)/m.goal) : 0; return `<li class="${ok ? 'v38ok' : star ? 'v38today' : ''}"><span>${star && !ok ? v38Ic('star', '#ffd23f', 13) + ' ' : ok ? '✓ ' : ''}${m.t.replace(/[<>&]/g, '')}</span>${m.goal && !ok ? `<i><b style="width:${Math.round(p*100)}%"></b></i><small>${Math.floor(mstate[m.id] || 0)}/${m.goal}</small>` : ''}</li>`; };
   const phone = document.body.classList.contains('v32phone'), order = V38.mOrder.map(id => byId[id]).filter(Boolean);
   const first = order.filter(m => today.has(m.id)).slice(0, phone ? 10 : 6), rest = order.filter(m => !today.has(m.id) && !mstate[m.id + '_done']), fin = order.filter(m => !today.has(m.id) && mstate[m.id + '_done']);

@@ -16,6 +16,7 @@ function onlinePresence(){ if(!ONLINE.room) return; ONLINE.room.presence({n:PROF
 const GAME_NAMES = {caro:'Cờ caro', c4:'Cờ thả 4', math:'Đấu toán nhanh', chess:'Cờ vua'};
 function openLobby(){ showModal('mLobby'); $('#lbMsg').textContent = 'Đang kết nối đấu trường…'; onlineInit().then(r => { $('#lbMsg').textContent = r ? 'Mời một người đang online, hoặc bấm Tìm trận nhanh để hệ thống tự ghép đối thủ.' : 'Đấu trường online hiện chưa kết nối được máy chủ. Bạn vẫn có thể chơi 2 người trên cùng một máy ở Nhà game 2 người.'; renderLobby(); }); }
 function renderLobby(){
+  const modal = $('#mLobby'); if(!modal || modal.hidden) return;
   const box = $('#lbList'); if(!box) return; box.innerHTML = '';
   const inv = $('#lbInv'); inv.innerHTML = '';
   ONLINE.invites.forEach(i => { const d = el('div', {className:'lbrow inv'}); const s = el('span'); s.textContent = `${i.name} mời bạn chơi ${GAME_NAMES[i.game] || i.game}`; d.appendChild(s); const a = el('button', {type:'button', className:'primary'}); a.textContent = 'Nhận lời'; a.onclick = () => acceptInvite(i); const r = el('button', {type:'button'}); r.textContent = 'Từ chối'; r.onclick = () => { ONLINE.room && ONLINE.room.emit('reply', {to:i.peer, rid:i.rid, ok:false}).catch(() => {}); ONLINE.invites = ONLINE.invites.filter(x => x !== i); renderLobby(); }; d.appendChild(a); d.appendChild(r); inv.appendChild(d); });
