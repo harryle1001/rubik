@@ -385,7 +385,7 @@ async function runCase(browser, label, ctxOpts) {
   };
 }
 
-const gpuInfo = getGpuLuid('1080');
+const gpuInfo = getGpuLuid(process.env.GPU || '1080');
 const args = [
   '--use-angle=d3d11',
   '--enable-gpu',
