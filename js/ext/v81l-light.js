@@ -278,8 +278,10 @@ function v81lDrawP(V){
     if(!pat[lv]) pat[lv] = g.createPattern(S.snowT[lv], 'repeat');
     const R = V46L.ISLAND - 40, cx = V46L.CX, cy = V46L.CY;
     const needClip = Math.max(Math.abs(V.x0 - cx), Math.abs(V.x1 - cx))**2 + Math.max(Math.abs(V.y0 - cy), Math.abs(V.y1 - cy))**2 > R*R;
-    g.save(); if(needClip){ g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.clip(); }
-    g.globalAlpha = Math.min(1, .4 + V81L.wx.acc); g.fillStyle = pat[lv]; g.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0); g.restore(); }
+    const prevA = g.globalAlpha;
+    if(needClip){ g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.clip(); }
+    g.globalAlpha = Math.min(1, .4 + V81L.wx.acc); g.fillStyle = pat[lv]; g.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0);
+    if(needClip) g.restore(); else g.globalAlpha = prevA; }
   // vệt mưa: 1 đường gộp, 1 lần vẽ (nước nhạt #8fd3f4)
   if(V81L.cnt[V81L_K.RAIN]){ g.strokeStyle = 'rgba(74,163,224,.8)'; g.lineWidth = 1.5; g.beginPath();
     for(let i = 0; i < P.n; i++){ if(P.k[i] !== V81L_K.RAIN) continue; const x = Math.round(P.x[i]) + .5, y = Math.round(P.y[i]); g.moveTo(x, y); g.lineTo(Math.round(x - P.vx[i]*.05) + .5, y - Math.round(P.vy[i]*.05)); }

@@ -3,12 +3,12 @@
 // NGAY TRONG MỘT KHUNG: nền cũ buildGround + buildNorth, ~40 miếng nền khu v47wPatch (getImageData), ảnh toàn cảnh 2048²
 // và 6 ô nền 1024² → một khung 1–2 giây. Giờ: vẫn vẽ cache cũ, dựng cache mới từng phần trong nền (≤ ~8 ms mỗi khung),
 // xong thì đổi một lần. Ảnh toàn cảnh bị xoá vì lý do khác (đổi mẫu nhà, sân bay…) cũng dựng lại từng dải như vậy.
-const V61F = {job:null, ovJob:null, bg:[], slack:22, skip:0, lastOv:null, budget:4, stat:{steps:0, jobs:0, ovJobs:0}};
-const V61F_STRIP = 280;    // 280 đơn vị thế giới (~51 px ảnh toàn cảnh) → mỗi bước nhẹ, không khựng khung
+const V61F = {job:null, ovJob:null, bg:[], slack:22, skip:0, lastOv:null, budget:6, stat:{steps:0, jobs:0, ovJobs:0}};
+const V61F_STRIP = 560;    // 560 đơn vị thế giới (~51–102 px ảnh toàn cảnh) → mỗi bước nhẹ, xong gọn trước khi chơi
 
 // ---------- các bước dựng ảnh toàn cảnh theo dải (dùng chung) ----------
 function* v61fOvSteps(out){
-  const N = V46T.OVN || 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+  const N = V46T.OVN || 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', {willReadFrequently:true});
   for(let y0 = 0; y0 < V46L.H; y0 += V61F_STRIP){ const h = Math.min(V61F_STRIP, V46L.H - y0), prev = ctx; ctx = g;
     try { g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, y0, V46L.W, h); g.clip(); v46Paint(g, 0, y0, V46L.W, h, 2); } catch(e){ console.warn('v61f ov', e); } finally { g.restore(); ctx = prev; }
     yield; }
@@ -16,7 +16,8 @@ function* v61fOvSteps(out){
   yield 'ovb';
   // các lớp bọc v46Overview (v57p vẽ sân bay lên ảnh lần đầu dùng) chạy luôn ở đây, trước khi làm nóng
   { const keep = V46T.ov; V46T.ov = c; try { v61fOv0(); } catch(e){} finally { V46T.ov = keep; } }
-  out.ov = c; yield* v61fWarm([c]);
+  const oc = document.createElement('canvas'); oc.width = oc.height = N; oc.getContext('2d').drawImage(c, 0, 0);
+  out.ov = oc; yield* v61fWarm([oc]);
 }
 
 // ---------- đổi mùa: dựng nền cũ, miếng nền khu, ảnh toàn cảnh, ô nền đang nhìn — rồi đổi một lần ----------
