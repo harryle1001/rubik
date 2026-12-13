@@ -11,7 +11,7 @@ const DIEM = [['cong', null], ['dong', 'ArrowRight'], ['nam', 'ArrowDown']];
     const p = await ctx.newPage();
     await p.goto(`http://localhost:${port}/`, { waitUntil: 'load', timeout: 90000 });
     await p.waitForTimeout(4000);
-    await p.evaluate(() => { try { window.__dbg('PROF = newProfile("QA-thu", Object.assign({}, PRESETS[0].look, {preset: PRESETS[0].n})); enterGame();'); } catch (e) {} });
+    await p.evaluate(() => { try { window.__dbg('PROF = newProfile("QA-thu", Object.assign({}, PRESETS[0].look, {preset: PRESETS[0].n})); enterGame();'); } catch (e) {} }); for (let i = 0; i < 6; i++) { await p.waitForTimeout(700); await p.keyboard.press('Escape'); }
     await p.waitForTimeout(3000);
     for (const [d, k] of DIEM) {
       if (k) { await p.keyboard.down(k); await p.waitForTimeout(2500); await p.keyboard.up(k); await p.waitForTimeout(800); }
