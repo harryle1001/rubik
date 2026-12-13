@@ -348,7 +348,9 @@ function renderProfHud(){
   const n = needExp(PROF.level); $('#profBar').style.width = Math.min(100, PROF.exp/n*100) + '%'; $('#profExp').textContent = `${PROF.exp} / ${n} EXP`;
 }
 function drawAvatar(){
-  const cv = $('#profAv'); if(!cv) return; const c = cv.getContext('2d');
+  const cv = $('#profAv'); if(!cv) return;
+  const prof = $('#prof'); if((prof && prof.hidden) || !cv.offsetParent) return;
+  const c = cv.getContext('2d');
   withCtx(c, () => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); if(!PLAYER) { ctx.fillStyle = '#8ea0d6'; ctx.font = '28px Bungee'; ctx.fillText('?', 18, 40); return; } ctx.translate(26, 52); ctx.scale(1.6, 1.6); const was = PLAYER.moving; PLAYER.moving = true; const w = PLAYER.walk; PLAYER.walk = realT*6; drawBody(PLAYER, false); PLAYER.moving = was; PLAYER.walk = w; });
 }
 
@@ -427,7 +429,7 @@ function ext7Init(){
   const B = (id, f) => { const b = $('#' + id); if(b) b.onclick = f; };
   B('hShop', () => openShop()); B('hBike', toggleBike); B('hMe', backToPlayer); B('hOnline', () => openLobby && openLobby()); B('xShop', () => openShop());
   renderProfHud();
-  setInterval(() => { drawAvatar(); }, 120);
+  setInterval(() => { drawAvatar(); }, 250);
   setInterval(() => { if(PROF) saveProfile(); }, 30000);
   const all = accLoad();
   setTimeout(() => { if(!openModal) openLogin(); }, 900);

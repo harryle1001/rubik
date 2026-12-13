@@ -170,11 +170,14 @@ function v55sDeep(){ return v55sColAt(S(), 1e9); }
 // ---------- 4. lớp động: sóng, bọt bờ, phao, tàu, sinh vật (chỉ thứ trong màn hình) ----------
 function v55sIn(VBn, x, y, m){ return x > VBn.x0 - m && x < VBn.x1 + m && y > VBn.y0 - m && y < VBn.y1 + m; }
 function v55sWaves(VBn){
-  const k0 = Math.max(1, .45/cam.z), st = 150*k0, t = realT, w = (typeof WEATHERS !== 'undefined' && WEATHERS[weather]) ? WEATHERS[weather].wind || 0 : 0;   // nhìn xa: sóng thưa + to hơn
+  const L = V46L, dMax = Math.max(Math.hypot(VBn.x0 - L.CX, VBn.y0 - L.CY), Math.hypot(VBn.x1 - L.CX, VBn.y0 - L.CY), Math.hypot(VBn.x0 - L.CX, VBn.y1 - L.CY), Math.hypot(VBn.x1 - L.CX, VBn.y1 - L.CY));
+  if(dMax < L.ISLAND + 60) return 0;
+  const R2 = (L.ISLAND + 70)**2, k0 = Math.max(1, .45/cam.z), st = 150*k0, t = realT, w = (typeof WEATHERS !== 'undefined' && WEATHERS[weather]) ? WEATHERS[weather].wind || 0 : 0;   // nhìn xa: sóng thưa + to hơn
   ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = 2.5*k0; ctx.beginPath(); let n = 0;
   for(let y = Math.floor(VBn.y0/st)*st; y < VBn.y1; y += st) for(let x = Math.floor(VBn.x0/st)*st; x < VBn.x1; x += st){
     const hsh = Math.abs(Math.sin(x*3.17 + y*7.31)*9137.13) % 1, k = (t*.22 + hsh) % 1; if(k > .62) continue;
-    const px = x + hsh*st, py = y + (hsh*13.7 % 1)*st - k*10, a = Math.sin(k/.62*Math.PI), half = (8 + 10*a + w*6)*k0; if(!v55sWater(px, py, 20)) continue;
+    const px = x + hsh*st, py = y + (hsh*13.7 % 1)*st - k*10; if((px - L.CX)**2 + (py - L.CY)**2 < R2) continue;
+    const a = Math.sin(k/.62*Math.PI), half = (8 + 10*a + w*6)*k0; if(!v55sWater(px, py, 20)) continue;
     ctx.moveTo(px - half, py); ctx.quadraticCurveTo(px, py - (5 + 4*a)*k0, px + half, py); n++; }
   ctx.stroke(); return n; }
 function v55sSurf(VBn){
@@ -198,9 +201,9 @@ function v55sWake(x, y, tx, ty, len, sp){ const nx = -ty, ny = tx, sx = x - tx*l
   for(const sg of [1, -1]){ ctx.moveTo(sx, sy); ctx.lineTo(sx - tx*L + nx*sg*L*.32, sy - ty*L*.8 + ny*sg*L*.26); } ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,.55)'; for(let i = 0; i < 6; i++){ const k = ((t*sp*.04 + i/6) % 1), d = 8 + k*L*1.1; ctx.globalAlpha = .7*(1 - k); ctx.fillRect(Math.round(sx - tx*d + nx*Math.sin(i*2.1)*6) - 3, Math.round(sy - ty*d*.8 + ny*Math.sin(i*2.1)*5) - 1, 6, 3); }
   ctx.globalAlpha = 1; }
-function v55sShipAt(m){ // vị trí tàu: tàu cũ qua v47wShipPos (giữ các lớp bọc của phiên khác, vd. né tàu hải tặc), luôn kiểm tra là nước
+function v55sShipAt(m, VBn){ // vị trí tàu: tàu cũ qua v47wShipPos (giữ các lớp bọc của phiên khác, vd. né tàu hải tặc), luôn kiểm tra là nước
   const P = v55sMovePos(m); if(m.s.v55) return P;
-  let q = null; try { q = v47wShipPos(m.s); } catch(e){} if(q && v55sWater(q[0], q[1], 40)) return [q[0], q[1], P[2], P[3]]; return P; }
+  let q = null; try { q = v47wShipPos(m.s); } catch(e){} if(q && (!VBn || v55sIn(VBn, q[0], q[1], 240)) && v55sWater(q[0], q[1], 40)) return [q[0], q[1], P[2], P[3]]; return P; }
 function v55sDrawShip(m, P){ const s = m.s, len = V55S_LEN[s.k] || 40;
   v55sWake(P[0], P[1], P[2], P[3], len, m.sp);
   const ox = s.x, oy = s.y, od = s.dir; s.x = P[0]; s.y = P[1]; s.dir = P[2] < 0 ? -1 : 1; try { drawShip(s); } catch(e){} s.x = ox; s.y = oy; s.dir = od; }
@@ -222,7 +225,7 @@ function v55sLayer(VBn){
   if(z >= .2) v55sWaves(VBn);
   if(z >= .2){ v55sSurf(VBn); v55sIsleFoam(VBn); const night = lightLevel() > .3; for(const b of V55S.buoys) if(v55sIn(VBn, b.x, b.y, 40)) v55sBuoyDraw(b, night); }
   const vis = [];
-  for(const m of V55S.movers){ if(m.t === 'ship' && !m.s.v55 && !v47wBigShip(m.s)) continue; const P = m.t === 'ship' ? v55sShipAt(m) : v55sMovePos(m); m.P = P; if(v55sIn(VBn, P[0], P[1], 220)) vis.push(m); }
+  for(const m of V55S.movers){ if(m.t === 'ship' && !m.s.v55 && !v47wBigShip(m.s)) continue; const P = m.t === 'ship' ? v55sShipAt(m, VBn) : v55sMovePos(m); m.P = P; if(v55sIn(VBn, P[0], P[1], 220)) vis.push(m); }
   vis.sort((a, b) => a.P[1] - b.P[1]);
   for(const m of vis){ try { if(m.t === 'ship') v55sDrawShip(m, m.P); else if(m.t === 'dol'){ if(z >= .2) v55sDolphins(m, m.P); } else v55sWhale(m, m.P); n++; } catch(e){} }
   V55S.drawn = n;

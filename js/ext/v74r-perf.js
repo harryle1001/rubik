@@ -15,7 +15,7 @@ const v74rDG0 = v46DrawGround;
 v46DrawGround = function(VBn){
   const z = cam.z;
   if(!V74R.on || z < .2) return v74rDG0(VBn);
-  v46CheckCaches(); V46T.budget = V46T.L0.size < 4 ? 6 : 1;
+  v46CheckCaches(); V46T.budget = V46T.L0.size < 2 ? 2 : 1;
   const X = V55S, lod = z >= .55 ? 0 : 1, span = V46T.TS*(lod ? 2 : 1), T0x = X.on ? X.X0 : 0, T0y = X.on ? X.Y0 : 0, T1x = X.on ? X.X1 : V46L.W, T1y = X.on ? X.Y1 : V46L.H;
   const tx0 = Math.max(T0x, VBn.x0), ty0 = Math.max(T0y, VBn.y0), tx1 = Math.min(T1x, VBn.x1), ty1 = Math.min(T1y, VBn.y1);
   V74R.inDG = true; const L = V74R.tl; L.length = 0; let ok = tx0 === VBn.x0 && ty0 === VBn.y0 && tx1 === VBn.x1 && ty1 === VBn.y1;

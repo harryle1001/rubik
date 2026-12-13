@@ -33,8 +33,8 @@ function v46ZoneContent(z, dt, withLife){
   if(z.o.x >= 2636 && z.o.y >= 0){ try { drawForestDyn(); } catch(e){} }
   if(!withLife) return;
   const sp = [], far = cam.z < .3;
-  TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => drawTree(t, i)}); });
-  FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1])) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
+  TREES.forEach((t, i) => { if(inVB(t[0], t[1]) && t[0] >= VB.x0 - 80 && t[0] <= VB.x1 + 80 && t[1] >= VB.y0 - 90 && t[1] <= VB.y1 + 140) sp.push({y:t[1], f:() => drawTree(t, i)}); });
+  FOREST_TREES.forEach((t, i) => { if(inVB(t[0], t[1]) && t[0] >= VB.x0 - 80 && t[0] <= VB.x1 + 80 && t[1] >= VB.y0 - 90 && t[1] <= VB.y1 + 140) sp.push({y:t[1], f:() => t[2] === 'pine' ? drawPine(t[0], t[1], i) : drawTree(t, i)}); });
   agents.forEach(a => { if(a.visible && !a.inSub && a._z === id && !v46Raw(a.x) && inVB(a.x, a.y)) sp.push({y:a.y, f:() => drawPerson(a)}); });
   npcs.forEach(n => { if(npcShown(n) && inVB(n.x, n.y) && v46ZoneOld(n.x, n.y) === z) sp.push({y:n.y, f:() => drawNpc(n)}); });
   if(id === 'attend' && season === 'dong') sp.push({y:452, f:drawXmasTree});
@@ -45,8 +45,15 @@ function v46ZoneContent(z, dt, withLife){
 }
 // refresh the cached zones in turns: close up ~8×/s, far away ~1×/s
 function v46ZoneCaches(){
-  const list = V46.seen, near = cam.z >= .8, age = near ? .12 : .9; let n = near ? 2 : 1;
-  list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => { if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); } });
+  const list = V46.seen, near = cam.z >= .8;
+  let best = null, bestAge = 0;
+  for(let i = 0; i < list.length; i++){
+    const z = list[i], c = V46ZC[z.id];
+    const minAge = z.id === 'school' ? (near ? 1.0 : 2.5) : 8.0;
+    const age = realT - c.t;
+    if(age > minAge && age > bestAge){ best = z; bestAge = age; }
+  }
+  if(best) v46ZoneCache(best, true);
 }
 function v46ZonePass(z, VBn, dt){
   const vb = VB; ctx.save(); v46ClipZone(ctx, z, 0);
@@ -87,6 +94,10 @@ function v46DrawRaw(a){
 function v46Shore(VBn){
   const L = V46L, C = [L.CX, L.CY], w = WEATHERS[weather], amp = 6 + w.wind*8, R0 = L.ISLAND, z = V46.ZI.harbor.n;
   const cxA = Math.max(VBn.x0, C[0] - R0 - 40), cxB = Math.min(VBn.x1, C[0] + R0 + 40); if(cxA >= cxB) return;
+  const xC = clamp(C[0], VBn.x0, VBn.x1), yC = clamp(C[1], VBn.y0, VBn.y1);
+  if(Math.hypot(xC - C[0], yC - C[1]) > R0 + 60) return;
+  const dxF = Math.max(Math.abs(VBn.x0 - C[0]), Math.abs(VBn.x1 - C[0])), dyF = Math.max(Math.abs(VBn.y0 - C[1]), Math.abs(VBn.y1 - C[1]));
+  if(Math.hypot(dxF, dyF) < R0 - 90) return;
   ctx.fillStyle = 'rgba(255,255,255,.7)';
   for(let i = 0; i < 720; i++){ const a = i/720*Math.PI*2, x = C[0] + Math.cos(a)*R0, y = C[1] + Math.sin(a)*R0;
     if(x < VBn.x0 || x > VBn.x1 || y < VBn.y0 || y > VBn.y1 || v46In(z, x, y)) continue;
@@ -124,7 +135,7 @@ function v46OverviewBuildings(g){
 }
 function v46View(){ return {x0:cam.x - cw/cam.z/2 - 140, x1:cam.x + cw/cam.z/2 + 140, y0:cam.y - ch/cam.z/2 - 160, y1:cam.y + ch/cam.z/2 + 180}; }
 function v46Render(dt){
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0a0f22'; ctx.fillRect(0, 0, cw, ch);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const sh = (shake > 0 && !RM.matches) ? shake*7 : 0, ox = rnd(-sh, sh), oy = rnd(-sh, sh);
   ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), Math.round(DPR*(ch/2 - cam.y*cam.z + oy)));
   ctx.imageSmoothingEnabled = false;

@@ -195,13 +195,14 @@ function v78sDrawGray(VBn){
       const z = V46.ZI[id]; if(!z || !z.n) continue; const n = z.n, pad = 70, x0 = n.x0 - pad, y0 = n.y0 - pad, x1 = n.x1 + pad, y1 = n.y1 + pad;
       if(x1 < VBn.x0 || x0 > VBn.x1 || y1 < VBn.y0 || y0 > VBn.y1) continue;
       if(a > 0){
-        ctx.save();                                                         // 3 lớp lồng nhau → mép vùng mềm, không thành khung cứng
-        for(let L = 0; L < 3; L++){ const q = pad*(1 - L*.5), qx0 = n.x0 - q, qy0 = n.y0 - q, qw = n.x1 - n.x0 + 2*q, qh = n.y1 - n.y0 + 2*q; ctx.globalAlpha = a*(L ? .38 : .3);
+        ctx.save();                                                         // 2 lớp lồng nhau (điện thoại: giảm tô đè) → mép vùng mềm
+        const NL = phone ? 2 : 3;
+        for(let L = 0; L < NL; L++){ const q = pad*(phone ? (1 - L*.7) : (1 - L*.5)), qx0 = n.x0 - q, qy0 = n.y0 - q, qw = n.x1 - n.x0 + 2*q, qh = n.y1 - n.y0 + 2*q; ctx.globalAlpha = a*(phone ? .48 : (L ? .38 : .3));
           if(!phone){ ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(qx0, qy0, qw, qh); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha *= .12; ctx.fillStyle = '#464c5c'; }
           else ctx.fillStyle = 'rgba(120,126,140,.36)';
           ctx.fillRect(qx0, qy0, qw, qh); }
-        const fog = v78sFogSpr(), w = Math.min(520, (x1 - x0)*.7); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a*.8;          // 2 làn sương trôi chậm
-        for(let k = 0; k < 2; k++){ const fx = x0 + (x1 - x0)*(.25 + .5*k) + Math.sin(t*.21 + k*2.4 + n.x0)*60, fy = y0 + (y1 - y0)*(.35 + .3*k) + Math.cos(t*.17 + k)*30; ctx.drawImage(fog, fx - w/2, fy - w*.31, w, w*.62); }
+        const fog = v78sFogSpr(), w = Math.min(520, (x1 - x0)*.7), nf = phone ? 1 : 2; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a*.8;
+        for(let k = 0; k < nf; k++){ const fx = x0 + (x1 - x0)*(.25 + .5*k) + Math.sin(t*.21 + k*2.4 + n.x0)*60, fy = y0 + (y1 - y0)*(.35 + .3*k) + Math.cos(t*.17 + k)*30; ctx.drawImage(fog, fx - w/2, fy - w*.31, w, w*.62); }
         ctx.restore();
       }
     }

@@ -90,7 +90,10 @@ function v70fPuddles(VBn){
 }
 // ---------- lấp lánh mặt nước (biển quanh đảo): ban ngày ánh nắng, ban đêm ánh trăng xanh ----------
 function v70fGlints(VBn){
-  const q = V70F.q; if(q === 0) return; const g = ctx, L = V46L, C = q === 2 ? 70 : 100, R2 = (L.ISLAND + 60)**2, i0 = Math.floor(VBn.x0/C), i1 = Math.floor(VBn.x1/C), j0 = Math.floor(VBn.y0/C), j1 = Math.floor(VBn.y1/C);
+  const q = V70F.q; if(q === 0) return; const L = V46L, R2 = (L.ISLAND + 60)**2;
+  const dx = Math.max(Math.abs(VBn.x0 - L.CX), Math.abs(VBn.x1 - L.CX)), dy = Math.max(Math.abs(VBn.y0 - L.CY), Math.abs(VBn.y1 - L.CY));
+  if(dx*dx + dy*dy < R2) return;
+  const g = ctx, C = q === 2 ? 70 : 100, i0 = Math.floor(VBn.x0/C), i1 = Math.floor(VBn.x1/C), j0 = Math.floor(VBn.y0/C), j1 = Math.floor(VBn.y1/C);
   if((i1 - i0)*(j1 - j0) > 1400) return; const d = lightLevel(), cloudy = V70F_RAIN.has(weather) || weather === 'suongmu' || weather === 'may';
   const col = d > .45 ? 'rgba(200,225,255,' : 'rgba(255,252,230,', base = cloudy ? .35 : 1, t = realT;
   for(let i = i0; i <= i1; i++) for(let j = j0; j <= j1; j++){ const x = i*C + v70fH(i, j)*C, y = j*C + v70fH(j, i)*C; if((x - L.CX)**2 + (y - L.CY)**2 < R2) continue;
