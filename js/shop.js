@@ -624,7 +624,7 @@ function refreshPreBackups(){
   select.textContent = '';
   readPreRestoreBackups().forEach((snap, i) => {
     const option = document.createElement('option'); option.value = i;
-    option.textContent = `${snap.profile?.name || 'Hồ sơ'} ? ${snap.exportedAt || 'bản cũ'}`;
+    option.textContent = `${snap.profile?.name || 'Hồ sơ'} · ${snap.exportedAt || 'bản cũ'}`;
     select.appendChild(option);
   });
 }
