@@ -3,6 +3,7 @@
 Giám đốc đọc file này đầu mỗi lần làm việc và ghi thêm bài học. Mục mới lên trên cùng trong từng phần.
 
 ## Bài học từ dự án
+- 2026-12-15: Lỗi "đo nhầm nhánh" ghi sổ 3 ngày liền mà không ai sửa. Việc chỉ nằm trong mục "Việc tiếp" thì không có người nhận. Áp dụng: lỗi lặp lại lần thứ 2 thì đưa lên dòng TÓM TẮT làm đề xuất số 1 và ghi rõ ai sửa (chủ dự án/Claude chính), không để chìm trong danh sách việc.
 - 2026-12-14: Script báo cáo sáng "git pull" nhưng không đổi nhánh → 2 ngày liền phonecheck đo nhánh Anti (sau main 19 commit). Báo lỗi ghi sổ không đủ; phải sửa gốc. Áp dụng: đề nghị script sáng `git switch main` (hoặc dùng `git worktree` riêng cho main) trước phonecheck; tới khi sửa, mọi số phonecheck ghi "chưa phải main".
 - 2026-12-13: "Đã git pull" nhưng máy đứng ở nhánh Anti (`antigravity/20261208-…`, sau main 15 commit), nên phonecheck đo bản cũ, không phải v88. Áp dụng: trước khi tin số phonecheck, so `git rev-parse HEAD` với `origin/main`. Lệch thì ghi rõ "số đo không phải main", không chấm ĐẠT theo số đó.
 - 2026-12-12: Phonecheck (1 người, máy có GPU) cho điện thoại 60 fps, nhưng bầy 6 bot giả lập CPU×4 chỉ được 14 fps, giật 12,8%. Hai phép đo trả lời hai câu hỏi khác nhau. Áp dụng: bản có thêm đồ hoạ nặng (Flow) thì phải xem kết quả bay20 trước khi ghi ĐẠT. Phonecheck đẹp không thay được bay20. Soát FILES thì dùng `git grep <commit>`, vì máy có thể đang đứng ở nhánh khác (build.js đọc FILES từ index.html).

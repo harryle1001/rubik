@@ -1,5 +1,13 @@
 # Sổ giám đốc dự án — Rubik School 2D
 
+## 2026-12-15 (NGÀY) — v93 (3 commit, ae676f8, PR #17–19)
+- **Trạng thái:** CẦN SỬA
+- **Mới:** v90a/b một nét pixel + chữ chuẩn; v91a học qua việc làm; v93a 24 màn cốt truyện chơi ngay trên cảnh (đồng bộ từ Rubik-World PR 29–31).
+- **Soát (origin/main):** mỗi commit có js + dist + sw.js cùng lúc → khớp; v90a/v90b/v91a/v93a có trong FILES index.html; firestore.rules không đổi.
+- **Phonecheck:** 0 lỗi, 0 nút nhỏ; dọc 60/60 nhưng **đi được 0px** (lần 3); ngang 57/60; máy tính 49/47. Máy VẪN ở nhánh Anti (`antigravity/20261208-…`) → số này KHÔNG phải v93 (ngày thứ 3 liền).
+- **Rủi ro:** chưa có số đo thật nào của v88–v93; bay20 điện thoại chưa chạy lại; doanh thu 0.
+- **Việc tiếp:** 1. Sửa script sáng: `git switch main` (hoặc worktree main) trước phonecheck. 2. Đo lại v93 + bay20, xem vuốt dọc 0px.
+
 ## 2026-12-14 (TUẦN) — v89 (4 commit, 300a4ba, PR #15–16)
 - **Trạng thái:** CẦN SỬA
 - **Mới:** v89a túi nhân vật + giao diện gọn, v89b `v89b-song.js` (đồng bộ từ Rubik-World PR 21–22).
@@ -70,11 +78,3 @@
 - **Rủi ro:** FPS tụt sau v77b hoặc tầng RTDB, cần tìm nguyên nhân. Tên miền /rubik mới phải có trong Firebase Auth. RTDB chưa thử với 2 máy.
 - **Doanh thu:** xếp hạng lại trong chien-luoc.md. Gói trường đứng số 1, cổng game có quảng cáo bị loại.
 - **Việc tiếp:** 1. Tìm nguyên nhân FPS tụt (so profile giữa v76 và v77b). 2. Chủ dự án tìm 1 lớp chơi thử miễn phí.
-
-## 2026-11-30 — v76 (+ chuẩn bị v77, commit cb25dbb)
-- **Trạng thái:** ĐẠT
-- **Kiểm tra (phonecheck):** 0 lỗi console ở cả 3 màn hình. Điện thoại 57–58 fps, nhân vật đi được ~390 px. Máy tính headless 36–38 fps (máy ảo không có GPU, chỉ dùng để so giữa các lần chạy). Không tràn ngang, không có chữ < 14px.
-- **Build:** khớp — `dist/` + `sw.js` build cùng commit với `js/`.
-- **Nút nhỏ:** #prof cao 38px (điện thoại). Máy tính: hàng nút trên cao 32px, #mtrackFold/#mlogFold 29×27.
-- **Rủi ro:** nhánh `v77-ready` mới chỉ là tầng mạng RTDB; RTDB chưa bật thì game tự quay về Firestore — cần thử chơi chung 2 máy trước khi gộp. Web đã chuyển sang GitHub Pages: kiểm tra Firebase Auth đã thêm tên miền harryle1001.github.io.
-- **Việc tiếp:** 1. Thử chơi chung 2 máy với RTDB (v77). 2. Nâng #prof và hàng nút trên lên ≥ 42px (bậc φ). 3. Artifact claude.ai vẫn là bản cũ ~v42 — chỉ cập nhật khi chủ dự án yêu cầu.
