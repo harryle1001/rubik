@@ -4,7 +4,7 @@ const ACC_KEY = 'truong-accounts-v1';
 const PROF_SCHEMA_VER = 2;
 const needExp = L => Math.round(100*Math.pow(L, 1.75));
 function accLoad(){ try { return JSON.parse(localStorage.getItem(ACC_KEY) || '{}') || {}; } catch(e){ return {}; } }
-function accSaveAll(a){ try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch(e){} }
+function accSaveAll(a){ try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); return true; } catch(e){ return false; } }
 const _isPlainObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const _numVal = (v, def, min) => { const n = Number(v); return Number.isFinite(n) ? (min != null ? Math.max(min, n) : n) : def; };
 const _strVal = (v, def) => typeof v === 'string' ? v : (v == null ? def : String(v));
@@ -686,7 +686,7 @@ async function importProfileData(raw, opts){
   }
   all.users[target].profile = migrated;
   all.last = target;
-  accSaveAll(all);
+  if(!accSaveAll(all)) return {ok:false, error:'Không thể lưu hồ sơ trên máy. Hãy kiểm tra dung lượng hoặc quyền lưu trữ rồi thử lại.'};
   ACC_NAME = target;
   PROF = migrated;
   try {

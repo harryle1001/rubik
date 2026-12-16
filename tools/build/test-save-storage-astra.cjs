@@ -1,0 +1,11 @@
+﻿const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const src=fs.readFileSync('js/shop.js','utf8');
+const save=src.match(/function accSaveAll\(a\)\{[^\n]+/)[0];
+const all={users:{a:{profile:{name:'old'}}}}; let current='old';
+const ctx={localStorage:{setItem(){throw new Error('QuotaExceededError')}},ACC_KEY:'accounts',JSON}; vm.createContext(ctx); vm.runInContext(save,ctx);
+assert.strictEqual(ctx.accSaveAll(all),false);
+ctx.localStorage.setItem=()=>{}; assert.strictEqual(ctx.accSaveAll(all),true);
+const imp=src.slice(src.indexOf('async function importProfileData('),src.indexOf('async function importProfileJsonText('));
+assert.match(imp,/if\(!accSaveAll\(all\)\) return \{ok:false/);
+assert(imp.indexOf('if(!accSaveAll(all))') < imp.indexOf('ACC_NAME = target'));
+console.log('4 kiểm tra đạt: từ chối ghi, ghi thành công, báo lỗi và không đổi hồ sơ trước khi lưu.');
