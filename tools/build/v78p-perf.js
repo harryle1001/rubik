@@ -166,7 +166,7 @@ function topFns(p) {
   const views = (A.view || 'portrait').split(',');
   const scenes = A.scene === 'all' ? Object.keys(SCENES) : A.scene ? A.scene.split(',') : null;
   const list = scenes ? scenes.map(k => [k, SCENES[k]]) : [['tuy-chon', { at: A.at || SCENES['dem-baotuyet'].at, weather: A.weather || (A.at ? null : 'baotuyet') }]];
-  const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
+  const browser = await chromium.launch({ args: require('./gpu-launch')() });
   const out = []; let fail = false;
   for (const vn of views) for (const [sn, sc] of list) {
     const v = VIEWS[vn], rs = [];
