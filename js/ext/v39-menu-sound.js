@@ -213,11 +213,13 @@ function v39Mentor(){
   mentorSay = function(){
     if(mentorShouldQueue()){
       const args = Array.from(arguments);
-      // M?o m? tr? h?t ng? c?nh khi ??ng modal; gi? l?i th? vi?n v? k?t qu?.
-      if(openingMentor && args[0] !== 'library') return;
       if(typeof v78fQueue === 'function'){
-        const qId = 'mentor-' + (args[0] || 'say');
+        // Lời mở trò chỉ còn ý nghĩa trong một khoảng ngắn sau khi mở.
+        const isOpening = openingMentor;
+        const deadline = isOpening ? performance.now() + 1000 * Math.pow(1.61803, 5) : Infinity;
+        const qId = isOpening ? 'mentor-opening' : 'mentor-' + (args[0] || 'say');
         v78fQueue(qId, function retryMentor(){
+          if(performance.now() > deadline) return;
           if(mentorShouldQueue()){ v78fQueue(qId, retryMentor, 6); return; }
           mentorSay.apply(null, args);
         }, 6);
