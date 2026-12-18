@@ -11,6 +11,7 @@ const context = {
   mentorFor(id) { context.mentorSay(id); },
   mentorSay(kind) { shown.push(kind); },
   mentorShouldQueue: () => blocked,
+  mentorBlocked: () => blocked,
   v78fQueue: (id, fn) => queue.set(id, fn),
   syncMentorVis() {}, placeClean() {}, scheduleHide() {}, hideClean() {},
   hasText: () => true, m: { classList: { remove() {} } }
@@ -19,10 +20,11 @@ vm.createContext(context);
 vm.runInContext(source.slice(start, end), context);
 context.mentorFor('chess');
 assert.deepStrictEqual(shown, []);
-blocked = false; queue.get('mentor-opening')();
+assert.strictEqual(queue.size, 0);
+blocked = false; context.mentorFor('chess');
 assert.deepStrictEqual(shown, ['chess']);
-blocked = true; context.mentorFor('rubik');
-now = 1000 * Math.pow(1.61803, 5) + 1;
-blocked = false; queue.get('mentor-opening')();
-assert.deepStrictEqual(shown, ['chess']);
-console.log('PASS: lời mở trò được giữ khi bị chặn và bỏ khi hết hạn');
+blocked = true; context.mentorSay('result');
+assert(queue.has('mentor-result'));
+blocked = false; queue.get('mentor-result')();
+assert.deepStrictEqual(shown, ['chess', 'result']);
+console.log('PASS: lời mở trò đúng lúc; lời kết quả được xếp hàng');

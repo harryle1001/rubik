@@ -211,15 +211,22 @@ function v39Mentor(){
   };
   const sayOld = mentorSay;
   mentorSay = function(){
+    // Lời mở trò chỉ hữu ích khi trò còn mở; không phát muộn sau khi đóng.
+    if(openingMentor && !mentorBlocked()){
+      const r = sayOld.apply(this, arguments);
+      syncMentorVis();
+      m.classList.remove('mini');
+      if(!hasText()){ hideClean(); return r; }
+      placeClean();
+      scheduleHide();
+      return r;
+    }
+    if(openingMentor) return;
     if(mentorShouldQueue()){
       const args = Array.from(arguments);
       if(typeof v78fQueue === 'function'){
-        // Lời mở trò chỉ còn ý nghĩa trong một khoảng ngắn sau khi mở.
-        const isOpening = openingMentor;
-        const deadline = isOpening ? performance.now() + 1000 * Math.pow(1.61803, 5) : Infinity;
-        const qId = isOpening ? 'mentor-opening' : 'mentor-' + (args[0] || 'say');
+        const qId = 'mentor-' + (args[0] || 'say');
         v78fQueue(qId, function retryMentor(){
-          if(performance.now() > deadline) return;
           if(mentorShouldQueue()){ v78fQueue(qId, retryMentor, 6); return; }
           mentorSay.apply(null, args);
         }, 6);
