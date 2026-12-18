@@ -1,5 +1,13 @@
 # Sổ giám đốc dự án — Rubik School 2D
 
+## 2026-12-19 (NGÀY) — v94 (PR #20, 0be02048; commit bf51d844)
+- **Trạng thái:** CẦN SỬA
+- **Mới:** Đồng bộ kiến thức, chính tả và cốt truyện Bóng Xám; thêm nội dung học qua việc làm và thành phố an toàn.
+- **Soát:** `js/` đã đi cùng `dist/`, `sw.js`, `index.html` trỏ đúng hash; không có file `js/ext/` mới, `firestore.rules` không đổi.
+- **Phonecheck:** 0 lỗi, 0 nút nhỏ, không tràn; dọc 60/60 nhưng **đi được 0px**; ngang 58/56; máy tính 53/50.
+- **Rủi ro:** chuyển động dọc chưa đạt; bầy20 điện thoại và Android thật chưa có số đo; doanh thu 0, chưa có lớp thí điểm.
+- **Việc tiếp:** 1. Chủ dự án/Claude kiểm tra vuốt dọc trên main và chạy lại bay20. 2. Chỉ ghi ĐẠT khi dọc đi được.
+
 ## 2026-12-15 (NGÀY) — v93 (3 commit, ae676f8, PR #17–19)
 - **Trạng thái:** CẦN SỬA
 - **Mới:** v90a/b một nét pixel + chữ chuẩn; v91a học qua việc làm; v93a 24 màn cốt truyện chơi ngay trên cảnh (đồng bộ từ Rubik-World PR 29–31).
@@ -70,11 +78,3 @@
 - **Rủi ro:** FPS tụt 2 lần liên tiếp mà chưa tìm ra nguyên nhân. Luật dữ liệu cá nhân 91/2025 và Nghị định 356/2025 đã có hiệu lực, cần rà dữ liệu học sinh trong Firebase.
 - **Chiến lược:** viết lại định hướng 12 tháng, đặt 3 mục tiêu quý 1 có số đo. Tháng 11 đạt 0/3 so với dự kiến.
 - **Việc tiếp:** 1. Đo profile tìm nguyên nhân FPS tụt (v76 so với hiện tại). 2. Chủ dự án gửi thư mời thí điểm cho 3 giáo viên hoặc trung tâm.
-
-## 2026-11-30 (TUẦN) — v77b + đổi địa chỉ web sang /rubik
-- **Trạng thái:** CẦN SỬA (hiệu năng tụt)
-- **Mới:** v77b đặt vùng bấm tối thiểu 44px trên màn cảm ứng. Web chuyển sang harryle1001.github.io/rubik, tải 0,4 s.
-- **Phonecheck:** 0 lỗi, 0 nút nhỏ. Điện thoại dọc 60 fps. Điện thoại ngang 52 fps khi đứng, 41 fps khi đi, khung chậm nhất 50 ms. Máy tính 21/26 fps, lần trước 36–38.
-- **Rủi ro:** FPS tụt sau v77b hoặc tầng RTDB, cần tìm nguyên nhân. Tên miền /rubik mới phải có trong Firebase Auth. RTDB chưa thử với 2 máy.
-- **Doanh thu:** xếp hạng lại trong chien-luoc.md. Gói trường đứng số 1, cổng game có quảng cáo bị loại.
-- **Việc tiếp:** 1. Tìm nguyên nhân FPS tụt (so profile giữa v76 và v77b). 2. Chủ dự án tìm 1 lớp chơi thử miễn phí.

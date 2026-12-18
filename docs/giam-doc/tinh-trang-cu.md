@@ -7,3 +7,11 @@
 - **Nút nhỏ:** #prof cao 38px (điện thoại). Máy tính: hàng nút trên cao 32px, #mtrackFold/#mlogFold 29×27.
 - **Rủi ro:** nhánh `v77-ready` mới chỉ là tầng mạng RTDB; RTDB chưa bật thì game tự quay về Firestore — cần thử chơi chung 2 máy trước khi gộp. Web đã chuyển sang GitHub Pages: kiểm tra Firebase Auth đã thêm tên miền harryle1001.github.io.
 - **Việc tiếp:** 1. Thử chơi chung 2 máy với RTDB (v77). 2. Nâng #prof và hàng nút trên lên ≥ 42px (bậc φ). 3. Artifact claude.ai vẫn là bản cũ ~v42 — chỉ cập nhật khi chủ dự án yêu cầu.
+
+## 2026-11-30 (TUẦN) — v77b + đổi địa chỉ web sang /rubik
+- **Trạng thái:** CẦN SỬA (hiệu năng tụt)
+- **Mới:** v77b đặt vùng bấm tối thiểu 44px trên màn cảm ứng. Web chuyển sang harryle1001.github.io/rubik, tải 0,4 s.
+- **Phonecheck:** 0 lỗi, 0 nút nhỏ. Điện thoại dọc 60 fps. Điện thoại ngang 52 fps khi đứng, 41 fps khi đi, khung chậm nhất 50 ms. Máy tính 21/26 fps, lần trước 36–38.
+- **Rủi ro:** FPS tụt sau v77b hoặc tầng RTDB, cần tìm nguyên nhân. Tên miền /rubik mới phải có trong Firebase Auth. RTDB chưa thử với 2 máy.
+- **Doanh thu:** xếp hạng lại trong chien-luoc.md. Gói trường đứng số 1, cổng game có quảng cáo bị loại.
+- **Việc tiếp:** 1. Tìm nguyên nhân FPS tụt (so profile giữa v76 và v77b). 2. Chủ dự án tìm 1 lớp chơi thử miễn phí.
