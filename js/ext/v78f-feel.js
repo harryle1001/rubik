@@ -428,6 +428,10 @@ function v78fOnbStart(){
   v78fOnbRender();
   V78F.onb.iv = setInterval(v78fOnbTick, 250);
 }
+function v78fOnbDoorDone(){
+  const O = V78F.onb;
+  if(O && O.on && O.step === 1) O.doorDone = true;
+}
 function v78fOnbTick(){
   const O = V78F.onb; if(!O || !O.on) return;
   if(performance.now() >= O.deadline){ v78fOnbFinish(true); return; }
@@ -441,7 +445,7 @@ function v78fOnbTick(){
     const near = typeof NEAR_DOOR !== 'undefined' && NEAR_DOOR;
     const nk = near ? (near.n || '1') : '';
     if(nk !== O.nearKey) O.nearKey = nk;
-    if((typeof openModal !== 'undefined' && openModal) || O.doorDone){
+    if(O.doorDone){
       O.step = 2; v78fSfx('ok'); if(!blocked) v78fOnbRender(); return;
     }
   } else if(O.step === 2){
@@ -591,7 +595,7 @@ function v78fHooks(){
     }
     return eo0.apply(this, arguments);
   }; }
-  if(typeof doorEnter === 'function'){ const de0 = doorEnter; doorEnter = function(){ const r = de0.apply(this, arguments); if(r && V78F.onb && V78F.onb.on && V78F.onb.step === 1) V78F.onb.doorDone = true; return r; }; }
+  if(typeof doorEnter === 'function'){ const de0 = doorEnter; doorEnter = function(){ const r = de0.apply(this, arguments); if(r) v78fOnbDoorDone(); return r; }; }
   if(typeof openBigMap === 'function'){ const bm0 = openBigMap; openBigMap = function(){ const r = bm0.apply(this, arguments); if(V78F.onb && V78F.onb.on && V78F.onb.step === 2) V78F.onb.mapDone = true; return r; }; }
   if(typeof showModal === 'function'){ const s0 = showModal; showModal = function(id){ const r = s0.apply(this, arguments); v78fSyncUiClasses(); if(id === 'mSet') setTimeout(v78fSettingsUi, 40); return r; }; }
   if(typeof hideModal === 'function'){ const h0 = hideModal; hideModal = function(){ const r = h0.apply(this, arguments); v78fSyncUiClasses(); return r; }; }

@@ -37,8 +37,8 @@ function v58tTapFn(prev){
     if(down(PLAYER)){ v25StandUp(PLAYER); return; }
     if(v58tBlocked()) return prev.apply(this, arguments);
     const d = v32Target(wx, wy);
-    if(d){ if(Math.hypot(d.x - PLAYER.x, d.y - PLAYER.y) < 46){ try { d.f(); } catch(e){} return; }
-      V32.door = d; v58tGo(d.x, d.y, () => { V32.door = null; try { d.f(); } catch(e){} }); return; }
+    if(d){ if(Math.hypot(d.x - PLAYER.x, d.y - PLAYER.y) < 46){ try { d.f(); if(typeof v78fOnbDoorDone === 'function') v78fOnbDoorDone(); } catch(e){} return; }
+      V32.door = d; v58tGo(d.x, d.y, () => { V32.door = null; try { d.f(); if(typeof v78fOnbDoorDone === 'function') v78fOnbDoorDone(); } catch(e){} }); return; }
     V32.door = null;   // v59: chạm xuống đất không còn tự đi — di chuyển bằng vuốt
   };
 }
@@ -83,8 +83,8 @@ function v58tTapInit(){
     DOORS().forEach(q => { const dd = Math.hypot(q.x - wx, q.y - wy); if(dd < bd){ bd = dd; best = q; } }); if(!best) return;
     if(!HOTSPOTS.concat(XHOT).some(h => inside(h.r, wx, wy))) return;   // ngoài HOTSPOT: v32Tap tự lo
     e.stopImmediatePropagation(); try { drag = null; } catch(er){} try { cvs.releasePointerCapture(e.pointerId); } catch(er){} cvs.classList.remove('dragging'); V58T.upT = performance.now();
-    if(Math.hypot(best.x - PLAYER.x, best.y - PLAYER.y) < 46){ try { best.f(); } catch(er){} return; }
-    V32.door = best; v58tGo(best.x, best.y, () => { V32.door = null; try { best.f(); } catch(er){} }); }, true);
+    if(Math.hypot(best.x - PLAYER.x, best.y - PLAYER.y) < 46){ try { best.f(); if(typeof v78fOnbDoorDone === 'function') v78fOnbDoorDone(); } catch(er){} return; }
+    V32.door = best; v58tGo(best.x, best.y, () => { V32.door = null; try { best.f(); if(typeof v78fOnbDoorDone === 'function') v78fOnbDoorDone(); } catch(er){} }); }, true);
   // máy tính: bấm chuột (không kéo) lên đất / cửa cũng đi tới như chạm trên điện thoại
   cvs.addEventListener('pointerup', e => { const d = V58T.dn; if(e.pointerType !== 'mouse' || e.button !== 0 || V32.phone || !d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 6 || performance.now() - d[2] > 400) return;
     const r = cvs.getBoundingClientRect(), [wx, wy] = toWorld(e.clientX - r.left, e.clientY - r.top);

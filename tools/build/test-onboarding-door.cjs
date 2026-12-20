@@ -1,0 +1,13 @@
+﻿const fs = require('fs'), vm = require('vm'), assert = require('assert');
+const f = fs.readFileSync('js/ext/v78f-feel.js', 'utf8');
+const a = f.indexOf('function v78fOnbDoorDone()'), b = f.indexOf('function v78fOnbMaybe(', a);
+const tap = fs.readFileSync('js/ext/v58t-tap.js', 'utf8');
+const c = tap.indexOf('function v58tTapFn('), d = tap.indexOf('// chấm sáng nhẹ', c);
+assert(a >= 0 && b > a && c >= 0 && d > c);
+const ctx = { V78F:{onb:{on:true,step:1,deadline:1000,el:{hidden:false}}}, performance:{now:()=>0}, PLAYER:{visible:true,x:0,y:0}, NEAR_DOOR:null, openModal:{}, v78fUiBusy:()=>true, v78fSyncUiClasses(){}, v78fSfx(){}, v78fOnbRender(){}, down:()=>false, v58tBlocked:()=>false, V32:{}, v58tGo(x,y,cb){ctx.arrive=cb;}, v32Target:()=>ctx.door };
+vm.createContext(ctx); vm.runInContext(f.slice(a,b),ctx); vm.runInContext(tap.slice(c,d),ctx);
+ctx.v78fOnbTick(); assert.equal(ctx.V78F.onb.step,1,'mở bảng bất kỳ không được hoàn thành bước cửa');
+ctx.v78fOnbDoorDone(); ctx.v78fOnbTick(); assert.equal(ctx.V78F.onb.step,2,'phím vào cửa phải chuyển bước');
+ctx.V78F.onb.step=1; ctx.V78F.onb.doorDone=false; ctx.door={x:1,y:1,f(){}}; ctx.v58tTapFn(()=>{})(1,1); assert.equal(ctx.V78F.onb.doorDone,true,'chạm cửa gần');
+ctx.V78F.onb.doorDone=false; ctx.door={x:100,y:100,f(){}}; ctx.v58tTapFn(()=>{})(100,100); assert.equal(ctx.V78F.onb.doorDone,false,'chưa tới cửa'); ctx.arrive(); assert.equal(ctx.V78F.onb.doorDone,true,'chạm cửa xa sau khi tới');
+console.log('PASS: hộp thoại khác, phím, chạm cửa gần và chạm cửa xa');
