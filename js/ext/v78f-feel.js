@@ -15,7 +15,7 @@ const v78fWait = ms => new Promise(r => setTimeout(r, ms));
 // ---------- rung máy rất nhẹ (chỉ điện thoại, có công tắc trong Cài đặt) ----------
 const V78F_VIB = {ok:8, tap:8, collect:12, star:[14, 40, 14], unlock:[18, 50, 26], win:[20, 60, 20, 60, 40], error:[30], big:[24]};
 function v78fVibrate(p){
-  if(!V78F.set.vib || !v78fTouch() || !navigator.vibrate) return; const v = typeof p === 'string' ? V78F_VIB[p] : p; if(!v) return;
+  if(!V78F.set.vib || !v78fTouch() || !navigator.vibrate || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; const v = typeof p === 'string' ? V78F_VIB[p] : p; if(!v) return;
   const n = performance.now(); if(n - (V78F.vT || 0) < 90) return; V78F.vT = n; try { navigator.vibrate(v); } catch(e){}
 }
 // rung camera nhẹ khi có sự kiện lớn (dùng biến shake có sẵn, tôn trọng “giảm chuyển động”)

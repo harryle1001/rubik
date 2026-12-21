@@ -25,7 +25,7 @@ function v24Init(){
     requestAnimationFrame(tick); })(performance.now());
   // --- gentle vibration on level up ---
   const lv = $('#lvlUp');
-  if(lv) try { new MutationObserver(() => { if(!lv.hidden && M.vib && navigator.vibrate) try { navigator.vibrate([40, 60, 90]); } catch(e){} }).observe(lv, {attributes:true, attributeFilter:['hidden']}); } catch(e){}
+  if(lv) try { new MutationObserver(() => { if(!lv.hidden && M.vib && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate([40, 60, 90]); } catch(e){} }).observe(lv, {attributes:true, attributeFilter:['hidden']}); } catch(e){}
   // --- settings section ---
   const a = $('#stMini'), sec = a && a.closest('.stsec'), host = sec || $('#mSet .mbox');
   if(host){ const s = document.createElement('div'); s.className = 'stsec';
