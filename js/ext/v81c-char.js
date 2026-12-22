@@ -246,9 +246,9 @@ if(typeof v53vDrawPerson === 'function'){
     if(!V81C.on || !a || a.lion || a.inSub || !a.visible || (a === PLAYER && typeof V51P === 'object' && V51P.on)){   // đường cũ: giữ phóng 1,25× của v53v
       const k = VV && VV.K; if(VV && VV.K0) VV.K = VV.K0; try { return v81cVP0.apply(this, arguments); } finally { if(VV && V81C.on) VV.K = k; } }
     if(VV && VV.K !== 1){ VV.K0 = VV.K; VV.K = 1; }   // nhãn tên, bóng… theo cỡ thật của nhân vật v81c
-    if(a === PLAYER){ const m = ctx.getTransform(), s = Math.hypot(m.a, m.b), sx = m.a*Math.round(a.x) + m.e, sy = m.d*Math.round(a.y) + m.f, pu = .5 + .5*Math.sin(realT*2.2);
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = `rgba(255,236,150,${.55 + .3*pu})`; ctx.lineWidth = Math.max(1.5, s*.9);
-      ctx.beginPath(); ctx.ellipse(sx, sy, 11*s, 4*s, 0, 0, Math.PI*2); ctx.stroke(); ctx.restore(); }
+    if(a === PLAYER){ const pu = .5 + .5*Math.sin(realT*2.2);
+      ctx.strokeStyle = `rgba(255,236,150,${.55 + .3*pu})`; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(Math.round(a.x), Math.round(a.y), 11, 4, 0, 0, Math.PI*2); ctx.stroke(); }
     if(a._v53r && a._v53r.sit){ const x = Math.round(a.x), y = Math.round(a.y); ctx.save(); ctx.translate(x, y); ctx.scale(1, .78); ctx.translate(-x, -y); try { return dp0(a); } finally { ctx.restore(); } }   // ngồi: hạ chiều cao, vẫn nét v81c
     return dp0(a);
   };

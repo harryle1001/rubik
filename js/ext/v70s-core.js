@@ -96,7 +96,8 @@ function v70sUiBusy(){
     if(now - (V70S._busyT || 0) < 400) return !!V70S._busyV;
     V70S._busyT = now;
     let b = false;
-    if(document.querySelector('.modal:not([hidden]), #v32Map:not([hidden]), #v32Menu:not([hidden]), #v78sMap:not([hidden]), #v78sCard:not([hidden]), #v70sCard:not([hidden]), #v78lOv:not([hidden]), #v78fTitle, #v75uPanel:not([hidden]), #v75uLay:not([hidden]), #v40Coach:not([hidden]), #v70ePanel:not([hidden]), #v67lPanel:not([hidden]), #v66tPanel:not([hidden]), #v48mEd:not([hidden]), #v51aPan:not([hidden]), #v51tPan:not([hidden]), #v52wdev:not([hidden]), #v52wsPan:not([hidden])')) b = true;
+    const vis = id => { const el = document.getElementById(id); return !!(el && !el.hidden); };
+    if((typeof modals !== 'undefined' && modals && modals.some(m => !m.hidden)) || vis('v32Map') || vis('v32Menu') || vis('v78sMap') || vis('v78sCard') || vis('v70sCard') || vis('v78lOv') || document.getElementById('v78fTitle') || vis('v75uPanel') || vis('v75uLay') || vis('v40Coach') || vis('v70ePanel') || vis('v67lPanel') || vis('v66tPanel') || vis('v48mEd') || vis('v51aPan') || vis('v51tPan') || vis('v52wdev') || vis('v52wsPan')) b = true;
     else {
       const a = document.getElementById('v67lAsk'); if(a && !a.hidden) b = true;
       else { const f = document.getElementById('v67lFix'); if(f && !f.hidden && f.style.display !== 'none') b = true; }

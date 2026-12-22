@@ -36,7 +36,16 @@ const R = {
 };
 const ROOM_ORDER = ['giantchess','rubikpark','pond','flowerfield','bpad','skate','patin','basket','ski','art','farm','hills','rubik','chess','music','hall','rubikyard','office','attend','elec','field','garden','picnic','lotus','lake','forest','dalat'];
 const inside = (r,x,y) => x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h;
-function regionAt(x,y){ for(const id of ROOM_ORDER) if(inside(R[id],x,y)) return id; if(y < 0) return 'north'; if(y >= 786) return 'beach'; if(x >= 1572) return 'road'; return 'yard'; }
+function regionAt(x,y){
+  if(x >= 60 && x <= 5200 && y >= -560 && y <= 684){
+    if(y <= 36){ for(let i = 0; i < 12; i++){ const id = ROOM_ORDER[i]; if(inside(R[id],x,y)) return id; } return y < 0 ? 'north' : x < 1572 ? 'yard' : 'road'; }
+    if(x < 1572){ for(let i = 12; i < 19; i++){ const id = ROOM_ORDER[i]; if(inside(R[id],x,y)) return id; } return 'yard'; }
+    if(x >= 2636){ for(let i = 21; i < ROOM_ORDER.length; i++){ const id = ROOM_ORDER[i]; if(inside(R[id],x,y)) return id; } return 'road'; }
+    for(let i = 19; i < 21; i++){ const id = ROOM_ORDER[i]; if(inside(R[id],x,y)) return id; }
+    return 'road';
+  }
+  if(y < 0) return 'north'; if(y >= 786) return 'beach'; if(x >= 1572) return 'road'; return 'yard';
+}
 const side = x => x >= 1572 ? 'E' : 'W';
 const resZ = (x,y) => x > 2190 && x < 2636 && y < 690;
 const forZ = (x,y) => x >= 2636 && y < 690;

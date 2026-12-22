@@ -136,6 +136,6 @@ function v71dInit(){
   if(!document.getElementById('v71dCss')){ const s = document.createElement('style'); s.id = 'v71dCss'; s.textContent = V71D_CSS; document.head.appendChild(s); }
   const step = (n, f) => { try { f(); } catch(e){ console.warn('v71d ' + n, e); } };
   step('treas', v71dTreas); step('day', v71dDayNote); step('menu', v71dMenu); step('labels', v71dLabels); step('fonts', v71dFonts);
-  step('toast', v71dToastPos); setInterval(() => { try { v71dToastPos(); v71dChipTick(); } catch(e){} }, 500);
+  step('toast', v71dToastPos); setInterval(() => { try { v71dToastPos(); v71dChipTick(); } catch(e){} }, 1000);
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v71d = {V71D, v71dTreasLeft};
 }

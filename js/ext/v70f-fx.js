@@ -197,7 +197,7 @@ function v70fFxInit(){
     const run = !(typeof paused !== 'undefined' && paused), d = lightLevel(); V70F_X.sun = v70fSunVec();
     try { v70fPuddles(VBn); v70fGlints(VBn); if(run) v70fEmit(dt); v70fDrawP(run ? dt : 0, false); } catch(e){ if(!V70F.stat.e1){ V70F.stat.e1 = 1; console.warn('v70f under', e); } }
     L0(VBn);
-    try { v70fLandmarks(VBn, d); if(run) v70fFireworks(dt, VBn); ctx.save(); ctx.globalCompositeOperation = 'lighter'; v70fDrawP(run ? dt : 0, true); ctx.restore(); v70fSky(d); v70fNear(run ? dt : 0); v70fLightning(run ? dt : 0); }
+    try { v70fLandmarks(VBn, d); if(run) v70fFireworks(dt, VBn); if(V70F_X.parts.length){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; v70fDrawP(run ? dt : 0, true); ctx.restore(); } v70fSky(d); v70fNear(run ? dt : 0); v70fLightning(run ? dt : 0); }
     catch(e){ if(!V70F.stat.e2){ V70F.stat.e2 = 1; console.warn('v70f over', e); } }
     V70F.stat.ms = performance.now() - t; }; }
   if(typeof v25Dark === 'function'){ const k0 = v25Dark; v25Dark = function(d){   // đêm sâu hơn: lớp tối đậm thêm (đèn vẫn sáng)

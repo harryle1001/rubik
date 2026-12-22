@@ -111,7 +111,7 @@ function v46CheckCaches(){
 function v46Tile(lod, i, j){
   const M = lod ? V46T.L1 : V46T.L0, k = i + ',' + j; let c = M.get(k);
   if(c){ M.delete(k); M.set(k, c); return c; }
-  if(V46T.budget <= 0) return null; V46T.budget--;
+  if(V46T.budget <= 0) return null; V46T.budget--; V46T._bakedThisFrame = (V46T._bakedThisFrame || 0) + 1;
   c = document.createElement('canvas'); c.width = c.height = V46T.TS; const g = c.getContext('2d'), span = V46T.TS*(lod ? 2 : 1), sc = 1/(lod ? 2 : 1);
   g.imageSmoothingEnabled = false; g.setTransform(sc, 0, 0, sc, -i*span*sc, -j*span*sc); const prev = ctx; ctx = g;
   try { v46Paint(g, i*span, j*span, span, span, lod); if(lod === 0) v46TileStatics(g, i*span, j*span, span); } catch(e){ console.warn('v46 tile', e); }
@@ -126,7 +126,7 @@ function v46Overview(){
 }
 // draw the static island under the camera: tiles when close, the small overview when far
 function v46DrawGround(VBn){
-  v46CheckCaches(); V46T.budget = V46T.L0.size < 4 ? 6 : 1;
+  v46CheckCaches(); const _v80j = (typeof V80A === 'object' && V80A.jobs) ? V80A.jobs.size : 0; V46T.budget = (V46T.L0.size + _v80j) < 4 ? 2 : 1;
   const ov = v46Overview(), s = V46T.OVS, z = cam.z;
   const ax = Math.max(0, VBn.x0), ay = Math.max(0, VBn.y0), bx = Math.min(V46L.W, VBn.x1), by = Math.min(V46L.H, VBn.y1);
   ctx.fillStyle = S().sea2; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0);

@@ -128,7 +128,8 @@ function v75uPlace(k, force){
   if(!off){ const [x, y] = v75uXY(d, r.width, r.height); tv = Math.round(x - r.left) + 'px ' + Math.round(y - r.top) + 'px';
     V75U.comp.set(k, {nx:r.left, ny:r.top, w:r.width, h:r.height, tv, dx:Math.round(x - r.left), dy:Math.round(y - r.top)}); d.lw = Math.round(r.width); d.lh = Math.round(r.height); }
   if(tv) st.setProperty('translate', tv, 'important'); else st.removeProperty('translate');
-  el.getBoundingClientRect(); if(tr) st.setProperty('transition', tr, tp); else st.removeProperty('transition');
+  if(tr) el.getBoundingClientRect();
+  if(tr) st.setProperty('transition', tr, tp); else st.removeProperty('transition');
   return !off;
 }
 // kiểm nhẹ mỗi giây: chỉ đọc vị trí; gốc đổi (chữ dài ra, game dời khối, translate bị ghi đè) thì đặt lại
@@ -580,7 +581,7 @@ function v75uInit(){
     if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     if(typeof openModal !== 'undefined' && openModal) return; e.preventDefault(); if(V75U.arr) v75uArr(false, true); else if(!V75U.panel || V75U.panel.hidden) v75uOpen(); else v75uClose(); }, true);
   let chkN = 0;
-  setInterval(() => { try { v75uProf(); v75uZoom(); if(V75U.arr){ v75uFabPos(); v75uCheck(); } else if(++chkN % 4 === 0){ const lk = innerWidth + '|' + innerHeight + '|' + document.body.className + '|' + (V75U.S ? V75U.S.t : 0); if(V75U._lk !== lk){ V75U._lk = lk; v75uFabPos(); v75uCheck(); } } } catch(e){ console.warn('v75u', e); } }, 1000);
+  setInterval(() => { try { v75uZoom(); ++chkN; if(V75U.arr){ v75uProf(); v75uFabPos(); v75uCheck(); } else if(chkN % 2 === 0){ v75uProf(); v75uFabPos(); const lk = innerWidth + '|' + innerHeight + '|' + (document.body.classList.contains('v32phone') ? 1 : 0) + '|' + (V75U.S ? V75U.S.t : 0); if(chkN <= 6 || V75U._lk !== lk){ V75U._lk = lk; v75uCheck(); } } } catch(e){ console.warn('v75u', e); } }, 1000);
   v75uFabPos(); v75uAll();
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v75u = {V75U, v75uOpen, v75uArr, v75uAll, v75uKindNow, v75uApplyLayout, v75uExportLayout, v75uPairs, v75uResolve};
 }

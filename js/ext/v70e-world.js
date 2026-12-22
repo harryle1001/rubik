@@ -19,6 +19,7 @@ function v70eOver(VBn){
   const ev = v70eEvent(); if(!ev || cam.z < .22) return; const G = v70eGeo();
   if(G.cx + 420 < VBn.x0 || G.cx - 420 > VBn.x1 || G.cy + 420 < VBn.y0 || G.cy - 420 > VBn.y1) return;
   const T = ev.th, t = realT, wind = (typeof WEATHERS !== 'undefined' && WEATHERS[weather]) ? WEATHERS[weather].wind : .2, night = typeof lightLevel === 'function' ? lightLevel() : 0;
+  const ql = typeof V70F === 'object' && V70F.q === 0;
   ctx.save();
   G.strings.forEach(([a0, b0], si) => {
     const a = si % 2 === 0 ? a0 : [a0[0], a0[1] - V70E_PH], b = [b0[0], b0[1] - V70E_PH], L = Math.hypot(b[0] - a[0], b[1] - a[1]), sag = L/(V70E_PHI**3);
@@ -29,9 +30,9 @@ function v70eOver(VBn){
       const u = i/n, p = v70eSag(a, b, u, sag), sw = Math.sin(t*1.7 + i*.9 + si)*(1.5 + wind*2.5), x = Math.round(p[0] + sw), y = Math.round(p[1]);
       if(T.flag && !T.lan){ const c = T.flag[(i + si) % T.flag.length]; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(p[0] - 7, p[1] + 1); ctx.lineTo(p[0] + 7, p[1] + 1); ctx.lineTo(p[0] + sw*.6, p[1] + 15); ctx.closePath(); ctx.fill(); }
       if(T.lan){ const c = T.lan[(i + si) % T.lan.length]; rect('#3a2414', x, y, 1, 6);
-        if(T.star){ v70eStar(x + .5, y + 16, 11, c, night); rect(T.tassel || '#e53935', x, y + 26, 1, 6); }
-        else { rect('#5a2a10', x - 6, y + 5, 13, 3); rect(c, x - 8, y + 8, 17, 16); rect(T.lan[1] || c, x - 8, y + 12, 17, 2); rect(T.lan[1] || c, x - 8, y + 18, 17, 2); rect('rgba(255,255,255,.3)', x - 5, y + 9, 3, 14); rect('#5a2a10', x - 6, y + 24, 13, 3); rect(T.tassel || '#ffd23f', x, y + 27, 1, 7); rect(T.tassel || '#ffd23f', x - 1, y + 33, 3, 2); if(night > .15){ ctx.fillStyle = `rgba(255,210,120,${Math.min(.5, night*.7)})`; ctx.fillRect(x - 12, y + 4, 25, 24); } } }
-      if(T.bulb){ const c = T.bulb[(i + si) % T.bulb.length], on = Math.floor(t*2 + i) % 3 !== 0; rect('#2a2a2a', x, y + 1, 1, 3); rect(on ? c : 'rgba(80,80,80,.9)', x - 2, y + 4, 5, 6); if(on && night > .1){ ctx.fillStyle = 'rgba(255,240,180,.35)'; ctx.fillRect(x - 5, y + 1, 11, 12); } }
+        if(T.star){ v70eStar(x + .5, y + 16, 11, c, ql ? 0 : night); rect(T.tassel || '#e53935', x, y + 26, 1, 6); }
+        else { rect('#5a2a10', x - 6, y + 5, 13, 3); rect(c, x - 8, y + 8, 17, 16); rect(T.lan[1] || c, x - 8, y + 12, 17, 2); rect(T.lan[1] || c, x - 8, y + 18, 17, 2); rect('rgba(255,255,255,.3)', x - 5, y + 9, 3, 14); rect('#5a2a10', x - 6, y + 24, 13, 3); rect(T.tassel || '#ffd23f', x, y + 27, 1, 7); rect(T.tassel || '#ffd23f', x - 1, y + 33, 3, 2); if(!ql && night > .15){ ctx.fillStyle = `rgba(255,210,120,${Math.min(.5, night*.7)})`; ctx.fillRect(x - 12, y + 4, 25, 24); } } }
+      if(T.bulb){ const c = T.bulb[(i + si) % T.bulb.length], on = Math.floor(t*2 + i) % 3 !== 0; rect('#2a2a2a', x, y + 1, 1, 3); rect(on ? c : 'rgba(80,80,80,.9)', x - 2, y + 4, 5, 6); if(!ql && on && night > .1){ ctx.fillStyle = 'rgba(255,240,180,.35)'; ctx.fillRect(x - 5, y + 1, 11, 12); } }
       if(T.leaf && i % 2){ rect('#2e7d32', x - 6, y + 1, 7, 5); rect('#66bb6a', x, y + 3, 7, 5); rect('#9ccc65', x - 2, y + 6, 5, 4); }
     }
   });

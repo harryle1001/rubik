@@ -1,5 +1,5 @@
 // ================= LOOP =================
-const keys = {};
+const keys = {}; let _modSkip = 0, _wasModal = false;
 function frame(now){
   const dtR = Math.min(.1, (now - tPrev)/1000); tPrev = now; realT += dtR;
   SKYST = skyState(); if(!paused) updateSky(dtR);
@@ -27,10 +27,14 @@ function frame(now){
   immTick(dtR);
   if(followCam && selected && selected.visible && !immersive){ const _p = v46CamT(selected), tx = _p[0], ty = _p[1] - 20 /* v46: camera follows the island position */ - (selected.flying ? selected.lift : 0); cam.x += (tx - cam.x)*Math.min(1, dtR*5); cam.y += (ty - cam.y)*Math.min(1, dtR*5); clampCam(); }
   spawnParticles(paused ? 0 : dtR);
-  render(paused ? 0 : dtR);
-  drawConfetti(dtR);
-  renderFeeds();
-  renderMini();
+  const inModal = typeof openModal !== 'undefined' && openModal && !openModal.hidden;
+  if(!inModal || !_wasModal || (++_modSkip % 6 === 0)){
+    render(paused ? 0 : dtR);
+    drawConfetti(dtR);
+    renderFeeds();
+    renderMini();
+  }
+  _wasModal = inModal;
   requestAnimationFrame(frame);
 }
 function canMove(ox, oy, nx, ny){

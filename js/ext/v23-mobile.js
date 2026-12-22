@@ -3,10 +3,10 @@ const MOB = {touch:false, joy:null, pins:new Map(), pinch:null};
 function mobIsTouch(){ return (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window || navigator.maxTouchPoints > 0; }
 function mobControl(){ if(!agents.some(a => a.controlled)){ try { if(PLAYER && PLAYER.visible){ select(PLAYER, false); setControl(true); } else takeKeys(); } catch(e){} } }
 function mobJoyInit(){
-  const pad = $('#mJoy'), knob = $('#mJoyK'); if(!pad) return; let id = null, cx = 0, cy = 0;
-  const set = (dx, dy) => { const R0 = pad.clientWidth/2 - 18, L = Math.hypot(dx, dy), k = L > R0 ? R0/L : 1; knob.style.transform = `translate(${dx*k}px, ${dy*k}px)`;
+  const pad = $('#mJoy'), knob = $('#mJoyK'); if(!pad) return; let id = null, cx = 0, cy = 0, R0 = 36;
+  const set = (dx, dy) => { const L = Math.hypot(dx, dy), k = L > R0 ? R0/L : 1; knob.style.transform = `translate(${dx*k}px, ${dy*k}px)`;
     const nx = dx/Math.max(R0, 1), ny = dy/Math.max(R0, 1), T = .35; keys.left = nx < -T; keys.right = nx > T; keys.up = ny < -T; keys.down = ny > T; };
-  pad.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; pad.setPointerCapture(id); const r = pad.getBoundingClientRect(); cx = r.left + r.width/2; cy = r.top + r.height/2; mobControl(); set(e.clientX - cx, e.clientY - cy); pad.classList.add('on'); });
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; pad.setPointerCapture(id); const r = pad.getBoundingClientRect(); R0 = Math.max(1, r.width/2 - 18); cx = r.left + r.width/2; cy = r.top + r.height/2; mobControl(); set(e.clientX - cx, e.clientY - cy); pad.classList.add('on'); });
   pad.addEventListener('pointermove', e => { if(e.pointerId !== id) return; e.preventDefault(); set(e.clientX - cx, e.clientY - cy); });
   const end = e => { if(e.pointerId !== id) return; id = null; set(0, 0); keys.left = keys.right = keys.up = keys.down = false; knob.style.transform = ''; pad.classList.remove('on'); };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => pad.addEventListener(ev, end));

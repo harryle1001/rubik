@@ -32,7 +32,7 @@ function v72pStep(VBn, dt){
   // chỉ nướng khi máy đang dư sức: khung vừa rồi không chậm hơn mức thường lệ, và cách lần nướng trước ≥ 3 khung
   V72P.avg = V72P.avg ? V72P.avg*.95 + dt*.05 : dt;
   if(!V72P.pre) return;
-  if(++V72P.gap < 6 || dt > 18.5 || dt > V72P.avg*1.25 + 2 || (typeof V80A === 'object' && V80A.jobs && V80A.jobs.size > 0)) return;
+  if(++V72P.gap < 6 || dt > 55 || dt > V72P.avg*1.25 + 2 || (typeof V80A === 'object' && V80A.jobs && V80A.jobs.size > 0)) return;
   const p = v72pPick(VBn); if(!p) return;
   V72P.gap = 0; const keep = V46T.budget; V46T.budget = 1;
   try { const c = v46Tile(p.lod, p.i, p.j); if(c){ V72P.warm.push(c); V72P.stat.tiles++; } } finally { V46T.budget = keep; }
@@ -46,7 +46,7 @@ V46T.TS = 512; V72P.cap = [72, 40];
 v46Tile = function(lod, i, j){
   const M = lod ? V46T.L1 : V46T.L0, k = i + ',' + j; let c = M.get(k);
   if(c){ M.delete(k); M.set(k, c); return c; }
-  if(V46T.budget <= 0) return null; V46T.budget--;
+  if(V46T.budget <= 0) return null; V46T.budget--; V46T._bakedThisFrame = (V46T._bakedThisFrame || 0) + 1;
   c = V72P.pool.pop(); let g;
   if(c){ g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); V72P.stat.reuse = (V72P.stat.reuse || 0) + 1; }
   else { c = document.createElement('canvas'); c.width = c.height = V46T.TS; g = c.getContext('2d'); }

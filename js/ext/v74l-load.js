@@ -395,7 +395,7 @@ function v74lTier(){
 // số ô cần để phủ màn hình (+1 ô viền mỗi phía) ở mức chi tiết đang dùng (v72p: ô L0 khi cam.z ≥ .55, ô L1 khi nhỏ hơn;
 // dưới ~.2 chỉ vẽ ảnh toàn cảnh) — tính ở mức thu phóng thấp nhất của mỗi loại để không thiếu ô khi đang thu nhỏ dần
 function v74lNeed(){
-  try { const W = (mainCtx && mainCtx.canvas ? mainCtx.canvas.clientWidth : innerWidth) || innerWidth, H = (mainCtx && mainCtx.canvas ? mainCtx.canvas.clientHeight : innerHeight) || innerHeight;
+  try { const W = (typeof cw === 'number' && cw) || innerWidth, H = (typeof ch === 'number' && ch) || innerHeight;
     const n = (span, z) => (Math.ceil(W/z/span) + 2)*(Math.ceil(H/z/span) + 2), z = cam.z;
     return [z >= .55 ? n(V46T.TS, .55) : 0, z < .55 && z >= .2 ? n(V46T.TS*2, .2) : 0];
   } catch(e){ return [0, 0]; }

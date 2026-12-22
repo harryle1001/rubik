@@ -1026,8 +1026,10 @@ function drawCloud(c, col, alpha){
   ctx.fillStyle = col.hi; P.forEach(p => { ctx.beginPath(); ctx.arc(p[0] - p[2]*.25, p[1] - p[2]*.35 - 3*c.s, p[2]*.42, 0, Math.PI*2); ctx.fill(); });
   ctx.globalAlpha = 1;
 }
+let _mapCloudsEl = null;
 function drawMapClouds(){
-  if(!$('#mapClouds').checked || !SKYST) return;
+  const mc = _mapCloudsEl || (_mapCloudsEl = document.getElementById('mapClouds'));
+  if(!mc || !mc.checked || !SKYST) return;
   const cov = {nang:.35, nangnong:.15, cauvong:.45, gio:.6, mua:.9, muaphun:.85, bao:1, sieubao:1, loc:.8, samset:1, muada:.9, suongmu:.7, tuyet:.9, baotuyet:1, songthan:.7, dongdat:.4, nhatthuc:.3, saobang:.15}[weather];
   const n = Math.round((cov == null ? .4 : cov)*MAPCLOUDS.length), col = cloudColors(SKYST);
   for(let i=0;i<n;i++){ const c = MAPCLOUDS[i]; if(c.y < NY + 40 || !cloudVisible(c, 140)) continue; const P = cloudPuffs(c);

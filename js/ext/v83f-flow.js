@@ -106,12 +106,13 @@ function v83fBuild(){
         lamps.push({wx, wy:wy - h*.58, r:fire ? 14 : 9, red, fire}); lights.push([wx, wy - h*.58, fire ? 88 : 66, fire ? 'lua' : red ? 'do' : 'am', {kind:fire ? 'lua' : 'den'}]); }
     } }
   out.sort((a, b) => a.y - b.y); V83F.zo = zo; V83F.winItems = wins; V83F.lampItems = lamps;
+  const zbm = {}; for(const t of zo){ (zbm[t.khu] = zbm[t.khu] || []).push(t); } V83F.zoByZone = zbm;
   if(typeof V81L === 'object' && typeof V81L.setLights === 'function') try { V81L.setLights('v83f', lights); } catch(e){}
   return V83F.list = out;
 }
 function v83fDraw(g, t, lod){
   const im = v83fSheet(t.src); if(!im) return;
-  if(t.bong && lod !== 2){ g.fillStyle = 'rgba(40,30,20,.18)'; g.beginPath(); g.ellipse(t.x, t.y - 1, t.w*.5/V83F_PHI + 3, Math.max(2, t.w*.1), 0, 0, Math.PI*2); g.fill(); }
+  if(t.bong && lod !== 2 && !(typeof V70F === 'object' && V70F.q === 0 && t.h < 40)){ g.fillStyle = 'rgba(40,30,20,.18)'; g.beginPath(); g.ellipse(t.x, t.y - 1, t.w*.5/V83F_PHI + 3, Math.max(2, t.w*.1), 0, 0, Math.PI*2); g.fill(); }
   const dx = Math.round(t.x - t.w/2), dy = Math.round(t.y - t.h);
   if(t.lat){ g.save(); g.translate(dx + t.w, dy); g.scale(-1, 1); g.drawImage(im, t.q[0], t.q[1], t.q[2], t.q[3], 0, 0, t.w, t.h); g.restore(); }
   else g.drawImage(im, t.q[0], t.q[1], t.q[2], t.q[3], dx, dy, t.w, t.h);
@@ -148,32 +149,34 @@ function v83fZoneStatic(z){
     const im = v83fNenGet(id, id + mua) || (mua ? v83fNenGet(id, id) : null);
     if(im){ const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, x, y, w, h); ctx.imageSmoothingEnabled = ys; hasNen = true; }
   }
-  if(v83fBuild() && V83F.zo){
-    const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-    for(const t of V83F.zo) if(t.khu === id && t.nen) v83fDraw(ctx, t, 0);
-    ctx.imageSmoothingEnabled = ys;
+  if(v83fBuild() && V83F.zoByZone){
+    const Z = V83F.zoByZone[id]; if(Z){ const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; for(const t of Z) if(t.nen) v83fDraw(ctx, t, 0); ctx.imageSmoothingEnabled = ys; }
   }
   V83F._baked[id] = (hasNen ? 1 : 0) + '|' + se;
 }
 function v83fNen(sp){
   const N = V83F.nen; if(!N) return;
-  const se = typeof season === 'string' ? season : '';
-  for(const id in N){ const z = v83fZone(id); if(!z) continue; const m = Array.isArray(N[id]) ? N[id] : [0, 0, 0, 0], o = z.o, x = o.x - m[0], y = o.y - m[1], w = o.w + m[0] + m[2], h = o.h + m[1] + m[3];
-    if(x > VB.x1 || x + w < VB.x0 || y > VB.y1 || y + h < VB.y0) continue;
+  const se = typeof season === 'string' ? season : '', cur = typeof V46 === 'object' && V46._curZone;
+  if(cur && !N[cur]) return;
+  const da = typeof lightLevel === 'function' ? Math.max(0, Math.min(1, lightLevel())) : 0;
+  const drawOne = id => { const z = v83fZone(id); if(!z) return; const m = Array.isArray(N[id]) ? N[id] : [0, 0, 0, 0], o = z.o, x = o.x - m[0], y = o.y - m[1], w = o.w + m[0] + m[2], h = o.h + m[1] + m[3];
+    if(x > VB.x1 || x + w < VB.x0 || y > VB.y1 || y + h < VB.y0) return;
     const baked = typeof V46ZC === 'object' && V46ZC[id] && V83F._baked[id];
     const mua = V83F.nenMua && V83F.nenMua[id] && V83F.nenMua[id].includes(se) ? '-' + se : '';
     const im = baked ? null : (v83fNenGet(id, id + mua) || (mua ? v83fNenGet(id, id) : null));
-    let dem = null, da = 0; if(V83F.nenDem && V83F.nenDem[id]){ try { da = Math.max(0, Math.min(1, lightLevel())); } catch(e){} if(da > .05) dem = v83fNenGet(id, id + '-dem'); }
-    if(!im && !dem) continue;
-    sp.push({y:-2e9, f:() => { const ys = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; if(im) ctx.drawImage(im, x, y, w, h);
-      if(dem){ const ga = ctx.globalAlpha; ctx.globalAlpha = ga*da; ctx.drawImage(dem, x, y, w, h); ctx.globalAlpha = ga; } ctx.imageSmoothingEnabled = ys; }}); }
+    let dem = null; if(V83F.nenDem && V83F.nenDem[id] && da > .05) dem = v83fNenGet(id, id + '-dem');
+    if(!im && !dem) return;
+    sp.push({y:-2e9, f:() => { const ys = ctx.imageSmoothingEnabled; if(ys) ctx.imageSmoothingEnabled = false; if(im) ctx.drawImage(im, x, y, w, h);
+      if(dem){ const ga = ctx.globalAlpha; ctx.globalAlpha = ga*da; ctx.drawImage(dem, x, y, w, h); ctx.globalAlpha = ga; } if(ys) ctx.imageSmoothingEnabled = ys; }}); };
+  if(cur) drawOne(cur); else for(const id in N) drawOne(id);
 }
 function v83fSprites(sp){
   if(!V83F.on) return; try { v83fNen(sp); } catch(e){}
-  if(!v83fBuild()) return; const Z = V83F.zo, ys = ctx.imageSmoothingEnabled;
+  if(!v83fBuild()) return; const cur = typeof V46 === 'object' && V46._curZone;
+  const Z = cur ? (V83F.zoByZone && V83F.zoByZone[cur] || []) : V83F.zo;
   for(const t of Z){ if(t.nen && typeof V46ZC === 'object' && V46ZC[t.khu] && V83F._baked[t.khu]) continue;
     if(t.x + t.w/2 < VB.x0 || t.x - t.w/2 > VB.x1 || t.y < VB.y0 || t.y - t.h > VB.y1) continue;
-    sp.push({y:t.nen ? -1e9 + t.y : t.y, f:() => { ctx.imageSmoothingEnabled = false; v83fDraw(ctx, t, 0); ctx.imageSmoothingEnabled = ys; }}); }
+    sp.push({y:t.nen ? -1e9 + t.y : t.y, f:() => { const ys = ctx.imageSmoothingEnabled; if(ys) ctx.imageSmoothingEnabled = false; v83fDraw(ctx, t, 0); if(ys) ctx.imageSmoothingEnabled = ys; }}); }
 }
 function v83fNap(){ V83F.list = null; V83F._baked = {}; try { V46T.L0.clear(); V46T.L1.clear(); if(V46T.ov){ if(typeof V61F !== 'object' || V61F.lastOv !== V46T.ov){ V46T.ov.width = V46T.ov.height = 1; } V46T.ov = null; } if(typeof V46ZC === 'object') for(const k in V46ZC){ V46ZC[k].cv.width = V46ZC[k].cv.height = 1; delete V46ZC[k]; } } catch(e){} return v83fBuild() ? V83F.list.length : 0; }
 // đất trống? hình chữ nhật tâm (dx, dy) tính từ tâm đảo, rộng w cao h: nằm trong vùng cỏ, không đè khu nào, không đè đường
