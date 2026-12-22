@@ -48,7 +48,7 @@ body:not(.v32phone) #v70sPill.v78{display:none!important}
 body.v32phone #v70sPill.v78{transform:translateY(58px)}
 #v70sPill.v78 small{font-size:16px;line-height:1.15}#v70sPill.v78 span{font-size:16px}
 #mtrackList li.v78sTrk{cursor:pointer;border-radius:8px;background:rgba(255,210,63,.16);box-shadow:inset 3px 0 0 #ffd23f;padding:4px 6px;margin-bottom:4px;min-height:44px;display:flex;flex-direction:column;justify-content:center}
-#mtrackList li.v78sTrk small{color:#ffd23f;font-weight:900}
+#mtrackList li.v78sTrk small{font-size:14px;color:#ffd23f;font-weight:900}
 @media (prefers-reduced-motion:reduce){#v78sAct button,#v78sCard .t,#v78sMap{animation:none}}
 `; }
 
@@ -130,8 +130,14 @@ function v78sPill(){
   if(p.hidden === show) p.hidden = !show;
 }
 function v78sTrack(){
-  const box = document.getElementById('mtrackList'); if(!box) return; const old = box.querySelector('.v78sTrk'); if(old) old.remove();
-  if(typeof PROF === 'undefined' || !PROF) return; const s = v78sSt(); if(!s.intro) return; const x = v78sNext();
+  const box = V78S.ui.trackBox || (V78S.ui.trackBox = document.getElementById('mtrackList')); if(!box) return;
+  if(typeof PROF === 'undefined' || !PROF){ const old = box.querySelector('.v78sTrk'); if(old) old.remove(); box._v78k = ''; return; }
+  const s = v78sSt(); if(!s.intro){ const old = box.querySelector('.v78sTrk'); if(old) old.remove(); box._v78k = ''; return; }
+  const x = v78sNext(), k = (s.on ? '1' : '0') + '|' + (x ? x.L.id : 'done');
+  const first = box.firstElementChild;
+  if(box._v78k === k && first && first.classList.contains('v78sTrk')) return;
+  box._v78k = k;
+  const old = box.querySelector('.v78sTrk'); if(old) old.remove();
   const li = document.createElement('li'); li.className = 'v78sTrk'; li.setAttribute('role', 'button');
   li.innerHTML = x ? `<span>⭐ ${v70sEsc(v78sLabel(x))}: ${v70sEsc(v78sShort(x.L))}</span><small>${s.on ? '👣 Chạm để chỉ đường · ' + v70sEsc(v78sPlaceName(x.L.at)) : '🗺️ Chạm để mở Bản đồ chương'}</small>` : '<span>🌈 Cốt truyện: đã hoàn thành 6 chương!</span><small>🗺️ Chạm để xem lại</small>';
   li.onclick = e => { e.stopPropagation(); if(x && s.on) v78sGuide(false); else v78sMap(); };

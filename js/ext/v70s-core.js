@@ -91,9 +91,18 @@ function v70sUiBusy(){
     if(typeof V51T !== 'undefined' && V51T.open) return true;
     if(typeof V66T !== 'undefined' && V66T.panel) return true;
     if(typeof V32 !== 'undefined' && (V32.mapOpen || V32.menuOpen)) return true;
-    if(document.querySelector('.modal:not([hidden]), #v32Map:not([hidden]), #v32Menu:not([hidden]), #v78sMap:not([hidden]), #v78sCard:not([hidden]), #v70sCard:not([hidden]), #v78lOv:not([hidden]), #v78fTitle, #v75uPanel:not([hidden]), #v75uLay:not([hidden]), #v40Coach:not([hidden]), #v70ePanel:not([hidden]), #v67lPanel:not([hidden]), #v66tPanel:not([hidden]), #v48mEd:not([hidden]), #v51aPan:not([hidden]), #v51tPan:not([hidden]), #v52wdev:not([hidden]), #v52wsPan:not([hidden])')) return true;
-    const a = document.getElementById('v67lAsk'); if(a && !a.hidden) return true;
-    const f = document.getElementById('v67lFix'); if(f && !f.hidden && f.offsetParent) return true;
+    if(V70S.ui.book && !V70S.ui.book.hidden) return true;
+    const now = performance.now();
+    if(now - (V70S._busyT || 0) < 400) return !!V70S._busyV;
+    V70S._busyT = now;
+    let b = false;
+    if(document.querySelector('.modal:not([hidden]), #v32Map:not([hidden]), #v32Menu:not([hidden]), #v78sMap:not([hidden]), #v78sCard:not([hidden]), #v70sCard:not([hidden]), #v78lOv:not([hidden]), #v78fTitle, #v75uPanel:not([hidden]), #v75uLay:not([hidden]), #v40Coach:not([hidden]), #v70ePanel:not([hidden]), #v67lPanel:not([hidden]), #v66tPanel:not([hidden]), #v48mEd:not([hidden]), #v51aPan:not([hidden]), #v51tPan:not([hidden]), #v52wdev:not([hidden]), #v52wsPan:not([hidden])')) b = true;
+    else {
+      const a = document.getElementById('v67lAsk'); if(a && !a.hidden) b = true;
+      else { const f = document.getElementById('v67lFix'); if(f && !f.hidden && f.style.display !== 'none') b = true; }
+    }
+    V70S._busyV = b;
+    return b;
   } catch(e){}
   return !!(V70S.ui.book && !V70S.ui.book.hidden);
 }

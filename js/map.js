@@ -731,11 +731,18 @@ function drawBolts(){
     rect('rgba(255,240,150,.6)', b.x-14, b.y-4, 28, 8);
   });
 }
+const _lblW = new Map();
 function drawLabels(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-  const small = cam.z < .5;
-  const pill = (sx, sy, text, bg, fg) => { ctx.font = (small ? '14px' : '16px') + ' VT323, monospace'; const w = ctx.measureText(text).width + 10; ctx.fillStyle = bg; ctx.fillRect(sx - w/2, sy - 8, w, 16); ctx.fillStyle = fg; ctx.fillText(text, sx, sy); };
+  const small = cam.z < .5, pf = (small ? '14px' : '16px') + ' VT323, monospace';
+  let lastF = '';
+  const pill = (sx, sy, text, bg, fg) => {
+    if(lastF !== pf){ ctx.font = pf; lastF = pf; }
+    const k = pf + '|' + text; let w = _lblW.get(k);
+    if(w == null){ w = ctx.measureText(text).width + 10; if(_lblW.size > 160) _lblW.clear(); _lblW.set(k, w); }
+    ctx.fillStyle = bg; ctx.fillRect(sx - w/2, sy - 8, w, 16); ctx.fillStyle = fg; ctx.fillText(text, sx, sy);
+  };
   for(const a of agents){
     if(!a.visible || a.inSub) continue;
     const [sx, sy] = toScreen(a.x, a.y - (a.y > 880 ? 44 : 50) - (typeof v72Lift === 'function' ? v72Lift(a) : 0) - (a.flying ? a.lift : 0));
@@ -1247,13 +1254,16 @@ function renderFeed(f){
 }
 function renderFeeds(){ if(camsOpen) renderFeed(FEEDS[feedI++ % FEEDS.length]); }
 const miniCv = document.getElementById('miniCv'), miniCtx = miniCv.getContext('2d');
-let miniTick = 0;
+let miniTick = 0, miniW = 0, miniH = 0;
+if(typeof ResizeObserver === 'function' && miniCv) new ResizeObserver(() => { const r = miniCv.getBoundingClientRect(); miniW = r.width; miniH = r.height; }).observe(miniCv);
 function renderMini(){
-  if(++miniTick % 3) return; if(rmRender()) return;
-  const r = miniCv.getBoundingClientRect(); if(!r.width) return;
+  const step = (typeof V32 === 'object' && V32.phone) || (typeof V25 === 'object' && V25.low) ? 6 : 3;
+  if(++miniTick % step) return; if(rmRender()) return;
+  if(!miniW){ const r = miniCv.getBoundingClientRect(); miniW = r.width; miniH = r.height; }
+  if(!miniW) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  if(miniCv.width !== Math.round(r.width*dpr)){ miniCv.width = Math.round(r.width*dpr); miniCv.height = Math.round(r.height*dpr); }
-  const k = r.width / W, g = miniCtx;
+  if(miniCv.width !== Math.round(miniW*dpr)){ miniCv.width = Math.round(miniW*dpr); miniCv.height = Math.round(miniH*dpr); }
+  const k = miniW / W, g = miniCtx;
   g.setTransform(dpr*k, 0, 0, dpr*k, 0, -Y0*dpr*k);
   g.fillStyle = S().sea; g.fillRect(0, 0, W, H);
   if(groundCache) g.drawImage(groundCache, 0, 0);

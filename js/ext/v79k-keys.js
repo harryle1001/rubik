@@ -27,16 +27,18 @@ function v79kWorld(){
   if(typeof openModal !== 'undefined' && openModal) return false;
   if(typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible || !PLAYER.controlled) return false;
   if(typeof V78L !== 'undefined' && V78L.st && V78L.st !== 'off') return false;
-  if(typeof V70S !== 'undefined' && V70S.ui && V70S.ui.dlg && !V70S.ui.dlg.hidden && V70S.ui.dlg.offsetParent !== null) return false;
-  if(document.getElementById('v78fTitle')) return false;
+  if(typeof V70S !== 'undefined' && V70S.ui && V70S.ui.dlg && !V70S.ui.dlg.hidden && V70S.ui.dlg.style.display !== 'none') return false;
   if((typeof V50 !== 'undefined' && V50.open) || (typeof V51A !== 'undefined' && V51A.open) || (typeof V51T !== 'undefined' && V51T.open) || (typeof V52LC !== 'undefined' && V52LC.open)) return false;
   if(typeof V32 !== 'undefined' && (V32.menuOpen || V32.mapOpen)) return false;
-  // có lớp phủ lớn (che ≥ 60% màn hình) ở giữa màn hình → không phải đang ở thế giới; cache 350ms để tránh ép layout liên tục
+  // có lớp phủ lớn (che ≥ 60% màn hình) ở giữa màn hình → không phải đang ở thế giới; cache 500ms để tránh ép layout liên tục
   const now = performance.now();
-  if(now - V79K.hitT > 350){
+  if(now - V79K.hitT > 500){
     V79K.hitT = now; V79K.hitOk = true;
-    let c = document.elementFromPoint(innerWidth/2, innerHeight/2);
-    while(c && c !== cvs && c !== document.body && c.id !== 'stage'){ const r = c.getBoundingClientRect(); if(r.width >= innerWidth*.6 && r.height >= innerHeight*.6){ V79K.hitOk = false; break; } c = c.parentElement; }
+    if(document.getElementById('v78fTitle')) V79K.hitOk = false;
+    else {
+      let c = document.elementFromPoint(innerWidth/2, innerHeight/2);
+      while(c && c !== cvs && c !== document.body && c.id !== 'stage'){ const r = c.getBoundingClientRect(); if(r.width >= innerWidth*.6 && r.height >= innerHeight*.6){ V79K.hitOk = false; break; } c = c.parentElement; }
+    }
   }
   return V79K.hitOk;
 }

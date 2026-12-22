@@ -40,7 +40,10 @@ function v44Lamp(){ const b = $('#v44Lamp'); if(!b) return; b.querySelector('.ic
 function v44Travel(){ const col = $('#v41Col'); if(!col) return; col.classList.add('v44tl'); }
 // ---------- 4. Coach: no technical "offline" lines in the chat ----------
 function v44CoachQuiet(){ const vm = v40Msg; v40Msg = function(who, text){ if(who === 'sys' && /offline|Claude|kho gợi ý/i.test(String(text))) return document.createElement('div'); return vm.apply(this, arguments); };
-  setInterval(() => { document.querySelectorAll('#v40Log .v40m.sys').forEach(m => { if(/offline|Claude|kho gợi ý/i.test(m.textContent)) m.remove(); }); const sb = $('#v40Sub'); if(sb && /offline/i.test(sb.textContent)) sb.textContent = '● Sẵn sàng trò chuyện'; }, 400); }
+  let _co = null, _sb = null;
+  setInterval(() => { const co = _co || (_co = document.getElementById('v40Coach')); if(!co || co.hidden) return;
+    co.querySelectorAll('#v40Log .v40m.sys').forEach(m => { if(/offline|Claude|kho gợi ý/i.test(m.textContent)) m.remove(); });
+    const sb = _sb || (_sb = document.getElementById('v40Sub')); if(sb && /offline/i.test(sb.textContent)) sb.textContent = '● Sẵn sàng trò chuyện'; }, 400); }
 function v44PolishInit(){
   V44_ICONS.unshift([/núi|snow/i, '🏔️'], [/thác|waterfall/i, '🏞️'], [/sao|star/i, '🌌'], [/ruộng|lúa|terrace/i, '🌾']);
   v44BalloonScenes(); v44Lamp(); v44Travel(); v44CoachQuiet(); v44ModePicker();

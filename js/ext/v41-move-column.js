@@ -16,13 +16,16 @@ function v41Boat(){
 }
 function v41Hide(){ const c = $('#v41Card'); if(c) c.hidden = true; }
 function v41Sync(){
-  const col = $('#v41Col'); if(!col) return; const P = PLAYER, bike = !!(P && P.cycling), boat = !!(P && P.boat), fly = !!(P && P.v16fly);
-  const set = (id, on, dis, ic, en) => { const b = $('#' + id); const k = on + '|' + dis; if(b._k === k) return; b._k = k; b.classList.toggle('on', on); b.disabled = dis; b.setAttribute('aria-pressed', on); b.querySelector('.ic').innerHTML = v41Svg(ic); b.querySelector('small').textContent = en; };
+  const col = V41.col || (V41.col = $('#v41Col')); if(!col) return; const P = PLAYER, bike = !!(P && P.cycling), boat = !!(P && P.boat), fly = !!(P && P.v16fly);
+  const btns = V41.btns || (V41.btns = {v41Bike:$('#v41Bike'), v41Boat:$('#v41Boat'), v41Fly:$('#v41Fly')});
+  const set = (id, on, dis, ic, en) => { const b = btns[id]; if(!b) return; const k = on + '|' + dis; if(b._k === k) return; b._k = k; b.classList.toggle('on', on); b.disabled = dis; b.setAttribute('aria-pressed', on); b.querySelector('.ic').innerHTML = v41Svg(ic); b.querySelector('small').textContent = en; };
   set('v41Bike', bike, boat || fly, bike ? V41_ICON.walk : V39_P.bike, bike ? 'Walk' : 'Bike');
   set('v41Boat', boat, fly, boat ? V41_ICON.leave : V39_P.sail, boat ? 'Leave boat' : 'Boat');
   set('v41Fly', fly, false, fly ? V41_ICON.chute : V39_P.balloon, fly ? 'Land' : 'Fly');
-  const hide = (V32 && V32.menuOpen) || !!document.querySelector('.modal:not([hidden])') || ($('#quick') && $('#quick').classList.contains('open')) || ($('.app') && $('.app').classList.contains('immersive')) || ($('#v32Map') && !$('#v32Map').hidden) || ($('#v40Coach') && !$('#v40Coach').hidden);
-  col.hidden = hide;
+  const q = V41.q || (V41.q = $('#quick')), ap = V41.app || (V41.app = $('.app')), mp = V41.mp || (V41.mp = $('#v32Map')), co = V41.co || (V41.co = $('#v40Coach'));
+  const hasM = typeof openModal !== 'undefined' ? !!openModal : !!document.querySelector('.modal:not([hidden])');
+  const hide = !!(V32 && V32.menuOpen) || hasM || !!(q && q.classList.contains('open')) || !!(ap && ap.classList.contains('immersive')) || !!(mp && !mp.hidden) || !!(co && !co.hidden);
+  if(col.hidden !== hide) col.hidden = hide;
 }
 function v41Init(){
   const st = $('#stage'); if(!st || $('#v41Col')) return; const col = document.createElement('div'); col.id = 'v41Col'; col.setAttribute('aria-label', 'Đi lại');

@@ -388,6 +388,10 @@ function v85eScan(){
     const blocked = (typeof NEAR_DOOR !== 'undefined' && NEAR_DOOR) ||
       (typeof V79K === 'object' && (V79K.mode || (typeof v79kNear === 'function' && v79kNear()))) ||
       (typeof down === 'function' && typeof PLAYER !== 'undefined' && PLAYER && down(PLAYER));
+    if(!blocked && PLAYER && PLAYER.visible){
+      const sk = Math.round(PLAYER.x/6) + '|' + Math.round(PLAYER.y/6) + '|' + (typeof openModal !== 'undefined' && openModal ? openModal.id : '');
+      if(V85E._sk === sk) return; V85E._sk = sk;
+    } else V85E._sk = '';
     const n = blocked ? null : (v85eFree() ? v85eNear() : null);
     V85E.near = n; v85ePill(n); v85eMobileBtn(!!n);
   } catch(e){ V85E.near = null; v85eMobileBtn(false); }

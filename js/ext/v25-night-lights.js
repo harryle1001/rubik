@@ -50,7 +50,7 @@ function v25Spr(){
   SPR.ground = mk(64, 20, x => { const gr = x.createRadialGradient(32, 10, 0, 32, 10, 32); gr.addColorStop(0, 'rgba(255,190,100,.5)'); gr.addColorStop(1, 'rgba(255,190,100,0)'); x.fillStyle = gr; x.save(); x.scale(1, .31); x.fillRect(0, 0, 64, 64); x.restore(); });
   SPR.dc = document.createElement('canvas'); SPR.dcx = SPR.dc.getContext('2d');
 }
-function v25Push(x, y, r, a, k){ if(V25.n >= 120) return; if(x < VB.x0 - 100 - r || x > VB.x1 + 100 + r || y < VB.y0 - 100 - r || y > VB.y1 + 100 + r) return; const i = V25.n++; V25.LX[i] = x; V25.LY[i] = y; V25.LR[i] = r; V25.LA[i] = a; V25.LK[i] = k; }
+function v25Push(x, y, r, a, k){ const cap = V25.low || (typeof V70F === 'object' && V70F.q === 0) ? 48 : 120; if(V25.n >= cap) return; if(x < VB.x0 - 100 - r || x > VB.x1 + 100 + r || y < VB.y0 - 100 - r || y > VB.y1 + 100 + r) return; const i = V25.n++; V25.LX[i] = x; V25.LY[i] = y; V25.LR[i] = r; V25.LA[i] = a; V25.LK[i] = k; }
 const v25Ramp = (t, on, off) => { if(t >= on) return Math.min(1, (t - on)/8); if(t < off) return Math.min(1, (off - t)/8); return 0; };
 const v25LanternTime = () => clock >= 1095 || clock < 330;
 function v25Holds(a){ return a.visible && !a.inSub && !a.boat && !a.flying && !a.v16fly && !a.cycling && !a.mount && !(a.task && a.task.startsWith('Ngủ') && !a.moving) && !indoor(a) && a.y < 880; }

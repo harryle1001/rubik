@@ -94,8 +94,10 @@ function v76gListOpen(){
 function v76gChip(){
   const n = v76gPeers().length; let c = V76G.chip;
   if(!c){ c = V76G.chip = document.createElement('button'); c.type = 'button'; c.id = 'v76gChip'; c.onclick = () => { if(V76G.fol) v76gUnfollow('Đã thôi đi theo.'); else v76gListOpen(); }; stage.appendChild(c); }
-  c.hidden = !n && !V76G.fol; c.classList.toggle('fol', !!V76G.fol);
-  c.textContent = V76G.fol ? `✋ Dừng đi theo ${V76G.folN}` : `👥 ${n} bạn online`;
+  const hide = !n && !V76G.fol, fol = !!V76G.fol, txt = fol ? `✋ Dừng đi theo ${V76G.folN}` : `👥 ${n} bạn online`;
+  if(c.hidden !== hide) c.hidden = hide;
+  if(c.classList.contains('fol') !== fol) c.classList.toggle('fol', fol);
+  if(c.textContent !== txt) c.textContent = txt;
 }
 // vẫy tay: vẽ 👋 trên đầu bạn
 const v76gOS0 = onlineSprites;

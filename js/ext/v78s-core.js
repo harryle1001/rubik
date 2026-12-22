@@ -165,10 +165,18 @@ function v78sUiBlocked(allowStoryMap){
   if(typeof openModal !== 'undefined' && openModal) return true;
   if(!allowStoryMap && V78S.ui.map && !V78S.ui.map.hidden) return true;
   if(typeof V32 !== 'undefined' && (V32.mapOpen || V32.menuOpen)) return true;
+  if(typeof V78L !== 'undefined' && V78L.st && V78L.st !== 'off') return true;
+  if(typeof V70E !== 'undefined' && V70E.panel && !V70E.panel.hidden) return true;
+  if(typeof V67L !== 'undefined' && V67L.panel && !V67L.panel.hidden) return true;
+  if(typeof V66T !== 'undefined' && V66T.panel && !V66T.panel.hidden) return true;
+  if(typeof V75U !== 'undefined' && V75U.arr) return true;
+  const now = performance.now();
+  if(now - (V78S._blkT || 0) < 400) return !!V78S._blk;
+  V78S._blkT = now;
   try {
-    if(document.querySelector('.modal:not([hidden]), #v32Map:not([hidden]), #v32Menu:not([hidden]), #v78lOv:not([hidden]), #v78fTitle, #v75uPanel:not([hidden]), #v75uLay:not([hidden]), #v40Coach:not([hidden]), #v70ePanel:not([hidden]), #v67lPanel:not([hidden]), #v66tPanel:not([hidden]), #v48mEd:not([hidden]), #v51aPan:not([hidden]), #v51tPan:not([hidden]), #v52wdev:not([hidden]), #v52wsPan:not([hidden])')) return true;
-  } catch(e){}
-  return false;
+    V78S._blk = !!document.querySelector('.modal:not([hidden]), #v32Map:not([hidden]), #v32Menu:not([hidden]), #v78lOv:not([hidden]), #v78fTitle, #v75uPanel:not([hidden]), #v75uLay:not([hidden]), #v40Coach:not([hidden]), #v70ePanel:not([hidden]), #v67lPanel:not([hidden]), #v66tPanel:not([hidden]), #v48mEd:not([hidden]), #v51aPan:not([hidden]), #v51tPan:not([hidden]), #v52wdev:not([hidden]), #v52wsPan:not([hidden])');
+  } catch(e){ V78S._blk = false; }
+  return V78S._blk;
 }
 function v78sRunWhenFree(fn){
   if(typeof fn !== 'function') return;
@@ -203,7 +211,7 @@ function v78sFogSpr(){
 }
 function v78sDrawGray(VBn){
   const s = v78sSt(); if(!s.intro || !s.on || typeof V46 === 'undefined' || !V46.on || V46.sky) return;
-  const now = performance.now(), phone = document.body.classList.contains('v32phone'), t = now/1000;
+  const now = performance.now(), phone = typeof V32 === 'object' ? !!V32.phone : false, low = phone || (typeof V70F === 'object' && V70F.q === 0), t = now/1000;
   for(const C of V78S_CH){
     const fT = V78S.fade[C.id], done = s.ch.includes(C.id); if(done && !fT) continue;
     let a = 1; if(fT){ const u = (now - fT)/2600; if(u >= 1.25){ delete V78S.fade[C.id]; continue; } a = Math.max(0, 1 - Math.max(0, u)); }
@@ -211,12 +219,12 @@ function v78sDrawGray(VBn){
       const z = V46.ZI[id]; if(!z || !z.n) continue; const n = z.n, pad = 70, x0 = n.x0 - pad, y0 = n.y0 - pad, x1 = n.x1 + pad, y1 = n.y1 + pad;
       if(x1 < VBn.x0 || x0 > VBn.x1 || y1 < VBn.y0 || y0 > VBn.y1) continue;
       if(a > 0){
-        ctx.save();
         const q = pad*.5, qx0 = n.x0 - q, qy0 = n.y0 - q, qw = n.x1 - n.x0 + 2*q, qh = n.y1 - n.y0 + 2*q;
+        ctx.save();
         ctx.globalAlpha = a*.68; ctx.fillStyle = phone ? 'rgba(120,126,140,.46)' : 'rgba(116,122,138,.44)'; ctx.fillRect(qx0, qy0, qw, qh);
-        const fog = v78sFogSpr(), w = Math.min(520, (x1 - x0)*.7); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a*.75;
-        const fx = x0 + (x1 - x0)*.5 + Math.sin(t*.21 + n.x0)*60, fy = y0 + (y1 - y0)*.5 + Math.cos(t*.17)*30;
-        ctx.drawImage(fog, fx - w/2, fy - w*.31, w, w*.62);
+        if(!low){ const fog = v78sFogSpr(), w = Math.min(520, (x1 - x0)*.7); ctx.globalAlpha = a*.75;
+          const fx = x0 + (x1 - x0)*.5 + Math.sin(t*.21 + n.x0)*60, fy = y0 + (y1 - y0)*.5 + Math.cos(t*.17)*30;
+          ctx.drawImage(fog, fx - w/2, fy - w*.31, w, w*.62); }
         ctx.restore();
       }
     }

@@ -153,16 +153,16 @@ function v81lLutBlend(W, rk){
   return u8;
 }
 // vá shader ghép của v78w: sau bước chỉnh màu → tra LUT; viền tối tăng thêm theo đêm
-function v81lPatchGpu(){
-  if(typeof V78W !== 'object' || !V78W.gl || !V78W.P || !V78W.P.comp || V78W.P.comp.v81l) return;
-  const gl = V78W.gl; let src = V78W_COMP_FS;
+function v81lCompSrc(src){
   const A = 'c = mix(vec3(l), c, 1. + uGrade.a);', B = 'c *= 1. - uLift.a*smoothstep(.55, 1.25, length(v));';
-  if(src.indexOf(A) < 0 || src.indexOf(B) < 0){ V81L.stat.lut = false; V81L.stat.why = 'shader v78w đã đổi'; return; }
-  src = src.replace('uniform vec2 uWind;', 'uniform vec2 uWind; uniform highp sampler3D uLut; uniform float uLk, uVg;')
+  if(src.indexOf(A) < 0 || src.indexOf(B) < 0) return null;
+  return src.replace('uniform vec2 uWind;', 'uniform vec2 uWind; uniform highp sampler3D uLut; uniform float uLk, uVg;')
     .replace(A, A + ' c = mix(c, texture(uLut, clamp(c, 0., 1.)*(16./17.) + .5/17.).rgb, uLk);')
     .replace(B, 'c *= 1. - (uLift.a + uVg)*smoothstep(.55, 1.25, length(v));');
-  const p = v78wProg(gl, V78W_VS, src.replace('precision highp float;', 'precision highp float;' + V78W_COMMON));
-  const old = V78W.P.comp; V78W.P.comp = p; p.v81l = true; try { gl.deleteProgram(old.p); } catch(e){}
+}
+function v81lAttachLut(){
+  if(typeof V78W !== 'object' || !V78W.gl || !V78W.P || !V78W.P.comp || V81L.lut) return;
+  const gl = V78W.gl, p = V78W.P.comp; p.v81l = true;
   const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_3D, t);
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   ['TEXTURE_WRAP_S', 'TEXTURE_WRAP_T', 'TEXTURE_WRAP_R'].forEach(k => gl.texParameteri(gl.TEXTURE_3D, gl[k], gl.CLAMP_TO_EDGE));
@@ -170,6 +170,19 @@ function v81lPatchGpu(){
   gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, N, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, id); gl.activeTexture(gl.TEXTURE0);
   gl.useProgram(p.p); gl.uniform1i(p.u.uLut, 3); gl.uniform1f(p.u.uLk, 0); gl.uniform1f(p.u.uVg, 0);
   V81L.lut = {t, k:0, T:0}; if(V81L.grade) V81L.grade.sig = ''; V81L.stat.lut = true;
+}
+function v81lPatchGpu(){
+  if(typeof V78W !== 'object' || !V78W.gl || !V78W.P || !V78W.P.comp || V78W.P.comp.v81l) return;
+  const gl = V78W.gl, src = v81lCompSrc(V78W_COMP_FS);
+  if(!src){ V81L.stat.lut = false; V81L.stat.why = 'shader v78w đã đổi'; return; }
+  const khr = gl.getExtension('KHR_parallel_shader_compile'), full = src.replace('precision highp float;', 'precision highp float;' + V78W_COMMON);
+  const finish = p => { const old = V78W.P.comp; V78W.P.comp = p; try { gl.deleteProgram(old.p); } catch(e){} v81lAttachLut(); };
+  if(khr){
+    const o = v78wStartProg(gl, V78W_VS, full);
+    const poll = () => { if(!V78W.gl || V78W.ok === false) return; if(!gl.getProgramParameter(o.p, khr.COMPLETION_STATUS_KHR)){ setTimeout(poll, 32); return; } finish(v78wFinishProg(gl, o)); };
+    setTimeout(poll, 32); return;
+  }
+  finish(v78wProg(gl, V78W_VS, full));
 }
 function v81lGpuFrame(){
   const gl = V78W.gl, p = V78W.P.comp, Lt = V81L.lut; if(!gl || !p || !p.v81l || !Lt) return;
@@ -297,12 +310,15 @@ function v81lDrawP(V){
   // giọt bắn
   if(V81L.cnt[V81L_K.SPLAT]){ g.fillStyle = V81L_HEX[19]; for(let i = 0; i < P.n; i++) if(P.k[i] === V81L_K.SPLAT) g.fillRect(Math.round(P.x[i]), Math.round(P.y[i]), 2, 2); }
   // tuyết rơi + tuyết nằm (mờ dần 424 ms cuối)
-  if(V81L.cnt[V81L_K.SNOW] || V81L.cnt[V81L_K.SNOWLIE]){
-    for(let i = 0; i < P.n; i++){ const k = P.k[i]; if(k !== V81L_K.SNOW && k !== V81L_K.SNOWLIE) continue; const s = q === 2 && (i & 3) === 0 ? 3 : 2;
-      if(k === V81L_K.SNOWLIE){ g.globalAlpha = Math.min(1, P.t[i]/(V81L_MS[2]/1000)); g.fillStyle = V81L_HEX[19]; }
-      else { g.globalAlpha = 1; g.fillStyle = V81L_HEX[20]; }
-      g.fillRect(Math.round(P.x[i]), Math.round(P.y[i]), s, s); }
-    g.globalAlpha = 1; }
+  if(V81L.cnt[V81L_K.SNOW]){
+    g.globalAlpha = 1; g.fillStyle = V81L_HEX[20];
+    for(let i = 0; i < P.n; i++){ if(P.k[i] !== V81L_K.SNOW) continue; const s = q === 2 && (i & 3) === 0 ? 3 : 2; g.fillRect(Math.round(P.x[i]), Math.round(P.y[i]), s, s); }
+  }
+  if(V81L.cnt[V81L_K.SNOWLIE]){
+    const ms2 = V81L_MS[2]/1000; g.fillStyle = V81L_HEX[19];
+    for(let i = 0; i < P.n; i++){ if(P.k[i] !== V81L_K.SNOWLIE) continue; const s = q === 2 && (i & 3) === 0 ? 3 : 2; g.globalAlpha = Math.min(1, P.t[i]/ms2); g.fillRect(Math.round(P.x[i]), Math.round(P.y[i]), s, s); }
+    g.globalAlpha = 1;
+  }
   // lá / cánh hoa (rơi: lật 4 khung; nằm: khung 0, mờ dần 424 ms cuối)
   if(V81L.cnt[V81L_K.LEAF] || V81L.cnt[V81L_K.PETAL] || V81L.cnt[V81L_K.LEAFLIE]){
     for(let i = 0; i < P.n; i++){ const k = P.k[i]; if(k !== V81L_K.LEAF && k !== V81L_K.PETAL && k !== V81L_K.LEAFLIE) continue;
@@ -389,9 +405,10 @@ function v81lInit(){
     if(V81L.on && V81L.nL && typeof V46 === 'object' && V46.on && !V46.sky){ try { v81lEachLight(V46.VBn || VB, v81lPushV25); } catch(e){} }
     return r; }; }
   if(typeof V78W_LCOL === 'object') for(let i = 0; i < 32; i++){ const c = V81L_RGB[i]; V78W_LCOL[20 + i] = [(c[0]*.75 + 64)/255, (c[1]*.75 + 64)/255, (c[2]*.75 + 64)/255]; }
-  // (f) GPU: vá shader ghép (LUT) khi v78w dựng xong; tắt chỉnh màu cũ của v78w để không chỉnh 2 lần
+  // (f) GPU: vá shader ghép (LUT) ngay lúc v78w biên dịch (không biên dịch lại đồng bộ)
   if(typeof V78W === 'object' && typeof v78wSetup === 'function'){
-    const su0 = v78wSetup; v78wSetup = function(){ const r = su0.apply(this, arguments); if(r) try { v81lPatchGpu(); } catch(e){ console.warn('v81l gpu', e); V81L.stat.lut = false; } return r; };
+    V78W.compMod = s => v81lCompSrc(s) || s;
+    V78W.onReady = () => { try { if(v81lCompSrc(V78W_COMP_FS)) v81lAttachLut(); else { V81L.stat.lut = false; V81L.stat.why = 'shader v78w đã đổi'; } } catch(e){ console.warn('v81l gpu', e); V81L.stat.lut = false; } };
     if(V78W.ok) try { v81lPatchGpu(); } catch(e){ console.warn('v81l gpu', e); }
     if(typeof v78wEnv === 'function'){ const e0 = v78wEnv; v78wEnv = function(){ const E = e0.apply(this, arguments);
       if(V81L.on && V81L.lut && V78W.P.comp && V78W.P.comp.v81l){ E.g = [1, 1, 1]; E.lift = [0, 0, 0]; E.vib = 0; }

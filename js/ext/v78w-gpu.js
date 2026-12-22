@@ -250,12 +250,13 @@ function v78wSetup(){
     V78W.tq = gl.getExtension('EXT_disjoint_timer_query_webgl2');
     const khr = gl.getExtension('KHR_parallel_shader_compile');
     const C = V78W_COMMON;
+    const compFsSrc = (typeof V78W.compMod === 'function' ? V78W.compMod(V78W_COMP_FS) : V78W_COMP_FS).replace('precision highp float;', 'precision highp float;' + C);
     const specs = [
       ['copy', V78W_VS, V78W_COPY_FS],
       ['tree', V78W_TREE_VS, V78W_TREE_FS],
       ['bright', V78W_VS, V78W_BRIGHT_FS.replace('precision highp float;', 'precision highp float;' + C)],
       ['blur', V78W_VS, V78W_BLUR_FS],
-      ['comp', V78W_VS, V78W_COMP_FS.replace('precision highp float;', 'precision highp float;' + C)],
+      ['comp', V78W_VS, compFsSrc],
       ['light', V78W_LIGHT_VS, V78W_LIGHT_FS],
     ];
     if(khr){
@@ -268,6 +269,7 @@ function v78wSetup(){
           }
           for(const [k, o] of pending) V78W.P[k] = v78wFinishProg(gl, o);
           v78wInitResources(gl, cv);
+          if(typeof V78W.onReady === 'function') try { V78W.onReady(); } catch(e){}
           if(V78W.wantOn) v78wEnable(true);
           v78wUi();
         } catch(e){ console.warn('v78w', e); V78W.ok = false; V78W.why = 'GPU lỗi khi khởi động'; v78wEnable(false); v78wUi(); }
@@ -286,6 +288,7 @@ function v78wSetup(){
           return;
         }
         v78wInitResources(gl, cv);
+        if(typeof V78W.onReady === 'function') try { V78W.onReady(); } catch(e){}
         if(V78W.wantOn) v78wEnable(true);
         v78wUi();
       } catch(e){ console.warn('v78w', e); V78W.ok = false; V78W.why = 'GPU lỗi khi khởi động'; v78wEnable(false); v78wUi(); }

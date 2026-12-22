@@ -84,7 +84,7 @@ function v47wStreet(VBn){
 // ---------- 3. biển quanh đảo: tàu lớn chạy vòng, thuyền đi khắp biển, hải đăng quay chậm ----------
 function v47wBigShip(s){ return V46.on && s !== pirate && !!V47W_BIG[s.k]; }
 function v47wShipPos(s){
-  const j = ships.indexOf(s), L = V46L, r = L.ISLAND + 190 + (j % 3)*75, sg = s.dir < 0 ? -1 : 1, a = j*2.39996 + realT*(s.v || 8)/r*1.4*sg;   // góc vàng giữa các tàu
+  const j = s._j != null ? s._j : (s._j = ships.indexOf(s)), L = V46L, r = L.ISLAND + 190 + (j % 3)*75, sg = s.dir < 0 ? -1 : 1, a = j*2.39996 + realT*(s.v || 8)/r*1.4*sg;   // góc vàng giữa các tàu
   return [L.CX + Math.cos(a)*r, L.CY + Math.sin(a)*r, -Math.sin(a)*sg < 0 ? -1 : 1];
 }
 function v47wShips(VBn){

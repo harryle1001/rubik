@@ -166,6 +166,9 @@ function v74lAfterChunk(n){
 }
 function v74lStreamCheck(){
   if(typeof cam !== 'object' || typeof V46L !== 'object' || typeof V46 !== 'object' || !V46.on) return;
+  const boat = !!(typeof PLAYER !== 'undefined' && PLAYER && PLAYER.boat), fly = !!(typeof V51P === 'object' && V51P.on), wand = !!(typeof V48C === 'object' && V48C.on);
+  const lk = Math.round(cam.x/32) + '|' + Math.round(cam.y/32) + '|' + Math.round(cam.z*20) + '|' + boat + '|' + fly + '|' + wand;
+  if(V74L._sck === lk) return; V74L._sck = lk;
   if(!v74lChunkReady('mainland') && !V74L.chunkP.mainland){
     const r = Math.hypot(cam.x - V46L.CX, cam.y - V46L.CY);
     const vr = Math.hypot(innerWidth || 800, innerHeight || 600)/(2*Math.max(.15, cam.z || 1));
