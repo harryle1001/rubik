@@ -216,10 +216,9 @@ function renderShop(){
   SHOP_TABS.forEach(([k, n]) => { const b = el('button', {type:'button'}, n); b.setAttribute('aria-pressed', k === shopTab); b.onclick = () => { shopTab = k; renderShop(); }; tabs.appendChild(b); });
   $('#shopMoney').textContent = `$${PROF.money} · Level ${PROF.level}`;
   const g = $('#shopGrid'); g.innerHTML = '';
-  const gen = g.dataset.gen = String((+g.dataset.gen || 0) + 1);
   const lookSig = PROF ? JSON.stringify(PROF.look) : '';
   const staticCats = {bike:1, bacc:1, chess:1, pet:1, boat:1, bgear:1, rod:1, lure:1};
-  SHOP.filter(it => tabOf(it) === shopTab).forEach((it, idx) => {
+  SHOP.filter(it => tabOf(it) === shopTab).forEach(it => {
     const own = has(it.id), lock = PROF.level < it.lvl, slot = equipSlot(it), eq = slot && PROF.equip[slot] === it.id;
     const c = el('div', {className:'scard' + (lock ? ' lock' : '') + (eq ? ' eq' : '')});
     const cv = el('canvas', {width:120, height:90}); c.appendChild(cv);
@@ -227,11 +226,8 @@ function renderShop(){
     const cached = _shopCvCache.get(ck);
     if(cached){ cv.getContext('2d').drawImage(cached, 0, 0); v16Card(c, cv, it); }
     else {
-      const paint = () => {
-        drawItemPreview(cv, it); v16Card(c, cv, it);
-        const off = document.createElement('canvas'); off.width = 120; off.height = 90; off.getContext('2d').drawImage(cv, 0, 0); _shopCvCache.set(ck, off);
-      };
-      if(idx < 6) paint(); else setTimeout(() => { if(cv.isConnected && g.dataset.gen === gen) paint(); }, Math.floor((idx - 6)/4)*16);
+      drawItemPreview(cv, it); v16Card(c, cv, it);
+      const off = document.createElement('canvas'); off.width = 120; off.height = 90; off.getContext('2d').drawImage(cv, 0, 0); _shopCvCache.set(ck, off);
     }
     const t = el('div', {className:'sname'}); t.textContent = it.n; c.appendChild(t);
     const d = el('div', {className:'sdesc'}); d.textContent = it.d + (it.s ? ` Tốc độ ${it.s}.` : ''); c.appendChild(d);

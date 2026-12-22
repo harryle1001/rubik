@@ -106,12 +106,16 @@ function v71dLabels(){
 function v71dToastPos(){
   const st = V71D._st || (V71D._st = document.getElementById('stage')); if(!st) return;
   const phone = document.body.classList.contains('v32phone');
-  const lk = innerWidth + '|' + innerHeight + '|' + phone + '|' + (typeof V75U === 'object' && V75U.S ? V75U.S.t : 0);
+  const lk = innerWidth + '|' + innerHeight + '|' + phone;
   if(V71D.tt && V71D._lk === lk) return; V71D._lk = lk;
-  const sr = st.getBoundingClientRect(); let b = 0;
-  const els = V71D._els || (V71D._els = ['#prof', '#quick', '.hud'].map(q => document.querySelector(q)));
-  (phone ? [els[0]] : els).forEach(e => { if(!e || e.hidden || e.style.display === 'none') return; const r = e.getBoundingClientRect(); if(r.height > 0 && r.top - sr.top < 260) b = Math.max(b, r.bottom - sr.top); });
-  const v = Math.round((b || 56) + 6) + 'px'; if(V71D.tt !== v){ V71D.tt = v; st.style.setProperty('--v71dTT', v); }
+  if(V71D._rafPos) return;
+  V71D._rafPos = requestAnimationFrame(() => {
+    V71D._rafPos = 0;
+    const sr = st.getBoundingClientRect(); let b = 0;
+    const els = V71D._els || (V71D._els = ['#prof', '#quick', '.hud'].map(q => document.querySelector(q)));
+    (phone ? [els[0]] : els).forEach(e => { if(!e || e.hidden || e.style.display === 'none') return; const r = e.getBoundingClientRect(); if(r.height > 0 && r.top - sr.top < 260) b = Math.max(b, r.bottom - sr.top); });
+    const v = Math.round((b || 56) + 6) + 'px'; if(V71D.tt !== v){ V71D.tt = v; st.style.setProperty('--v71dTT', v); }
+  });
 }
 
 // ---------- 6 · máy tính: chữ < 16px ở bảng cũ → 16px (chỉ phần tử có chữ, bỏ qua canvas/svg) ----------
