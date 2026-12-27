@@ -57,6 +57,15 @@ Nhận định: 300k đ/lớp/tháng × 9 tháng ÷ 35 học sinh ≈ 77k đ/h�
 **Hành động kiếm tiền tuần này:** anh gửi mẫu tin dưới đây cho 3 giáo viên/trung tâm Rubik quen, đếm số người trả lời "có" trước Chủ Nhật 20/12.
 > "Em đang làm game học Rubik trên web cho học sinh, chạy trên điện thoại, không cần cài, không quảng cáo, chỉ lưu tên hiển thị. Em xin mời lớp anh/chị chơi thử miễn phí 4 tuần, em cần góp ý để hoàn thiện. Anh/chị có muốn thử không?"
 
+### Cập nhật 2026-12-28 (tuần) — giữ 1 → 2 → 3, đổi cách bán phương án 1
+Dữ kiện (nv-nghien-cuu, 28/12/2026):
+- Gimkit Pro 14,99 USD/tháng hoặc 59,88 USD/năm; gói trường không công khai giá (easternherald.com, 14/08/2026).
+- Poki "State of Web Gaming 2026": 36% nhà phát triển thấy doanh thu game web còn thấp (poki.com, 25/06/2026).
+- App học VN (Vuihoc, VioKids) bán bằng **báo cáo tiến độ gửi phụ huynh** (bài tổng hợp, chưa xác minh nguồn).
+- Edtech VN: các báo cáo lệch 1,2–5,67 tỷ USD (kenresearch, 2026) → không dùng làm căn cứ.
+Nhận định: thứ bán được là "giáo viên/phụ huynh thấy con học được gì", không phải đồ hoạ. 4 tuần chưa có lớp thí điểm → nút thắt là gặp người, không phải code.
+**Hành động kiếm tiền tuần này:** anh nhắn mẫu tin 14/12 cho đúng 3 người (giáo viên/trung tâm Rubik) trước Thứ Tư 30/12; ai nói "có" → hẹn 15 phút cho xem game trên điện thoại. Đích: 1 lớp đồng ý trước 4/1/2027.
+
 ## Chiến lược phát triển công ty (2026-12-01, gần 0 đồng)
 - **Sản phẩm:**
   - Sửa FPS trước mọi tính năng mới.
@@ -73,4 +82,5 @@ Nhận định: 300k đ/lớp/tháng × 9 tháng ÷ 35 học sinh ≈ 77k đ/h�
 - (2026-11-30, chưa trả lời) Anh có quen giáo viên hoặc trung tâm nào cho 1 lớp chơi thử miễn phí 4 tuần không? Cần phụ huynh đồng ý; game chỉ lưu tên hiển thị.
 - (2026-11-30, chưa trả lời) Anh có đồng ý giá thử 300k đ/lớp/tháng không?
 - (2026-12-14) Cho phép đổi script báo cáo sáng để tự về nhánh main trước khi đo (2 ngày liền đo nhầm nhánh Anti)?
+- (2026-12-28, nhắc lần 3) Có/không: cho Claude chính sửa script báo cáo sáng để phonecheck chạy trên `git worktree` riêng của main? Máy đang sau main 24 commit, 5 lần đo nhầm.
 - (2026-12-01) Anh có duyệt 3 mục tiêu quý 1 ở trên không? Thứ tự đề xuất: FPS → chế độ lớp học và bộ đếm D7 ẩn danh → thí điểm.

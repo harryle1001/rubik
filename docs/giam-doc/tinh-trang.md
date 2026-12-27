@@ -1,5 +1,13 @@
 # Sổ giám đốc dự án — Rubik School 2D
 
+## 2026-12-28 (TUẦN) — v94, 0 commit mới từ 18/12 (main 0be02048)
+- **Trạng thái:** CẦN SỬA
+- **Mới:** không có code mới 10 ngày. Web sống, tải 0,4 s.
+- **Soát:** máy VẪN ở nhánh Anti `antigravity/20261208-…` (db54ab12), sau main 24 commit → phonecheck KHÔNG đo v94 (lần thứ 5).
+- **Phonecheck (nhánh Anti):** 0 lỗi, 0 nút nhỏ, không tràn; dọc 49/54, đi 390px; ngang 53/55; máy tính 45/46.
+- **Rủi ro:** chưa có 1 số đo thật nào của v88–v94; vuốt dọc trên main chưa xác nhận; doanh thu 0, 0 lớp thí điểm sau 4 tuần.
+- **Việc tiếp:** 1. Claude chính sửa script sáng: phonecheck chạy trên worktree main. 2. Anh gửi tin mời thí điểm cho 3 người quen.
+
 ## 2026-12-19 (NGÀY) — v94 (PR #20, 0be02048; commit bf51d844)
 - **Trạng thái:** CẦN SỬA
 - **Mới:** Đồng bộ kiến thức, chính tả và cốt truyện Bóng Xám; thêm nội dung học qua việc làm và thành phố an toàn.
@@ -71,10 +79,3 @@
 - **Phonecheck:** 0 lỗi, 0 nút nhỏ. Điện thoại 60/60 (trước 34/37). Máy tính 39/48 (trước 20/26). Web tải 0,4 s.
 - **Rủi ro:** lớp WebGL2 chưa thử trên điện thoại Android tầm trung thật. Màn chơi mới chưa có học sinh chơi thử. Chưa soát "tình bạn" có cho trẻ nhắn tin tự do không.
 - **Việc tiếp:** 1. Thử v78 trên 1 điện thoại Android tầm trung thật. 2. Cho 3–5 học sinh chơi chương 1 và đo thời gian chơi mỗi phiên.
-
-## 2026-12-01 (THÁNG) — không có commit mới
-- **Trạng thái:** CẦN SỬA (FPS điện thoại dọc tụt)
-- **Phonecheck:** 0 lỗi, 0 nút nhỏ, web tải 0,6 s. FPS điện thoại dọc đứng/đi: 60 → 34/37 (tụt 43%). Ngang 45/41. Máy tính 20/26.
-- **Rủi ro:** FPS tụt 2 lần liên tiếp mà chưa tìm ra nguyên nhân. Luật dữ liệu cá nhân 91/2025 và Nghị định 356/2025 đã có hiệu lực, cần rà dữ liệu học sinh trong Firebase.
-- **Chiến lược:** viết lại định hướng 12 tháng, đặt 3 mục tiêu quý 1 có số đo. Tháng 11 đạt 0/3 so với dự kiến.
-- **Việc tiếp:** 1. Đo profile tìm nguyên nhân FPS tụt (v76 so với hiện tại). 2. Chủ dự án gửi thư mời thí điểm cho 3 giáo viên hoặc trung tâm.

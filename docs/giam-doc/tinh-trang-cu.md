@@ -15,3 +15,10 @@
 - **Rủi ro:** FPS tụt sau v77b hoặc tầng RTDB, cần tìm nguyên nhân. Tên miền /rubik mới phải có trong Firebase Auth. RTDB chưa thử với 2 máy.
 - **Doanh thu:** xếp hạng lại trong chien-luoc.md. Gói trường đứng số 1, cổng game có quảng cáo bị loại.
 - **Việc tiếp:** 1. Tìm nguyên nhân FPS tụt (so profile giữa v76 và v77b). 2. Chủ dự án tìm 1 lớp chơi thử miễn phí.
+
+## 2026-12-01 (THÁNG) — không có commit mới
+- **Trạng thái:** CẦN SỬA (FPS điện thoại dọc tụt)
+- **Phonecheck:** 0 lỗi, 0 nút nhỏ, web tải 0,6 s. FPS điện thoại dọc đứng/đi: 60 → 34/37 (tụt 43%). Ngang 45/41. Máy tính 20/26.
+- **Rủi ro:** FPS tụt 2 lần liên tiếp mà chưa tìm ra nguyên nhân. Luật dữ liệu cá nhân 91/2025 và Nghị định 356/2025 đã có hiệu lực, cần rà dữ liệu học sinh trong Firebase.
+- **Chiến lược:** viết lại định hướng 12 tháng, đặt 3 mục tiêu quý 1 có số đo. Tháng 11 đạt 0/3 so với dự kiến.
+- **Việc tiếp:** 1. Đo profile tìm nguyên nhân FPS tụt (v76 so với hiện tại). 2. Chủ dự án gửi thư mời thí điểm cho 3 giáo viên hoặc trung tâm.
