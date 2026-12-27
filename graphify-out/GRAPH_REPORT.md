@@ -1,17 +1,17 @@
-# Graph Report - rubikschool2d  (2026-12-09)
+# Graph Report - rubikschool2d  (2026-12-27)
 
 ## Corpus Check
-- 336 files · ~912,166 words
+- 344 files · ~916,204 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 33 file(s) not represented in the graph (top: .tmj 9, .log 6, .prefab 5)
+- Unclassified: 37 file(s) not represented in the graph (top: .tmj 9, .log 6, .prefab 5)
 
 ## Summary
-- 6248 nodes · 12995 edges · 297 communities (260 shown, 37 thin omitted)
+- 6279 nodes · 13030 edges · 305 communities (267 shown, 38 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 562 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ec9d261c`
+- Built from commit: `362aaf08`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -160,7 +160,7 @@
 - v78w-deco.js
 - v85u-bag-ui.js
 - autowalk.js
-- saveProfile
+- renderShop
 - shared-2.js
 - openMissile
 - v17-sky.js
@@ -189,7 +189,7 @@
 - v65a-core.js
 - v65e-civic.js
 - sw.js
-- v81lInit
+- library.js
 - v84 · Đưa thế giới Flow lên game chính — ý tưởng + chia việc
 - v66c-chars.js
 - newDay
@@ -201,7 +201,7 @@
 - v84n-npc.js
 - v84t-title.js
 - rubik3d.js
-- ext7Init
+- ref_path
 - stepStart
 - gRender
 - v33-observatory.js
@@ -210,7 +210,7 @@
 - v64s-rooms.js
 - v65b-build.js
 - v66t-live.js
-- v81lNight
+- v78p-perf.js
 - v84w-ground.js
 - npc-hosts.js
 - giam-doc-du-an.md
@@ -242,7 +242,7 @@
 - v69q-fix.js
 - v72p-perf.js
 - v81a-art.js
-- v81lTimeW
+- 4. Móc vào khung hình (không sửa file cũ)
 - fb-bridge.js
 - reader-books.js
 - FPS đứng yên (lượt r3, sau khi chỉnh màu theo concept; trung bình 2 lần đo xen kẽ trước/sau) — trước → sau (ms CPU của v81l mỗi khung)
@@ -271,8 +271,9 @@
 - loop.js
 - v34-swipe.js
 - v78s-data.js
-- v81lStep
-- updatePanel
+- v32SubItems
+- v32MapInit
+- dong_bo.py
 - HA QUAN RUBIK SCHOOL 2D
 - v81 · Vòng 3
 - mkAgent
@@ -294,6 +295,13 @@
 - v86c-d-congthuc.js
 - v86k-d-hang.js
 - v81l-sheet.sh
+- v58t-tap.js
+- v81l · Soát vòng 2 (Antigravity opus-high chơi thật + Claude chấm độc lập)
+- reward
+- drawItemPreview
+- el
+- HA QUAN RUBIK SCHOOL 2D — hướng dẫn cho Codex
+- Sổ tình trạng cũ — Rubik School 2D (mục chuyển từ tinh-trang.md, mới ở dưới cùng)
 
 ## God Nodes (most connected - your core abstractions)
 1. `rect()` - 42 edges
@@ -301,36 +309,36 @@
 3. `Spr` - 25 edges
 4. `drawScene()` - 23 edges
 5. `v73aInit()` - 22 edges
-6. `v51aPanel()` - 21 edges
-7. `v52wBuild()` - 21 edges
-8. `v65cDrawProp()` - 21 edges
-9. `v85fHanh()` - 21 edges
-10. `renderMarket()` - 21 edges
+6. `v85fHanh()` - 21 edges
+7. `v51aPanel()` - 21 edges
+8. `renderMarket()` - 21 edges
+9. `v52wBuild()` - 21 edges
+10. `v65cDrawProp()` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Đã có sẵn trong game (dùng lại, không làm lại)` --references--> `openGarden()`  [INFERRED]
-  docs/ke-hoach-v85.md → js/ext/v16-world-extras.js
 - `6. Nền thế giới nét Flow  (ảnh Flow + code: `js/ext/v84w-ground.js`)` --references--> `v46Paint()`  [INFERRED]
   docs/art-v83/Y-TUONG-V84.md → js/ext/v46/bake.js
-- `1. Lỗi lõi engine & GPU đã sửa bằng code` --references--> `v46Deco()`  [INFERRED]
-  docs/art-v83/DONG-BO.md → js/ext/v46/bake.js
-- `Hiệu năng` --references--> `v46DrawGround()`  [INFERRED]
-  docs/v81b-toa-nha.md → js/ext/v46/bake.js
-- `v81c · Soát vòng 2 (Antigravity, Claude Opus bên Anti) → Claude sửa` --references--> `v53vDetail()`  [INFERRED]
-  docs/art-v81c/REVIEW-r2.md → js/ext/v53v-vibe.js
+- `Đã có sẵn trong game (dùng lại, không làm lại)` --references--> `openGarden()`  [INFERRED]
+  docs/ke-hoach-v85.md → js/ext/v16-world-extras.js
+- `Cách làm` --references--> `v65dCv()`  [INFERRED]
+  docs/v81b-toa-nha.md → js/ext/v65d-core.js
+- `1. Lỗi lõi engine & GPU đã sửa bằng code` --references--> `v83fNightPass()`  [INFERRED]
+  docs/art-v83/DONG-BO.md → js/ext/v83f-flow.js
+- `2. Bảng kiểm tra từng khu · vật · lỗi · cách xử lý` --references--> `v83fTrong()`  [INFERRED]
+  docs/art-v83/DONG-BO.md → js/ext/v83f-flow.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (297 total, 37 thin omitted)
+## Communities (305 total, 38 thin omitted)
 
 ### Community 0 - "v75u-studio.js"
 Cohesion: 0.06
 Nodes (112): V74L, v74lAfterChunk(), v74lCaps(), v74lCat(), v74lCatReady(), v74lChunkReady(), v74lInit(), v74lMem() (+104 more)
 
 ### Community 1 - "online.js"
-Cohesion: 0.05
-Nodes (79): bookAuthor(), BOOKS, bookUrl(), bqAnswer(), bqShow(), CATS, COMIC_PLOTS, comicRender() (+71 more)
+Cohesion: 0.09
+Nodes (50): openOlympics(), acceptInvite(), autoMatch(), c4AI(), c4Draw(), c4Drop(), c4New(), c4Score() (+42 more)
 
 ### Community 2 - "v51p-core.js"
 Cohesion: 0.05
@@ -361,8 +369,8 @@ Cohesion: 0.08
 Nodes (66): V70E, V70E_BC, V70E_CK, V70E_EV, V70E_MP, V70E_MPK, V70E_PLACE, V70E_RW (+58 more)
 
 ### Community 9 - "v32-phone-ui.js"
-Cohesion: 0.06
-Nodes (63): btnEmoji(), MAP, MAP_CAT(), MAP_COL, MAP_INFO, mapBake(), mapCard(), mapGo() (+55 more)
+Cohesion: 0.11
+Nodes (32): MAP, MAP_COL, MAP_INFO, MGH, mghBar(), mghKey(), mghShow(), mghTour() (+24 more)
 
 ### Community 10 - "v78r-core.js"
 Cohesion: 0.09
@@ -377,8 +385,8 @@ Cohesion: 0.08
 Nodes (62): 2. Bảng kiểm tra từng khu · vật · lỗi · cách xử lý, r3Name(), r3Push(), V45_FACE, V45_STK, v45Arrow(), v45Back(), v45Baked() (+54 more)
 
 ### Community 13 - "v78w-gpu.js"
-Cohesion: 0.06
-Nodes (55): 1. Màu theo giờ: 5 mốc + trời u ám, 2. Đèn đêm: API nguồn sáng, 3. Thời tiết: một pool hạt, 4. Móc vào khung hình (không sửa file cũ), Hiện trạng trước v81l (đã có, giữ nguyên), Kiểm tra, Kết quả, Mục tiêu v81l (+47 more)
+Cohesion: 0.12
+Nodes (32): V78W, V78W_LCOL, V78W_MN, V78W_ZALIAS, v78wAfter(), v78wAuto(), v78wBirds(), v78wDraw() (+24 more)
 
 ### Community 14 - "v50-magic-core.js"
 Cohesion: 0.07
@@ -390,7 +398,7 @@ Nodes (61): addGallery(), allSheets(), ART_ADJ, ART_STYLES, buildKeys(), centerK
 
 ### Community 16 - "map.js"
 Cohesion: 0.05
-Nodes (54): BALLOONS, buildStars(), CAR_COLORS, cars, CLOUD_NAMES, CLOUD_SHAPES, cloudColors(), cloudPuffs() (+46 more)
+Nodes (53): BALLOONS, buildStars(), CAR_COLORS, cars, CLOUD_NAMES, CLOUD_SHAPES, cloudColors(), cloudPuffs() (+45 more)
 
 ### Community 17 - "v86l-lich.js"
 Cohesion: 0.10
@@ -441,8 +449,8 @@ Cohesion: 0.13
 Nodes (47): V52L, V52L_ING, V52L_MEAL, V52L_MENU, V52L_REC, V52L_ST, V52L_TIPS, v52lAdd() (+39 more)
 
 ### Community 29 - "caro-go.js"
-Cohesion: 0.09
-Nodes (38): ARC_CODES, extInit(), extUpdate(), goTo(), openFarm(), openPaint(), renderFarm(), XHOT (+30 more)
+Cohesion: 0.10
+Nodes (36): ARC_CODES, extInit(), goTo(), openFarm(), openPaint(), renderFarm(), XHOT, caroAI() (+28 more)
 
 ### Community 30 - "rect"
 Cohesion: 0.11
@@ -453,8 +461,8 @@ Cohesion: 0.13
 Nodes (41): V85B, V85B_BAC, V85B_BACTEN, V85B_MOI, V85B_NGAN, V85B_SAP, v85bAn(), v85bBac() (+33 more)
 
 ### Community 32 - "v80a-art.js"
-Cohesion: 0.09
-Nodes (44): Hiệu năng, V80A, V80A_ANCHOR, V80A_CM, V80A_DZ, V80A_MAP, V80A_ROADC, V80A_WATERZ (+36 more)
+Cohesion: 0.10
+Nodes (43): V80A, V80A_ANCHOR, V80A_CM, V80A_DZ, V80A_MAP, V80A_ROADC, V80A_WATERZ, v80aBuildLut() (+35 more)
 
 ### Community 33 - "world.js"
 Cohesion: 0.05
@@ -526,7 +534,7 @@ Nodes (37): V85K, V85K_COOK_LBL, V85K_ING, V85K_REC, V85K_WHERE_NAME, v85kBagCou
 
 ### Community 50 - "v39-menu-sound.js"
 Cohesion: 0.11
-Nodes (35): now39(), V39, V39_CHAT, V39_GAMES, V39_IPA, V39_P, V39_SEASON_EN, V39_TABS (+27 more)
+Nodes (34): now39(), V39, V39_CHAT, V39_GAMES, V39_IPA, V39_P, V39_SEASON_EN, V39_TABS (+26 more)
 
 ### Community 51 - "v45-farm.js"
 Cohesion: 0.10
@@ -541,8 +549,8 @@ Cohesion: 0.12
 Nodes (34): V65C_ANI, v65cBalloonAt(), v65cBalloonSpr(), v65cBambooSpr(), v65cBarnSpr(), v65cBig(), v65cButterflies(), v65cCoopSpr() (+26 more)
 
 ### Community 54 - "shop.js"
-Cohesion: 0.11
-Nodes (33): activity(), afterEquip(), bikeAccs(), bikeSpeed(), buy(), confetti(), drawCyclist(), drawFancyBike() (+25 more)
+Cohesion: 0.12
+Nodes (37): accLoad(), accSaveAll(), afterEquip(), applyLook(), backToPlayer(), cloudGetAccount(), cloudInit(), crAnim() (+29 more)
 
 ### Community 55 - "v48-maphouse.js"
 Cohesion: 0.13
@@ -589,8 +597,8 @@ Cohesion: 0.20
 Nodes (33): V86C, V86C_DAT_DUOC, v86cBo(), v86cCap(), v86cChe(), v86cCo(), v86cCss(), v86cCt() (+25 more)
 
 ### Community 66 - "ref_fs"
-Cohesion: 0.07
-Nodes (16): { chromium }, fs, OUT, path, { chromium }, fs, OUT, path (+8 more)
+Cohesion: 0.09
+Nodes (14): { chromium }, fs, OUT, path, { chromium }, DIEM, { chromium }, fs (+6 more)
 
 ### Community 67 - "v25-night-lights.js"
 Cohesion: 0.12
@@ -621,8 +629,8 @@ Cohesion: 0.20
 Nodes (30): V86D, V86D_CHO, v86dBocNhip(), v86dBocStart(), v86dBoVao(), v86dCss(), v86dDiem(), v86dDoiSuc() (+22 more)
 
 ### Community 74 - "ui-music-missions.js"
-Cohesion: 0.10
-Nodes (25): ambient(), applyVolume(), CHORDS, el(), ensureAC(), HOTSPOTS, hudFF, IDB (+17 more)
+Cohesion: 0.11
+Nodes (23): ambient(), applyVolume(), CHORDS, ensureAC(), HOTSPOTS, hudFF, IDB, KEYMAP (+15 more)
 
 ### Community 75 - "v67l-jobs.js"
 Cohesion: 0.16
@@ -645,8 +653,8 @@ Cohesion: 0.20
 Nodes (27): V86K_KHU, V86K_RT, v86kBang(), v86kBlocked(), v86kChonQuang(), v86kCo(), v86kCss(), v86kDao() (+19 more)
 
 ### Community 80 - "chess-0.10.3.min.js"
-Cohesion: 0.17
-Nodes (23): spawnParticles(), a(), ar(), B(), er(), F(), fr(), H() (+15 more)
+Cohesion: 0.16
+Nodes (24): renderMini(), spawnParticles(), a(), ar(), B(), er(), F(), fr() (+16 more)
 
 ### Community 81 - "v52w-mall.js"
 Cohesion: 0.18
@@ -697,8 +705,8 @@ Cohesion: 0.14
 Nodes (22): V53C, V53C_BADGES, V53C_Z, v53cBadge(), v53cCarSpr(), v53cCaution(), v53cCv(), v53cDef() (+14 more)
 
 ### Community 93 - "v81l-light.js"
-Cohesion: 0.09
-Nodes (20): V81L, V81L_CAP, V81L_HEX, V81L_K, V81L_KEYS, V81L_M, V81L_MS, V81L_NAME (+12 more)
+Cohesion: 0.06
+Nodes (49): V81L, V81L_CAP, V81L_HEX, V81L_K, V81L_KEYS, V81L_M, V81L_MS, V81L_NAME (+41 more)
 
 ### Community 94 - "v83n-nature.js"
 Cohesion: 0.15
@@ -809,8 +817,8 @@ Cohesion: 0.19
 Nodes (19): aiMove(), chessClick(), chessOver(), chessStatus(), cOnline, cSearch(), doChessMove(), evalBoard() (+11 more)
 
 ### Community 121 - "v53v-vibe.js"
-Cohesion: 0.19
-Nodes (19): V53V, V53V_REST, V53V_WILD, v53vApplyPace(), v53vCanvas(), v53vChill(), v53vDetail(), v53vDrawPerson() (+11 more)
+Cohesion: 0.16
+Nodes (21): Claude chấm độc lập vòng 2 (`cham-diem.mjs`, trên 2731bfc: 8,5/10) → sửa thêm, v81c · Soát vòng 2 (Antigravity, Claude Opus bên Anti) → Claude sửa, V53V, V53V_REST, V53V_WILD, v53vApplyPace(), v53vCanvas(), v53vChill() (+13 more)
 
 ### Community 122 - "v70f-core.js"
 Cohesion: 0.19
@@ -857,8 +865,8 @@ Cohesion: 0.32
 Nodes (16): V79K, v79kFree(), v79kInit(), v79kJump(), v79kKey(), v79kLadder(), v79kLeave(), v79kLoop() (+8 more)
 
 ### Community 133 - "farm-zones.js"
-Cohesion: 0.19
-Nodes (15): ANI, bodyAt(), drawAnimal(), drawPlot(), fakeAt(), farmHarvest(), farmPlant(), farmSave() (+7 more)
+Cohesion: 0.16
+Nodes (17): extUpdate(), ANI, bodyAt(), drawAnimal(), drawPlot(), fakeAt(), farmHarvest(), farmPlant() (+9 more)
 
 ### Community 134 - "bake.js"
 Cohesion: 0.23
@@ -900,9 +908,9 @@ Nodes (15): banDo(), bindBagEvents(), demTrongNgan(), ensureCss(), esc(), itemDe
 Cohesion: 0.19
 Nodes (11): autoWalk(), cancelAuto(), compactLook(), DESTS, ext17Init(), locateAgent(), locatePeer(), posPresence() (+3 more)
 
-### Community 144 - "saveProfile"
-Cohesion: 0.21
-Nodes (16): accLoad(), accSaveAll(), cloudGetAccount(), cloudInit(), doLogin(), doRegister(), enterGame(), finishCreator() (+8 more)
+### Community 144 - "renderShop"
+Cohesion: 0.25
+Nodes (11): bikeSpeed(), buy(), equipSlot(), has(), loadBoard(), needExp(), openProfile(), renderShop() (+3 more)
 
 ### Community 145 - "shared-2.js"
 Cohesion: 0.29
@@ -937,16 +945,16 @@ Cohesion: 0.17
 Nodes (10): DEFAULT_DIR, __dirname, EXPECTED_SIZES, getDiemLoai(), getProp(), rectsOverlap(), REPO_ROOT, tileCoordsForObject() (+2 more)
 
 ### Community 153 - "v81l · Soát vòng 1 (Antigravity, opus-high, chơi thật 3 màn hình)"
-Cohesion: 0.14
-Nodes (12): Bảng điểm mục 2–7, Claude xử lý (cả 5 lỗi là lỗi thật), FPS (`?nov81l` trước → sau `v81l`, Phố đêm mưa + 6 đèn), TÓM TẮT, v81l · Soát vòng 1 (Antigravity, opus-high, chơi thật 3 màn hình), Claude chấm độc lập — 3 điểm nhỏ, đã sửa sau vòng 2, FPS (`?nov81l` → `v81l`, Phố đêm mưa), Kiểm 5 lỗi vòng 1 (+4 more)
+Cohesion: 0.22
+Nodes (8): Bảng điểm mục 2–7, Claude xử lý (cả 5 lỗi là lỗi thật), FPS (`?nov81l` trước → sau `v81l`, Phố đêm mưa + 6 đèn), Lỗi phát hiện, TÓM TẮT, v81l · Soát vòng 1 (Antigravity, opus-high, chơi thật 3 màn hình), v81lSun(), v81lTint0()
 
 ### Community 154 - "DONG-BO.md"
 Cohesion: 0.19
 Nodes (12): 3. Danh sách CẦN VẼ FLOW (xếp theo độ ưu tiên), P0 — Thiếu trực tiếp trong dữ liệu đang chạy (`v85f` / `v83f`), P1 — Sprite hỏng đã phải loại bỏ tạm trong các khu Flow hiện có (15 món), P2 — Các khu lớn đang dùng đồ hoạ `v81b`/`v65b`/`v65c` (chưa có atlas Flow riêng, ưu tiên theo lưu lượng ghé thăm), ĐỒNG BỘ ĐỒ HOẠ TOÀN ĐẢO (v86 · Vòng 1), V74R, v74rDecode(), v74rInit() (+4 more)
 
 ### Community 155 - "Sổ giám đốc dự án — Rubik School 2D"
-Cohesion: 0.14
-Nodes (12): Bài học từ dự án, Nguyên tắc cố định, Sổ kiến thức giám đốc — Rubik School 2D, Thị trường, 2026-11-30 (TUẦN) — v77b + đổi địa chỉ web sang /rubik, 2026-11-30 — v76 (+ chuẩn bị v77, commit cb25dbb), 2026-12-01 (THÁNG) — không có commit mới, 2026-12-03 (NGÀY) — v78 (20 commit, 97c5bbc) (+4 more)
+Cohesion: 0.11
+Nodes (16): Bài học từ dự án, Nguyên tắc cố định, Sổ kiến thức giám đốc — Rubik School 2D, Thị trường, 2026-12-01 (THÁNG) — không có commit mới, 2026-12-03 (NGÀY) — v78 (20 commit, 97c5bbc), 2026-12-04 (NGÀY) — v78, 1 commit tự lưu (3d8912d), 2026-12-05 (NGÀY) — v80 (9 commit, bfedf1b) (+8 more)
 
 ### Community 156 - "v53c-tower.js"
 Cohesion: 0.27
@@ -965,8 +973,8 @@ Cohesion: 0.22
 Nodes (10): 5 lỗi vòng 1, Còn lại (không chặn, để bản sau), Lỗi vòng 2 và cách sửa, v81b · Kiểm vòng 2 (Antigravity), V65D_PST, v65dFarHouses(), v65dPed(), v65dPlotSpr() (+2 more)
 
 ### Community 160 - "v81c · Soát vòng 1 (Antigravity, Claude Opus bên Anti) → Claude sửa"
-Cohesion: 0.18
-Nodes (11): Claude chấm độc lập vòng 1 (`cham-diem.mjs`, 7,5/10) → sửa thêm (commit sau 134ed17), v81c · Soát vòng 1 (Antigravity, Claude Opus bên Anti) → Claude sửa, Claude chấm độc lập vòng 2 (`cham-diem.mjs`, trên 2731bfc: 8,5/10) → sửa thêm, v81c · Soát vòng 2 (Antigravity, Claude Opus bên Anti) → Claude sửa, Nhân vật chính theo ảnh Flow (06/12), v81cBack(), v81cBeanie(), v81cCap() (+3 more)
+Cohesion: 0.22
+Nodes (10): Claude chấm độc lập vòng 1 (`cham-diem.mjs`, 7,5/10) → sửa thêm (commit sau 134ed17), v81c · Soát vòng 1 (Antigravity, Claude Opus bên Anti) → Claude sửa, Nhân vật chính theo ảnh Flow (06/12), v81cBack(), v81cBeanie(), v81cCap(), v81cDigits(), v81cNearest() (+2 more)
 
 ### Community 161 - "v26-performance.js"
 Cohesion: 0.22
@@ -1016,17 +1024,17 @@ Nodes (11): v65eCivicGround(), v65eCivicInit(), v65eCR(), v65eFireSpr(), v65ePol
 Cohesion: 0.18
 Nodes (6): DIST, IMMUTABLE, PRE, put(), SWR, swr()
 
-### Community 173 - "v81lInit"
-Cohesion: 0.22
-Nodes (11): Lỗi phát hiện, v81lAddMul(), v81lGpuFrame(), v81lInit(), v81lMul2D(), v81lPatchGpu(), v81lPushV25(), v81lRainK() (+3 more)
+### Community 173 - "library.js"
+Cohesion: 0.13
+Nodes (28): bookAuthor(), BOOKS, bookUrl(), bqAnswer(), bqShow(), CATS, COMIC_PLOTS, comicRender() (+20 more)
 
 ### Community 174 - "v84 · Đưa thế giới Flow lên game chính — ý tưởng + chia việc"
 Cohesion: 0.22
 Nodes (10): 1. Tấm nền khu — cả khu vẽ lại bằng Flow, đúng góc nhìn game  (ảnh Flow + khai báo), 2. Album bưu thiếp — sưu tầm 32 cảnh Flow  (code: `js/ext/v84a-album.js`), 3. Sáu khu mở rộng từ cảnh Flow mới  (ảnh Flow + code: `js/ext/v83f-d-moi2.js`), 4. Bốn trò chơi dân gian trên nền cảnh Flow  (code: `js/ext/v84g-games.js`), 5. Màn hình tiêu đề + tải game bằng Flow / Veo  (ảnh/video Flow + code: `js/ext/v84t-title.js`), 6. Nền thế giới nét Flow  (ảnh Flow + code: `js/ext/v84w-ground.js`), 8. Tấm nền khu theo mùa + ban đêm  (ảnh Flow + khai báo), v84 · Đưa thế giới Flow lên game chính — ý tưởng + chia việc (+2 more)
 
 ### Community 175 - "v66c-chars.js"
-Cohesion: 0.29
-Nodes (9): Trong game — `js/ext/v81c-char.js`, V66C, v66cBox(), v66cExtras(), v66cKey(), v66cPaint(), v66cShade(), v66cSprite() (+1 more)
+Cohesion: 0.33
+Nodes (8): Trong game — `js/ext/v81c-char.js`, V66C, v66cBox(), v66cExtras(), v66cKey(), v66cPaint(), v66cShade(), v66cSprite()
 
 ### Community 176 - "newDay"
 Cohesion: 0.24
@@ -1064,9 +1072,9 @@ Nodes (9): V84T, v84tEnsureCss(), v84tImageOnly(), v84tIsLand(), v84tMedia(), v8
 Cohesion: 0.33
 Nodes (9): notation(), openRubik(), RMOVES, rubikInit(), rubikKey(), rubikLoop(), rubikSolved(), rubikStep() (+1 more)
 
-### Community 185 - "ext7Init"
-Cohesion: 0.33
-Nodes (11): applyLook(), backToPlayer(), crAnim(), drawAvatar(), ext7Init(), logout(), openCreator(), openLogin() (+3 more)
+### Community 185 - "ref_path"
+Cohesion: 0.12
+Nodes (8): { chromium }, fs, OUT, path, { chromium }, fs, OUT, path
 
 ### Community 186 - "stepStart"
 Cohesion: 0.20
@@ -1100,9 +1108,9 @@ Nodes (4): V65B_HAIR, V65B_SKIN, V65B_SPR, V65B_TEAM
 Cohesion: 0.36
 Nodes (9): V66T_FX, v66tDraw(), v66tFxInit(), v66tGlow(), v66tNight(), v66tParticles(), v66tSway(), v66tSwing() (+1 more)
 
-### Community 194 - "v81lNight"
-Cohesion: 0.24
-Nodes (10): v81lAddLight(), v81lCell(), v81lDrawP(), v81lEachLight(), v81lHash(), v81lMk(), v81lNight(), v81lOnK() (+2 more)
+### Community 194 - "v78p-perf.js"
+Cohesion: 0.21
+Nodes (10): V78P, v78pClearTiles(), v78pCvFree(), v78pCvPut(), v78pGfxInit(), v78pInit(), v78pIsPhone(), v78pMemInit() (+2 more)
 
 ### Community 195 - "v84w-ground.js"
 Cohesion: 0.33
@@ -1149,8 +1157,8 @@ Cohesion: 0.56
 Nodes (8): coachMsg(), formulaCoach(), formulaPlay(), formulaStep(), labFormulas(), labOnUserMove(), moveExplain(), renderFormula()
 
 ### Community 206 - "v81b · Toà nhà cùng một nét với v80"
-Cohesion: 0.25
-Nodes (7): File, Hiện trạng trước v81b, Kiểm tra, Kết quả đo (cổng 8762, Chromium headless), v81b · Toà nhà cùng một nét với v80, v65dHouse(), v65dWhole()
+Cohesion: 0.22
+Nodes (8): File, Hiện trạng trước v81b, Hiệu năng, Kiểm tra, Kết quả đo (cổng 8762, Chromium headless), v81b · Toà nhà cùng một nét với v80, v65dHouse(), v65dWhole()
 
 ### Community 207 - "v81c · Nhân vật vẽ lại theo nét v80"
 Cohesion: 0.25
@@ -1185,8 +1193,8 @@ Cohesion: 0.29
 Nodes (6): Giao, Mỗi khu giao 3 ảnh, khổ 16:9 (bản gốc lớn nhất Flow cho tải), Phong cách bắt buộc, Quy trình tiết kiệm, v83 · Đồ hoạ Flow cho mọi khu — ĐỀ CHUNG (mọi việc v83 đọc file này trước), Ảnh mẫu phong cách (đưa vào Flow làm ingredient ở MỌI lần tạo)
 
 ### Community 215 - "Chiến lược — Rubik School 2D"
-Cohesion: 0.29
-Nodes (6): Chiến lược phát triển công ty (2026-12-01, gần 0 đồng), Chiến lược — Rubik School 2D, Mục tiêu quý 1 (1/12/2026 – 28/2/2027), Phương án doanh thu (xếp hạng 2026-12-01), Quyết định đang chờ chủ dự án, Định hướng 12 tháng (viết lại 2026-12-01)
+Cohesion: 0.25
+Nodes (7): Chiến lược phát triển công ty (2026-12-01, gần 0 đồng), Chiến lược — Rubik School 2D, Cập nhật 2026-12-14 (tuần) — xếp hạng giữ nguyên 1 → 2 → 3, Mục tiêu quý 1 (1/12/2026 – 28/2/2027), Phương án doanh thu (xếp hạng 2026-12-01), Quyết định đang chờ chủ dự án, Định hướng 12 tháng (viết lại 2026-12-01)
 
 ### Community 216 - "Kế hoạch v85 — "Đảo Rubik thư thả": đồ hoạ Flow toàn bộ + nông trại chill + mọi thứ ngoài trời bấm E là chơi"
 Cohesion: 0.29
@@ -1197,8 +1205,8 @@ Cohesion: 0.48
 Nodes (6): MOB, mobControl(), mobIsTouch(), mobJoyInit(), mobPinchInit(), v23Init()
 
 ### Community 218 - "mapDraw"
-Cohesion: 0.43
-Nodes (6): mapDraw(), v46DrawGuide(), V46G, v46GuideRoute(), v46MapBg(), v46MapsInit()
+Cohesion: 0.53
+Nodes (5): v46DrawGuide(), V46G, v46GuideRoute(), v46MapBg(), v46MapsInit()
 
 ### Community 219 - "v44-coach.js"
 Cohesion: 0.38
@@ -1228,9 +1236,9 @@ Nodes (4): V72P, v72pInit(), v72pPick(), v72pStep()
 Cohesion: 0.43
 Nodes (6): V81A, V81A_ROOFS, v81aCv(), v81aFit(), v81aInit(), v81aOk()
 
-### Community 226 - "v81lTimeW"
-Cohesion: 0.29
-Nodes (7): v81lBuildKey(), v81lColor(), v81lLutBlend(), v81lLutKeys(), v81lNear(), v81lSm(), v81lTimeW()
+### Community 226 - "4. Móc vào khung hình (không sửa file cũ)"
+Cohesion: 0.15
+Nodes (13): 1. Màu theo giờ: 5 mốc + trời u ám, 2. Đèn đêm: API nguồn sáng, 3. Thời tiết: một pool hạt, 4. Móc vào khung hình (không sửa file cũ), Hiện trạng trước v81l (đã có, giữ nguyên), Kiểm tra, Kết quả, Mục tiêu v81l (+5 more)
 
 ### Community 227 - "fb-bridge.js"
 Cohesion: 0.33
@@ -1344,13 +1352,13 @@ Nodes (3): SW, v34Init(), v34SwipeInit()
 Cohesion: 0.50
 Nodes (3): V78S_CAST, V78S_CH, V78S_PRO
 
-### Community 255 - "v81lStep"
-Cohesion: 0.50
-Nodes (4): v81lAdd(), v81lKill(), v81lSea(), v81lStep()
+### Community 255 - "v32SubItems"
+Cohesion: 0.23
+Nodes (12): btnEmoji(), v32Chips(), v32EventPlace(), v32Grid(), v32Home(), v32Icon(), v32Items(), v32MenuToggle() (+4 more)
 
-### Community 256 - "updatePanel"
-Cohesion: 0.67
-Nodes (4): select(), setControl(), updatePanel(), whereText()
+### Community 256 - "v32MapInit"
+Cohesion: 0.25
+Nodes (11): MAP_CAT(), mapBake(), mapCard(), mapDraw(), mapGo(), mapList(), mapPlaces(), mapToWorld() (+3 more)
 
 ### Community 258 - "HA QUAN RUBIK SCHOOL 2D"
 Cohesion: 0.50
@@ -1364,23 +1372,51 @@ Nodes (3): mkAgent(), staff, students
 Cohesion: 0.67
 Nodes (3): hideModal(), showModal(), popAnswer()
 
+### Community 297 - "v58t-tap.js"
+Cohesion: 0.35
+Nodes (10): V58T, v58tBlocked(), v58tDot(), v58tGo(), v58tGround(), v58tInit(), v58tSprites(), v58tTapFn() (+2 more)
+
+### Community 298 - "v81l · Soát vòng 2 (Antigravity opus-high chơi thật + Claude chấm độc lập)"
+Cohesion: 0.22
+Nodes (8): Claude chấm độc lập — 3 điểm nhỏ, đã sửa sau vòng 2, FPS (`?nov81l` → `v81l`, Phố đêm mưa), Kiểm 5 lỗi vòng 1, Mục 2–7 (`rubik2d-v81-quy-trinh.md`), TÓM TẮT, v81l · Soát vòng 2 (Antigravity opus-high chơi thật + Claude chấm độc lập), v78wEnv(), v78wSm()
+
+### Community 299 - "reward"
+Cohesion: 0.33
+Nodes (6): activity(), confetti(), floatText(), levelUp(), loginNudge(), reward()
+
+### Community 300 - "drawItemPreview"
+Cohesion: 0.40
+Nodes (6): bikeAccs(), drawCyclist(), drawFancyBike(), drawItemPreview(), drawPet(), petSprites()
+
+### Community 301 - "el"
+Cohesion: 0.33
+Nodes (6): el(), mprog(), renderButtons(), renderMissions(), renderRep(), toast()
+
+### Community 302 - "HA QUAN RUBIK SCHOOL 2D — hướng dẫn cho Codex"
+Cohesion: 0.40
+Nodes (4): Chạy trên máy, HA QUAN RUBIK SCHOOL 2D — hướng dẫn cho Codex, Nguồn chính và các nơi chạy game, Sửa code
+
+### Community 303 - "Sổ tình trạng cũ — Rubik School 2D (mục chuyển từ tinh-trang.md, mới ở dưới cùng)"
+Cohesion: 0.50
+Nodes (3): 2026-11-30 (TUẦN) — v77b + đổi địa chỉ web sang /rubik, 2026-11-30 — v76 (+ chuẩn bị v77, commit cb25dbb), Sổ tình trạng cũ — Rubik School 2D (mục chuyển từ tinh-trang.md, mới ở dưới cùng)
+
 ## Knowledge Gaps
-- **37 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `4. Móc vào khung hình (không sửa file cũ)` connect `v78w-gpu.js` to `v80a-art.js`, `online.js`, `chess-0.10.3.min.js`, `rect`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Why does `4. Móc vào khung hình (không sửa file cũ)` connect `4. Móc vào khung hình (không sửa file cũ)` to `v80a-art.js`, `v81l · Soát vòng 2 (Antigravity opus-high chơi thật + Claude chấm độc lập)`, `v78w-gpu.js`, `chess-0.10.3.min.js`, `rect`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `drawScene()` (e.g. with `drawBall()` and `drawLighthouse()`) actually correct?**
   _`drawScene()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `v75u-studio.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05502248875562219 - nodes in this community are weakly interconnected._
-- **Why does `spawnParticles()` connect `chess-0.10.3.min.js` to `map.js`, `v78w-gpu.js`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+- **Why does `spawnParticles()` connect `chess-0.10.3.min.js` to `map.js`, `4. Móc vào khung hình (không sửa file cũ)`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `online.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.05335628227194492 - nodes in this community are weakly interconnected._
-- **Why does `v45FarmInit()` connect `v45-farm.js` to `caro-go.js`, `shop.js`, `farm-zones.js`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+  _Cohesion score 0.09014675052410902 - nodes in this community are weakly interconnected._
+- **Why does `Z()` connect `chess-0.10.3.min.js` to `v81p-gen.js`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `v51p-core.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05322947095098994 - nodes in this community are weakly interconnected._

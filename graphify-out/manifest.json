@@ -1668,8 +1668,8 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1796775325.859632,
-    "seen": 1796783038.4914804,
+    "mtime": 1797874101.1576333,
+    "seen": 1798366428.059938,
     "ast_hash": "db036e149d9f5b4dc8509fed69c4fdfd",
     "semantic_hash": ""
   },
@@ -1980,21 +1980,21 @@
     "semantic_hash": ""
   },
   "docs/giam-doc/chien-luoc.md": {
-    "mtime": 1796071572.894448,
-    "seen": 1796783038.4914804,
-    "ast_hash": "e4c7aa795e678b5106a49f5799a7d069",
+    "mtime": 1797194470.1751363,
+    "seen": 1798366428.0614445,
+    "ast_hash": "e22a0651487415cde757e5b9f847bd79",
     "semantic_hash": ""
   },
   "docs/giam-doc/kien-thuc.md": {
-    "mtime": 1796416691.4507284,
-    "seen": 1796783038.4914804,
-    "ast_hash": "828d733d46b6d3b0a7dca9971c40be23",
+    "mtime": 1797626648.4058955,
+    "seen": 1798366428.0614445,
+    "ast_hash": "872eecf56a738ee359fd6a2b2e5be287",
     "semantic_hash": ""
   },
   "docs/giam-doc/tinh-trang.md": {
-    "mtime": 1796416689.4239726,
-    "seen": 1796783038.4914804,
-    "ast_hash": "920350729eaf8868aa224b84a55bfdc0",
+    "mtime": 1797626673.5613627,
+    "seen": 1798366428.0614445,
+    "ast_hash": "55e7d19323bc92872e99e32878c6c817",
     "semantic_hash": ""
   },
   "docs/ke-hoach-v85.md": {
@@ -2046,8 +2046,8 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796775325.848089,
-    "seen": 1796783038.4914804,
+    "mtime": 1797874101.1456697,
+    "seen": 1798366428.0614445,
     "ast_hash": "1d9a8f8e23f9fb239beb1f091c865da9",
     "semantic_hash": ""
   },
@@ -11223,6 +11223,78 @@
     "mtime": 1795960957.9631138,
     "seen": 1796783038.4951613,
     "ast_hash": "2c16c3dc4ae93ad54772454dc06e08c3",
+    "semantic_hash": ""
+  },
+  "tools/dong-bo-mau/chup-codiem.js": {
+    "mtime": 1797139078.6990378,
+    "seen": 1798366428.059938,
+    "ast_hash": "075e215f2cebfdc5b0a184990bba3e36",
+    "semantic_hash": ""
+  },
+  "tools/dong-bo-mau/co-diem.json": {
+    "mtime": 1797138912.8174992,
+    "seen": 1798366428.059938,
+    "ast_hash": "aed31995884c64caef64685334c0db27",
+    "semantic_hash": ""
+  },
+  "tools/dong-bo-mau/do-co-diem.js": {
+    "mtime": 1797138860.124663,
+    "seen": 1798366428.059938,
+    "ast_hash": "542b93c5fbbbf74a845ce34baed62a8e",
+    "semantic_hash": ""
+  },
+  "tools/dong-bo-mau/dong_bo.py": {
+    "mtime": 1797138331.7572045,
+    "seen": 1798366428.059938,
+    "ast_hash": "6ecfb60e179c68d62efbd90c538e108b",
+    "semantic_hash": ""
+  },
+  "tools/dong-bo-mau/thu-v87a.js": {
+    "mtime": 1797140391.377633,
+    "seen": 1798366428.059938,
+    "ast_hash": "237ea96f5aaaebc38a0c70c76079191d",
+    "semantic_hash": ""
+  },
+  "tools/dong-bo-mau/thu-v88c.js": {
+    "mtime": 1797141427.6453507,
+    "seen": 1798366428.059938,
+    "ast_hash": "5566c3b9caf18c835ba368c301ec9ac7",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1796809421.2203386,
+    "seen": 1798366428.059938,
+    "ast_hash": "4544c01fb33c545371a31f4e610c5f68",
+    "semantic_hash": ""
+  },
+  "docs/giam-doc/tinh-trang-cu.md": {
+    "mtime": 1797626673.562405,
+    "seen": 1798366428.0614445,
+    "ast_hash": "d5ceb123266d56c8aaee81d92c5e6546",
+    "semantic_hash": ""
+  },
+  "tools/dong-bo-mau/codiem-ghep.jpg": {
+    "mtime": 1797139174.8895972,
+    "seen": 1798366428.0660145,
+    "ast_hash": "0fbbe6fd1d2d42e4b6dbf9b34e7f15df",
+    "semantic_hash": ""
+  },
+  "tools/dong-bo-mau/codiem-hinh.jpg": {
+    "mtime": 1797139174.8730743,
+    "seen": 1798366428.0660145,
+    "ast_hash": "ab951e8bbdca5bb19651bb609a8f1030",
+    "semantic_hash": ""
+  },
+  "tools/dong-bo-mau/v87a-truoc-sau.jpg": {
+    "mtime": 1797139507.1801994,
+    "seen": 1798366428.0660145,
+    "ast_hash": "b51f43ba63ba389f5c5253c08c30b6d7",
+    "semantic_hash": ""
+  },
+  "tools/dong-bo-mau/v88c-truoc-sau.jpg": {
+    "mtime": 1797141472.528828,
+    "seen": 1798366428.0660145,
+    "ast_hash": "3a63a8f9c0755cee5a4f49a3ecd53f3c",
     "semantic_hash": ""
   }
 }
