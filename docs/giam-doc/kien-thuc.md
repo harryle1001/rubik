@@ -3,6 +3,7 @@
 Giám đốc đọc file này đầu mỗi lần làm việc và ghi thêm bài học. Mục mới lên trên cùng trong từng phần.
 
 ## Bài học từ dự án
+- 2027-01-01 (tháng): Tháng 12 có 14 bản đồ hoạ/nội dung nhưng 0 dòng code cho "chế độ lớp học" — thứ duy nhất để bán. Đội AI tự chạy theo việc dễ giao (đồ hoạ), không theo mục tiêu quý. Áp dụng: mỗi báo cáo tuần đếm "bao nhiêu commit phục vụ mục tiêu quý"; = 0 thì đề nghị dừng việc khác. Lịch bán hàng theo năm học VN: Tết (6/2/2027) cắt ngang → thí điểm phải bắt đầu trước 20/1 mới kịp đo D7.
 - 2026-12-28 (tuần): Lỗi "đo nhầm nhánh" đã ghi 5 lần (13/12 → 28/12) vẫn không ai sửa, vì giám đốc không được sửa script và câu hỏi chờ anh duyệt bị chìm. Áp dụng: việc nằm ngoài quyền giám đốc thì ghi rõ trong "Cần anh quyết" dạng câu có/không, kèm người làm (Claude chính) và một câu lệnh cụ thể; số phonecheck vẫn ghi "nhánh Anti".
 - 2026-12-19: Bản cập nhật nội dung lớn vẫn phải kiểm tra đủ cổng kỹ thuật: `js/` đi cùng `dist/` và `sw.js` chưa chứng minh người chơi di chuyển đúng trên mọi hướng. Áp dụng: giữ trạng thái CẦN SỬA khi phonecheck còn 0px, rồi chạy bay20 sau khi xác nhận trên main.
 - 2026-12-15: Lỗi "đo nhầm nhánh" ghi sổ 3 ngày liền mà không ai sửa. Việc chỉ nằm trong mục "Việc tiếp" thì không có người nhận. Áp dụng: lỗi lặp lại lần thứ 2 thì đưa lên dòng TÓM TẮT làm đề xuất số 1 và ghi rõ ai sửa (chủ dự án/Claude chính), không để chìm trong danh sách việc.

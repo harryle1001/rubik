@@ -1,5 +1,13 @@
 # Sổ giám đốc dự án — Rubik School 2D
 
+## 2027-01-01 (THÁNG) — v94, 0 commit mới từ 18/12
+- **Trạng thái:** CẦN SỬA
+- **Mới:** không có code mới 14 ngày. Web sống, 0,4 s. Đặt lại định hướng 12 tháng + 3 mục tiêu quý 1 (chien-luoc.md).
+- **Soát:** máy VẪN ở nhánh Anti (b2aa8c9a "Tự lưu 29/12"), sau main 24 commit → lần đo nhầm thứ 6.
+- **Phonecheck (nhánh Anti):** 0 lỗi/nút nhỏ/tràn; dọc 59/57 đi 399px (hết 0px); ngang 52/48; máy tính 41/36 ⚠, khung chậm 333 ms.
+- **Tháng 12 vs mục tiêu:** 0/3 — FPS chưa đo main, 0 lớp thí điểm, chưa có chế độ lớp học, 0 người trả tiền.
+- **Việc tiếp:** 1. Anh duyệt: sửa script (worktree main) + tạm dừng đồ hoạ, làm chế độ lớp học. 2. Anh nhắn 3 trung tâm trước 15/1.
+
 ## 2026-12-28 (TUẦN) — v94, 0 commit mới từ 18/12 (main 0be02048)
 - **Trạng thái:** CẦN SỬA
 - **Mới:** không có code mới 10 ngày. Web sống, tải 0,4 s.
@@ -71,11 +79,3 @@
 - **Nhận định:** code không đổi, nên số tụt do máy đang chạy 5 phiên game 3D lúc 03:00, không phải lỗi game.
 - **Rủi ro:** chưa xác nhận lại lúc máy rảnh. WebGL2 chưa thử trên Android thật. Chưa soát "tình bạn" (trẻ có nhắn tin tự do không).
 - **Việc tiếp:** 1. Chạy lại phonecheck lúc máy rảnh. Máy tính dưới 30 fps thì đo `--budget`. 2. Soát tính năng tình bạn về an toàn trẻ em.
-
-## 2026-12-03 (NGÀY) — v78 (20 commit, 97c5bbc)
-- **Trạng thái:** ĐẠT
-- **Mới:** 6 chương truyện, 24 màn chơi, năng lực, sổ sưu tập 65 mục, tình bạn, lớp WebGL2 cho thế giới, đồ hoạ Mượt/Cân bằng/Đẹp, công cụ ngân sách FPS.
-- **Soát:** `dist/`+`sw.js` build ở 97c5bbc, sau commit `js/` cuối (46bafff) → khớp. 10 file ext mới đều có trong FILES. firestore.rules không đổi. Không thấy khoá bí mật.
-- **Phonecheck:** 0 lỗi, 0 nút nhỏ. Điện thoại 60/60 (trước 34/37). Máy tính 39/48 (trước 20/26). Web tải 0,4 s.
-- **Rủi ro:** lớp WebGL2 chưa thử trên điện thoại Android tầm trung thật. Màn chơi mới chưa có học sinh chơi thử. Chưa soát "tình bạn" có cho trẻ nhắn tin tự do không.
-- **Việc tiếp:** 1. Thử v78 trên 1 điện thoại Android tầm trung thật. 2. Cho 3–5 học sinh chơi chương 1 và đo thời gian chơi mỗi phiên.

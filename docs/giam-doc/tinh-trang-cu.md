@@ -22,3 +22,11 @@
 - **Rủi ro:** FPS tụt 2 lần liên tiếp mà chưa tìm ra nguyên nhân. Luật dữ liệu cá nhân 91/2025 và Nghị định 356/2025 đã có hiệu lực, cần rà dữ liệu học sinh trong Firebase.
 - **Chiến lược:** viết lại định hướng 12 tháng, đặt 3 mục tiêu quý 1 có số đo. Tháng 11 đạt 0/3 so với dự kiến.
 - **Việc tiếp:** 1. Đo profile tìm nguyên nhân FPS tụt (v76 so với hiện tại). 2. Chủ dự án gửi thư mời thí điểm cho 3 giáo viên hoặc trung tâm.
+
+## 2026-12-03 (NGÀY) — v78 (20 commit, 97c5bbc)
+- **Trạng thái:** ĐẠT
+- **Mới:** 6 chương truyện, 24 màn chơi, năng lực, sổ sưu tập 65 mục, tình bạn, lớp WebGL2 cho thế giới, đồ hoạ Mượt/Cân bằng/Đẹp, công cụ ngân sách FPS.
+- **Soát:** `dist/`+`sw.js` build ở 97c5bbc, sau commit `js/` cuối (46bafff) → khớp. 10 file ext mới đều có trong FILES. firestore.rules không đổi. Không thấy khoá bí mật.
+- **Phonecheck:** 0 lỗi, 0 nút nhỏ. Điện thoại 60/60 (trước 34/37). Máy tính 39/48 (trước 20/26). Web tải 0,4 s.
+- **Rủi ro:** lớp WebGL2 chưa thử trên điện thoại Android tầm trung thật. Màn chơi mới chưa có học sinh chơi thử. Chưa soát "tình bạn" có cho trẻ nhắn tin tự do không.
+- **Việc tiếp:** 1. Thử v78 trên 1 điện thoại Android tầm trung thật. 2. Cho 3–5 học sinh chơi chương 1 và đo thời gian chơi mỗi phiên.
